@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Построява 3D модел на апартамент от plan.json")
     parser.add_argument("plan", type=Path, help="път до plan.json")
     parser.add_argument("-o", "--out", type=Path, default=Path("out"), help="изходна папка")
+    parser.add_argument("--furnish", action="store_true",
+                        help="автоматично обзавеждане по каталога")
     parser.add_argument("--serve", action="store_true",
                         help="пуска локален сървър и отваря viewer-а в браузъра")
     parser.add_argument("--port", type=int, default=8765, help="порт за --serve")
@@ -52,7 +54,25 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print(f"\nСредна грешка спрямо чертежа: {sum(errors) / len(errors):.2f} %")
 
-    paths = export(project, args.out)
+    catalogue = placements = None
+    if args.furnish:
+        from core.catalogue import load as load_catalogue
+        from core.furnish import furnish
+
+        catalogue = load_catalogue()
+        placements = furnish(project, catalogue)
+        print(f"\nОбзавеждане: {len(placements)} предмета")
+        totals = {}
+        for placement in placements:
+            product = catalogue.get(placement.item_id).product
+            if product and product.price is not None:
+                totals[product.currency] = totals.get(product.currency, 0) + product.price
+        if totals:
+            amounts = ", ".join(f"{v:.2f} {'лв.' if k == 'BGN' else '€'}" for k, v in totals.items())
+            print(f"  с проверена цена: {amounts}")
+        print(f"  без цена: {sum(1 for p in placements if not (catalogue.get(p.item_id).product and catalogue.get(p.item_id).product.price))} предмета")
+
+    paths = export(project, args.out, catalogue, placements)
     shutil.copytree(VIEWER_DIR, args.out, dirs_exist_ok=True)
 
     print(f"\n  3D модел : {paths['glb']}  ({paths['glb'].stat().st_size / 1024:.0f} KB)")

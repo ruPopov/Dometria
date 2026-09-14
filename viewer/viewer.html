@@ -63,6 +63,26 @@
   .field input[type=color]{width:100%;height:30px;padding:0;border:1px solid var(--line);
                            border-radius:7px;background:var(--panel);cursor:pointer}
 
+  /* ---- карта на продукт ---- */
+  #product{position:absolute;left:16px;bottom:16px;width:290px;padding:15px 16px 16px;
+           background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:12px;
+           box-shadow:0 8px 28px rgba(28,27,25,.14);display:none}
+  body.picked #product{display:block}
+  #product .eyebrow{margin-bottom:5px}
+  #product h3{margin:0 0 2px;font-size:15px;font-weight:600;line-height:1.3}
+  #product .dims{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  #product .price{margin:10px 0 2px;font-size:19px;font-weight:600}
+  #product .price.unknown{font-size:13px;font-weight:500;color:var(--muted)}
+  #product .shop{color:var(--muted);font-size:12px}
+  #product a.buy{display:block;margin-top:11px;padding:8px 12px;border-radius:8px;
+                 background:var(--accent);color:var(--accent-ink);text-decoration:none;
+                 text-align:center;font-size:13px}
+  #product a.buy:hover{opacity:.9}
+  #product .credit{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+                   color:var(--muted);font-size:10.5px;line-height:1.55}
+  #product button.close{position:absolute;top:9px;right:10px;border:0;background:none;
+                        color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:2px 4px}
+
   .overlay{position:absolute;pointer-events:none;color:var(--muted);font-size:11.5px;line-height:1.7}
   #meta{top:16px;left:20px}
   #hint{bottom:14px;left:20px}
@@ -108,6 +128,7 @@
   <div class="group" id="layers">
     <span class="group-label">Слоеве</span>
     <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
+    <label class="toggle"><input type="checkbox" id="t-furniture" checked> Мебели</label>
     <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
   </div>
 </div>
@@ -129,6 +150,17 @@
       <span>Под</span>
       <select id="floorSelect"></select>
     </div>
+  </aside>
+
+  <aside id="product">
+    <button class="close" id="productClose" title="Затвори">×</button>
+    <div class="eyebrow" id="productRoom"></div>
+    <h3 id="productName"></h3>
+    <div class="dims" id="productDims"></div>
+    <div class="price" id="productPrice"></div>
+    <div class="shop" id="productShop"></div>
+    <a class="buy" id="productLink" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>
+    <div class="credit" id="productCredit"></div>
   </aside>
 
   <div class="overlay" id="meta"></div>
@@ -249,6 +281,9 @@ const easeInOut = x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
 
 /* ---------- състояние ---------- */
 const parts = {walls:null, slab:null, glass:null};
+const furniture = [];              // мешовете на мебелите
+const productsByNode = new Map();  // име на възела → ред от каталога
+let picked = null, pickedColour = null;
 const labelGroup = new THREE.Group();
 scene.add(labelGroup);
 let presets = {}, modelSphere = null, colliders = [], spawn = new THREE.Vector3();
@@ -279,13 +314,39 @@ Promise.all([
     'Таван ≈ ' + meta.ceiling_m.toFixed(2).replace('.', ',') + ' м<br>' +
     'Обща светла площ ≈ ' + meta.total_area_m2.toFixed(2).replace('.', ',') + ' м²';
 
+  (meta.furniture || []).forEach(entry => productsByNode.set(entry.node, entry));
+
   gltf.scene.traverse(node => {
     if(!node.isMesh) return;
     if(node.name === 'Стени') parts.walls = node;
     if(node.name === 'Под') parts.slab = node;
     if(node.name === 'Остъкляване') parts.glass = node;
+    if(node.name.startsWith('Мебел__')){
+      node.material = node.material.clone();   // за да се подсвети само този
+      furniture.push(node);
+    }
   });
-  colliders = [parts.walls, parts.glass].filter(Boolean);
+  colliders = [parts.walls, parts.glass, ...furniture].filter(Boolean);
+
+  // Ако имената не съвпаднат, щракането мълчи. По-добре да се каже веднага.
+  const orphans = furniture.filter(node => !productsByNode.has(node.name));
+  if(orphans.length){
+    console.warn('Мебели без ред в каталога:', orphans.map(n => n.name));
+  }
+  if(meta.furniture && meta.furniture.length !== furniture.length){
+    console.warn(`В модела има ${furniture.length} мебели, а в каталога ${meta.furniture.length}.`);
+  }
+
+  if(meta.furniture_total){
+    const sums = Object.entries(meta.furniture_total.by_currency || {})
+      .map(([currency, value]) =>
+        value.toFixed(2).replace('.', ',') + (currency === 'BGN' ? ' лв.' : ' €'));
+    document.getElementById('meta').innerHTML +=
+      '<br>Обзавеждане: ' + meta.furniture_total.total_items + ' предмета' +
+      (sums.length ? ' · ' + sums.join(' + ') : '') +
+      (meta.furniture_total.unpriced_items
+        ? ' · ' + meta.furniture_total.unpriced_items + ' без цена' : '');
+  }
 
   meta.rooms.forEach((room, i) => {
     const el = document.createElement('div');
@@ -429,6 +490,98 @@ function moveWalker(delta){
   camera.position.y = EYE_HEIGHT;
 }
 
+/* ---------- избор на предмет ----------
+   Щракването трябва да се различи от влаченето на камерата: ако мишката
+   е изминала повече от няколко пиксела, това е въртене, не избор. */
+const picker = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downAt = null;
+
+function highlight(node){
+  if(picked && pickedColour){
+    picked.material.color.copy(pickedColour);
+    picked.material.emissive?.setHex(0x000000);
+  }
+  picked = node;
+  if(node){
+    pickedColour = node.material.color.clone();
+    node.material.emissive?.setHex(0x2a3b2c);
+  }
+}
+
+function showProduct(entry){
+  const [w, d, h] = entry.size_mm;
+  const number = value => (value / 10).toFixed(0);
+  document.getElementById('productRoom').textContent = entry.room || entry.category;
+  document.getElementById('productName').textContent = entry.name;
+  document.getElementById('productDims').textContent =
+    `${number(w)} × ${number(d)} × ${number(h)} см`;
+
+  const priceEl = document.getElementById('productPrice');
+  const shopEl = document.getElementById('productShop');
+  const linkEl = document.getElementById('productLink');
+  const product = entry.product;
+
+  if(product){
+    const known = product.price !== null && product.price !== undefined;
+    priceEl.textContent = product.price_label;
+    priceEl.className = known ? 'price' : 'price unknown';
+    shopEl.textContent = product.shop + (product.checked_on && known
+      ? ' · цена към ' + product.checked_on : '');
+    linkEl.href = product.url;
+    linkEl.hidden = false;
+    linkEl.textContent = 'Отвори в ' + product.shop;
+  }else{
+    priceEl.textContent = 'още не е избран продукт';
+    priceEl.className = 'price unknown';
+    shopEl.textContent = entry.note || '';
+    linkEl.hidden = true;
+  }
+
+  document.getElementById('productCredit').textContent =
+    '3D моделът е схематичен (' + entry.model_credit +
+    '). Размерите и цената са на истинския продукт — провери ги в магазина преди покупка.';
+  document.body.classList.add('picked');
+}
+
+function pickAt(clientX, clientY){
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  picker.setFromCamera(pointer, camera);
+
+  const hit = picker.intersectObjects(furniture, false)[0];
+  if(!hit){
+    highlight(null);
+    document.body.classList.remove('picked');
+    return;
+  }
+  highlight(hit.object);
+  const entry = productsByNode.get(hit.object.name);
+  if(entry) showProduct(entry);
+}
+
+renderer.domElement.addEventListener('pointerdown', event => {
+  downAt = {x: event.clientX, y: event.clientY};
+});
+renderer.domElement.addEventListener('pointerup', event => {
+  if(!downAt) return;
+  const moved = Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y);
+  downAt = null;
+  if(moved > 5) return;                    // било е влачене
+  if(mode === 'walk' && document.pointerLockElement === renderer.domElement){
+    const rect = renderer.domElement.getBoundingClientRect();
+    pickAt(rect.left + rect.width / 2, rect.top + rect.height / 2);   // под мерника
+  }else{
+    pickAt(event.clientX, event.clientY);
+  }
+});
+
+document.getElementById('productClose').addEventListener('click', () => {
+  highlight(null);
+  document.body.classList.remove('picked');
+});
+
 /* ---------- изгледи и слоеве ---------- */
 document.getElementById('views').addEventListener('click', event => {
   const button = event.target.closest('button.view');
@@ -442,6 +595,10 @@ const bind = (id, apply) =>
   document.getElementById(id).addEventListener('change', e => apply(e.target.checked));
 bind('t-glass',  on => { if(parts.glass) parts.glass.visible = on; });
 bind('t-labels', on => { labelGroup.visible = on && mode === 'orbit'; });
+bind('t-furniture', on => {
+  furniture.forEach(node => { node.visible = on; });
+  if(!on){ highlight(null); document.body.classList.remove('picked'); }
+});
 
 /* ---------- материали ---------- */
 const WALL_COLOURS = ['#d6d2cb', '#efece6', '#c9cec4', '#b9a89a', '#8f9a8c', '#6b705c'];
@@ -492,7 +649,8 @@ function buildMaterialPanel(){
 
 /* ---------- кадър ---------- */
 function tick(){
-  const delta = Math.min(clock.getDelta(), 0.1);  // след смяна на раздела delta е огромна
+  // след дълга пауза (скрит раздел) delta е огромна и всичко подскача
+  const delta = Math.min(clock.getDelta(), 0.1);
 
   if(mode === 'walk'){
     moveWalker(delta);
