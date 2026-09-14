@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""CLI: от plan.json до 3D модел + viewer.
+
+    python build.py samples/demo/plan.json -o out/demo
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from core.build3d import export
+from core.geometry import validate
+from core.schema import Project
+
+VIEWER_DIR = Path(__file__).parent / "viewer"
+
+
+def print_table(rows: list[dict]) -> None:
+    if not rows:
+        return
+    headers = list(rows[0])
+    widths = [max(len(str(r[h])) for r in [*rows, dict(zip(headers, headers))]) for h in headers]
+    line = lambda cells: " | ".join(str(c).ljust(widths[i]) for i, c in enumerate(cells))
+    print(line(headers))
+    print("-+-".join("-" * w for w in widths))
+    for row in rows:
+        print(line([row[h] for h in headers]))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Построява 3D модел на апартамент от plan.json")
+    parser.add_argument("plan", type=Path, help="път до plan.json")
+    parser.add_argument("-o", "--out", type=Path, default=Path("out"), help="изходна папка")
+    parser.add_argument("--serve", action="store_true",
+                        help="пуска локален сървър и отваря viewer-а в браузъра")
+    parser.add_argument("--port", type=int, default=8765, help="порт за --serve")
+    args = parser.parse_args(argv)
+
+    project = Project.model_validate(json.loads(args.plan.read_text(encoding="utf-8")))
+    print(f"Проект: {project.name}")
+    print(f"  {len(project.walls)} стени, {len(project.openings)} отвора, {len(project.rooms)} помещения\n")
+
+    rows = validate(project)
+    print_table(rows)
+
+    errors = [abs(r["грешка %"]) for r in rows if r["грешка %"] is not None]
+    if errors:
+        print(f"\nСредна грешка спрямо чертежа: {sum(errors) / len(errors):.2f} %")
+
+    paths = export(project, args.out)
+    shutil.copytree(VIEWER_DIR, args.out, dirs_exist_ok=True)
+
+    print(f"\n  3D модел : {paths['glb']}  ({paths['glb'].stat().st_size / 1024:.0f} KB)")
+    print(f"  метаданни: {paths['meta']}")
+    print(f"  viewer   : {args.out / 'viewer.html'}")
+
+    if args.serve:
+        serve(args.out, args.port)
+    else:
+        print("\n  За преглед: python build.py ... --serve")
+    return 0
+
+
+def serve(directory: Path, port: int) -> None:
+    """Локален HTTP сървър.
+
+    Нужен е, защото viewer-ът ползва ES модули и fetch — браузърите ги
+    забраняват при отваряне през file:// (CORS за opaque origin).
+    """
+    import functools
+    import http.server
+    import webbrowser
+
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(directory))
+    handler.log_message = lambda *a, **k: None  # тишина в конзолата
+
+    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
+        url = f"http://127.0.0.1:{port}/viewer.html"
+        print(f"\n  Сървър: {url}   (Ctrl+C за спиране)")
+        webbrowser.open(url)
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\n  Спрян.")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
