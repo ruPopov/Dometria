@@ -53,13 +53,19 @@ class RawWall(BaseModel):
 
 
 class RawOpening(BaseModel):
+    """Отвор в стена. Двата края се дават в пиксели, за да може ширината да
+    се измери от чертежа, когато не е изписана като число."""
+
     id: str = Field(description="Кратък уникален код, например 'D1' или 'P1'")
     kind: Literal["door", "window", "passage"] = Field(
         description="Врата, прозорец или свободен проход без врата"
     )
     wall_id: str = Field(description="id на стената, в която е отворът")
-    center_px: Px = Field(description="Център на отвора върху стената")
-    width_mm: float | None = Field(default=None, description="Ширина в милиметри, ако е изписана")
+    start_px: Px = Field(description="Единият край на отвора върху стената")
+    end_px: Px = Field(description="Другият край на отвора върху стената")
+    width_mm: float | None = Field(
+        default=None, description="Ширина в милиметри — само ако е ИЗПИСАНА на чертежа"
+    )
     height_mm: float | None = Field(default=None, description="Височина в милиметри, ако е изписана")
     sill_mm: float | None = Field(
         default=None, description="Височина на перваза над пода; 0 за врата"

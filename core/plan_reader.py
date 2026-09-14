@@ -115,13 +115,22 @@ def read_plan(raw: RawPlan, known_area_m2: float | None = None) -> ReadResult:
             )
             continue
         defaults = DEFAULTS[raw_opening.kind]
-        width = raw_opening.width_mm or _default_width(raw_opening, warnings)
+        start_mm = to_mm(raw_opening.start_px.as_tuple())
+        end_mm = to_mm(raw_opening.end_px.as_tuple())
+        centre_mm = ((start_mm[0] + end_mm[0]) / 2, (start_mm[1] + end_mm[1]) / 2)
+
+        # Ширината се измерва по стената, а не по въздушната линия между
+        # краищата: моделът рядко ги поставя точно върху осевата линия.
+        measured = abs(
+            _offset_along_wall(wall, end_mm) - _offset_along_wall(wall, start_mm)
+        )
+        width = raw_opening.width_mm or _measured_width(raw_opening, measured, warnings)
         openings.append(
             Opening(
                 id=raw_opening.id,
                 kind=raw_opening.kind,
                 wall_id=wall.id,
-                offset_mm=_offset_along_wall(wall, to_mm(raw_opening.center_px.as_tuple())),
+                offset_mm=_offset_along_wall(wall, centre_mm),
                 width_mm=width,
                 height_mm=raw_opening.height_mm or defaults["height"],
                 sill_mm=raw_opening.sill_mm if raw_opening.sill_mm is not None else defaults["sill"],
@@ -157,8 +166,16 @@ def read_plan(raw: RawPlan, known_area_m2: float | None = None) -> ReadResult:
     return ReadResult(project=project, calibration=calibration, warnings=warnings)
 
 
-def _default_width(raw_opening: RawOpening, warnings: list[str]) -> float:
-    warnings.append(f"ширината на отвор {raw_opening.id} не е прочетена — приета е 900 mm")
+MIN_OPENING_MM = 300.0
+
+
+def _measured_width(raw_opening: RawOpening, measured_mm: float, warnings: list[str]) -> float:
+    """Ширина, измерена от чертежа, когато не е изписана като число."""
+    if measured_mm >= MIN_OPENING_MM:
+        return measured_mm
+    warnings.append(
+        f"отвор {raw_opening.id} излезе само {measured_mm:.0f} mm широк — приета е 900 mm"
+    )
     return 900.0
 
 
