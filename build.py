@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import shutil
 import sys
@@ -65,27 +66,67 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+PORT_ATTEMPTS = 20
+
+
 def serve(directory: Path, port: int) -> None:
     """Локален HTTP сървър.
 
     Нужен е, защото viewer-ът ползва ES модули и fetch — браузърите ги
     забраняват при отваряне през file:// (CORS за opaque origin).
+
+    Ако портът е зает — обикновено от предишен, забравен сървър — се
+    търси следващият свободен, вместо програмата да се срине.
     """
-    import functools
     import http.server
     import webbrowser
 
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(directory))
-    handler.log_message = lambda *a, **k: None  # тишина в конзолата
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        """Без ред в конзолата за всеки файл — грешките остават видими.
 
-    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
-        url = f"http://127.0.0.1:{port}/viewer.html"
-        print(f"\n  Сървър: {url}   (Ctrl+C за спиране)")
+        Заглушаването трябва да е в подклас: подмяната на log_message върху
+        functools.partial не стига до самия клас и няма никакъв ефект.
+        """
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(directory), **kwargs)
+
+        def log_message(self, *args):
+            pass
+
+    httpd, actual = open_server(port, QuietHandler)
+    if httpd is None:
+        print(
+            f"\n  Портовете от {port} до {port + PORT_ATTEMPTS - 1} са заети.\n"
+            f"  Спри стария сървър с Ctrl+C в неговия прозорец, или задай друг: --port 9000",
+            file=sys.stderr,
+        )
+        return
+
+    with httpd:
+        if actual != port:
+            print(f"\n  Порт {port} е зает — минавам на {actual}.", flush=True)
+        url = f"http://127.0.0.1:{actual}/viewer.html"
+        # flush: иначе при пренасочване към файл адресът се появява чак накрая
+        print(f"\n  Сървър: {url}   (Ctrl+C за спиране)", flush=True)
         webbrowser.open(url)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
             print("\n  Спрян.")
+
+
+def open_server(port: int, handler):
+    """Първият свободен порт от ``port`` нататък."""
+    import http.server
+
+    for candidate in range(port, port + PORT_ATTEMPTS):
+        try:
+            return http.server.ThreadingHTTPServer(("127.0.0.1", candidate), handler), candidate
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+    return None, port
 
 
 if __name__ == "__main__":
