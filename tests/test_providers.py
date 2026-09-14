@@ -43,11 +43,18 @@ class FakeProvider(PlanVisionProvider):
         return self.response
 
 
+def make_png(path: Path, size=(820, 780), colour=(255, 255, 255)) -> Path:
+    """Истинско изображение — доставчикът чете размера му, за да обърне
+    нормализираните координати."""
+    from PIL import Image
+
+    Image.new("RGB", size, colour).save(path)
+    return path
+
+
 @pytest.fixture
 def image(tmp_path) -> Path:
-    path = tmp_path / "plan.png"
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + "данни".encode("utf-8"))
-    return path
+    return make_png(tmp_path / "plan.png")
 
 
 def test_валиден_отговор_се_превръща_в_план(image, tmp_path, monkeypatch):
@@ -57,6 +64,8 @@ def test_валиден_отговор_се_превръща_в_план(image, 
     assert isinstance(plan, RawPlan)
     assert plan.walls[0].id == "W1"
     assert plan.walls[0].start_px.as_tuple() == (0.0, 0.0)
+    # 100 в нормализираното поле при ширина 820 px → 82 px
+    assert plan.walls[0].end_px.as_tuple() == pytest.approx((82.0, 0.0))
 
 
 def test_кешът_спестява_втора_заявка(image, tmp_path):
@@ -69,8 +78,7 @@ def test_кешът_спестява_втора_заявка(image, tmp_path):
 
 
 def test_различно_изображение_не_удря_кеша(image, tmp_path):
-    other = tmp_path / "друг.png"
-    other.write_bytes(b"\x89PNG\r\n\x1a\n" + "съвсем други данни".encode("utf-8"))
+    other = make_png(tmp_path / "друг.png", colour=(240, 240, 240))
 
     provider = FakeProvider(json.dumps(MINIMAL_PLAN))
     provider.cache = Cache(tmp_path / "cache")
@@ -124,6 +132,17 @@ def test_env_файлът_не_изтрива_вече_зададени_пром
     load_dotenv(env)
     assert os.environ["GEMINI_API_KEY"] == "от_средата"
     assert os.environ["ARCHISTUDIO_MODEL"] == "модел"
+
+
+def test_нормализираните_координати_стават_истински_пиксели():
+    """Ключова корекция: полето 0–1000 е квадратно, а картинките — не."""
+    from providers.base import denormalize
+    from core.rawplan import Px, RawPlan, RawWall
+
+    plan = RawPlan(walls=[RawWall(id="W1", start_px=Px(x=0, y=0), end_px=Px(x=1000, y=1000))])
+    fixed = denormalize(plan, (820, 780))
+    assert fixed.walls[0].end_px.as_tuple() == (820.0, 780.0)
+    assert fixed.walls[0].start_px.as_tuple() == (0.0, 0.0)
 
 
 def test_подсказката_се_добавя_към_промпта():

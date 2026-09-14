@@ -23,7 +23,7 @@ import time
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from core.rawplan import RawPlan
+from core.rawplan import Px, RawPlan
 
 CACHE_DIR = Path(os.environ.get("ARCHISTUDIO_CACHE", ".cache"))
 
@@ -113,6 +113,8 @@ class PlanVisionProvider(ABC):
         """Праща изображенията и връща суровия JSON текст."""
 
     def read_plan(self, image_paths: list[Path], hint: str = "") -> RawPlan:
+        """Разчита чертежа. **Първото** изображение трябва да е планировката —
+        по неговия размер се преобразуват координатите."""
         if not image_paths:
             raise ProviderError("няма подадено изображение на чертеж")
 
@@ -134,15 +136,55 @@ class PlanVisionProvider(ABC):
         plan = RawPlan.model_validate(data)
         if self.cache is not None:
             self.cache.put(cache_key, data)
-        return plan
+        return denormalize(plan, image_size(image_paths[0]))
+
+
+NORMALIZED_SPAN = 1000.0
+
+
+def image_size(path: Path) -> tuple[int, int]:
+    from PIL import Image
+
+    with Image.open(path) as image:
+        return image.size
+
+
+def denormalize(plan: RawPlan, size: tuple[int, int]) -> RawPlan:
+    """Нормализирани координати 0–1000 → истински пиксели на изображението.
+
+    Моделите връщат координати в квадратно поле 0–1000 независимо от
+    пропорцията на картинката. Ако това не се обърне, правоъгълна
+    картинка получава **анизотропен** мащаб: хоризонталните размери
+    излизат с един коефициент, вертикалните — с друг, и никой единен
+    мащаб не пасва. На демо-чертежа (820×780) грешката беше ±2.5 %.
+    """
+    width, height = size
+    kx, ky = width / NORMALIZED_SPAN, height / NORMALIZED_SPAN
+
+    def fix(point: Px) -> Px:
+        return Px(x=point.x * kx, y=point.y * ky)
+
+    copy = plan.model_copy(deep=True)
+    for measurement in copy.measurements:
+        measurement.start_px, measurement.end_px = fix(measurement.start_px), fix(measurement.end_px)
+    for wall in copy.walls:
+        wall.start_px, wall.end_px = fix(wall.start_px), fix(wall.end_px)
+    for opening in copy.openings:
+        opening.start_px, opening.end_px = fix(opening.start_px), fix(opening.end_px)
+    for room in copy.rooms:
+        room.marker_px = fix(room.marker_px)
+    return copy
 
 
 PROMPT = """Ти разчиташ архитектурен чертеж на планировка на жилище.
 
-Върни СТРИКТНО структуриран отговор по подадената схема. Всички
-геометрични координати са в ПИКСЕЛИ на подаденото изображение: x расте
-надясно, y расте надолу. Стойностите в милиметри и квадратни метри са
-числата, които ЧЕТЕШ като текст върху чертежа.
+Върни СТРИКТНО структуриран отговор по подадената схема.
+
+КООРДИНАТНА СИСТЕМА: всички точки се дават в нормализирано поле
+0–1000 по двете оси, независимо от пропорцията на изображението:
+x = 0 е левият ръб, x = 1000 е десният; y = 0 е горният ръб, y = 1000
+е долният. Стойностите в милиметри и квадратни метри са числата, които
+ЧЕТЕШ като текст върху чертежа.
 
 Работи по този ред:
 
@@ -157,7 +199,8 @@ PROMPT = """Ти разчиташ архитектурен чертеж на п�
    отбележи с exterior=true.
 
 3. ОТВОРИ. Врати, прозорци и свободни проходи. За всеки посочи в коя
-   стена е и центъра му в пиксели.
+   стена е и ДВАТА МУ КРАЯ върху стената — по тях се измерва ширината.
+   Полето width_mm попълвай само ако ширината е ИЗПИСАНА като число.
 
 4. ПОМЕЩЕНИЯ. За всяко дай името както е изписано и точка ВЪТРЕ в него,
    далеч от стените. Ако е изписана площ, дай я.

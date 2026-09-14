@@ -58,8 +58,11 @@ def raw(truth: Project) -> RawPlan:
         openings=[
             RawOpening(
                 id=o.id, kind=o.kind, wall_id=o.wall_id,
-                center_px=to_px(point_along(truth.wall_by_id(o.wall_id), o.offset_mm)),
-                width_mm=o.width_mm, height_mm=o.height_mm, sill_mm=o.sill_mm,
+                start_px=to_px(point_along(truth.wall_by_id(o.wall_id),
+                                           o.offset_mm - o.width_mm / 2)),
+                end_px=to_px(point_along(truth.wall_by_id(o.wall_id),
+                                         o.offset_mm + o.width_mm / 2)),
+                height_mm=o.height_mm, sill_mm=o.sill_mm,
             )
             for o in truth.openings
         ],
@@ -92,7 +95,7 @@ def test_отворите_запазват_мястото_си_по_стенат
     got = {o.id: o for o in read_plan(raw).project.openings}
     for opening in truth.openings:
         assert got[opening.id].offset_mm == pytest.approx(opening.offset_mm, abs=1.0)
-        assert got[opening.id].width_mm == pytest.approx(opening.width_mm)
+        assert got[opening.id].width_mm == pytest.approx(opening.width_mm, abs=1.0)
 
 
 def test_координатите_излизат_положителни(raw):
@@ -100,6 +103,14 @@ def test_координатите_излизат_положителни(raw):
     for wall in read_plan(raw).project.walls:
         for x, y in (wall.start, wall.end):
             assert x >= -1.0 and y >= -1.0
+
+
+def test_ширината_се_измерва_от_чертежа_когато_не_е_изписана(truth, raw):
+    """Отворите тук нямат width_mm — стойността трябва да дойде от геометрията."""
+    assert all(o.width_mm is None for o in raw.openings)
+    got = {o.id: o.width_mm for o in read_plan(raw).project.openings}
+    for opening in truth.openings:
+        assert got[opening.id] == pytest.approx(opening.width_mm, abs=1.0)
 
 
 def test_липсващи_размери_дават_разбираемите_подразбирания(raw):
