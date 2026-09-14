@@ -32,8 +32,13 @@ class GoogleProvider(PlanVisionProvider):
 
     @property
     def default_model(self) -> str:
-        # може да се смени с ARCHISTUDIO_MODEL, ако акаунтът има друг Flash модел
-        return os.environ.get("ARCHISTUDIO_MODEL", "gemini-3-flash")
+        """Фиксирана версия, не псевдоним.
+
+        ``gemini-flash-latest`` е удобен, но се мени под краката ти —
+        резултатите от защитата трябва да се възпроизвеждат. Списъкът с
+        достъпните модели се вади с ``available_models()``.
+        """
+        return os.environ.get("ARCHISTUDIO_MODEL", "gemini-3.5-flash")
 
     def _client(self):
         from google import genai
