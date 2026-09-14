@@ -1,0 +1,86 @@
+{
+  "items": [
+    {
+      "id": "sofa-falslev",
+      "name": "Диван FALSLEV, триместен, сив текстил",
+      "category": "sofa",
+      "model": "loungeSofaLong",
+      "size_mm": [2160, 840, 780],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/dnevna/divani/divan-falslev-trimesten-siv-platnen",
+        "price": 250,
+        "currency": "BGN",
+        "checked_on": "2026-09-14"
+      }
+    },
+    {
+      "id": "sofa-gedved",
+      "name": "Диван GEDVED, триместен, сив",
+      "category": "sofa",
+      "model": "loungeSofa",
+      "size_mm": [2100, 840, 850],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/dnevna/divani/divan-gedved-3-mesten-siv",
+        "price": 549,
+        "currency": "BGN",
+        "checked_on": "2026-09-14"
+      }
+    },
+    {
+      "id": "wardrobe-billund",
+      "name": "Гардероб BILLUND 80x193, бял / натурален дъб",
+      "category": "wardrobe",
+      "model": "bookcaseClosedDoors",
+      "size_mm": [800, 510, 1930],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/skhranenie/garderobi/garderobi/garderob-billund-80x193-byal/cvyat-db",
+        "price": 189,
+        "currency": "EUR",
+        "checked_on": "2026-09-14"
+      }
+    },
+    {
+      "id": "wardrobe-damhus",
+      "name": "Гардероб DAMHUS 100x174, тъмносив",
+      "category": "wardrobe",
+      "model": "bookcaseClosedWide",
+      "size_mm": [1000, 460, 1740],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/skhranenie/stoyki-za-drekhi/garderob-damhus-100x174-tmnosiv",
+        "price": 20,
+        "currency": "EUR",
+        "checked_on": "2026-09-14"
+      }
+    },
+
+    {"id": "armchair-generic",     "name": "Кресло",                    "category": "armchair",     "model": "loungeChair",         "size_mm": [820, 850, 900],   "note": "типични размери — избери продукт"},
+    {"id": "coffee-table-generic", "name": "Холна маса",                "category": "coffee_table", "model": "tableCoffee",         "size_mm": [1100, 600, 450],  "note": "типични размери — избери продукт"},
+    {"id": "tv-55",                "name": "Телевизор 55\"",            "category": "tv",           "model": "televisionModern",    "size_mm": [1240, 80, 720],   "note": "типични размери — избери продукт"},
+    {"id": "rug-200x140",          "name": "Килим 200x140",             "category": "rug",          "model": "rugRectangle",        "size_mm": [2000, 1400, 12],  "note": "типични размери — избери продукт"},
+    {"id": "floor-lamp-generic",   "name": "Стояща лампа",              "category": "floor_lamp",   "model": "lampRoundFloor",      "size_mm": [400, 400, 1500],  "note": "типични размери — избери продукт"},
+    {"id": "plant-generic",        "name": "Растение в саксия",         "category": "plant",        "model": "pottedPlant",         "size_mm": [500, 500, 900],   "note": "типични размери — избери продукт"},
+
+    {"id": "bed-160x200",          "name": "Легло 160x200",             "category": "bed",          "model": "bedDouble",           "size_mm": [1660, 2060, 900], "note": "типични размери — избери продукт"},
+    {"id": "nightstand-generic",   "name": "Нощно шкафче",              "category": "nightstand",   "model": "sideTableDrawers",    "size_mm": [450, 400, 500],   "note": "типични размери — избери продукт"},
+    {"id": "desk-generic",         "name": "Бюро",                      "category": "desk",         "model": "desk",                "size_mm": [1200, 600, 750],  "note": "типични размери — избери продукт"},
+
+    {"id": "kitchen-unit-600",     "name": "Кухненски долен шкаф 60 см","category": "kitchen_run",  "model": "kitchenCabinet",      "size_mm": [600, 600, 850],   "note": "един модул; редицата се сглобява от няколко"},
+    {"id": "fridge-generic",       "name": "Хладилник с фризер",        "category": "fridge",       "model": "kitchenFridgeLarge",  "size_mm": [600, 650, 1850],  "note": "типични размери — избери продукт"},
+    {"id": "dining-table-120",     "name": "Трапезна маса 120x80",      "category": "dining_table", "model": "table",               "size_mm": [1200, 800, 750],  "note": "типични размери — избери продукт"},
+    {"id": "chair-generic",        "name": "Трапезен стол",             "category": "chair",        "model": "chair",               "size_mm": [450, 500, 900],   "note": "типични размери — избери продукт"},
+
+    {"id": "toilet-generic",       "name": "Тоалетна чиния",            "category": "toilet",       "model": "toilet",              "size_mm": [370, 600, 800],   "note": "типични размери — избери продукт"},
+    {"id": "bath-sink-generic",    "name": "Мивка с шкаф",              "category": "sink",         "model": "bathroomSink",        "size_mm": [600, 450, 850],   "note": "типични размери — избери продукт"},
+    {"id": "shower-90",            "name": "Душ кабина 90x90",          "category": "shower",       "model": "shower",              "size_mm": [900, 900, 2000],  "note": "типични размери — избери продукт"},
+    {"id": "washer-generic",       "name": "Пералня",                   "category": "washer",       "model": "washer",              "size_mm": [600, 600, 850],   "note": "типични размери — избери продукт"},
+    {"id": "mirror-generic",       "name": "Огледало",                  "category": "mirror",       "model": "bathroomMirror",      "size_mm": [600, 50, 800],    "note": "типични размери — избери продукт"},
+
+    {"id": "shoe-rack-generic",    "name": "Шкаф за обувки",            "category": "shoe_rack",    "model": "bookcaseOpenLow",     "size_mm": [800, 350, 500],   "note": "типични размери — избери продукт"},
+    {"id": "coat-rack-generic",    "name": "Закачалка",                 "category": "coat_rack",    "model": "coatRackStanding",    "size_mm": [450, 450, 1700],  "note": "типични размери — избери продукт"},
+    {"id": "ceiling-lamp-generic", "name": "Таванна лампа",             "category": "ceiling_lamp", "model": "lampSquareCeiling",   "size_mm": [400, 400, 250],   "note": "типични размери — избери продукт"}
+  ]
+}
