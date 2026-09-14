@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Базова 3D-модел на апартамент</title>
+<style>
+  :root{
+    --bg:#f4f3f1; --panel:#ffffff; --ink:#1c1b19; --muted:#76726c;
+    --line:#e2dfda; --accent:#3d4a3f; --accent-ink:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       display:flex;flex-direction:column;overflow:hidden}
+
+  header{padding:18px 24px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .sub{margin-top:3px;color:var(--muted);font-size:13px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;
+           padding:10px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .group{display:flex;gap:6px;align-items:center}
+  .group-label{font-size:11px;color:var(--muted);margin-right:2px}
+  button.view{border:1px solid var(--line);background:transparent;color:var(--ink);
+          padding:6px 13px;border-radius:999px;cursor:pointer;font-size:13px;
+          font-family:inherit;transition:background .15s,border-color .15s,color .15s}
+  button.view:hover{border-color:var(--muted)}
+  button.view[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  label.toggle{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
+  label.toggle input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+
+  #stage{position:relative;flex:1;min-height:0}
+  #stage canvas{display:block}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+  .room-label{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;
+              background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:999px;
+              font-size:12.5px;white-space:nowrap;color:var(--ink);
+              box-shadow:0 2px 10px rgba(28,27,25,.10)}
+  .room-label b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+                background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600}
+  .room-label span{color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .overlay{position:absolute;pointer-events:none;color:var(--muted);font-size:11.5px;line-height:1.7}
+  #meta{top:16px;left:20px}
+  #hint{bottom:14px;left:20px}
+  #loading{inset:0;display:grid;place-items:center;font-size:13px;color:var(--muted);
+           background:var(--bg);pointer-events:auto}
+  #error{inset:0;display:none;place-items:center;padding:32px;text-align:center;
+         background:var(--bg);color:#8a3d3d;font-size:13px;pointer-events:auto}
+  code{background:#eceae6;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+<script type="importmap">
+{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}
+</script>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Обем по изходни материали · версия 01</div>
+  <h1 id="title">Базова 3D-модел</h1>
+  <div class="sub" id="subtitle">Планировка, стени, проёми и остъкляване</div>
+</header>
+
+<div class="toolbar">
+  <div class="group" id="views">
+    <span class="group-label">Изглед</span>
+    <button class="view" data-view="iso" aria-pressed="true">Общ вид</button>
+    <button class="view" data-view="top" aria-pressed="false">Отгоре</button>
+    <button class="view" data-view="windows" aria-pressed="false">Откъм прозорците</button>
+    <button class="view" data-view="entry" aria-pressed="false">Откъм входа</button>
+  </div>
+  <div class="group">
+    <span class="group-label">Слоеве</span>
+    <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
+    <label class="toggle"><input type="checkbox" id="t-slab" checked> Под</label>
+    <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="labels"></div>
+  <div class="overlay" id="meta"></div>
+  <div class="overlay" id="hint">
+    Плъзни — въртене · колело — мащаб · десен бутон — преместване
+  </div>
+  <div class="overlay" id="loading">Зареждане на модела…</div>
+  <div class="overlay" id="error"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+
+const stage = document.getElementById('stage');
+const loadingEl = document.getElementById('loading');
+const errorEl = document.getElementById('error');
+
+function fail(message){
+  loadingEl.style.display = 'none';
+  errorEl.style.display = 'grid';
+  errorEl.innerHTML = message;
+}
+
+/* ---------- сцена ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf4f3f1);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 500);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer({element: document.getElementById('labels')});
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;   // не се минава под пода
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb6b1a9, 2.1));
+const key = new THREE.DirectionalLight(0xffffff, 1.7);
+key.position.set(6, 11, 5);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.55);
+fill.position.set(-7, 5, -6);
+scene.add(fill);
+
+/* ---------- размери на панела ---------- */
+function resize(){
+  const {clientWidth:w, clientHeight:h} = stage;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+}
+addEventListener('resize', resize);
+
+/* ---------- плавно движение на камерата ----------
+   Ходът се мери във *време*, а не в кадри — иначе на монитор със 144 Hz
+   прелитането е двойно по-бързо, отколкото на 60 Hz. */
+const FLY_SECONDS = 0.9;
+const clock = new THREE.Clock();
+let fromPos, toPos, fromTarget, toTarget, t = 1;
+
+function flyTo(position, target){
+  fromPos = camera.position.clone();     toPos = position.clone();
+  fromTarget = controls.target.clone();  toTarget = target.clone();
+  t = 0;
+}
+const easeInOut = x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+
+/* ---------- зареждане ---------- */
+const layers = {glass:null, slab:null};
+let labelGroup = new THREE.Group();
+scene.add(labelGroup);
+let presets = {};
+let modelSphere = null;
+
+/** Позиция на камерата, при която сферата на модела се вижда изцяло. */
+function viewFor({dir, margin}){
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  const byHeight = modelSphere.radius / Math.sin(fov / 2);
+  const byWidth  = modelSphere.radius / Math.sin(Math.atan(Math.tan(fov / 2) * camera.aspect));
+  const distance = Math.max(byHeight, byWidth) * margin;
+  const position = modelSphere.center.clone()
+                      .add(dir.clone().normalize().multiplyScalar(distance));
+  return [position, modelSphere.center.clone()];
+}
+
+Promise.all([
+  fetch('./model.json').then(r => {
+    if(!r.ok) throw new Error('model.json (' + r.status + ')');
+    return r.json();
+  }),
+  new GLTFLoader().loadAsync('./apartment-shell.glb')
+]).then(([meta, gltf]) => {
+  scene.add(gltf.scene);
+
+  document.getElementById('title').textContent = meta.name || 'Базова 3D-модел';
+  document.getElementById('meta').innerHTML =
+    'Таван ≈ ' + meta.ceiling_m.toFixed(2).replace('.', ',') + ' м<br>' +
+    'Обща светла площ ≈ ' + meta.total_area_m2.toFixed(2).replace('.', ',') + ' м²';
+
+  gltf.scene.traverse(node => {
+    if(node.name === 'Остъкляване') layers.glass = node;
+    if(node.name === 'Под') layers.slab = node;
+  });
+
+  meta.rooms.forEach((room, i) => {
+    const el = document.createElement('div');
+    el.className = 'room-label';
+    el.innerHTML = '<b>' + (i + 1) + '</b>' + room.name +
+                   ' <span>' + room.area_m2.toFixed(2).replace('.', ',') + ' м²</span>';
+    const label = new CSS2DObject(el);
+    label.position.set(room.label[0], room.label[1], room.label[2]);
+    labelGroup.add(label);
+  });
+
+  /* Изгледите се пазят като *посоки*; разстоянието се пресмята така, че
+     моделът да се побере изцяло при текущата пропорция на панела. */
+  const box = new THREE.Box3().setFromObject(gltf.scene);
+  modelSphere = box.getBoundingSphere(new THREE.Sphere());
+
+  const span = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+  controls.minDistance = span * 0.2;
+  controls.maxDistance = span * 5;
+
+  presets = {
+    iso:     {dir: new THREE.Vector3( 0.85, 0.75,  0.95), margin: 1.18},
+    top:     {dir: new THREE.Vector3( 0.00, 1.00,  0.001), margin: 1.06},
+    windows: {dir: new THREE.Vector3( 0.00, 0.38, -1.10), margin: 1.14},
+    entry:   {dir: new THREE.Vector3( 1.10, 0.38,  0.00), margin: 1.14}
+  };
+
+  const [p0, t0] = viewFor(presets.iso);
+  camera.position.copy(p0);
+  controls.target.copy(t0);
+  controls.update();
+
+  resize();
+  loadingEl.style.display = 'none';
+  renderer.setAnimationLoop(tick);
+}).catch(err => {
+  fail('Моделът не се зареди: ' + err.message + '<br><br>' +
+       'Тази страница използва ES модули и <code>fetch</code>, затова трябва да се отвори ' +
+       'през локален сървър, а не с двоен клик.<br>' +
+       'Пусни: <code>python build.py samples/demo/plan.json -o out/demo --serve</code>');
+});
+
+/* ---------- бутони ---------- */
+document.getElementById('views').addEventListener('click', event => {
+  const button = event.target.closest('button.view');
+  if(!button || !presets[button.dataset.view]) return;
+  document.querySelectorAll('button.view')
+          .forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  flyTo(...viewFor(presets[button.dataset.view]));
+});
+
+const bind = (id, apply) =>
+  document.getElementById(id).addEventListener('change', e => apply(e.target.checked));
+
+bind('t-glass',  on => { if(layers.glass) layers.glass.visible = on; });
+bind('t-slab',   on => { if(layers.slab)  layers.slab.visible  = on; });
+bind('t-labels', on => { labelGroup.visible = on; });
+
+/* ---------- кадър ---------- */
+function tick(){
+  const delta = clock.getDelta();
+  if(t < 1){
+    t = Math.min(1, t + delta / FLY_SECONDS);
+    const k = easeInOut(t);
+    camera.position.lerpVectors(fromPos, toPos, k);
+    controls.target.lerpVectors(fromTarget, toTarget, k);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+</script>
+</body>
+</html>
