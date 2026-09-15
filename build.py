@@ -37,7 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("plan", type=Path, help="път до plan.json")
     parser.add_argument("-o", "--out", type=Path, default=Path("out"), help="изходна папка")
     parser.add_argument("--furnish", action="store_true",
-                        help="автоматично обзавеждане по каталога")
+                        help="автоматично обзавеждане по каталога, във всички стилове")
+    parser.add_argument("--styles", nargs="*", default=None,
+                        help="кои стилове да се построят; празно = всички от каталога")
     parser.add_argument("--serve", action="store_true",
                         help="пуска локален сървър и отваря viewer-а в браузъра")
     parser.add_argument("--port", type=int, default=8765, help="порт за --serve")
@@ -54,25 +56,11 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print(f"\nСредна грешка спрямо чертежа: {sum(errors) / len(errors):.2f} %")
 
-    catalogue = placements = None
+    styles = None
     if args.furnish:
-        from core.catalogue import load as load_catalogue
-        from core.furnish import furnish
+        styles = build_styles(project, args.out, args.styles)
 
-        catalogue = load_catalogue()
-        placements = furnish(project, catalogue)
-        print(f"\nОбзавеждане: {len(placements)} предмета")
-        totals = {}
-        for placement in placements:
-            product = catalogue.get(placement.item_id).product
-            if product and product.price is not None:
-                totals[product.currency] = totals.get(product.currency, 0) + product.price
-        if totals:
-            amounts = ", ".join(f"{v:.2f} {'лв.' if k == 'BGN' else '€'}" for k, v in totals.items())
-            print(f"  с проверена цена: {amounts}")
-        print(f"  без цена: {sum(1 for p in placements if not (catalogue.get(p.item_id).product and catalogue.get(p.item_id).product.price))} предмета")
-
-    paths = export(project, args.out, catalogue, placements)
+    paths = export(project, args.out, styles)
     shutil.copytree(VIEWER_DIR, args.out, dirs_exist_ok=True)
 
     print(f"\n  3D модел : {paths['glb']}  ({paths['glb'].stat().st_size / 1024:.0f} KB)")
@@ -87,6 +75,66 @@ def main(argv: list[str] | None = None) -> int:
 
 
 PORT_ATTEMPTS = 20
+
+
+def build_styles(project, out_dir: Path, wanted: list[str] | None) -> dict:
+    """Обзавежда апартамента във всеки стил и копира нужните модели."""
+    from core.build3d import furniture_metadata, price_summary
+    from core.catalogue import load as load_catalogue
+    from core.furnish import furnish
+    from core.geometry import detect_rooms
+
+    catalogue = load_catalogue()
+    missing = catalogue.missing_models()
+    if missing:
+        print(f"\n  Липсват {len(missing)} модела. Пусни: python -m tools.fetch_models",
+              file=sys.stderr)
+
+    names = {room.room_id: room.name for room in detect_rooms(project)}
+    chosen = wanted or catalogue.styles
+    styles, used_items = {}, set()
+
+    print()
+    for style in chosen:
+        placements = furnish(project, catalogue, style)
+        styles[style] = {
+            "items": furniture_metadata(catalogue, placements, names),
+            "total": price_summary(catalogue, placements),
+        }
+        used_items.update(p.item_id for p in placements)
+        totals = styles[style]["total"]["by_currency"]
+        amounts = ", ".join(f"{v:.2f} {'лв.' if k == 'BGN' else '€'}" for k, v in totals.items())
+        print(f"  Стил {style:<9} {len(placements):>3} предмета"
+              f"{'  ·  ' + amounts if amounts else ''}")
+
+    copied = copy_models(catalogue, used_items, out_dir)
+    print(f"  Копирани {copied[0]} модела ({copied[1] / 1048576:.1f} MB)")
+    return styles
+
+
+def copy_models(catalogue, item_ids: set[str], out_dir: Path) -> tuple[int, int]:
+    """Копира само моделите, които някой стил наистина ползва."""
+    import shutil
+
+    from core.catalogue import ROOT
+
+    sources = set()
+    for item_id in item_ids:
+        item = catalogue.get(item_id)
+        # при Poly Haven .gltf сочи към .bin и текстури до себе си — взима се папката
+        sources.add(item.model_path.parent if item.source == "polyhaven" else item.model_path)
+
+    total = 0
+    for source in sources:
+        target = out_dir / "assets" / source.relative_to(ROOT / "assets")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_dir():
+            shutil.copytree(source, target, dirs_exist_ok=True)
+            total += sum(f.stat().st_size for f in source.rglob("*") if f.is_file())
+        else:
+            shutil.copy2(source, target)
+            total += source.stat().st_size
+    return len(sources), total
 
 
 def serve(directory: Path, port: int) -> None:

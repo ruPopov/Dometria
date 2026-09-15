@@ -44,8 +44,9 @@ class Placement:
 
     item_id: str
     room_id: str
-    centre_mm: tuple[float, float]
-    rotation_deg: float          # 0 = лицето гледа към +Y
+    style: str = ""
+    centre_mm: tuple[float, float] = (0.0, 0.0)
+    rotation_deg: float = 0.0    # 0 = лицето гледа към +Y
     elevation_mm: float = 0.0    # над пода; за таванни тела и огледала
     footprint: Polygon | None = field(default=None, repr=False)
 
@@ -75,9 +76,11 @@ def room_kind(name: str) -> str:
 RECIPES: dict[str, list[tuple[str, str, object]]] = {
     "living": [
         ("sofa", "against_wall", None),
+        ("cabinet", "against_wall", None),
         ("rug", "in_front_of", "sofa"),
         ("coffee_table", "in_front_of", "sofa"),
         ("tv", "opposite", "sofa"),
+        ("armchair", "corner", None),
         ("floor_lamp", "corner", None),
         ("plant", "corner", None),
         ("ceiling_lamp", "ceiling", None),
@@ -188,9 +191,11 @@ def wall_segments(polygon: Polygon) -> list[WallSegment]:
 class RoomFurnisher:
     """Мебелира едно помещение, като помни какво вече е заето."""
 
-    def __init__(self, room: RoomGeometry, blocked: list[Polygon], catalogue: Catalogue):
+    def __init__(self, room: RoomGeometry, blocked: list[Polygon], catalogue: Catalogue,
+                 style: str = ""):
         self.room = room
         self.catalogue = catalogue
+        self.style = style
         self.occupied: list[Polygon] = list(blocked)
         self.segments = wall_segments(room.polygon)
         self.placements: list[Placement] = []
@@ -204,7 +209,8 @@ class RoomFurnisher:
     def commit(self, item: Item, centre, rotation, elevation=0.0) -> Placement:
         rotation = (rotation + 180) % 360 - 180   # -180..180, без 360°
         footprint = _footprint(item, centre, rotation)
-        placement = Placement(item.id, self.room.room_id, centre, rotation, elevation, footprint)
+        placement = Placement(item.id, self.room.room_id, self.style,
+                              centre, rotation, elevation, footprint)
         self.placements.append(placement)
         self.by_category.setdefault(item.category, placement)
         if elevation == 0.0 and item.category not in FLAT:
@@ -362,30 +368,30 @@ class RoomFurnisher:
         return placed
 
 
-def pick(catalogue: Catalogue, category: str) -> Item | None:
-    """Кой ред от каталога да се ползва за дадена категория.
+def pick(catalogue: Catalogue, category: str, style: str = "") -> Item | None:
+    """Кой ред от каталога да се ползва за дадена категория и стил.
 
     Предпочита продукт с проверена цена — така сметката излиза с реални
     числа, а не с празни места.
     """
-    options = catalogue.by_category(category)
+    options = catalogue.by_category(category, style or None)
     if not options:
         return None
     priced = [i for i in options if i.product and i.product.price is not None]
     return (priced or options)[0]
 
 
-def furnish(project: Project, catalogue: Catalogue) -> list[Placement]:
-    """Обзавежда целия апартамент."""
+def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Placement]:
+    """Обзавежда целия апартамент в даден стил."""
     placements: list[Placement] = []
     for room in detect_rooms(project):
         recipe = RECIPES.get(room_kind(room.name), [])
         if not recipe:
             continue
-        furnisher = RoomFurnisher(room, _blocked_zones(project, room), catalogue)
+        furnisher = RoomFurnisher(room, _blocked_zones(project, room), catalogue, style)
 
         for category, rule, argument in recipe:
-            item = pick(catalogue, category)
+            item = pick(catalogue, category, style)
             if item is None:
                 continue
             if rule == "against_wall":

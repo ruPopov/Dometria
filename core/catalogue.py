@@ -2,13 +2,23 @@
 
 Разделението е важно и трябва да е ясно при защитата:
 
-* **3D моделите** са схематични, CC0, от Kenney Furniture Kit. Те показват
-  разположение и габарит, не са копия на конкретни мебели.
-* **Каталогът** описва истински продукти — име, магазин, връзка, цена и
-  реални размери. Моделът се мащабира до размерите на продукта, така че
-  въпросът „ще се побере ли" получава честен отговор.
+* **3D моделите** идват от две места. Poly Haven дава фотореалистични
+  модели в **истински мащаб** — диванът там наистина е 157 см широк.
+  Kenney дава стилизирани, чиито пропорции са условни и наполовина по-
+  малки от действителните.
+* **Каталогът** описва истински продукти — име, магазин, връзка, цена.
 
-Затова цената никога не се измисля. Ако не е проверена, стои ``None`` и
+Оттам идват и двата начина на напасване:
+
+``uniform``
+    Мащабира се пропорционално по ширината. Ползва се за Poly Haven:
+    разтягането по една ос личи веднага върху фотореалистичен модел.
+``stretch``
+    Мащабира се по трите оси поотделно, до точните размери на продукта.
+    Ползва се за схематичните модели, чиито пропорции и без това са
+    условни, а габаритът трябва да е верен.
+
+Цената никога не се измисля. Ако не е проверена, стои ``None`` и
 приложението показва „провери в магазина" вместо число.
 """
 
@@ -19,19 +29,26 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
-CATALOGUE_PATH = Path(__file__).parent.parent / "data" / "catalogue.json"
-MODELS_DIR = Path(__file__).parent.parent / "assets" / "furniture"
+ROOT = Path(__file__).parent.parent
+CATALOGUE_PATH = ROOT / "data" / "catalogue.json"
+
+Size = tuple[float, float, float]      # ширина, дълбочина, височина (mm)
 
 # Категории, които алгоритъмът за обзавеждане разпознава
 Category = Literal[
-    "sofa", "armchair", "coffee_table", "tv", "rug", "floor_lamp", "plant",
+    "sofa", "armchair", "coffee_table", "tv", "rug", "floor_lamp", "plant", "cabinet",
     "bed", "nightstand", "wardrobe", "desk",
     "kitchen_run", "fridge", "dining_table", "chair", "ceiling_lamp",
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
     "shoe_rack", "coat_rack",
 ]
+
+SOURCES = {
+    "polyhaven": ROOT / "assets" / "polyhaven",
+    "kenney": ROOT / "assets" / "furniture",
+}
 
 
 class Product(BaseModel):
@@ -64,44 +81,101 @@ class Item(BaseModel):
     id: str
     name: str
     category: Category
-    model: str = Field(description="Име на .glb файл в assets/furniture, без разширението")
-    size_mm: tuple[float, float, float] = Field(
-        description="Реални размери на продукта: ширина, дълбочина, височина"
+    model: str = Field(description="'polyhaven:Sofa_01' или 'kenney:toilet'")
+    natural_mm: Size = Field(description="Габарит на самия файл; вади се с tools.measure_models")
+    size_mm: Size | None = Field(
+        default=None, description="Размери на истинския продукт; None = ползва се естественият"
     )
-    product: Product | None = Field(
-        default=None, description="Истинският продукт; None = още не е избран"
+    fit: Literal["uniform", "stretch"] = "uniform"
+    model_yaw_deg: int = Field(
+        default=0, description="Завъртане на самия файл, за да легне ширината по X"
     )
+    styles: list[str] = Field(default_factory=list)
+    product: Product | None = None
     note: str = ""
 
-    @field_validator("size_mm")
+    @field_validator("natural_mm", "size_mm")
     @classmethod
-    def _positive(cls, size: tuple[float, float, float]) -> tuple[float, float, float]:
-        if any(value <= 0 for value in size):
+    def _positive(cls, size: Size | None) -> Size | None:
+        if size is not None and any(value <= 0 for value in size):
             raise ValueError(f"размерите трябва да са положителни: {size}")
         return size
 
+    @model_validator(mode="after")
+    def _known_source(self):
+        source = self.model.partition(":")[0]
+        if source not in SOURCES:
+            raise ValueError(f"непознат източник {source!r} в {self.model!r}")
+        return self
+
+    # --- къде е файлът ----------------------------------------------------
+
+    @property
+    def source(self) -> str:
+        return self.model.partition(":")[0]
+
     @property
     def model_path(self) -> Path:
-        return MODELS_DIR / f"{self.model}.glb"
+        name = self.model.partition(":")[2]
+        if self.source == "polyhaven":
+            folder = SOURCES["polyhaven"] / name
+            found = sorted(folder.glob("*.gltf")) or sorted(folder.glob("*.glb"))
+            if not found:
+                raise FileNotFoundError(f"няма модел в {folder}")
+            return found[0]
+        return SOURCES["kenney"] / f"{name}.glb"
+
+    @property
+    def model_url(self) -> str:
+        """Пътят, по който viewer-ът зарежда модела — спрямо изходната папка."""
+        return "assets/" + str(self.model_path.relative_to(ROOT / "assets")).replace("\\", "/")
+
+    # --- напасване към размерите на продукта ------------------------------
+
+    @property
+    def target_mm(self) -> Size:
+        return self.size_mm or self.natural_mm
+
+    @property
+    def scale(self) -> Size:
+        """Коефициентите по трите оси, с които моделът се свежда до целта."""
+        natural, target = self.natural_mm, self.target_mm
+        if self.fit == "uniform":
+            factor = target[0] / natural[0]
+            return (factor, factor, factor)
+        return tuple(t / n for t, n in zip(target, natural))
+
+    @property
+    def footprint_mm(self) -> Size:
+        """Колко място наистина заема след мащабирането.
+
+        При ``uniform`` целта и действителният габарит се разминават по
+        дълбочина и височина — разполагането трябва да смята с реалното,
+        иначе мебелите се застъпват.
+        """
+        return tuple(n * s for n, s in zip(self.natural_mm, self.scale))
 
     @property
     def width_mm(self) -> float:
-        return self.size_mm[0]
+        return self.footprint_mm[0]
 
     @property
     def depth_mm(self) -> float:
-        return self.size_mm[1]
+        return self.footprint_mm[1]
 
     @property
     def height_mm(self) -> float:
-        return self.size_mm[2]
+        return self.footprint_mm[2]
 
 
 class Catalogue(BaseModel):
     items: list[Item]
 
-    def by_category(self, category: str) -> list[Item]:
-        return [item for item in self.items if item.category == category]
+    def by_category(self, category: str, style: str | None = None) -> list[Item]:
+        found = [i for i in self.items if i.category == category]
+        if style is None:
+            return found
+        return [i for i in found if not i.styles or style in i.styles]
 
     def get(self, item_id: str) -> Item:
         for item in self.items:
@@ -109,9 +183,20 @@ class Catalogue(BaseModel):
                 return item
         raise KeyError(f"няма продукт с id {item_id!r}")
 
+    @property
+    def styles(self) -> list[str]:
+        names = {style for item in self.items for style in item.styles}
+        return sorted(names)
+
     def missing_models(self) -> list[Item]:
-        """Редове, чийто 3D модел липсва на диска."""
-        return [item for item in self.items if not item.model_path.exists()]
+        out = []
+        for item in self.items:
+            try:
+                if not item.model_path.exists():
+                    out.append(item)
+            except FileNotFoundError:
+                out.append(item)
+        return out
 
     def unpriced(self) -> list[Item]:
         return [i for i in self.items if i.product is None or i.product.price is None]
