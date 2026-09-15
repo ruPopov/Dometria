@@ -11,6 +11,11 @@
     --shadow:0 6px 24px rgba(27,26,24,.10);
   }
   *{box-sizing:border-box}
+  /* Собствено правило за display бие вградената стойност на [hidden] и
+     елементът остава видим, макар атрибутът да е сложен. Точно това криеше
+     бутона "Отвори в магазина" за предмети без магазин — оставаше на
+     екрана със старата връзка от предишния избран предмет. */
+  [hidden]{display:none !important}
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--ink);
        font:14px/1.55 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -606,6 +611,7 @@ function showProduct(entry){
     priceEl.className = 'price unknown';
     shopEl.textContent = entry.note || '';
     linkEl.hidden = true;
+    linkEl.removeAttribute('href');   // иначе остава връзката на предишния предмет
   }
   el('productCredit').innerHTML =
     '3D модел: ' + entry.credit + '. Размерите са на истинския продукт — ' +
