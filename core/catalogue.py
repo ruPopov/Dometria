@@ -92,6 +92,9 @@ class Item(BaseModel):
     )
     styles: list[str] = Field(default_factory=list)
     product: Product | None = None
+    tint: str | None = Field(
+        default=None, description="Пребоядисване на схематичен модел, например '#c8c3ba'"
+    )
     note: str = ""
 
     @field_validator("natural_mm", "size_mm")

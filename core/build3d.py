@@ -154,6 +154,7 @@ def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[di
             "room": room_names.get(placement.room_id, ""),
             "size_mm": list(item.size_mm),
             "note": item.note,
+        "tint": item.tint,
             "model_credit": "Kenney Furniture Kit, CC0",
             "product": None if product is None else {
                 "shop": product.shop,
@@ -254,7 +255,12 @@ RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от
 
 # Накъде гледа моделът в собствения си файл. three.js смята за „лице" посоката
 # -Z, а нашата уговорка при разполагането е „лицето гледа към +Y" в плана.
-FACING_DEG = {"kenney": 180.0, "polyhaven": 0.0}
+#
+# И двата източника изнасят от Blender, където предметите са обърнати към -Y;
+# при изнасяне това става +Z. Тоест лицето сочи натам, накъдето three.js гледа
+# назад — оттам идват 180°. Проверено със страницата viewer/sheet.html:
+# облегалката на дивана и вратите на витрината бяха с гръб към стаята.
+FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0}
 
 
 def node_name(index: int, item_id: str) -> str:
@@ -286,6 +292,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "size_mm": [round(value) for value in item.target_mm],
         "footprint_mm": [round(value) for value in item.footprint_mm],
         "note": item.note,
+        "tint": item.tint,
         "credit": "Poly Haven, CC0" if item.source == "polyhaven" else "Kenney Furniture Kit, CC0",
         "product": None if product is None else {
             "shop": product.shop,
