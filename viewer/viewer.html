@@ -120,6 +120,9 @@
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px}
   #product a.buy:hover{opacity:.9}
+  #product a.buy.search{background:transparent;color:var(--muted);
+                        border:1px solid var(--line)}
+  #product a.buy.search:hover{color:var(--ink);border-color:var(--muted)}
   #product .credit{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
                    color:var(--muted);font-size:10.5px;line-height:1.5}
   #product button.close{position:absolute;top:8px;right:9px;border:0;background:none;
@@ -500,9 +503,11 @@ function buildCatalogue(style){
   const total = style.total || {};
   const sums = Object.entries(total.by_currency || {})
     .map(([currency, value]) => money(value) + (currency === 'BGN' ? ' лв.' : ' €'));
+  const shops = new Set(style.items.filter(e => e.product).map(e => e.product.shop));
   el('catSummary').innerHTML =
     '<b>' + (sums.length ? sums.join(' + ') : 'без сметка') + '</b>' +
-    total.total_items + ' предмета · ' + total.unpriced_items + ' без избран продукт';
+    total.total_items + ' предмета · ' +
+    (total.total_items - total.unpriced_items) + ' с цена от ' + shops.size + ' магазина';
 
   const byRoom = new Map();
   style.items.forEach(entry => {
@@ -538,7 +543,9 @@ function buildCatalogue(style){
           ? `<span class="price">${product.price_label}</span> · ${product.shop}` +
             (product.checked_on ? ' · цена към ' + product.checked_on : '') +
             `<br><a href="${product.url}" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>`
-          : (entry.note || 'още не е избран продукт'));
+          : 'няма избран продукт<br><a href="https://www.google.com/search?q=' +
+            encodeURIComponent(entry.name + ' цена') +
+            '" target="_blank" rel="noopener noreferrer">Търси в интернет</a>');
 
       row.addEventListener('click', event => {
         if(event.target.classList.contains('info')){
@@ -605,13 +612,18 @@ function showProduct(entry){
     shopEl.textContent = product.shop + (known && product.checked_on ? ' · цена към ' + product.checked_on : '');
     linkEl.href = product.url;
     linkEl.textContent = 'Отвори в ' + product.shop;
-    linkEl.hidden = false;
+    linkEl.className = 'buy';
   }else{
-    priceEl.textContent = 'още не е избран продукт';
+    /* Скриването на бутона правеше функцията да изглежда счупена: за
+       предмет без избран магазин просто нямаше какво да се натисне.
+       Вместо това водим към търсене по името — по-полезно от нищо. */
+    priceEl.textContent = 'няма избран продукт';
     priceEl.className = 'price unknown';
-    shopEl.textContent = entry.note || '';
-    linkEl.hidden = true;
-    linkEl.removeAttribute('href');   // иначе остава връзката на предишния предмет
+    shopEl.textContent = 'размерите са на 3D модела';
+    linkEl.href = 'https://www.google.com/search?q=' +
+                  encodeURIComponent(entry.name + ' цена');
+    linkEl.textContent = 'Търси в интернет';
+    linkEl.className = 'buy search';
   }
   el('productCredit').innerHTML =
     '3D модел: ' + entry.credit + '. Размерите са на истинския продукт — ' +

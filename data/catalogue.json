@@ -1031,7 +1031,7 @@
     },
     {
       "id": "fridge",
-      "name": "Хладилник с фризер",
+      "name": "Хладилник GORENJE RK4162PW4",
       "category": "fridge",
       "model": "kenney:kitchenFridgeLarge",
       "styles": [
@@ -1041,16 +1041,22 @@
       ],
       "fit": "stretch",
       "size_mm": [
-        600,
-        650,
-        1850
+        550,
+        557,
+        1613
       ],
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         520.0,
         405.5,
         920.0
-      ]
+      ],
+      "product": {
+        "shop": "Технополис",
+        "url": "https://www.technopolis.bg/bg/Hladilnici-s-dolen-frizer/Hladilnik-s-dolen-frizer-GORENJE-RK4162PW4/p/652653",
+        "price": 297.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-15"
+      }
     },
     {
       "id": "stove",
@@ -1118,7 +1124,7 @@
     },
     {
       "id": "shower-90",
-      "name": "Душ кабина 90×90",
+      "name": "Душ кабина 90×90 INTER CERAMIC ЕММА",
       "category": "shower",
       "model": "kenney:shower",
       "styles": [
@@ -1130,18 +1136,24 @@
       "size_mm": [
         900,
         900,
-        2000
+        1800
       ],
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         561.8,
         581.8,
         1094.0
-      ]
+      ],
+      "product": {
+        "shop": "Praktiker",
+        "url": "https://praktiker.bg/bg/Obiknoveni-dush-kabini/DUSh-KABINA-90H90-INTER-CERAMIC-EMMA-NEW/p/125967",
+        "price": 135.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-15"
+      }
     },
     {
       "id": "washer",
-      "name": "Пералня",
+      "name": "Пералня BOSCH WGG244ZREU, 9 кг",
       "category": "washer",
       "model": "kenney:washer",
       "styles": [
@@ -1152,15 +1164,21 @@
       "fit": "stretch",
       "size_mm": [
         600,
-        600,
+        590,
         850
       ],
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         390.0,
         390.0,
         470.0
-      ]
+      ],
+      "product": {
+        "shop": "Технополис",
+        "url": "https://www.technopolis.bg/bg/Peralni-s-predno-zarezhdane/Peralnya-BOSCH-WGG244ZREU/p/652645",
+        "price": 725.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-15"
+      }
     },
     {
       "id": "mirror",
