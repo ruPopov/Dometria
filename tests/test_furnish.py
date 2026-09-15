@@ -67,13 +67,44 @@ def test_стиловете_дават_различна_мебел(project, cata
             assert seen[first] != seen[second], f"{first} и {second} са еднакви"
 
 
-def test_напасването_пази_пропорциите_на_фотореалистичните(catalogue):
-    """Разтягането по една ос личи веднага върху фотореалистичен модел."""
+def test_фотореалистичните_без_продукт_не_се_деформират(catalogue):
+    """Разтягането по една ос личи веднага върху фотореалистичен модел.
+
+    Изключение има само когато редът сочи към истински продукт: тогава
+    габаритът трябва да е неговият, дори с цената на изкривяване — но то
+    се обявява чрез ``approximate``.
+    """
     for item in catalogue.items:
-        if item.source == "polyhaven":
-            assert item.fit == "uniform", f"{item.id} ще се деформира"
-            sx, sy, sz = item.scale
-            assert sx == pytest.approx(sy) == pytest.approx(sz)
+        if item.source != "polyhaven":
+            continue
+        if item.product is not None:
+            assert item.approximate or item.fit == "uniform"
+            continue
+        assert item.fit == "uniform", f"{item.id} ще се деформира без причина"
+        sx, sy, sz = item.scale
+        assert sx == pytest.approx(sy) == pytest.approx(sz)
+
+
+def test_продуктът_и_моделът_са_с_едни_размери(catalogue):
+    """Ред с истински продукт трябва да показва неговите размери, не на модела.
+
+    Иначе каталогът казва "Диван FALSLEV, 250 лв." и под него размерите на
+    съвсем друг диван.
+    """
+    for item in catalogue.items:
+        if item.product is None:
+            continue
+        assert item.size_mm is not None, f"{item.id} има продукт, но няма неговите размери"
+        assert item.footprint_mm == pytest.approx(item.size_mm, rel=1e-6)
+
+
+def test_разтегнатите_модели_се_обявяват(catalogue):
+    """Габаритът е верен, но видът вече не е — това трябва да се каже."""
+    for item in catalogue.items:
+        scale = item.scale
+        expected = max(scale) / min(scale) > 1.15
+        assert item.approximate is expected
+    assert any(item.approximate for item in catalogue.items)
 
 
 def test_схематичните_приемат_точния_габарит(catalogue):

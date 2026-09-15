@@ -38,11 +38,17 @@ Size = tuple[float, float, float]      # ширина, дълбочина, ви�
 
 # Категории, които алгоритъмът за обзавеждане разпознава
 Category = Literal[
-    "sofa", "armchair", "coffee_table", "tv", "tv_stand", "rug", "floor_lamp",
-    "plant", "cabinet",
+    # дневна
+    "sofa", "armchair", "ottoman", "coffee_table", "side_table", "tv", "tv_stand",
+    "cabinet", "rug", "floor_lamp", "plant", "plant_small", "vase", "books",
+    "wall_art", "ceiling_lamp",
+    # спалня
     "bed", "nightstand", "wardrobe", "desk",
-    "kitchen_run", "fridge", "dining_table", "chair", "ceiling_lamp",
+    # кухня
+    "kitchen_run", "fridge", "stove", "dining_table", "chair", "bar_stool",
+    # санитария
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
+    # антре
     "shoe_rack", "coat_rack",
 ]
 
@@ -148,6 +154,17 @@ class Item(BaseModel):
             factor = target[0] / natural[0]
             return (factor, factor, factor)
         return tuple(t / n for t, n in zip(target, natural))
+
+    @property
+    def approximate(self) -> bool:
+        """Личи ли, че моделът е разтеглен, за да стане на продукта.
+
+        Когато коефициентите по трите оси се разминават чувствително,
+        предметът вече не изглежда като себе си и това трябва да се каже:
+        габаритът е верен, видът — приблизителен.
+        """
+        scale = self.scale
+        return max(scale) / min(scale) > 1.15
 
     @property
     def footprint_mm(self) -> Size:

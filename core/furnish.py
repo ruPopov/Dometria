@@ -80,33 +80,48 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("tv", "on_top_of", "tv_stand"),
         ("rug", "in_front_of", "sofa"),
         ("coffee_table", "in_front_of", "sofa"),
+        ("vase", "on_top_of", "coffee_table"),
+        ("cabinet", "against_wall", None),
+        ("books", "on_top_of", "cabinet"),
         ("armchair", "corner", None),
+        ("side_table", "next_to", "armchair"),
+        ("ottoman", "next_to", "sofa"),
         ("floor_lamp", "corner", None),
         ("plant", "corner", None),
+        ("wall_art", "on_wall", 1500),
         ("ceiling_lamp", "ceiling", None),
     ],
     "bedroom": [
         ("bed", "against_wall", None),
         ("nightstand", "beside", "bed"),
+        ("plant_small", "on_top_of", "nightstand"),
         ("wardrobe", "against_wall", None),
+        ("desk", "against_wall", None),
         ("cabinet", "against_wall", None),
+        ("wall_art", "on_wall", 1500),
         ("ceiling_lamp", "ceiling", None),
     ],
     "kitchen": [
         ("kitchen_run", "repeat_along_wall", 4),
+        ("stove", "against_wall", None),
         ("fridge", "against_wall", None),
         ("dining_table", "centre", None),
         ("chair", "around", "dining_table"),
+        ("plant_small", "corner", None),
+        ("wall_art", "on_wall", 1500),
         ("ceiling_lamp", "ceiling", None),
     ],
     "hall": [
         ("shoe_rack", "against_wall", None),
         ("coat_rack", "corner", None),
+        ("plant_small", "corner", None),
+        ("mirror", "on_wall", 1450),
         ("ceiling_lamp", "ceiling", None),
     ],
     "bath": [
         ("toilet", "against_wall", None),
         ("sink", "against_wall", None),
+        ("mirror", "above", "sink"),
         ("shower", "corner", None),
         ("washer", "against_wall", None),
         ("ceiling_lamp", "ceiling", None),
@@ -355,6 +370,33 @@ class RoomFurnisher:
         return self.commit(item, anchor.centre_mm, anchor.rotation_deg,
                            elevation=base.height_mm)
 
+    def above(self, item: Item, category: str, gap_mm: float = 250.0) -> Placement | None:
+        """Окачва предмет над друг — огледалото над мивката."""
+        anchor = self.by_category.get(category)
+        if anchor is None:
+            return None
+        base = self.catalogue.get(anchor.item_id)
+        return self.commit(item, anchor.centre_mm, anchor.rotation_deg,
+                           elevation=base.height_mm + gap_mm)
+
+    def on_wall(self, item: Item, height_mm: float = 1500.0) -> Placement | None:
+        """Окачва на стена: центърът на предмета застава на дадена височина.
+
+        Не заема под, затова не пречи на мебелите — но все пак се проверява
+        дали стената е достатъчно дълга, за да не излезе картината зад ъгъла.
+        """
+        for segment in self.segments:
+            if segment.length < item.width_mm + 2 * WALL_GAP_MM:
+                continue
+            offset = item.depth_mm / 2 + 10.0
+            base = segment.midpoint
+            centre = (base[0] + segment.inward[0] * offset,
+                      base[1] + segment.inward[1] * offset)
+            if self.room.polygon.contains(_footprint(item, centre, segment.rotation_deg)):
+                return self.commit(item, centre, segment.rotation_deg,
+                                   elevation=max(0.0, height_mm - item.height_mm / 2))
+        return None
+
     def centre(self, item: Item) -> Placement | None:
         point = self.room.polygon.representative_point()
         if self.fits(_footprint(item, (point.x, point.y), 0)):
@@ -421,6 +463,12 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Pla
                 furnisher.on_top_of(item, str(argument))
             elif rule == "beside":
                 furnisher.beside(item, str(argument))
+            elif rule == "next_to":
+                furnisher.beside(item, str(argument), sides=1)
+            elif rule == "above":
+                furnisher.above(item, str(argument))
+            elif rule == "on_wall":
+                furnisher.on_wall(item, float(argument))
             elif rule == "corner":
                 furnisher.corner(item)
             elif rule == "centre":

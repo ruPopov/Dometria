@@ -40,7 +40,7 @@
       "styles": [
         "nordic"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "product": {
         "shop": "JYSK",
         "url": "https://jysk.bg/dnevna/divani/divan-falslev-trimesten-siv-platnen",
@@ -52,6 +52,11 @@
         1571.5,
         658.0,
         796.5
+      ],
+      "size_mm": [
+        2160,
+        840,
+        780
       ]
     },
     {
@@ -103,6 +108,38 @@
       ]
     },
     {
+      "id": "armchair-green",
+      "name": "Кресло, зелено",
+      "category": "armchair",
+      "model": "polyhaven:GreenChair_01",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        673.1,
+        664.4,
+        1058.5
+      ]
+    },
+    {
+      "id": "ottoman",
+      "name": "Табуретка",
+      "category": "ottoman",
+      "model": "polyhaven:Ottoman_01",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        884.6,
+        621.1,
+        624.3
+      ]
+    },
+    {
       "id": "ctable-modern",
       "name": "Холна маса",
       "category": "coffee_table",
@@ -118,6 +155,20 @@
         390.0
       ],
       "model_yaw_deg": 90
+    },
+    {
+      "id": "ctable-modern2",
+      "name": "Холна маса, квадратна",
+      "category": "coffee_table",
+      "model": "polyhaven:modern_coffee_table_02",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        1199.1,
+        1199.7,
+        369.2
+      ]
     },
     {
       "id": "ctable-classic",
@@ -149,6 +200,54 @@
         1301.3,
         1301.3,
         491.0
+      ]
+    },
+    {
+      "id": "side-modern",
+      "name": "Помощна маса, висока",
+      "category": "side_table",
+      "model": "polyhaven:side_table_tall_01",
+      "styles": [
+        "modern"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        384.0,
+        384.0,
+        761.2
+      ]
+    },
+    {
+      "id": "side-classic",
+      "name": "Ниска масичка",
+      "category": "side_table",
+      "model": "polyhaven:chinese_tea_table",
+      "styles": [
+        "classic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        841.3,
+        835.6,
+        498.6
+      ]
+    },
+    {
+      "id": "side-nordic",
+      "name": "Помощна маса",
+      "category": "side_table",
+      "model": "polyhaven:side_table_01",
+      "styles": [
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        550.0,
+        450.0,
+        550.7
       ]
     },
     {
@@ -200,23 +299,78 @@
       ]
     },
     {
-      "id": "cabinet-classic",
-      "name": "Витрина",
-      "category": "cabinet",
-      "model": "polyhaven:vintage_cabinet_01",
+      "id": "tv-55",
+      "name": "Телевизор 55\"",
+      "category": "tv",
+      "model": "kenney:televisionModern",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "fit": "stretch",
+      "size_mm": [
+        1240,
+        80,
+        720
+      ],
+      "tint": "#2a2a2c",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        684.8,
+        128.4,
+        454.8
+      ]
+    },
+    {
+      "id": "tv-vintage",
+      "name": "Телевизор, стар модел",
+      "category": "tv",
+      "model": "polyhaven:Television_01",
       "styles": [
         "classic"
       ],
       "fit": "uniform",
       "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
-        2021.8,
-        669.8,
-        2235.1
+        600.0,
+        470.8,
+        456.8
       ]
     },
     {
-      "id": "shelf-nordic",
+      "id": "cabinet-modern",
+      "name": "Скрин с чекмеджета",
+      "category": "cabinet",
+      "model": "polyhaven:drawer_cabinet",
+      "styles": [
+        "modern"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        1141.1,
+        488.1,
+        1881.3
+      ]
+    },
+    {
+      "id": "cabinet-classic",
+      "name": "Библиотека",
+      "category": "cabinet",
+      "model": "polyhaven:wooden_bookshelf_worn",
+      "styles": [
+        "classic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        1374.0,
+        581.3,
+        2063.4
+      ]
+    },
+    {
+      "id": "cabinet-nordic",
       "name": "Етажерка",
       "category": "cabinet",
       "model": "polyhaven:Shelf_01",
@@ -229,6 +383,67 @@
         1003.4,
         257.0,
         2080.3
+      ]
+    },
+    {
+      "id": "console-classic",
+      "name": "Конзола",
+      "category": "cabinet",
+      "model": "polyhaven:ClassicConsole_01",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        1543.0,
+        589.3,
+        949.1
+      ]
+    },
+    {
+      "id": "rug-200x140",
+      "name": "Килим 200×140",
+      "category": "rug",
+      "model": "kenney:rugRectangle",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "fit": "stretch",
+      "size_mm": [
+        2000,
+        1400,
+        12
+      ],
+      "tint": "#b9b2a6",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        1570.0,
+        920.0,
+        10.0
+      ]
+    },
+    {
+      "id": "floor-lamp",
+      "name": "Стояща лампа",
+      "category": "floor_lamp",
+      "model": "kenney:lampRoundFloor",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "fit": "stretch",
+      "size_mm": [
+        400,
+        400,
+        1500
+      ],
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        152.0,
+        175.6,
+        860.0
       ]
     },
     {
@@ -265,74 +480,148 @@
       ]
     },
     {
-      "id": "tv-55",
-      "name": "Телевизор 55\"",
-      "category": "tv",
-      "model": "kenney:televisionModern",
+      "id": "plant-mini",
+      "name": "Саксия, малка",
+      "category": "plant_small",
+      "model": "polyhaven:potted_plant_04",
       "styles": [
         "modern",
         "classic",
         "nordic"
       ],
-      "fit": "stretch",
-      "size_mm": [
-        1240,
-        80,
-        720
-      ],
+      "fit": "uniform",
       "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
-        684.8,
-        128.4,
-        454.8
-      ],
-      "tint": "#2a2a2c"
+        167.9,
+        184.8,
+        267.5
+      ]
     },
     {
-      "id": "rug-200x140",
-      "name": "Килим 200×140",
-      "category": "rug",
-      "model": "kenney:rugRectangle",
-      "styles": [
-        "modern",
-        "classic",
-        "nordic"
-      ],
-      "fit": "stretch",
-      "size_mm": [
-        2000,
-        1400,
-        12
-      ],
+      "id": "pot-clay",
+      "name": "Глинена саксия",
+      "category": "plant_small",
+      "model": "polyhaven:planter_pot_clay",
+      "styles": [],
+      "fit": "uniform",
       "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
-        1570.0,
-        920.0,
-        10.0
-      ],
-      "tint": "#b9b2a6"
+        266.0,
+        263.5,
+        221.9
+      ]
     },
     {
-      "id": "floor-lamp",
-      "name": "Стояща лампа",
-      "category": "floor_lamp",
-      "model": "kenney:lampRoundFloor",
+      "id": "vase-modern",
+      "name": "Ваза",
+      "category": "vase",
+      "model": "polyhaven:ceramic_vase_01",
+      "styles": [
+        "modern"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        203.6,
+        203.6,
+        400.3
+      ]
+    },
+    {
+      "id": "vase-classic",
+      "name": "Ваза, антична",
+      "category": "vase",
+      "model": "polyhaven:antique_ceramic_vase_01",
+      "styles": [
+        "classic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        255.0,
+        255.0,
+        439.6
+      ]
+    },
+    {
+      "id": "vase-nordic",
+      "name": "Ваза, керамична",
+      "category": "vase",
+      "model": "polyhaven:ceramic_vase_02",
+      "styles": [
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        218.4,
+        218.4,
+        309.2
+      ]
+    },
+    {
+      "id": "books",
+      "name": "Книги",
+      "category": "books",
+      "model": "polyhaven:book_encyclopedia_set_01",
       "styles": [
         "modern",
         "classic",
         "nordic"
       ],
-      "fit": "stretch",
-      "size_mm": [
-        400,
-        400,
-        1500
-      ],
+      "fit": "uniform",
       "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
-        152.0,
-        175.6,
-        860.0
+        551.3,
+        163.1,
+        237.4
+      ]
+    },
+    {
+      "id": "clock",
+      "name": "Будилник",
+      "category": "books",
+      "model": "polyhaven:alarm_clock_01",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        131.7,
+        66.7,
+        174.2
+      ]
+    },
+    {
+      "id": "art-modern",
+      "name": "Картина",
+      "category": "wall_art",
+      "model": "polyhaven:fancy_picture_frame_01",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        603.0,
+        20.0,
+        464.1
+      ]
+    },
+    {
+      "id": "art-classic",
+      "name": "Картина, в рамка",
+      "category": "wall_art",
+      "model": "polyhaven:fancy_picture_frame_02",
+      "styles": [
+        "classic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        660.6,
+        89.0,
+        771.0
       ]
     },
     {
@@ -384,6 +673,34 @@
       ]
     },
     {
+      "id": "lamp-alt1",
+      "name": "Полилей, малък",
+      "category": "ceiling_lamp",
+      "model": "polyhaven:Chandelier_01",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        746.5,
+        815.5,
+        798.3
+      ]
+    },
+    {
+      "id": "lamp-alt2",
+      "name": "Полилей, голям",
+      "category": "ceiling_lamp",
+      "model": "polyhaven:Chandelier_03",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        780.4,
+        785.5,
+        1040.6
+      ]
+    },
+    {
       "id": "bed-classic",
       "name": "Легло с табла",
       "category": "bed",
@@ -420,6 +737,21 @@
         1125.0,
         375.0
       ]
+    },
+    {
+      "id": "daybed",
+      "name": "Кушетка",
+      "category": "bed",
+      "model": "polyhaven:vintage_day_bed",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        854.8,
+        1972.6,
+        1127.3
+      ],
+      "model_yaw_deg": 90
     },
     {
       "id": "night-modern",
@@ -496,6 +828,39 @@
         400.0,
         250.0,
         850.0
+      ]
+    },
+    {
+      "id": "desk-modern",
+      "name": "Бюро",
+      "category": "desk",
+      "model": "polyhaven:metal_office_desk",
+      "styles": [
+        "modern"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        2000.0,
+        947.2,
+        787.5
+      ]
+    },
+    {
+      "id": "desk-simple",
+      "name": "Бюро, дървено",
+      "category": "desk",
+      "model": "polyhaven:SchoolDesk_01",
+      "styles": [
+        "classic",
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        711.8,
+        546.0,
+        882.6
       ]
     },
     {
@@ -595,6 +960,53 @@
       ]
     },
     {
+      "id": "chair-alt",
+      "name": "Трапезен стол, висок",
+      "category": "chair",
+      "model": "polyhaven:painted_wooden_chair_02",
+      "styles": [],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        639.4,
+        662.1,
+        1263.8
+      ]
+    },
+    {
+      "id": "stool-bar",
+      "name": "Бар стол",
+      "category": "bar_stool",
+      "model": "polyhaven:bar_chair_round_01",
+      "styles": [
+        "modern"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        483.2,
+        486.0,
+        750.5
+      ]
+    },
+    {
+      "id": "stool-metal",
+      "name": "Табуретка, метал",
+      "category": "bar_stool",
+      "model": "polyhaven:metal_stool_01",
+      "styles": [
+        "classic",
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        352.0,
+        354.6,
+        882.8
+      ]
+    },
+    {
       "id": "kitchen-unit",
       "name": "Кухненски долен шкаф 60 см",
       "category": "kitchen_run",
@@ -638,6 +1050,24 @@
         520.0,
         405.5,
         920.0
+      ]
+    },
+    {
+      "id": "stove",
+      "name": "Готварска печка",
+      "category": "stove",
+      "model": "polyhaven:electric_stove",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        502.6,
+        647.6,
+        858.7
       ]
     },
     {
