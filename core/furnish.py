@@ -76,10 +76,10 @@ def room_kind(name: str) -> str:
 RECIPES: dict[str, list[tuple[str, str, object]]] = {
     "living": [
         ("sofa", "against_wall", None),
-        ("cabinet", "against_wall", None),
+        ("tv_stand", "opposite", "sofa"),
+        ("tv", "on_top_of", "tv_stand"),
         ("rug", "in_front_of", "sofa"),
         ("coffee_table", "in_front_of", "sofa"),
-        ("tv", "opposite", "sofa"),
         ("armchair", "corner", None),
         ("floor_lamp", "corner", None),
         ("plant", "corner", None),
@@ -89,6 +89,7 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("bed", "against_wall", None),
         ("nightstand", "beside", "bed"),
         ("wardrobe", "against_wall", None),
+        ("cabinet", "against_wall", None),
         ("ceiling_lamp", "ceiling", None),
     ],
     "kitchen": [
@@ -340,6 +341,20 @@ class RoomFurnisher:
                     return self.commit(item, centre, segment.rotation_deg)
         return None
 
+    def on_top_of(self, item: Item, category: str) -> Placement | None:
+        """Слага предмета върху друг — телевизора върху шкафа.
+
+        Телевизорът, опрян на стената, изглежда сякаш виси на нея. На
+        практика стои върху нещо, затова тръгва от шкафа: ако такъв няма,
+        пада обратно към стената.
+        """
+        anchor = self.by_category.get(category)
+        if anchor is None:
+            return self.against_wall(item)
+        base = self.catalogue.get(anchor.item_id)
+        return self.commit(item, anchor.centre_mm, anchor.rotation_deg,
+                           elevation=base.height_mm)
+
     def centre(self, item: Item) -> Placement | None:
         point = self.room.polygon.representative_point()
         if self.fits(_footprint(item, (point.x, point.y), 0)):
@@ -402,6 +417,8 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Pla
                 furnisher.in_front_of(item, str(argument))
             elif rule == "opposite":
                 furnisher.opposite(item, str(argument))
+            elif rule == "on_top_of":
+                furnisher.on_top_of(item, str(argument))
             elif rule == "beside":
                 furnisher.beside(item, str(argument))
             elif rule == "corner":

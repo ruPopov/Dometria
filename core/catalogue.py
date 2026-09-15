@@ -38,7 +38,8 @@ Size = tuple[float, float, float]      # ширина, дълбочина, ви�
 
 # Категории, които алгоритъмът за обзавеждане разпознава
 Category = Literal[
-    "sofa", "armchair", "coffee_table", "tv", "rug", "floor_lamp", "plant", "cabinet",
+    "sofa", "armchair", "coffee_table", "tv", "tv_stand", "rug", "floor_lamp",
+    "plant", "cabinet",
     "bed", "nightstand", "wardrobe", "desk",
     "kitchen_run", "fridge", "dining_table", "chair", "ceiling_lamp",
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",

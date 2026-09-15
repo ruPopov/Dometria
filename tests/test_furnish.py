@@ -164,6 +164,22 @@ def test_пред_вратите_остава_място(project, catalogue, pla
             assert distance > 700, f"{item.name} е на {distance:.0f} mm от отвор {opening.id}"
 
 
+def test_телевизорът_стои_върху_шкаф(project, catalogue):
+    """Опрян на стената телевизор изглежда сякаш виси на нея."""
+    for style in catalogue.styles:
+        placed = furnish(project, catalogue, style)
+        by_category = {}
+        for placement in placed:
+            by_category.setdefault(catalogue.get(placement.item_id).category, placement)
+
+        tv, stand = by_category.get("tv"), by_category.get("tv_stand")
+        assert tv is not None and stand is not None, f"стил {style} няма телевизор с шкаф"
+        assert tv.centre_mm == pytest.approx(stand.centre_mm), "телевизорът не е над шкафа"
+        assert tv.elevation_mm == pytest.approx(
+            catalogue.get(stand.item_id).height_mm
+        ), "телевизорът не стъпва върху плота"
+
+
 def test_таванните_тела_висят_на_тавана(project, catalogue, placements):
     lamps = [p for p in placements if catalogue.get(p.item_id).category == "ceiling_lamp"]
     assert lamps

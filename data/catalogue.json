@@ -152,9 +152,9 @@
       ]
     },
     {
-      "id": "cabinet-modern",
+      "id": "tvstand-modern",
       "name": "Шкаф под телевизора",
-      "category": "cabinet",
+      "category": "tv_stand",
       "model": "polyhaven:modern_wooden_cabinet",
       "styles": [
         "modern"
@@ -165,6 +165,38 @@
         2440.0,
         520.0,
         680.1
+      ]
+    },
+    {
+      "id": "tvstand-classic",
+      "name": "Скрин под телевизора",
+      "category": "tv_stand",
+      "model": "polyhaven:vintage_wooden_drawer_01",
+      "styles": [
+        "classic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        857.6,
+        457.4,
+        545.4
+      ]
+    },
+    {
+      "id": "tvstand-nordic",
+      "name": "Ниска маса под телевизора",
+      "category": "tv_stand",
+      "model": "polyhaven:small_wooden_table_01",
+      "styles": [
+        "nordic"
+      ],
+      "fit": "uniform",
+      "note": "размерите са на самия модел; продукт още не е избран",
+      "natural_mm": [
+        916.2,
+        440.0,
+        533.1
       ]
     },
     {

@@ -33,8 +33,14 @@ async function makePiece(entry){
   piece.rotation.y = THREE.MathUtils.degToRad(entry.yaw_deg);
   piece.position.set(...entry.position);
 
-  // Моделите стъпват на пода: сваляме ги с толкова, колкото им е долният ръб.
+  /* Началото на файла рядко съвпада с центъра на предмета — при моделите
+     на Kenney то е в ъгъла, тоест на половин размер от центъра. Ако това
+     не се поправи, всяка мебел стои изместена и по-едрите излизат през
+     стените. Затова центрираме в план и стъпваме на пода. */
   const box = new THREE.Box3().setFromObject(piece);
+  const centre = box.getCenter(new THREE.Vector3());
+  piece.position.x += entry.position[0] - centre.x;
+  piece.position.z += entry.position[2] - centre.z;
   piece.position.y += entry.position[1] - box.min.y;
 
   piece.traverse(node => {
@@ -75,7 +81,33 @@ export async function loadStyle(entries, onProgress){
   }));
 
   pieces.filter(Boolean).forEach(piece => group.add(piece));
+  warnIfDisplaced(group);
   return group;
+}
+
+/**
+ * Проверява, че всеки предмет стои там, където го иска планът.
+ *
+ * Изместването е тихо: мебелта просто е на грешно място, а по-едрите
+ * излизат през стените. Случи се веднъж, защото началото на файла при
+ * моделите на Kenney е в ъгъла, не в центъра.
+ */
+function warnIfDisplaced(group, tolerance = 0.002){
+  const box = new THREE.Box3();
+  const centre = new THREE.Vector3();
+  const off = [];
+  group.children.forEach(piece => {
+    const entry = piece.userData.entry;
+    box.setFromObject(piece).getCenter(centre);
+    const dx = Math.abs(centre.x - entry.position[0]);
+    const dz = Math.abs(centre.z - entry.position[2]);
+    const dy = Math.abs(box.min.y - entry.position[1]);
+    if(dx > tolerance || dz > tolerance || dy > tolerance){
+      off.push(`${entry.name}: Δ${dx.toFixed(3)}/${dy.toFixed(3)}/${dz.toFixed(3)} м`);
+    }
+  });
+  if(off.length) console.warn('Изместени мебели:', off);
+  else console.info(`Всички ${group.children.length} мебели са по местата си.`);
 }
 
 /** Освобождава паметта на цял стил — иначе смяната им я трупа. */
