@@ -42,6 +42,10 @@ async function makePiece(entry){
       node.castShadow = true;
       node.receiveShadow = true;
       node.userData.pieceRoot = piece;
+      if(entry.tint){
+        node.material = node.material.clone();
+        node.material.color.set(entry.tint);
+      }
     }
   });
 

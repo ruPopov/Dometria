@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Проверка на моделите</title>
+<style>
+  body{margin:0;background:#f2f1ee;font:13px "Inter",system-ui,sans-serif;color:#1b1a18}
+  #head{padding:10px 16px;border-bottom:1px solid #e3dfd9;background:#fff;display:flex;
+        gap:14px;align-items:center}
+  #head b{font-size:14px}
+  a{color:#3d4a3f}
+  #stage{position:relative}
+  #labels{position:absolute;inset:0;pointer-events:none}
+  .tag{background:rgba(255,255,255,.95);border:1px solid #e3dfd9;border-radius:6px;
+       padding:2px 7px;font-size:11px;white-space:nowrap;transform:translateY(46px)}
+</style>
+<script type="importmap">
+{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}
+</script>
+</head>
+<body>
+<div id="head">
+  <b>Проверка на моделите</b>
+  <span id="info">зарежда…</span>
+  <span>Моделите са завъртени както ги слага апартаментът.
+  <b>Стрелката трябва да излиза от лицевата им страна.</b></span>
+  <span><a href="?page=0">1</a> <a href="?page=1">2</a> <a href="?page=2">3</a> <a href="?page=3">4</a></span>
+</div>
+<div id="stage"><div id="labels"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const COLUMNS = 3, ROWS = 3, CELL = 1.0;   // всяка клетка е куб 1x1 м
+const page = Number(new URLSearchParams(location.search).get('page') || 0);
+
+const stage = document.getElementById('stage');
+// clientWidth още е 0, когато модулът се изпълнява — оттам идваше канвас
+// с нулева ширина и празна страница.
+const width = Math.max(innerWidth, 640);
+const height = Math.max(innerHeight - 42, 380);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf2f1ee);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(width, height);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer({element: document.getElementById('labels')});
+labelRenderer.setSize(width, height);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xaaa79f, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(3, 8, 4);
+scene.add(sun);
+
+/* Отгоре и леко под ъгъл: отвесно отгоре не се вижда кое е облегалка. */
+const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 60);
+camera.position.set(0, 3.6, 2.5);
+camera.lookAt(0, 0, 0);
+
+const loader = new GLTFLoader();
+
+fetch('./model.json').then(r => r.json()).then(async meta => {
+  const seen = new Map();
+  Object.values(meta.styles || {}).forEach(style =>
+    style.items.forEach(entry => { if(!seen.has(entry.model_url)) seen.set(entry.model_url, entry); }));
+
+  const all = [...seen.values()];
+  const perPage = COLUMNS * ROWS;
+  const slice = all.slice(page * perPage, (page + 1) * perPage);
+  document.getElementById('info').textContent =
+    `${slice.length} от ${all.length} модела · страница ${page + 1}`;
+
+  for(const [index, entry] of slice.entries()){
+    const column = index % COLUMNS, row = Math.floor(index / COLUMNS);
+    const x = (column - (COLUMNS - 1) / 2) * CELL;
+    const z = (row - (ROWS - 1) / 2) * CELL;
+
+    let object;
+    try{
+      object = (await loader.loadAsync(entry.model_url)).scene;
+    }catch(error){ console.warn(entry.model_url, error); continue; }
+
+    // свиваме всеки модел до клетката, за да се виждат еднакво
+    const box = new THREE.Box3().setFromObject(object);
+    const size = box.getSize(new THREE.Vector3());
+    const factor = (CELL * 0.72) / Math.max(size.x, size.z);
+    object.scale.setScalar(factor);
+    // същата поправка, която прилага и апартаментът
+    const holder = new THREE.Group();
+    holder.rotation.y = THREE.MathUtils.degToRad(entry.yaw_deg - 0);
+    holder.rotation.y = THREE.MathUtils.degToRad(180);
+    const centre = box.getCenter(new THREE.Vector3());
+    object.position.set(-centre.x * factor, 0, -centre.z * factor);
+    holder.add(object);
+    holder.position.set(x, 0, z);
+    scene.add(holder);
+
+    // стрелка по локалното -Z: това е „напред" за three.js
+    const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(x, 0.02, z), CELL * 0.52, 0xcc3333, CELL * 0.15, CELL * 0.1);
+    scene.add(arrow);
+
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.textContent = entry.name;
+    const label = new CSS2DObject(tag);
+    label.position.set(x, 0, z);
+    scene.add(label);
+  }
+
+  document.getElementById('info').textContent +=
+    ` · обекти в сцената: ${scene.children.length}`;
+  const draw = () => { renderer.render(scene, camera); labelRenderer.render(scene, camera); };
+  draw();
+  setTimeout(draw, 300);
+  setTimeout(draw, 1200);
+});
+</script>
+</body>
+</html>
