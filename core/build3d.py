@@ -201,10 +201,12 @@ def build_metadata(project: Project) -> dict:
     }
 
 
-def export(project: Project, out_dir: Path, styles: dict | None = None) -> dict[str, Path]:
+def export(project: Project, out_dir: Path, styles: dict | None = None,
+           floors: list | None = None) -> dict[str, Path]:
     """Записва обвивката и метаданните.
 
-    ``styles`` е речник {име на стил: списък от редове за viewer-а}.
+    ``styles`` е речник {име на стил: списък от редове за viewer-а},
+    ``floors`` — настилките с цените им за площта на този апартамент.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     glb_path = out_dir / "apartment-shell.glb"
@@ -216,6 +218,8 @@ def export(project: Project, out_dir: Path, styles: dict | None = None) -> dict[
     if styles:
         metadata["styles"] = styles
         metadata["default_style"] = next(iter(styles))
+    if floors:
+        metadata["floors"] = floors
 
     meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"glb": glb_path, "meta": meta_path}

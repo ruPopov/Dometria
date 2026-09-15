@@ -60,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.furnish:
         styles = build_styles(project, args.out, args.styles)
 
-    paths = export(project, args.out, styles)
+    floors = build_floors(rows)
+    paths = export(project, args.out, styles, floors)
     shutil.copytree(VIEWER_DIR, args.out, dirs_exist_ok=True)
 
     print(f"\n  3D модел : {paths['glb']}  ({paths['glb'].stat().st_size / 1024:.0f} KB)")
@@ -75,6 +76,23 @@ def main(argv: list[str] | None = None) -> int:
 
 
 PORT_ATTEMPTS = 20
+
+
+def build_floors(rows: list[dict]) -> list[dict]:
+    """Настилките с цената им точно за този апартамент."""
+    from core.materials import for_viewer, load as load_materials
+
+    area = sum(row["изчислена m²"] for row in rows)
+    floors = for_viewer(load_materials(), area)
+
+    priced = [f for f in floors if f["product"]]
+    if priced:
+        print(f"\nНастилки за {area:.2f} m²:")
+        for floor in priced:
+            product = floor["product"]
+            print(f"  {floor['name']:<24} {product['price_per_m2']:>6.2f} {product['symbol']}/m²"
+                  f"  →  {product['total']:>8.2f} {product['symbol']}   {product['shop']}")
+    return floors
 
 
 def build_styles(project, out_dir: Path, wanted: list[str] | None) -> dict:
