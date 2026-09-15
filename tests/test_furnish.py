@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from core.build3d import (FURNITURE_PREFIX, RESERVED_IN_THREE, build_furniture,
-                          export, furniture_metadata)
+from core.build3d import (FURNITURE_PREFIX, RESERVED_IN_THREE, export,
+                          furniture_metadata, price_summary)
 from core.catalogue import load as load_catalogue
 from core.furnish import _footprint, furnish, room_kind
 from core.geometry import detect_rooms
@@ -27,15 +27,59 @@ def catalogue():
     return load_catalogue()
 
 
+STYLE = "modern"
+
+
 @pytest.fixture(scope="module")
 def placements(project, catalogue):
-    return furnish(project, catalogue)
+    return furnish(project, catalogue, STYLE)
+
+
+@pytest.fixture(scope="module")
+def entries(catalogue, placements, project):
+    names = {room.room_id: room.name for room in detect_rooms(project)}
+    return furniture_metadata(catalogue, placements, names)
 
 
 # --- каталог -------------------------------------------------------------
 
 def test_всеки_ред_има_свой_3D_модел(catalogue):
     assert catalogue.missing_models() == []
+
+
+def test_всеки_стил_обзавежда_всички_помещения(project, catalogue):
+    """Ако стил няма ред за някоя категория, стаята остава празна."""
+    rooms = {room.room_id for room in detect_rooms(project)}
+    for style in catalogue.styles:
+        placed = furnish(project, catalogue, style)
+        assert {p.room_id for p in placed} == rooms, f"стил {style} пропуска помещение"
+        assert len(placed) >= 20, f"стил {style} сложи само {len(placed)} предмета"
+
+
+def test_стиловете_дават_различна_мебел(project, catalogue):
+    """Иначе превключвателят не носи нищо."""
+    seen = {}
+    for style in catalogue.styles:
+        seen[style] = {p.item_id for p in furnish(project, catalogue, style)}
+    names = list(seen)
+    for index, first in enumerate(names):
+        for second in names[index + 1:]:
+            assert seen[first] != seen[second], f"{first} и {second} са еднакви"
+
+
+def test_напасването_пази_пропорциите_на_фотореалистичните(catalogue):
+    """Разтягането по една ос личи веднага върху фотореалистичен модел."""
+    for item in catalogue.items:
+        if item.source == "polyhaven":
+            assert item.fit == "uniform", f"{item.id} ще се деформира"
+            sx, sy, sz = item.scale
+            assert sx == pytest.approx(sy) == pytest.approx(sz)
+
+
+def test_схематичните_приемат_точния_габарит(catalogue):
+    for item in catalogue.items:
+        if item.source == "kenney" and item.size_mm:
+            assert item.footprint_mm == pytest.approx(item.size_mm, rel=1e-6)
 
 
 def test_цените_не_са_измислени(catalogue):
@@ -130,50 +174,61 @@ def test_таванните_тела_висят_на_тавана(project, catal
 
 # --- 3D ------------------------------------------------------------------
 
-def test_моделите_приемат_размерите_на_истинския_продукт(catalogue, placements):
-    pieces = build_furniture(catalogue, placements)
-    assert len(pieces) == len(placements)
-    for name, mesh in pieces.items():
-        item = catalogue.get(name.split("__", 2)[2])
-        width, depth, height = mesh.extents
-        if placement_is_rotated := abs(mesh.extents[0] - item.width_mm) > 1:
-            width, depth = depth, width   # завъртян на 90°
-        assert width == pytest.approx(item.width_mm, rel=0.01)
-        assert depth == pytest.approx(item.depth_mm, rel=0.01)
-        assert height == pytest.approx(item.height_mm, rel=0.01)
+def test_описанието_за_viewer_а_е_пълно(entries, catalogue):
+    for entry in entries:
+        item = catalogue.get(entry["item_id"])
+        assert entry["model_url"].startswith("assets/")
+        assert (Path(__file__).parent.parent / entry["model_url"]).exists()
+        assert len(entry["scale"]) == 3 and all(v > 0 for v in entry["scale"])
+        assert entry["size_mm"] == [round(v) for v in item.target_mm]
+        assert -180 <= entry["yaw_deg"] <= 180
 
 
-def test_имената_на_възлите_оцеляват_в_three_js(catalogue, placements):
+def test_координатите_са_в_метри_и_Y_нагоре(entries, placements):
+    """Планът е в милиметри с Y нагоре в равнината; сцената е в метри с
+    Y нагоре във височина, затова Z на сцената е минус Y на плана."""
+    for entry, placement in zip(entries, placements):
+        assert entry["position"][0] == pytest.approx(placement.centre_mm[0] / 1000)
+        assert entry["position"][1] == pytest.approx(placement.elevation_mm / 1000)
+        assert entry["position"][2] == pytest.approx(-placement.centre_mm[1] / 1000)
+
+
+def test_имената_на_възлите_оцеляват_в_three_js(entries):
     """Регресия: three.js прекарва имената през sanitizeNodeName, който маха
     ':', '.', '/', '[', ']' и заменя интервалите. С двоеточие в името
     viewer-ът не разпознаваше нито една мебел и щракането мълчеше."""
-    for name in build_furniture(catalogue, placements):
+    names = [entry["node"] for entry in entries]
+    assert len(set(names)) == len(names), "имената трябва да са уникални"
+    for name in names:
         assert not (set(name) & set(RESERVED_IN_THREE)), f"{name!r} ще бъде орязано"
         assert " " not in name
         assert name.startswith(FURNITURE_PREFIX)
 
 
-def test_метаданните_сочат_към_същите_възли(project, catalogue, placements, tmp_path):
-    export(project, tmp_path, catalogue, placements)
+def test_обвивката_не_съдържа_мебели(project, tmp_path, catalogue, placements):
+    """Мебелите се зареждат от viewer-а, за да могат да се сменят и местят."""
+    import struct
+
+    names = {room.room_id: room.name for room in detect_rooms(project)}
+    styles = {"modern": {"items": furniture_metadata(catalogue, placements, names),
+                         "total": price_summary(catalogue, placements)}}
+    export(project, tmp_path, styles)
 
     data = (tmp_path / "apartment-shell.glb").read_bytes()
     length = struct.unpack("<I", data[12:16])[0]
     gltf = json.loads(data[20:20 + length])
-    in_model = {n.get("name") for n in gltf["nodes"] if n.get("name", "").startswith(FURNITURE_PREFIX)}
+    node_names = {n.get("name") for n in gltf["nodes"]}
+    assert node_names == {"Стени", "Под", "Остъкляване"}
+    assert len(data) < 200_000, "обвивката трябва да остане лека"
 
     meta = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
-    in_meta = {entry["node"] for entry in meta["furniture"]}
-
-    assert in_model == in_meta, "щракането ще мълчи — имената не съвпадат"
-    assert meta["furniture_total"]["total_items"] == len(placements)
+    assert meta["default_style"] == "modern"
+    assert len(meta["styles"]["modern"]["items"]) == len(placements)
 
 
-def test_сборът_на_цените_е_по_валути(catalogue, placements, tmp_path):
-    export(project=Project.model_validate(json.loads(PLAN.read_text(encoding="utf-8"))),
-           out_dir=tmp_path, catalogue=catalogue, placements=placements)
-    meta = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
-    totals = meta["furniture_total"]
-    assert totals["unpriced_items"] + sum(
-        1 for p in placements
-        if (item := catalogue.get(p.item_id)).product and item.product.price is not None
-    ) == len(placements)
+def test_сборът_на_цените_е_по_валути(catalogue, placements):
+    totals = price_summary(catalogue, placements)
+    priced = sum(1 for p in placements
+                 if (item := catalogue.get(p.item_id)).product and item.product.price is not None)
+    assert totals["unpriced_items"] + priced == len(placements)
+    assert totals["total_items"] == len(placements)

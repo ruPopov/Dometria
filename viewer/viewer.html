@@ -3,101 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Базова 3D-модел на апартамент</title>
+<title>3D модел на апартамент</title>
 <style>
   :root{
-    --bg:#f4f3f1; --panel:#ffffff; --ink:#1c1b19; --muted:#76726c;
-    --line:#e2dfda; --accent:#3d4a3f; --accent-ink:#ffffff;
+    --bg:#f2f1ee; --panel:#ffffff; --ink:#1b1a18; --muted:#78736c;
+    --line:#e3dfd9; --accent:#3d4a3f; --accent-ink:#ffffff; --warn:#8a5a3d;
+    --shadow:0 6px 24px rgba(27,26,24,.10);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--ink);
-       font:14px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       font:14px/1.55 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
        display:flex;flex-direction:column;overflow:hidden}
 
-  header{padding:16px 24px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-  h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
-  .sub{margin-top:3px;color:var(--muted);font-size:13px}
+  header{padding:15px 24px 11px;border-bottom:1px solid var(--line);background:var(--panel);
+         display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+  .eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.012em}
+  .facts{display:flex;gap:22px;color:var(--muted);font-size:12px;text-align:right}
+  .facts b{display:block;color:var(--ink);font-size:15px;font-weight:600;
+           font-variant-numeric:tabular-nums;line-height:1.25}
 
-  .toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;
-           padding:10px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+           padding:9px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
   .group{display:flex;gap:6px;align-items:center}
-  .group-label{font-size:11px;color:var(--muted);margin-right:2px}
+  .group-label{font-size:11px;color:var(--muted);margin-right:2px;white-space:nowrap}
   .group.hidden{display:none}
   button.pill{border:1px solid var(--line);background:transparent;color:var(--ink);
-          padding:6px 13px;border-radius:999px;cursor:pointer;font-size:13px;
-          font-family:inherit;transition:background .15s,border-color .15s,color .15s}
+          padding:6px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;
+          transition:background .15s,border-color .15s,color .15s}
   button.pill:hover{border-color:var(--muted)}
   button.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.ghost{border:1px solid var(--line);background:transparent;color:var(--muted);
+               padding:5px 11px;border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px}
+  button.ghost:hover{color:var(--ink);border-color:var(--muted)}
+  button.ghost:disabled{opacity:.45;cursor:default}
   label.toggle{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;user-select:none}
   label.toggle input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
 
   #stage{position:relative;flex:1;min-height:0}
   #stage canvas{display:block}
   #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  body.moving #stage canvas{cursor:grab}
+  body.dragging #stage canvas{cursor:grabbing}
 
   .room-label{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;
               background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:999px;
-              font-size:12.5px;white-space:nowrap;
-              box-shadow:0 2px 10px rgba(28,27,25,.10)}
+              font-size:12.5px;white-space:nowrap;box-shadow:0 2px 10px rgba(27,26,24,.10)}
   .room-label b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
                 background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600}
   .room-label span{color:var(--muted);font-variant-numeric:tabular-nums}
 
-  /* ---- панел за материали ---- */
-  #materials{position:absolute;top:16px;right:16px;width:216px;padding:14px 15px 15px;
-             background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;
-             box-shadow:0 6px 24px rgba(28,27,25,.10);backdrop-filter:blur(6px)}
-  #materials h2{margin:0 0 11px;font-size:10.5px;letter-spacing:.12em;
-                text-transform:uppercase;color:var(--muted);font-weight:600}
+  aside.card{position:absolute;background:rgba(255,255,255,.97);border:1px solid var(--line);
+             border-radius:13px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+  #materials{top:16px;right:16px;width:214px;padding:14px 15px 15px}
+  #materials h2,#product .eyebrow{font-size:10px;letter-spacing:.13em;
+             text-transform:uppercase;color:var(--muted);font-weight:600}
+  #materials h2{margin:0 0 11px}
   .field{margin-bottom:11px}
   .field:last-child{margin-bottom:0}
   .field > span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
   .field select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;
                 background:var(--panel);font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
   .swatches{display:flex;gap:6px;flex-wrap:wrap}
-  .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;
+  .swatch{width:25px;height:25px;border-radius:50%;border:2px solid transparent;
           outline:1px solid var(--line);cursor:pointer;padding:0}
   .swatch[aria-pressed="true"]{border-color:var(--accent)}
-  .field input[type=color]{width:100%;height:30px;padding:0;border:1px solid var(--line);
+  .field input[type=color]{width:100%;height:29px;padding:0;border:1px solid var(--line);
                            border-radius:7px;background:var(--panel);cursor:pointer}
 
-  /* ---- карта на продукт ---- */
-  #product{position:absolute;left:16px;bottom:16px;width:290px;padding:15px 16px 16px;
-           background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:12px;
-           box-shadow:0 8px 28px rgba(28,27,25,.14);display:none}
+  #product{left:16px;bottom:16px;width:288px;padding:14px 16px 15px;display:none}
   body.picked #product{display:block}
-  #product .eyebrow{margin-bottom:5px}
-  #product h3{margin:0 0 2px;font-size:15px;font-weight:600;line-height:1.3}
+  #product h3{margin:3px 0 2px;font-size:15px;font-weight:600;line-height:1.3}
   #product .dims{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-  #product .price{margin:10px 0 2px;font-size:19px;font-weight:600}
+  #product .price{margin:9px 0 1px;font-size:19px;font-weight:600}
   #product .price.unknown{font-size:13px;font-weight:500;color:var(--muted)}
   #product .shop{color:var(--muted);font-size:12px}
-  #product a.buy{display:block;margin-top:11px;padding:8px 12px;border-radius:8px;
+  #product a.buy{display:block;margin-top:10px;padding:8px 12px;border-radius:8px;
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px}
   #product a.buy:hover{opacity:.9}
   #product .credit{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
-                   color:var(--muted);font-size:10.5px;line-height:1.55}
-  #product button.close{position:absolute;top:9px;right:10px;border:0;background:none;
-                        color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:2px 4px}
+                   color:var(--muted);font-size:10.5px;line-height:1.5}
+  #product button.close{position:absolute;top:8px;right:9px;border:0;background:none;
+                        color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:2px 5px}
 
   .overlay{position:absolute;pointer-events:none;color:var(--muted);font-size:11.5px;line-height:1.7}
-  #meta{top:16px;left:20px}
-  #hint{bottom:14px;left:20px}
+  #hint{bottom:14px;right:20px;text-align:right}
   #loading{inset:0;display:grid;place-items:center;font-size:13px;background:var(--bg);pointer-events:auto}
   #error{inset:0;display:none;place-items:center;padding:32px;text-align:center;
          background:var(--bg);color:#8a3d3d;font-size:13px;pointer-events:auto}
-
-  /* ---- разходка ---- */
   #crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
-             border-radius:50%;background:rgba(28,27,25,.45);display:none;pointer-events:none}
+             border-radius:50%;background:rgba(27,26,24,.45);display:none;pointer-events:none}
   body.walk-ready #crosshair{display:block}
-  body.walk-ready #stage canvas{cursor:grab}
-  body.walk-ready.locked #stage canvas{cursor:none}
-  kbd{display:inline-block;min-width:19px;padding:1px 5px;border:1px solid var(--line);
-      border-bottom-width:2px;border-radius:4px;background:#faf9f7;font:inherit;font-size:11.5px}
+  kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid var(--line);
+      border-bottom-width:2px;border-radius:4px;background:#faf9f7;font:inherit;font-size:11px}
   code{background:#eceae6;padding:1px 5px;border-radius:4px;font-size:12px}
 </style>
 <script type="importmap">
@@ -107,9 +107,15 @@
 <body>
 
 <header>
-  <div class="eyebrow">Обем по изходни материали · версия 01</div>
-  <h1 id="title">Базова 3D-модел</h1>
-  <div class="sub" id="subtitle">Планировка, стени, проёми и остъкляване</div>
+  <div>
+    <div class="eyebrow">Обем по изходни материали · версия 01</div>
+    <h1 id="title">3D модел на апартамент</h1>
+  </div>
+  <div class="facts">
+    <div>площ<b id="factArea">—</b></div>
+    <div>таван<b id="factCeiling">—</b></div>
+    <div>обзавеждане<b id="factPrice">—</b></div>
+  </div>
 </header>
 
 <div class="toolbar">
@@ -118,25 +124,33 @@
     <button class="pill" data-mode="orbit" aria-pressed="true">Оглед</button>
     <button class="pill" data-mode="walk" aria-pressed="false">Разходка</button>
   </div>
+  <div class="group" id="styles">
+    <span class="group-label">Стил</span>
+  </div>
   <div class="group" id="views">
     <span class="group-label">Изглед</span>
-    <button class="pill view" data-view="iso" aria-pressed="true">Общ вид</button>
+    <button class="pill view" data-view="iso" aria-pressed="true">Общ</button>
     <button class="pill view" data-view="top" aria-pressed="false">Отгоре</button>
     <button class="pill view" data-view="windows" aria-pressed="false">Откъм прозорците</button>
     <button class="pill view" data-view="entry" aria-pressed="false">Откъм входа</button>
   </div>
   <div class="group" id="layers">
     <span class="group-label">Слоеве</span>
-    <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
     <label class="toggle"><input type="checkbox" id="t-furniture" checked> Мебели</label>
+    <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
     <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
+  </div>
+  <div class="group" id="editing">
+    <span class="group-label">Мебели</span>
+    <label class="toggle"><input type="checkbox" id="t-move"> Мести</label>
+    <button class="ghost" id="resetAll" disabled>Върни по местата</button>
   </div>
 </div>
 
 <div id="stage">
   <div id="labels"></div>
 
-  <aside id="materials">
+  <aside class="card" id="materials">
     <h2>Материали</h2>
     <div class="field">
       <span>Стени</span>
@@ -152,7 +166,7 @@
     </div>
   </aside>
 
-  <aside id="product">
+  <aside class="card" id="product">
     <button class="close" id="productClose" title="Затвори">×</button>
     <div class="eyebrow" id="productRoom"></div>
     <h3 id="productName"></h3>
@@ -163,11 +177,9 @@
     <div class="credit" id="productCredit"></div>
   </aside>
 
-  <div class="overlay" id="meta"></div>
   <div class="overlay" id="hint">Плъзни — въртене · колело — мащаб · десен бутон — преместване</div>
   <div id="crosshair"></div>
-
-  <div class="overlay" id="loading">Зареждане на модела…</div>
+  <div class="overlay" id="loading">Зареждане…</div>
   <div class="overlay" id="error"></div>
 </div>
 
@@ -176,83 +188,68 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, FLOORS} from './textures.js';
+import {loadStyle, disposeGroup, restoreHome, movedCount} from './furniture.js';
+
+const STYLE_NAMES = {modern: 'Модерен', classic: 'Класически', nordic: 'Скандинавски'};
+const EYE_HEIGHT = 1.6, BODY_RADIUS = 0.32, WALK_SPEED = 2.6, RUN_SPEED = 5.0;
+const FLY_SECONDS = 0.9;
 
 const stage = document.getElementById('stage');
 const loadingEl = document.getElementById('loading');
 const errorEl = document.getElementById('error');
-
-/* Височина на очите и радиус на тялото — с тях се усеща мащабът на жилището. */
-const EYE_HEIGHT = 1.6;
-const BODY_RADIUS = 0.32;
-const WALK_SPEED = 2.6;     // m/s, спокоен ход
-const RUN_SPEED = 5.0;
+const el = id => document.getElementById(id);
 
 /* ---------- сцена ---------- */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf4f3f1);
+scene.background = new THREE.Color(0xf2f1ee);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 500);
-
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.98;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
+const canvas = renderer.domElement;
 
-const labelRenderer = new CSS2DRenderer({element: document.getElementById('labels')});
+/* Околна среда за материалите.
 
-const orbit = new OrbitControls(camera, renderer.domElement);
+   Моделите от Poly Haven са PBR: имат карти за грапавост и метал и
+   отразяват околното. Без environment map металните и лъскавите части
+   нямат какво да отразят и излизат почти черни, независимо колко лампи
+   има в сцената. RoomEnvironment е вградена в three.js неутрална стая —
+   не изисква външен файл и viewer-ът остава офлайн. */
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const labelRenderer = new CSS2DRenderer({element: el('labels')});
+
+const orbit = new OrbitControls(camera, canvas);
 orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
 orbit.maxPolarAngle = Math.PI / 2 - 0.02;
 
-/* Гледане от първо лице, писано на ръка вместо с PointerLockControls.
-   Причината: заключването на показалеца не е достъпно навсякъде (вградени
-   браузъри, киоск режим, забрана от потребителя). Тук движението работи
-   винаги, а заключването е само удобство — иначе се гледа с влачене. */
-const look = {yaw: 0, pitch: 0, dragging: false};
-const LOOK_SENSITIVITY = 0.0022;
-const MAX_PITCH = Math.PI / 2 - 0.05;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb4afa7, 0.55));
 
-function applyLook(){
-  camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
-}
-
-function turn(dx, dy){
-  look.yaw -= dx * LOOK_SENSITIVITY;
-  look.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, look.pitch - dy * LOOK_SENSITIVITY));
-  applyLook();
-}
-
-const canvas = renderer.domElement;
-
-canvas.addEventListener('pointerdown', event => {
-  if(mode !== 'walk' || event.button !== 0) return;
-  look.dragging = true;
-  canvas.setPointerCapture(event.pointerId);
-  canvas.requestPointerLock?.();   // ако средата го позволява
-});
-canvas.addEventListener('pointerup', event => {
-  look.dragging = false;
-  canvas.releasePointerCapture?.(event.pointerId);
-});
-canvas.addEventListener('pointermove', event => {
-  if(mode !== 'walk') return;
-  if(document.pointerLockElement === canvas || look.dragging){
-    turn(event.movementX || 0, event.movementY || 0);
-  }
-});
-document.addEventListener('pointerlockchange', () => {
-  document.body.classList.toggle('locked', document.pointerLockElement === canvas);
-});
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb6b1a9, 2.1));
-const key = new THREE.DirectionalLight(0xffffff, 1.7);
-key.position.set(6, 11, 5);
+const key = new THREE.DirectionalLight(0xfff4e2, 1.9);
+key.position.set(7, 12, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0008;
+key.shadow.normalBias = 0.02;
+const shadowBox = key.shadow.camera;
+shadowBox.left = shadowBox.bottom = -12;
+shadowBox.right = shadowBox.top = 12;
+shadowBox.near = 0.5;
+shadowBox.far = 40;
 scene.add(key);
-const fill = new THREE.DirectionalLight(0xffffff, 0.55);
+
+const fill = new THREE.DirectionalLight(0xe4edff, 0.45);
 fill.position.set(-7, 5, -6);
 scene.add(fill);
 
@@ -265,109 +262,92 @@ function resize(){
 }
 addEventListener('resize', resize);
 
-/* ---------- плавно прелитане между изгледите ----------
-   Ходът се мери във време, а не в кадри: иначе на монитор със 144 Hz
-   прелитането е двойно по-бързо, отколкото на 60 Hz. */
-const FLY_SECONDS = 0.9;
+/* ---------- гледане от първо лице ----------
+   Писано на ръка вместо с PointerLockControls: заключването на показалеца
+   не е достъпно навсякъде (вградени браузъри, киоск режим). Движението
+   работи винаги, заключването е само удобство. */
+const look = {yaw: 0, pitch: 0, dragging: false};
+const LOOK_SENSITIVITY = 0.0022, MAX_PITCH = Math.PI / 2 - 0.05;
+const applyLook = () => camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
+
+function turn(dx, dy){
+  look.yaw -= dx * LOOK_SENSITIVITY;
+  look.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, look.pitch - dy * LOOK_SENSITIVITY));
+  applyLook();
+}
+
+/* ---------- прелитане между изгледите ---------- */
 const clock = new THREE.Clock();
 let fromPos, toPos, fromTarget, toTarget, t = 1;
-
 function flyTo(position, target){
-  fromPos = camera.position.clone();   toPos = position.clone();
-  fromTarget = orbit.target.clone();   toTarget = target.clone();
+  fromPos = camera.position.clone();  toPos = position.clone();
+  fromTarget = orbit.target.clone();  toTarget = target.clone();
   t = 0;
 }
 const easeInOut = x => x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
 
 /* ---------- състояние ---------- */
 const parts = {walls:null, slab:null, glass:null};
-const furniture = [];              // мешовете на мебелите
-const productsByNode = new Map();  // име на възела → ред от каталога
-let picked = null, pickedColour = null;
 const labelGroup = new THREE.Group();
 scene.add(labelGroup);
-let presets = {}, modelSphere = null, colliders = [], spawn = new THREE.Vector3();
-let floorSize = 8;
+const selection = new THREE.BoxHelper(undefined, 0x3d4a3f);
+selection.visible = false;
+scene.add(selection);
+
+let meta = null, presets = {}, modelSphere = null, floorSize = 8;
+let furnitureGroup = new THREE.Group();
+scene.add(furnitureGroup);
+let colliders = [], spawn = new THREE.Vector3(), picked = null, currentStyle = null;
 
 function viewFor({dir, margin}){
   const fov = THREE.MathUtils.degToRad(camera.fov);
   const byHeight = modelSphere.radius / Math.sin(fov / 2);
   const byWidth  = modelSphere.radius / Math.sin(Math.atan(Math.tan(fov / 2) * camera.aspect));
   const distance = Math.max(byHeight, byWidth) * margin;
-  return [
-    modelSphere.center.clone().add(dir.clone().normalize().multiplyScalar(distance)),
-    modelSphere.center.clone()
-  ];
+  return [modelSphere.center.clone().add(dir.clone().normalize().multiplyScalar(distance)),
+          modelSphere.center.clone()];
 }
+
+const money = value => value.toFixed(2).replace('.', ',');
 
 /* ---------- зареждане ---------- */
 Promise.all([
-  fetch('./model.json').then(r => {
-    if(!r.ok) throw new Error('model.json (' + r.status + ')');
-    return r.json();
-  }),
+  fetch('./model.json').then(r => { if(!r.ok) throw new Error('model.json (' + r.status + ')'); return r.json(); }),
   new GLTFLoader().loadAsync('./apartment-shell.glb')
-]).then(([meta, gltf]) => {
+]).then(async ([data, gltf]) => {
+  meta = data;
   scene.add(gltf.scene);
-  document.getElementById('title').textContent = meta.name || 'Базова 3D-модел';
-  document.getElementById('meta').innerHTML =
-    'Таван ≈ ' + meta.ceiling_m.toFixed(2).replace('.', ',') + ' м<br>' +
-    'Обща светла площ ≈ ' + meta.total_area_m2.toFixed(2).replace('.', ',') + ' м²';
 
-  (meta.furniture || []).forEach(entry => productsByNode.set(entry.node, entry));
+  el('title').textContent = meta.name || '3D модел на апартамент';
+  el('factArea').textContent = money(meta.total_area_m2) + ' м²';
+  el('factCeiling').textContent = money(meta.ceiling_m) + ' м';
 
   gltf.scene.traverse(node => {
     if(!node.isMesh) return;
+    node.castShadow = node.receiveShadow = true;
     if(node.name === 'Стени') parts.walls = node;
     if(node.name === 'Под') parts.slab = node;
     if(node.name === 'Остъкляване') parts.glass = node;
-    if(node.name.startsWith('Мебел__')){
-      node.material = node.material.clone();   // за да се подсвети само този
-      furniture.push(node);
-    }
   });
-  colliders = [parts.walls, parts.glass, ...furniture].filter(Boolean);
 
-  // Ако имената не съвпаднат, щракането мълчи. По-добре да се каже веднага.
-  const orphans = furniture.filter(node => !productsByNode.has(node.name));
-  if(orphans.length){
-    console.warn('Мебели без ред в каталога:', orphans.map(n => n.name));
-  }
-  if(meta.furniture && meta.furniture.length !== furniture.length){
-    console.warn(`В модела има ${furniture.length} мебели, а в каталога ${meta.furniture.length}.`);
-  }
-
-  if(meta.furniture_total){
-    const sums = Object.entries(meta.furniture_total.by_currency || {})
-      .map(([currency, value]) =>
-        value.toFixed(2).replace('.', ',') + (currency === 'BGN' ? ' лв.' : ' €'));
-    document.getElementById('meta').innerHTML +=
-      '<br>Обзавеждане: ' + meta.furniture_total.total_items + ' предмета' +
-      (sums.length ? ' · ' + sums.join(' + ') : '') +
-      (meta.furniture_total.unpriced_items
-        ? ' · ' + meta.furniture_total.unpriced_items + ' без цена' : '');
-  }
-
-  meta.rooms.forEach((room, i) => {
-    const el = document.createElement('div');
-    el.className = 'room-label';
-    el.innerHTML = '<b>' + (i + 1) + '</b>' + room.name +
-                   ' <span>' + room.area_m2.toFixed(2).replace('.', ',') + ' м²</span>';
-    const label = new CSS2DObject(el);
+  meta.rooms.forEach((room, index) => {
+    const box = document.createElement('div');
+    box.className = 'room-label';
+    box.innerHTML = '<b>' + (index + 1) + '</b>' + room.name +
+                    ' <span>' + money(room.area_m2) + ' м²</span>';
+    const label = new CSS2DObject(box);
     label.position.set(room.label[0], room.label[1], room.label[2]);
     labelGroup.add(label);
   });
 
-  /* Влизаме в разходката от най-голямото помещение — там има място да се обърнеш. */
   const largest = meta.rooms.reduce((a, b) => (b.area_m2 > a.area_m2 ? b : a), meta.rooms[0]);
   if(largest) spawn.set(largest.label[0], EYE_HEIGHT, largest.label[2]);
 
   const box = new THREE.Box3().setFromObject(gltf.scene);
   modelSphere = box.getBoundingSphere(new THREE.Sphere());
-  const span = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-  floorSize = span;
-  orbit.minDistance = span * 0.2;
-  orbit.maxDistance = span * 5;
+  floorSize = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+  orbit.minDistance = floorSize * 0.2;
+  orbit.maxDistance = floorSize * 5;
 
   presets = {
     iso:     {dir: new THREE.Vector3( 0.85, 0.75,  0.95),  margin: 1.18},
@@ -375,21 +355,258 @@ Promise.all([
     windows: {dir: new THREE.Vector3( 0.00, 0.38, -1.10),  margin: 1.14},
     entry:   {dir: new THREE.Vector3( 1.10, 0.38,  0.00),  margin: 1.14}
   };
-  const [p0, t0] = viewFor(presets.iso);
+  const wanted = new URLSearchParams(location.search).get('view');
+  const start = presets[wanted] ? wanted : 'iso';
+  const [p0, t0] = viewFor(presets[start]);
   camera.position.copy(p0);
   orbit.target.copy(t0);
   orbit.update();
+  document.querySelectorAll('button.view')
+          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === start)));
 
   buildMaterialPanel();
+  buildStyleButtons();
   resize();
-  loadingEl.style.display = 'none';
   renderer.setAnimationLoop(tick);
-}).catch(err => {
+
+  const styles = Object.keys(meta.styles || {});
+  const askedStyle = new URLSearchParams(location.search).get('style');
+  if(styles.length){
+    await switchStyle(styles.includes(askedStyle) ? askedStyle : (meta.default_style || styles[0]));
+  }
+  loadingEl.style.display = 'none';
+}).catch(error => {
   loadingEl.style.display = 'none';
   errorEl.style.display = 'grid';
-  errorEl.innerHTML = 'Моделът не се зареди: ' + err.message + '<br><br>' +
-    'Тази страница ползва ES модули и <code>fetch</code>, затова иска локален сървър, ' +
-    'а не двоен клик.<br>Пусни: <code>python build.py план.json -o папка --serve</code>';
+  errorEl.innerHTML = 'Моделът не се зареди: ' + error.message + '<br><br>' +
+    'Страницата ползва ES модули и <code>fetch</code>, затова иска локален сървър.<br>' +
+    'Пусни: <code>python build.py план.json -o папка --furnish --serve</code>';
+});
+
+/* ---------- стилове ---------- */
+function buildStyleButtons(){
+  const host = el('styles');
+  Object.keys(meta.styles || {}).forEach(name => {
+    const button = document.createElement('button');
+    button.className = 'pill';
+    button.dataset.style = name;
+    button.textContent = STYLE_NAMES[name] || name;
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => switchStyle(name));
+    host.appendChild(button);
+  });
+}
+
+async function switchStyle(name){
+  const style = meta.styles?.[name];
+  if(!style || name === currentStyle) return;
+  currentStyle = name;
+
+  document.querySelectorAll('#styles button')
+          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
+  deselect();
+
+  scene.remove(furnitureGroup);
+  disposeGroup(furnitureGroup);
+
+  loadingEl.textContent = 'Зареждане на обзавеждането…';
+  loadingEl.style.display = 'grid';
+  furnitureGroup = await loadStyle(style.items, (done, all) => {
+    loadingEl.textContent = `Зареждане на обзавеждането… ${done} от ${all}`;
+  });
+  loadingEl.style.display = 'none';
+
+  furnitureGroup.visible = el('t-furniture').checked;
+  scene.add(furnitureGroup);
+  colliders = [parts.walls, parts.glass, ...furnitureGroup.children].filter(Boolean);
+
+  const sums = Object.entries(style.total?.by_currency || {})
+    .map(([currency, value]) => money(value) + (currency === 'BGN' ? ' лв.' : ' €'));
+  el('factPrice').textContent = sums.length ? sums.join(' + ') : '—';
+  el('factPrice').title = style.total
+    ? `${style.total.total_items} предмета, ${style.total.unpriced_items} без цена` : '';
+  updateResetButton();
+}
+
+/* ---------- избор ---------- */
+const picker = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+function pieceAt(clientX, clientY){
+  const rect = canvas.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  picker.setFromCamera(pointer, camera);
+  const hit = picker.intersectObjects(furnitureGroup.children, true)[0];
+  return hit ? (hit.object.userData.pieceRoot || hit.object) : null;
+}
+
+function select(piece){
+  picked = piece;
+  selection.setFromObject(piece);
+  selection.visible = true;
+  showProduct(piece.userData.entry);
+}
+
+function deselect(){
+  picked = null;
+  selection.visible = false;
+  document.body.classList.remove('picked');
+}
+
+function showProduct(entry){
+  if(!entry) return;
+  const [w, d, h] = entry.size_mm;
+  const cm = value => (value / 10).toFixed(0);
+  el('productRoom').textContent = entry.room || entry.category;
+  el('productName').textContent = entry.name;
+  el('productDims').textContent = `${cm(w)} × ${cm(d)} × ${cm(h)} см`;
+
+  const product = entry.product;
+  const priceEl = el('productPrice'), shopEl = el('productShop'), linkEl = el('productLink');
+  if(product){
+    const known = product.price !== null && product.price !== undefined;
+    priceEl.textContent = product.price_label;
+    priceEl.className = known ? 'price' : 'price unknown';
+    shopEl.textContent = product.shop + (known && product.checked_on ? ' · цена към ' + product.checked_on : '');
+    linkEl.href = product.url;
+    linkEl.textContent = 'Отвори в ' + product.shop;
+    linkEl.hidden = false;
+  }else{
+    priceEl.textContent = 'още не е избран продукт';
+    priceEl.className = 'price unknown';
+    shopEl.textContent = entry.note || '';
+    linkEl.hidden = true;
+  }
+  el('productCredit').textContent =
+    '3D модел: ' + entry.credit + '. Размерите са на истинския продукт — ' +
+    'провери ги в магазина преди покупка.';
+  document.body.classList.add('picked');
+}
+
+el('productClose').addEventListener('click', deselect);
+
+/* Прихващането на показалеца хвърля, ако идентификаторът вече не е активен
+   (синтетично събитие, изгубен фокус). Не е повод да спре влаченето. */
+function capture(pointerId){
+  try{ canvas.setPointerCapture(pointerId); }catch{ /* без значение */ }
+}
+function release(pointerId){
+  try{ canvas.releasePointerCapture(pointerId); }catch{ /* без значение */ }
+}
+
+/* ---------- местене ----------
+   Предметът се влачи по водоравна равнина на своята височина. Оригиналното
+   му положение стои в userData.home, затова „Върни по местата" е точно и
+   не зависи от това колко пъти е местен. */
+const dragPlane = new THREE.Plane();
+const dragPoint = new THREE.Vector3();
+const dragOffset = new THREE.Vector3();
+let dragging = null, downAt = null;
+
+const moveEnabled = () => el('t-move').checked && mode === 'orbit';
+
+canvas.addEventListener('pointerdown', event => {
+  downAt = {x: event.clientX, y: event.clientY};
+
+  if(mode === 'walk'){
+    look.dragging = true;
+    capture(event.pointerId);
+    canvas.requestPointerLock?.();
+    return;
+  }
+  if(!moveEnabled() || event.button !== 0) return;
+
+  const piece = pieceAt(event.clientX, event.clientY);
+  if(!piece) return;
+
+  select(piece);
+  dragging = piece;
+  orbit.enabled = false;
+  document.body.classList.add('dragging');
+  capture(event.pointerId);
+
+  dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), piece.position);
+  if(picker.ray.intersectPlane(dragPlane, dragPoint)){
+    dragOffset.copy(piece.position).sub(dragPoint);
+  }else{
+    dragOffset.set(0, 0, 0);
+  }
+});
+
+canvas.addEventListener('pointermove', event => {
+  if(mode === 'walk'){
+    if(document.pointerLockElement === canvas || look.dragging){
+      turn(event.movementX || 0, event.movementY || 0);
+    }
+    return;
+  }
+  if(!dragging) return;
+
+  const rect = canvas.getBoundingClientRect();
+  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  picker.setFromCamera(pointer, camera);
+  if(picker.ray.intersectPlane(dragPlane, dragPoint)){
+    dragging.position.copy(dragPoint).add(dragOffset);
+    selection.setFromObject(dragging);
+  }
+});
+
+canvas.addEventListener('pointerup', event => {
+  look.dragging = false;
+  release(event.pointerId);
+
+  if(dragging){
+    dragging = null;
+    orbit.enabled = mode === 'orbit';
+    document.body.classList.remove('dragging');
+    updateResetButton();
+    return;
+  }
+
+  if(!downAt) return;
+  const moved = Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y);
+  downAt = null;
+  if(moved > 5) return;                      // било е въртене на камерата
+
+  const walkLocked = mode === 'walk' && document.pointerLockElement === canvas;
+  const rect = canvas.getBoundingClientRect();
+  const piece = walkLocked
+    ? pieceAt(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    : pieceAt(event.clientX, event.clientY);
+  piece ? select(piece) : deselect();
+});
+
+/* Завъртане на избрания предмет: по-лесно от влачене за ъгъл. */
+addEventListener('keydown', event => {
+  if(!picked || mode !== 'orbit') return;
+  const step = THREE.MathUtils.degToRad(15);
+  if(event.code === 'KeyQ') picked.rotation.y -= step;
+  else if(event.code === 'KeyE') picked.rotation.y += step;
+  else return;
+  selection.setFromObject(picked);
+  updateResetButton();
+});
+
+function updateResetButton(){
+  const moved = movedCount(furnitureGroup);
+  const button = el('resetAll');
+  button.disabled = moved === 0;
+  button.textContent = moved ? `Върни по местата (${moved})` : 'Върни по местата';
+}
+
+el('resetAll').addEventListener('click', () => {
+  restoreHome(furnitureGroup);
+  if(picked) selection.setFromObject(picked);
+  updateResetButton();
+});
+
+el('t-move').addEventListener('change', event => {
+  document.body.classList.toggle('moving', event.target.checked);
+  el('hint').innerHTML = event.target.checked
+    ? 'Влачи предмет, за да го местиш · <kbd>Q</kbd><kbd>E</kbd> завъртане'
+    : 'Плъзни — въртене · колело — мащаб · десен бутон — преместване';
 });
 
 /* ---------- режими ---------- */
@@ -402,64 +619,54 @@ function setMode(next){
 
   document.querySelectorAll('#modes button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  document.getElementById('views').classList.toggle('hidden', walking);
+  el('views').classList.toggle('hidden', walking);
+  el('editing').classList.toggle('hidden', walking);
   document.body.classList.toggle('walk-ready', walking);
-  labelGroup.visible = !walking && document.getElementById('t-labels').checked;
+  labelGroup.visible = !walking && el('t-labels').checked;
 
   orbit.enabled = !walking;
-  t = 1;  // прекъсваме евентуално прелитане
+  t = 1;
 
   if(walking){
+    deselect();
     camera.position.copy(spawn);
-    look.yaw = 0;
-    look.pitch = 0;
+    look.yaw = look.pitch = 0;
     applyLook();
-    document.getElementById('hint').innerHTML =
-      '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение · влачи с мишката за оглеждане · ' +
-      '<kbd>Shift</kbd> бързо';
+    el('hint').innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение · ' +
+                           'влачи с мишката · <kbd>Shift</kbd> бързо';
   }else{
     if(document.pointerLockElement === canvas) document.exitPointerLock();
-    const [p, target] = viewFor(presets.iso);
-    camera.position.copy(p);
+    const [position, target] = viewFor(presets.iso);
+    camera.position.copy(position);
     orbit.target.copy(target);
     orbit.update();
-    document.getElementById('hint').textContent =
-      'Плъзни — въртене · колело — мащаб · десен бутон — преместване';
+    el('hint').textContent = 'Плъзни — въртене · колело — мащаб · десен бутон — преместване';
   }
 }
 
-document.getElementById('modes').addEventListener('click', event => {
+el('modes').addEventListener('click', event => {
   const button = event.target.closest('button[data-mode]');
   if(button) setMode(button.dataset.mode);
 });
 
-/* ---------- клавиши ---------- */
+/* ---------- разходка ---------- */
 const pressed = new Set();
 addEventListener('keydown', e => pressed.add(e.code));
-addEventListener('keyup',   e => pressed.delete(e.code));
-addEventListener('blur',    () => pressed.clear());
+addEventListener('keyup', e => pressed.delete(e.code));
+addEventListener('blur', () => pressed.clear());
 
-/* ---------- сблъсъци ----------
-   Лъч по посоката на движението: ако стена е по-близо от радиуса на
-   тялото, съставката се занулява. X и Z се проверяват поотделно — така
-   при косо блъскане в стена човек се плъзга по нея, вместо да заседне. */
 const ray = new THREE.Raycaster();
-ray.far = 4;
+const forward = new THREE.Vector3(), right = new THREE.Vector3(), step = new THREE.Vector3();
 
 function blocked(from, direction, distance){
   if(!colliders.length) return false;
   ray.set(from, direction);
   ray.far = distance + BODY_RADIUS;
-  return ray.intersectObjects(colliders, false).length > 0;
+  return ray.intersectObjects(colliders, true).length > 0;
 }
-
-const forward = new THREE.Vector3();
-const right = new THREE.Vector3();
-const step = new THREE.Vector3();
 
 function moveWalker(delta){
   const speed = (pressed.has('ShiftLeft') || pressed.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * delta;
-
   let ahead = 0, side = 0;
   if(pressed.has('KeyW') || pressed.has('ArrowUp'))    ahead += 1;
   if(pressed.has('KeyS') || pressed.has('ArrowDown'))  ahead -= 1;
@@ -471,10 +678,7 @@ function moveWalker(delta){
   forward.y = 0;
   forward.normalize();
   right.crossVectors(forward, camera.up).normalize();
-
-  step.set(0, 0, 0)
-      .addScaledVector(forward, ahead)
-      .addScaledVector(right, side);
+  step.set(0, 0, 0).addScaledVector(forward, ahead).addScaledVector(right, side);
   if(step.lengthSq() === 0) return;
   step.normalize().multiplyScalar(speed);
 
@@ -483,107 +687,13 @@ function moveWalker(delta){
     if(Math.abs(step[axis]) < 1e-6) continue;
     const direction = new THREE.Vector3();
     direction[axis] = Math.sign(step[axis]);
-    if(!blocked(from, direction, Math.abs(step[axis]))){
-      camera.position[axis] += step[axis];
-    }
+    if(!blocked(from, direction, Math.abs(step[axis]))) camera.position[axis] += step[axis];
   }
   camera.position.y = EYE_HEIGHT;
 }
 
-/* ---------- избор на предмет ----------
-   Щракването трябва да се различи от влаченето на камерата: ако мишката
-   е изминала повече от няколко пиксела, това е въртене, не избор. */
-const picker = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-let downAt = null;
-
-function highlight(node){
-  if(picked && pickedColour){
-    picked.material.color.copy(pickedColour);
-    picked.material.emissive?.setHex(0x000000);
-  }
-  picked = node;
-  if(node){
-    pickedColour = node.material.color.clone();
-    node.material.emissive?.setHex(0x2a3b2c);
-  }
-}
-
-function showProduct(entry){
-  const [w, d, h] = entry.size_mm;
-  const number = value => (value / 10).toFixed(0);
-  document.getElementById('productRoom').textContent = entry.room || entry.category;
-  document.getElementById('productName').textContent = entry.name;
-  document.getElementById('productDims').textContent =
-    `${number(w)} × ${number(d)} × ${number(h)} см`;
-
-  const priceEl = document.getElementById('productPrice');
-  const shopEl = document.getElementById('productShop');
-  const linkEl = document.getElementById('productLink');
-  const product = entry.product;
-
-  if(product){
-    const known = product.price !== null && product.price !== undefined;
-    priceEl.textContent = product.price_label;
-    priceEl.className = known ? 'price' : 'price unknown';
-    shopEl.textContent = product.shop + (product.checked_on && known
-      ? ' · цена към ' + product.checked_on : '');
-    linkEl.href = product.url;
-    linkEl.hidden = false;
-    linkEl.textContent = 'Отвори в ' + product.shop;
-  }else{
-    priceEl.textContent = 'още не е избран продукт';
-    priceEl.className = 'price unknown';
-    shopEl.textContent = entry.note || '';
-    linkEl.hidden = true;
-  }
-
-  document.getElementById('productCredit').textContent =
-    '3D моделът е схематичен (' + entry.model_credit +
-    '). Размерите и цената са на истинския продукт — провери ги в магазина преди покупка.';
-  document.body.classList.add('picked');
-}
-
-function pickAt(clientX, clientY){
-  const rect = renderer.domElement.getBoundingClientRect();
-  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-  picker.setFromCamera(pointer, camera);
-
-  const hit = picker.intersectObjects(furniture, false)[0];
-  if(!hit){
-    highlight(null);
-    document.body.classList.remove('picked');
-    return;
-  }
-  highlight(hit.object);
-  const entry = productsByNode.get(hit.object.name);
-  if(entry) showProduct(entry);
-}
-
-renderer.domElement.addEventListener('pointerdown', event => {
-  downAt = {x: event.clientX, y: event.clientY};
-});
-renderer.domElement.addEventListener('pointerup', event => {
-  if(!downAt) return;
-  const moved = Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y);
-  downAt = null;
-  if(moved > 5) return;                    // било е влачене
-  if(mode === 'walk' && document.pointerLockElement === renderer.domElement){
-    const rect = renderer.domElement.getBoundingClientRect();
-    pickAt(rect.left + rect.width / 2, rect.top + rect.height / 2);   // под мерника
-  }else{
-    pickAt(event.clientX, event.clientY);
-  }
-});
-
-document.getElementById('productClose').addEventListener('click', () => {
-  highlight(null);
-  document.body.classList.remove('picked');
-});
-
-/* ---------- изгледи и слоеве ---------- */
-document.getElementById('views').addEventListener('click', event => {
+/* ---------- изгледи, слоеве, материали ---------- */
+el('views').addEventListener('click', event => {
   const button = event.target.closest('button.view');
   if(!button || !presets[button.dataset.view]) return;
   document.querySelectorAll('button.view')
@@ -591,23 +701,21 @@ document.getElementById('views').addEventListener('click', event => {
   flyTo(...viewFor(presets[button.dataset.view]));
 });
 
-const bind = (id, apply) =>
-  document.getElementById(id).addEventListener('change', e => apply(e.target.checked));
-bind('t-glass',  on => { if(parts.glass) parts.glass.visible = on; });
+const bind = (id, apply) => el(id).addEventListener('change', e => apply(e.target.checked));
+bind('t-glass', on => { if(parts.glass) parts.glass.visible = on; });
 bind('t-labels', on => { labelGroup.visible = on && mode === 'orbit'; });
 bind('t-furniture', on => {
-  furniture.forEach(node => { node.visible = on; });
-  if(!on){ highlight(null); document.body.classList.remove('picked'); }
+  furnitureGroup.visible = on;
+  if(!on) deselect();
 });
 
-/* ---------- материали ---------- */
 const WALL_COLOURS = ['#d6d2cb', '#efece6', '#c9cec4', '#b9a89a', '#8f9a8c', '#6b705c'];
 
 function paintWalls(hex){
   if(parts.walls) parts.walls.material.color.set(hex);
   document.querySelectorAll('.swatch')
           .forEach(s => s.setAttribute('aria-pressed', String(s.dataset.hex === hex)));
-  document.getElementById('wallColor').value = hex;
+  el('wallColor').value = hex;
 }
 
 function setFloor(id){
@@ -617,11 +725,11 @@ function setFloor(id){
   material.map = makeFloorTexture(id, floorSize);
   material.color.set(material.map ? 0xffffff : 0xb0aca6);
   material.needsUpdate = true;
-  if(previous) previous.dispose();
+  previous?.dispose();
 }
 
 function buildMaterialPanel(){
-  const swatches = document.getElementById('wallSwatches');
+  const swatches = el('wallSwatches');
   WALL_COLOURS.forEach(hex => {
     const button = document.createElement('button');
     button.className = 'swatch';
@@ -634,7 +742,7 @@ function buildMaterialPanel(){
   });
   paintWalls(WALL_COLOURS[0]);
 
-  const select = document.getElementById('floorSelect');
+  const select = el('floorSelect');
   FLOORS.forEach(floor => {
     const option = document.createElement('option');
     option.value = floor.id;
@@ -642,16 +750,12 @@ function buildMaterialPanel(){
     select.appendChild(option);
   });
   select.addEventListener('change', e => setFloor(e.target.value));
-
-  document.getElementById('wallColor')
-          .addEventListener('input', e => paintWalls(e.target.value));
+  el('wallColor').addEventListener('input', e => paintWalls(e.target.value));
 }
 
 /* ---------- кадър ---------- */
 function tick(){
-  // след дълга пауза (скрит раздел) delta е огромна и всичко подскача
-  const delta = Math.min(clock.getDelta(), 0.1);
-
+  const delta = Math.min(clock.getDelta(), 0.1);   // след дълга пауза delta е огромна
   if(mode === 'walk'){
     moveWalker(delta);
   }else{
@@ -663,10 +767,7 @@ function tick(){
     }
     orbit.update();
   }
-
   renderer.render(scene, camera);
-  // Винаги: CSS2DRenderer сам крие елементите на невидимите обекти. Ако
-  // рендерът се прескочи, етикетите остават в DOM-а от последния кадър.
   labelRenderer.render(scene, camera);
 }
 </script>

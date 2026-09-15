@@ -127,7 +127,7 @@ def _to_gltf_frame() -> np.ndarray:
     return rotate @ scale
 
 
-def build_scene(project: Project, furniture: dict | None = None) -> trimesh.Scene:
+def build_scene(project: Project) -> trimesh.Scene:
     scene = trimesh.Scene()
     scene.add_geometry(build_walls(project), geom_name="Стени", node_name="Стени")
     scene.add_geometry(build_slab(project), geom_name="Под", node_name="Под")
@@ -135,9 +135,6 @@ def build_scene(project: Project, furniture: dict | None = None) -> trimesh.Scen
     glazing = build_glazing(project)
     if glazing is not None:
         scene.add_geometry(glazing, geom_name="Остъкляване", node_name="Остъкляване")
-
-    for name, mesh in (furniture or {}).items():
-        scene.add_geometry(mesh, geom_name=name, node_name=name)
 
     scene.apply_transform(_to_gltf_frame())
     return scene
@@ -203,20 +200,21 @@ def build_metadata(project: Project) -> dict:
     }
 
 
-def export(project: Project, out_dir: Path, catalogue=None, placements: list | None = None) -> dict[str, Path]:
+def export(project: Project, out_dir: Path, styles: dict | None = None) -> dict[str, Path]:
+    """Записва обвивката и метаданните.
+
+    ``styles`` е речник {име на стил: списък от редове за viewer-а}.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     glb_path = out_dir / "apartment-shell.glb"
     meta_path = out_dir / "model.json"
 
-    furniture = build_furniture(catalogue, placements) if placements else None
-    scene = build_scene(project, furniture)
-    glb_path.write_bytes(scene.export(file_type="glb"))
+    glb_path.write_bytes(build_scene(project).export(file_type="glb"))
 
     metadata = build_metadata(project)
-    if placements:
-        names = {room.room_id: room.name for room in detect_rooms(project)}
-        metadata["furniture"] = furniture_metadata(catalogue, placements, names)
-        metadata["furniture_total"] = _furniture_total(catalogue, placements)
+    if styles:
+        metadata["styles"] = styles
+        metadata["default_style"] = next(iter(styles))
 
     meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"glb": glb_path, "meta": meta_path}
@@ -240,80 +238,84 @@ def _furniture_total(catalogue, placements: list) -> dict:
 # --------------------------------------------------------------------------
 # Мебели
 # --------------------------------------------------------------------------
+#
+# Мебелите НЕ се пекат в GLB файла на апартамента, а се описват в model.json
+# и се зареждат от viewer-а. Причините са три:
+#
+#   * един и същ апартамент може да се покаже в няколко стила, без да се
+#     строи наново;
+#   * предметите се местят и връщат по местата им, защото всеки е отделен
+#     обект, а не част от общ меш;
+#   * обвивката остава около 10 KB вместо десетки мегабайти.
 
-def _fit_transform(mesh: trimesh.Trimesh, item) -> np.ndarray:
-    """Привежда модел от каталога към нашите оси и към реалните му размери.
-
-    Файловете са в конвенцията на glTF (Y нагоре, метри). Вътре работим с
-    Z нагоре и милиметри, затова първо се завърта, после се мащабира по
-    трите оси поотделно — така схематичният модел приема габаритите на
-    истинския продукт.
-    """
-    to_z_up = trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0])
-
-    oriented = mesh.copy()
-    oriented.apply_transform(to_z_up)
-    size = oriented.extents
-    if min(size) <= 0:
-        raise ValueError(f"моделът {item.model!r} е плосък по някоя ос")
-
-    scale = np.diag([
-        item.width_mm / size[0],
-        item.depth_mm / size[1],
-        item.height_mm / size[2],
-        1.0,
-    ])
-
-    # центрираме в план и стъпваме на пода
-    centred = oriented.copy()
-    centred.apply_transform(scale)
-    low = centred.bounds[0]
-    high = centred.bounds[1]
-    recentre = trimesh.transformations.translation_matrix([
-        -(low[0] + high[0]) / 2,
-        -(low[1] + high[1]) / 2,
-        -low[2],
-    ])
-    return recentre @ scale @ to_z_up
-
-
-def build_furniture(catalogue, placements: list) -> dict[str, trimesh.Trimesh]:
-    """Меш за всеки поставен предмет, с име, по което viewer-ът го разпознава."""
-    cache: dict[str, trimesh.Trimesh] = {}
-    pieces: dict[str, trimesh.Trimesh] = {}
-
-    for index, placement in enumerate(placements):
-        item = catalogue.get(placement.item_id)
-        if item.model not in cache:
-            loaded = trimesh.load(item.model_path, force="mesh", process=False)
-            cache[item.model] = loaded
-        mesh = cache[item.model].copy()
-        mesh.apply_transform(_fit_transform(cache[item.model], item))
-
-        mesh.apply_transform(
-            trimesh.transformations.rotation_matrix(
-                math.radians(placement.rotation_deg + MODEL_FACING_DEG), [0, 0, 1]
-            )
-        )
-        mesh.apply_translation([
-            placement.centre_mm[0],
-            placement.centre_mm[1],
-            placement.elevation_mm,
-        ])
-        pieces[f"{FURNITURE_PREFIX}{index:02d}{FURNITURE_SEPARATOR}{item.id}"] = mesh
-
-    return pieces
-
-
-# Моделите на Kenney гледат към +Z в собствения си файл, което след
-# привеждането към нашите оси става -Y. Нашата уговорка е „лицето гледа
-# към +Y", затова се добавят 180°.
-MODEL_FACING_DEG = 180.0
-
-# Разделителят е двойна долна черта, а не двоеточие. three.js прекарва
-# имената през PropertyBinding.sanitizeNodeName, който маха ":" ".", "/",
-# "[", "]" и заменя интервалите. С двоеточия "Мебел::00::диван" стига до
-# браузъра като "Мебел00диван" и viewer-ът не разпознава нито една мебел.
 FURNITURE_PREFIX = "Мебел__"
 FURNITURE_SEPARATOR = "__"
 RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от имената
+
+# Накъде гледа моделът в собствения си файл. three.js смята за „лице" посоката
+# -Z, а нашата уговорка при разполагането е „лицето гледа към +Y" в плана.
+FACING_DEG = {"kenney": 180.0, "polyhaven": 0.0}
+
+
+def node_name(index: int, item_id: str) -> str:
+    return f"{FURNITURE_PREFIX}{index:02d}{FURNITURE_SEPARATOR}{item_id}"
+
+
+def placement_entry(index: int, placement, item, room_name: str) -> dict:
+    """Един ред за viewer-а: кой модел, къде, как е завъртян и мащабиран.
+
+    Координатите са вече в конвенцията на glTF: метри и Y нагоре. Планът
+    е в милиметри с Y нагоре в равнината, затова Z на сцената е −Y на плана.
+    """
+    product = item.product
+    yaw = placement.rotation_deg + item.model_yaw_deg + FACING_DEG[item.source]
+    return {
+        "node": node_name(index, item.id),
+        "item_id": item.id,
+        "name": item.name,
+        "category": item.category,
+        "room": room_name,
+        "model_url": item.model_url,
+        "position": [
+            placement.centre_mm[0] / 1000.0,
+            placement.elevation_mm / 1000.0,
+            -placement.centre_mm[1] / 1000.0,
+        ],
+        "yaw_deg": round((yaw + 180) % 360 - 180, 3),
+        "scale": [round(value, 6) for value in item.scale],
+        "size_mm": [round(value) for value in item.target_mm],
+        "footprint_mm": [round(value) for value in item.footprint_mm],
+        "note": item.note,
+        "credit": "Poly Haven, CC0" if item.source == "polyhaven" else "Kenney Furniture Kit, CC0",
+        "product": None if product is None else {
+            "shop": product.shop,
+            "url": product.url,
+            "price": product.price,
+            "currency": product.currency,
+            "price_label": product.price_label,
+            "checked_on": product.checked_on.isoformat() if product.checked_on else None,
+        },
+    }
+
+
+def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[dict]:
+    return [
+        placement_entry(index, placement, catalogue.get(placement.item_id),
+                        room_names.get(placement.room_id, ""))
+        for index, placement in enumerate(placements)
+    ]
+
+
+def price_summary(catalogue, placements: list) -> dict:
+    """Сбор на цените — по валута, защото каталогът смесва лева и евро."""
+    totals: dict[str, float] = {}
+    unpriced = 0
+    for placement in placements:
+        product = catalogue.get(placement.item_id).product
+        if product is None or product.price is None:
+            unpriced += 1
+            continue
+        totals[product.currency] = totals.get(product.currency, 0.0) + product.price
+    return {"by_currency": {k: round(v, 2) for k, v in totals.items()},
+            "unpriced_items": unpriced,
+            "total_items": len(placements)}
