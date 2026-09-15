@@ -1,0 +1,58 @@
+{
+  "floors": [
+    {
+      "id": "none",
+      "name": "Без покритие",
+      "note": "гола плоча — така излиза апартаментът на груб строеж"
+    },
+    {
+      "id": "parquet",
+      "name": "Ламиниран паркет, дъб",
+      "spec": "8 мм, клас 32/AC4",
+      "product": {
+        "shop": "Praktiker",
+        "url": "https://praktiker.bg/bg/Parket/LAMINIRAN-PARKET-EGGER-EZEREN-DAB/p/235106",
+        "name": "EGGER Езерен дъб KEF1061",
+        "price_per_m2": 10.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-15"
+      }
+    },
+    {
+      "id": "herring",
+      "name": "Паркет, рибена кост",
+      "spec": "8 мм, клас 32/AC5, с фаска",
+      "product": {
+        "shop": "Praktiker",
+        "url": "https://praktiker.bg/bg/Parket/LAMINIRAN-PARKET-HERRINGBONE-KRONO-ORIGINAL-DAB-ChANTLI/p/222166",
+        "name": "Krono Original Herringbone дъб Чантли 5953",
+        "price_per_m2": 12.49,
+        "currency": "EUR",
+        "checked_on": "2026-09-15"
+      }
+    },
+    {
+      "id": "tiles",
+      "name": "Гранитогрес, 31×62",
+      "spec": "R10, мразоустойчив",
+      "product": {
+        "shop": "Praktiker",
+        "url": "https://praktiker.bg/bg/Granitogres/GRANITOGRES-MOMASTELA-JANA-GRAU-31X62-CM/p/247594",
+        "name": "Momastela Jana Grau 31×62 см",
+        "price_per_m2": 14.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-15"
+      }
+    },
+    {
+      "id": "terrazzo",
+      "name": "Терацо",
+      "note": "още не е избран продукт"
+    },
+    {
+      "id": "concrete",
+      "name": "Бетон, шлайфан",
+      "note": "още не е избран продукт"
+    }
+  ]
+}

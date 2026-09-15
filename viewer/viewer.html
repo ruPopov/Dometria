@@ -72,6 +72,12 @@
   .field input[type=color]{width:100%;height:29px;padding:0;border:1px solid var(--line);
                            border-radius:7px;background:var(--panel);cursor:pointer}
 
+  #floorInfo{margin-top:7px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  #floorInfo b{display:block;color:var(--ink);font-size:13px;font-weight:600;
+               font-variant-numeric:tabular-nums}
+  #floorInfo a{color:var(--accent)}
+  #floorInfo .spec{opacity:.85}
+
   #product{left:16px;bottom:16px;width:288px;padding:14px 16px 15px;display:none}
   body.picked #product{display:block}
   #product h3{margin:3px 0 2px;font-size:15px;font-weight:600;line-height:1.3}
@@ -163,6 +169,7 @@
     <div class="field">
       <span>Под</span>
       <select id="floorSelect"></select>
+      <div id="floorInfo"></div>
     </div>
   </aside>
 
@@ -719,13 +726,38 @@ function paintWalls(hex){
 }
 
 function setFloor(id){
-  if(!parts.slab) return;
-  const material = parts.slab.material;
-  const previous = material.map;
-  material.map = makeFloorTexture(id, floorSize);
-  material.color.set(material.map ? 0xffffff : 0xb0aca6);
-  material.needsUpdate = true;
-  previous?.dispose();
+  if(parts.slab){
+    const material = parts.slab.material;
+    const previous = material.map;
+    material.map = makeFloorTexture(id, floorSize);
+    material.color.set(material.map ? 0xffffff : 0xb0aca6);
+    material.needsUpdate = true;
+    previous?.dispose();
+  }
+  showFloorInfo(id);
+}
+
+/* Настилката се купува на квадратен метър, затова цената ѝ се умножава по
+   площта, разпозната от плана — числото е за този апартамент, не общо. */
+function showFloorInfo(id){
+  const floor = (meta.floors || []).find(f => f.id === id);
+  const host = el('floorInfo');
+  if(!floor){ host.textContent = ''; return; }
+
+  const product = floor.product;
+  if(!product){
+    host.innerHTML = '<span class="spec">' + (floor.note || floor.spec || '') + '</span>';
+    return;
+  }
+  const rate = product.price_per_m2.toFixed(2).replace('.', ',');
+  const total = money(product.total);
+  host.innerHTML =
+    '<b>' + total + ' ' + product.symbol + '</b>' +
+    rate + ' ' + product.symbol + '/м² × ' + money(meta.total_area_m2) + ' м²<br>' +
+    (floor.spec ? '<span class="spec">' + floor.spec + '</span><br>' : '') +
+    '<a href="' + product.url + '" target="_blank" rel="noopener noreferrer">' +
+    product.name + ' · ' + product.shop + '</a>' +
+    (product.checked_on ? '<br><span class="spec">цена към ' + product.checked_on + '</span>' : '');
 }
 
 function buildMaterialPanel(){
@@ -742,13 +774,18 @@ function buildMaterialPanel(){
   });
   paintWalls(WALL_COLOURS[0]);
 
+  /* Списъкът идва от каталога на материалите, но се показват само тези, за
+     които има нарисувана настилка — иначе изборът нямаше да променя нищо. */
+  const painters = new Set(FLOORS.map(f => f.id));
   const select = el('floorSelect');
-  FLOORS.forEach(floor => {
+  const floors = (meta.floors || []).filter(f => painters.has(f.id));
+  (floors.length ? floors : FLOORS).forEach(floor => {
     const option = document.createElement('option');
     option.value = floor.id;
     option.textContent = floor.name;
     select.appendChild(option);
   });
+  showFloorInfo(select.value);
   select.addEventListener('change', e => setFloor(e.target.value));
   el('wallColor').addEventListener('input', e => paintWalls(e.target.value));
 }

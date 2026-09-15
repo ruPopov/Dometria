@@ -11,7 +11,7 @@ export const FLOORS = [
   {id: 'none',     name: 'Без покритие'},
   {id: 'parquet',  name: 'Паркет, дъб'},
   {id: 'herring',  name: 'Паркет, рибена кост'},
-  {id: 'tiles',    name: 'Плочки, 50 см'},
+  {id: 'tiles',    name: 'Гранитогрес'},
   {id: 'terrazzo', name: 'Терацо'},
   {id: 'concrete', name: 'Бетон'},
 ];
