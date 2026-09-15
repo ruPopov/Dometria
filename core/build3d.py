@@ -155,6 +155,7 @@ def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[di
             "size_mm": list(item.size_mm),
             "note": item.note,
         "tint": item.tint,
+        "approximate": item.approximate,
             "model_credit": "Kenney Furniture Kit, CC0",
             "product": None if product is None else {
                 "shop": product.shop,
@@ -297,6 +298,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "footprint_mm": [round(value) for value in item.footprint_mm],
         "note": item.note,
         "tint": item.tint,
+        "approximate": item.approximate,
         "credit": "Poly Haven, CC0" if item.source == "polyhaven" else "Kenney Furniture Kit, CC0",
         "product": None if product is None else {
             "shop": product.shop,
