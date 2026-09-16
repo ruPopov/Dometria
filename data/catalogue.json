@@ -2,19 +2,26 @@
   "items": [
     {
       "id": "sofa-modern",
-      "name": "Диван, триместен",
+      "name": "ТРИМЕСТЕН ДИВАН ФЛОРИДА СИН",
       "category": "sofa",
       "model": "polyhaven:sofa_02",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         1807.2,
         817.8,
         709.5
-      ]
+      ],
+      "product": {
+        "shop": "mömax",
+        "url": "https://moemax.bg/product-57008121250",
+        "price": 479.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "sofa-classic",
@@ -61,35 +68,49 @@
     },
     {
       "id": "armchair-modern",
-      "name": "Кресло",
+      "name": "STRANDMON кресло Nordvalla тъмносиво",
       "category": "armchair",
       "model": "polyhaven:modern_arm_chair_01",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         820.3,
         986.6,
         1022.9
-      ]
+      ],
+      "product": {
+        "shop": "ИКЕА",
+        "url": "https://www.ikea.bg/products/strandmon-kreslo/20343224/",
+        "price": 219.34,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "armchair-classic",
-      "name": "Люлеещ се стол",
+      "name": "Реклайнер стол vidaXL, Светлосив, Кадифе, 16.9 Kg",
       "category": "armchair",
       "model": "polyhaven:Rockingchair_01",
       "styles": [
         "classic"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         708.1,
         833.5,
         994.9
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/reklajner-stol-vidaxl-svetlosiv-kadife-16-9-kg-371797vidaxl/pd/DYRSPTYBM/?aid=20eb4b4a-25bc-11f0-bf75-027149f53803&oid=153969989&recid=recads_1_4a86f4b6e0548e82359582550bc7c7b3298b705dab53f51c40b052a60aac91f2_1760073577&ref=sponsored_products_search_r_1_11&scenario_ID=1",
+        "price": 341.88,
+        "currency": "BGN",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "armchair-nordic",
@@ -141,20 +162,27 @@
     },
     {
       "id": "ctable-modern",
-      "name": "Холна маса",
+      "name": "Маса за кафе LEJRE 60x120 бяла/натурален дъб",
       "category": "coffee_table",
       "model": "polyhaven:modern_coffee_table_01",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         1201.8,
         600.0,
         390.0
       ],
-      "model_yaw_deg": 90
+      "model_yaw_deg": 90,
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-lejre-60x120-byala-naturalen-db",
+        "price": 64.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "ctable-modern2",
@@ -204,19 +232,26 @@
     },
     {
       "id": "side-modern",
-      "name": "Помощна маса, висока",
+      "name": "ЧЕРНА СЕРВИЗНА КОЛИЧКА МАЯ 33/33/76 СМ",
       "category": "side_table",
       "model": "polyhaven:side_table_tall_01",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         384.0,
         384.0,
         761.2
-      ]
+      ],
+      "product": {
+        "shop": "Aiko",
+        "url": "https://aiko-bg.com/product-64964040006",
+        "price": 75.9,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "side-classic",
@@ -252,19 +287,26 @@
     },
     {
       "id": "tvstand-modern",
-      "name": "Шкаф под телевизора",
+      "name": "ТВ шкаф vidaXL с LED осветление бял 240x35x40 см",
       "category": "tv_stand",
       "model": "polyhaven:modern_wooden_cabinet",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         2440.0,
         520.0,
         680.1
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/tv-shkaf-zakito-europe-rgb-led-osvetlenie-bjal-glanc-240x35x40sm-komplekt-ot-3-chasti-ze3152726/pd/D1MRHXYBM/",
+        "price": 339.18,
+        "currency": "BGN",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "tvstand-classic",
@@ -300,7 +342,7 @@
     },
     {
       "id": "tv-55",
-      "name": "Телевизор 55\"",
+      "name": "Телевизор TCL 55C6KS 4K Ultra HD QD-Mini LED SMART TV, GOOGLE TV, 55.0",
       "category": "tv",
       "model": "kenney:televisionModern",
       "styles": [
@@ -314,12 +356,19 @@
         720
       ],
       "tint": "#2a2a2c",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         684.8,
         128.4,
         454.8
-      ]
+      ],
+      "product": {
+        "shop": "Технополис",
+        "url": "https://www.technopolis.bg/bg/Televizori/Televizor-TCL-55C6KS-4K-Ultra-HD-QD-Mini-LED/p/14558",
+        "price": 369.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "tv-vintage",
@@ -401,7 +450,7 @@
     },
     {
       "id": "rug-200x140",
-      "name": "Килим 200×140",
+      "name": "Килим LINGON 140x200 цвят тъмен пясък",
       "category": "rug",
       "model": "kenney:rugRectangle",
       "styles": [
@@ -416,16 +465,23 @@
         12
       ],
       "tint": "#b9b2a6",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         1570.0,
         920.0,
         10.0
-      ]
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi/kilim-mogop-140x200-sm-natural",
+        "price": 27.5,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "floor-lamp",
-      "name": "Стояща лампа",
+      "name": "Лампион KRISTOF Ø35xВ145см стомана",
       "category": "floor_lamp",
       "model": "kenney:lampRoundFloor",
       "styles": [
@@ -439,16 +495,23 @@
         400,
         1500
       ],
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         152.0,
         175.6,
         860.0
-      ]
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi",
+        "price": 54.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "plant-tall",
-      "name": "Растение, високо",
+      "name": "ИЗКУСТВЕНО РАСТЕНИЕ АГАВЕ 135CM HD HD-10987",
       "category": "plant",
       "model": "polyhaven:potted_plant_01",
       "styles": [
@@ -456,12 +519,19 @@
         "nordic"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         587.4,
         633.6,
         1350.2
-      ]
+      ],
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/izkustveni-rasteniya/c/843",
+        "price": 153.3,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "plant-low",
@@ -481,7 +551,7 @@
     },
     {
       "id": "plant-mini",
-      "name": "Саксия, малка",
+      "name": "Саксия Prosperplast Milly Round O18.8 см, пластмасова, с набразден мод",
       "category": "plant_small",
       "model": "polyhaven:potted_plant_04",
       "styles": [
@@ -490,12 +560,19 @@
         "nordic"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         167.9,
         184.8,
         267.5
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/saksija-prosperplast-milly-round-o18-8-sm-plastmasova-s-nabrazden-model-antracit-27-7-sm-visochina-1080699/pd/D3S0WK2BM/?ref=similar_products_7_18&provider=rec&recid=rec_4_4b5c8296ac405b4874d13ef834cd8b5b7be97c8ee2b584f605fca208b8e60cbd_1780570629&scenario_ID=4",
+        "price": 27.62,
+        "currency": "BGN",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "pot-clay",
@@ -513,19 +590,26 @@
     },
     {
       "id": "vase-modern",
-      "name": "Ваза",
+      "name": "Ваза TOMMY Ø26xВ44 см сиво/кафяво",
       "category": "vase",
       "model": "polyhaven:ceramic_vase_01",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         203.6,
         203.6,
         400.3
-      ]
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi",
+        "price": 25.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "vase-classic",
@@ -593,7 +677,7 @@
     },
     {
       "id": "art-modern",
-      "name": "Картина",
+      "name": "Декоративна картина Еврофирана 602/A Ботаника Бохо Растение 60x45 см",
       "category": "wall_art",
       "model": "polyhaven:fancy_picture_frame_01",
       "styles": [
@@ -601,12 +685,19 @@
         "nordic"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         603.0,
         20.0,
         464.1
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/dekorativna-kartina-eurofirany-lotos8-zlaten-lotosov-cvjat-glamur-moderna-floralna-pravoygylna-73x53-sm-mdf-platno-plastmasa-zlatno-cherno-394539/pd/D417QJYBM/",
+        "price": 49.35,
+        "currency": "BGN",
+        "checked_on": "2026-09-16",
+        "match": "similar"
+      }
     },
     {
       "id": "art-classic",

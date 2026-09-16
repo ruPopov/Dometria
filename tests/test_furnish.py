@@ -92,7 +92,7 @@ def test_продуктът_и_моделът_са_с_едни_размери(ca
     съвсем друг диван.
     """
     for item in catalogue.items:
-        if item.product is None:
+        if item.product is None or item.product.match != "exact":
             continue
         assert item.size_mm is not None, f"{item.id} има продукт, но няма неговите размери"
         assert item.footprint_mm == pytest.approx(item.size_mm, rel=1e-6)

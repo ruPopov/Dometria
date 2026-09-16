@@ -120,9 +120,12 @@
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px}
   #product a.buy:hover{opacity:.9}
-  #product a.buy.search{background:transparent;color:var(--muted);
-                        border:1px solid var(--line)}
-  #product a.buy.search:hover{color:var(--ink);border-color:var(--muted)}
+  .shops{margin-top:9px}
+  .shops .caption{font-size:10.5px;color:var(--muted);margin-bottom:5px}
+  .shops .links{display:flex;flex-wrap:wrap;gap:5px}
+  .shops a{display:inline-block;padding:4px 10px;border:1px solid var(--line);
+           border-radius:999px;font-size:11.5px;color:var(--ink);text-decoration:none}
+  .shops a:hover{border-color:var(--accent);color:var(--accent)}
   #product .credit{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
                    color:var(--muted);font-size:10.5px;line-height:1.5}
   #product button.close{position:absolute;top:8px;right:9px;border:0;background:none;
@@ -226,6 +229,7 @@
     <div class="price" id="productPrice"></div>
     <div class="shop" id="productShop"></div>
     <a class="buy" id="productLink" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>
+    <div class="shops" id="productShops"></div>
     <div class="credit" id="productCredit"></div>
   </aside>
 
@@ -529,7 +533,8 @@ function buildCatalogue(style){
       row.innerHTML =
         '<span class="n">' + entry.name + '</span>' +
         '<span class="shop' + (product ? ' has' : '') + '">' +
-          (product ? product.shop + ' · ' + product.price_label : '—') + '</span>' +
+          (product ? (product.match === 'similar' ? '~' : '') + product.shop +
+                     ' · ' + product.price_label : '—') + '</span>' +
         '<span class="info" title="подробности">i</span>';
 
       const details = document.createElement('div');
@@ -541,11 +546,15 @@ function buildCatalogue(style){
         (entry.approximate ? ' · видът е приблизителен' : '') + '<br>' +
         (product
           ? `<span class="price">${product.price_label}</span> · ${product.shop}` +
+            (product.match === 'similar' ? ' · подобен продукт, размерите са на модела' : '') +
             (product.checked_on ? ' · цена към ' + product.checked_on : '') +
             `<br><a href="${product.url}" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>`
-          : 'няма избран продукт<br><a href="https://www.google.com/search?q=' +
-            encodeURIComponent(entry.name + ' цена') +
-            '" target="_blank" rel="noopener noreferrer">Търси в интернет</a>');
+          : 'няма избран продукт') +
+        ((entry.search || []).length
+          ? '<br>' + (product ? 'Сравни в: ' : 'Търси в: ') +
+            entry.search.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.shop}</a>`)
+                        .join(' · ')
+          : '');
 
       row.addEventListener('click', event => {
         if(event.target.classList.contains('info')){
@@ -609,22 +618,19 @@ function showProduct(entry){
     const known = product.price !== null && product.price !== undefined;
     priceEl.textContent = product.price_label;
     priceEl.className = known ? 'price' : 'price unknown';
-    shopEl.textContent = product.shop + (known && product.checked_on ? ' · цена към ' + product.checked_on : '');
+    shopEl.textContent = (product.match === 'similar' ? 'подобен · ' : '') + product.shop +
+      (known && product.checked_on ? ' · цена към ' + product.checked_on : '');
     linkEl.href = product.url;
     linkEl.textContent = 'Отвори в ' + product.shop;
     linkEl.className = 'buy';
   }else{
-    /* Скриването на бутона правеше функцията да изглежда счупена: за
-       предмет без избран магазин просто нямаше какво да се натисне.
-       Вместо това водим към търсене по името — по-полезно от нищо. */
     priceEl.textContent = 'няма избран продукт';
     priceEl.className = 'price unknown';
     shopEl.textContent = 'размерите са на 3D модела';
-    linkEl.href = 'https://www.google.com/search?q=' +
-                  encodeURIComponent(entry.name + ' цена');
-    linkEl.textContent = 'Търси в интернет';
-    linkEl.className = 'buy search';
+    linkEl.hidden = true;
   }
+  linkEl.hidden = !product;
+  showShops(entry);
   el('productCredit').innerHTML =
     '3D модел: ' + entry.credit + '. Размерите са на истинския продукт — ' +
     'провери ги в магазина преди покупка.' +
@@ -632,6 +638,21 @@ function showProduct(entry){
       ? '<br><b>Видът е приблизителен:</b> моделът е нагоден към габарита на продукта.'
       : '');
   document.body.classList.add('picked');
+}
+
+/* Предложените магазини се подбират по вида на предмета: мебелите се търсят
+   в мебелни магазини, уредите в магазин за техника, санитарията в строителен.
+   Така "няма избран продукт" все пак води нанякъде. */
+function showShops(entry){
+  const host = el('productShops');
+  const links = entry.search || [];
+  if(!links.length){ host.innerHTML = ''; return; }
+  host.innerHTML =
+    '<div class="caption">' + (entry.product ? 'Сравни в' : 'Търси „' + links[0].query + '“ в') + '</div>' +
+    '<div class="links">' +
+    links.map(l => '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer">' +
+                   l.shop + '</a>').join('') +
+    '</div>';
 }
 
 el('productClose').addEventListener('click', deselect);

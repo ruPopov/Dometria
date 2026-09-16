@@ -163,6 +163,7 @@ def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[di
                 "price": product.price,
                 "currency": product.currency,
                 "price_label": product.price_label,
+            "match": product.match,
                 "checked_on": product.checked_on.isoformat() if product.checked_on else None,
             },
         })
@@ -306,17 +307,24 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
             "price": product.price,
             "currency": product.currency,
             "price_label": product.price_label,
+            "match": product.match,
             "checked_on": product.checked_on.isoformat() if product.checked_on else None,
         },
     }
 
 
 def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[dict]:
-    return [
-        placement_entry(index, placement, catalogue.get(placement.item_id),
-                        room_names.get(placement.room_id, ""))
-        for index, placement in enumerate(placements)
-    ]
+    """Редовете за viewer-а, всеки с предложени магазини за търсене."""
+    from core.shops import load as load_shops
+
+    shops = load_shops()
+    entries = []
+    for index, placement in enumerate(placements):
+        item = catalogue.get(placement.item_id)
+        entry = placement_entry(index, placement, item, room_names.get(placement.room_id, ""))
+        entry["search"] = shops.for_category(item.category)
+        entries.append(entry)
+    return entries
 
 
 def price_summary(catalogue, placements: list) -> dict:

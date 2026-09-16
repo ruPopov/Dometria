@@ -59,13 +59,25 @@ SOURCES = {
 
 
 class Product(BaseModel):
-    """Истинският продукт зад модела."""
+    """Истинският продукт зад модела.
+
+    ``match`` казва доколко силна е връзката:
+
+    ``exact``
+        Продуктът е избран нарочно и размерите в реда са неговите. Тогава
+        отговорът на „ще се побере ли" важи за самата покупка.
+    ``similar``
+        Продуктът е предложение — намерен е автоматично по вида и
+        големината на предмета. Цената е проверена на страницата му, но
+        размерите в реда си остават на 3D модела.
+    """
 
     shop: str = Field(description="Име на магазина, например 'JYSK'")
     url: str = Field(description="Връзка към страницата на продукта")
     price: float | None = Field(default=None, description="Цена; None означава непроверена")
     currency: Literal["BGN", "EUR"] = "BGN"
     checked_on: date | None = Field(default=None, description="Кога е проверена цената")
+    match: Literal["exact", "similar"] = "exact"
 
     @field_validator("url")
     @classmethod
