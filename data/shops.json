@@ -1,0 +1,202 @@
+{
+  "shops": [
+    {
+      "id": "jysk",
+      "name": "JYSK",
+      "search": "https://jysk.bg/search?q={q}",
+      "covers": [
+        "furniture",
+        "decor",
+        "lighting",
+        "textile"
+      ]
+    },
+    {
+      "id": "videnov",
+      "name": "Мебели Виденов",
+      "search": "https://videnov.bg/?s={q}",
+      "covers": [
+        "furniture"
+      ]
+    },
+    {
+      "id": "emag",
+      "name": "eMAG",
+      "search": "https://www.emag.bg/search/{q}",
+      "covers": [
+        "furniture",
+        "appliance",
+        "decor",
+        "lighting",
+        "textile"
+      ]
+    },
+    {
+      "id": "praktiker",
+      "name": "Praktiker",
+      "search": "https://praktiker.bg/bg/search?text={q}",
+      "covers": [
+        "sanitary",
+        "floor",
+        "lighting",
+        "kitchen"
+      ]
+    },
+    {
+      "id": "homemax",
+      "name": "Home Max",
+      "search": "https://home-max.bg/search?q={q}",
+      "covers": [
+        "sanitary",
+        "floor",
+        "kitchen"
+      ]
+    },
+    {
+      "id": "technopolis",
+      "name": "Технополис",
+      "search": "https://www.technopolis.bg/bg/search?text={q}",
+      "covers": [
+        "appliance"
+      ]
+    }
+  ],
+  "terms": {
+    "sofa": {
+      "q": "триместен диван",
+      "group": "furniture"
+    },
+    "armchair": {
+      "q": "кресло за хол фотьойл",
+      "group": "furniture"
+    },
+    "ottoman": {
+      "q": "табуретка пуф за хол",
+      "group": "furniture"
+    },
+    "coffee_table": {
+      "q": "холна маса",
+      "group": "furniture"
+    },
+    "side_table": {
+      "q": "помощна маса",
+      "group": "furniture"
+    },
+    "tv_stand": {
+      "q": "тв шкаф за хол",
+      "group": "furniture"
+    },
+    "cabinet": {
+      "q": "етажерка за хол",
+      "group": "furniture"
+    },
+    "bed": {
+      "q": "легло 160х200",
+      "group": "furniture"
+    },
+    "nightstand": {
+      "q": "нощно шкафче",
+      "group": "furniture"
+    },
+    "wardrobe": {
+      "q": "гардероб",
+      "group": "furniture"
+    },
+    "desk": {
+      "q": "бюро",
+      "group": "furniture"
+    },
+    "dining_table": {
+      "q": "трапезна маса",
+      "group": "furniture"
+    },
+    "chair": {
+      "q": "трапезен стол",
+      "group": "furniture"
+    },
+    "bar_stool": {
+      "q": "бар стол",
+      "group": "furniture"
+    },
+    "shoe_rack": {
+      "q": "шкаф за обувки",
+      "group": "furniture"
+    },
+    "coat_rack": {
+      "q": "закачалка за дрехи",
+      "group": "furniture"
+    },
+    "tv": {
+      "q": "телевизор 55 инча",
+      "group": "appliance"
+    },
+    "fridge": {
+      "q": "хладилник с фризер",
+      "group": "appliance"
+    },
+    "washer": {
+      "q": "пералня",
+      "group": "appliance"
+    },
+    "stove": {
+      "q": "готварска печка",
+      "group": "appliance"
+    },
+    "toilet": {
+      "q": "тоалетна чиния моноблок",
+      "group": "sanitary"
+    },
+    "sink": {
+      "q": "мивка за баня с шкаф",
+      "group": "sanitary"
+    },
+    "shower": {
+      "q": "душ кабина 90х90",
+      "group": "sanitary"
+    },
+    "bathtub": {
+      "q": "вана",
+      "group": "sanitary"
+    },
+    "mirror": {
+      "q": "огледало за баня",
+      "group": "sanitary"
+    },
+    "kitchen_run": {
+      "q": "кухненски долен шкаф",
+      "group": "kitchen"
+    },
+    "ceiling_lamp": {
+      "q": "таванна лампа полилей",
+      "group": "lighting"
+    },
+    "floor_lamp": {
+      "q": "стояща лампа",
+      "group": "lighting"
+    },
+    "rug": {
+      "q": "килим",
+      "group": "textile"
+    },
+    "vase": {
+      "q": "ваза декоративна",
+      "group": "decor"
+    },
+    "books": {
+      "q": "декоративни книги за рафт",
+      "group": "decor"
+    },
+    "wall_art": {
+      "q": "картина за стена",
+      "group": "decor"
+    },
+    "plant": {
+      "q": "голямо изкуствено растение в саксия",
+      "group": "decor"
+    },
+    "plant_small": {
+      "q": "декоративна саксия",
+      "group": "decor"
+    }
+  }
+}
