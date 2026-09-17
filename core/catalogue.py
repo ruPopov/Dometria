@@ -276,3 +276,27 @@ class Catalogue(BaseModel):
 
 def load(path: Path = CATALOGUE_PATH) -> Catalogue:
     return Catalogue.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+def patch_item(item_id: str, changes: dict, remove: tuple[str, ...] = (),
+               path: Path = CATALOGUE_PATH) -> None:
+    """Променя един ред в каталога, без да пипа останалите.
+
+    Два инструмента пишат в този файл: единият търси продукти, другият
+    прави модели от снимките им. Когато всеки държи свой препис в паметта
+    и записва целия файл, този, който запише втори, заличава чуждата
+    работа — така изчезнаха вече направените модели.
+
+    Затова файлът се прочита наново непосредствено преди записа и се
+    сменят само подадените полета.
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for item in data["items"]:
+        if item["id"] == item_id:
+            item.update(changes)
+            for field in remove:
+                item.pop(field, None)
+            break
+    else:
+        raise KeyError(f"няма ред с id {item_id!r}")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

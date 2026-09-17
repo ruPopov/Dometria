@@ -301,3 +301,23 @@ def test_курсът_е_фиксираният():
     assert BGN_PER_EUR == 1.95583
     assert to_eur(1.95583, "BGN") == pytest.approx(1.0)
     assert to_eur(10.0, "EUR") == 10.0
+
+
+def test_моделът_и_продуктът_са_на_едно_и_също_нещо(project, catalogue):
+    """Регресия: на екрана стоеше една мебел, а щракването показваше друга.
+
+    Когато за дадена категория има ред с 3D модел, направен от снимката на
+    неговия продукт, той трябва да се предпочете — иначе се вижда мебел от
+    библиотека, а картата описва съвсем различен продукт.
+    """
+    from core.furnish import pick
+
+    for style in catalogue.styles:
+        for category in {i.category for i in catalogue.items}:
+            options = catalogue.by_category(category, style)
+            from_photo = [i for i in options if i.source == "generated"]
+            if not from_photo:
+                continue
+            chosen = pick(catalogue, category, style)
+            assert chosen.source == "generated", \
+                f"{style}/{category}: избран е {chosen.id} вместо модел от снимка"

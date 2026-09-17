@@ -428,14 +428,23 @@ class RoomFurnisher:
 def pick(catalogue: Catalogue, category: str, style: str = "") -> Item | None:
     """Кой ред от каталога да се ползва за дадена категория и стил.
 
-    Предпочита продукт с проверена цена — така сметката излиза с реални
-    числа, а не с празни места.
+    Подрежда по две неща, в този ред:
+
+    1. **3D моделът да е от снимката на същия продукт.** Иначе на екрана
+       стои една мебел, а щракването показва съвсем друга — сърдито и
+       основателно оплакване.
+    2. **Цената да е проверена**, за да излиза сметката с реални числа.
     """
     options = catalogue.by_category(category, style or None)
     if not options:
         return None
-    priced = [i for i in options if i.product and i.product.price is not None]
-    return (priced or options)[0]
+
+    def rank(item: Item) -> tuple[int, int]:
+        from_photo = item.source == "generated"
+        priced = item.product is not None and item.product.price is not None
+        return (0 if from_photo else 1, 0 if priced else 1)
+
+    return sorted(options, key=rank)[0]
 
 
 def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Placement]:
