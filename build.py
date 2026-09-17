@@ -120,10 +120,11 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None) -> dict:
             "total": price_summary(catalogue, placements),
         }
         used_items.update(p.item_id for p in placements)
-        totals = styles[style]["total"]["by_currency"]
-        amounts = ", ".join(f"{v:.2f} {'лв.' if k == 'BGN' else '€'}" for k, v in totals.items())
+        total = styles[style]["total"]
+        amount = (f"  ·  {total['total_eur']:.2f} € ({total['total_bgn']:.2f} лв.)"
+                  if total.get("total_eur") else "")
         print(f"  Стил {style:<9} {len(placements):>3} предмета"
-              f"{'  ·  ' + amounts if amounts else ''}")
+              f"{amount}   {total['unpriced_items']} без цена")
 
     copied = copy_models(catalogue, used_items, out_dir)
     print(f"  Копирани {copied[0]} модела ({copied[1] / 1048576:.1f} MB)")

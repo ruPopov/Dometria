@@ -359,8 +359,23 @@ def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[di
     return entries
 
 
+# Фиксираният курс на еврото към лева. Не е приблизителен и не се мени,
+# затова превръщането е точно, а не оценка.
+BGN_PER_EUR = 1.95583
+
+
+def to_eur(amount: float, currency: str) -> float:
+    return amount / BGN_PER_EUR if currency == "BGN" else amount
+
+
 def price_summary(catalogue, placements: list) -> dict:
-    """Сбор на цените — по валута, защото каталогът смесва лева и евро."""
+    """Сбор на цените.
+
+    Магазините пишат кой в лева, кой в евро. Сбор от вида
+    „2643 € + 663 лв." не е използваемо число за сметка, затова всичко се
+    привежда към евро по фиксирания курс, а левовете се дават наред с тях.
+    Разбивката по валути остава, за да се вижда откъде идва сборът.
+    """
     totals: dict[str, float] = {}
     unpriced = 0
     for placement in placements:
@@ -369,6 +384,10 @@ def price_summary(catalogue, placements: list) -> dict:
             unpriced += 1
             continue
         totals[product.currency] = totals.get(product.currency, 0.0) + product.price
+
+    eur = sum(to_eur(value, currency) for currency, value in totals.items())
     return {"by_currency": {k: round(v, 2) for k, v in totals.items()},
+            "total_eur": round(eur, 2),
+            "total_bgn": round(eur * BGN_PER_EUR, 2),
             "unpriced_items": unpriced,
             "total_items": len(placements)}
