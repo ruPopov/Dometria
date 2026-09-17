@@ -16,6 +16,10 @@ def marching_cubes(volume, threshold):
     """Повърхността на плътността, върната като тензори (върхове, стени)."""
     grid = volume.detach().cpu().numpy().astype("float32")
     vertices, faces, _normals, _values = _measure.marching_cubes(grid, float(threshold))
+    # Стените се обръщат: scikit-image ги нарежда в обратен ред спрямо
+    # torchmcubes. Без това всеки меш излиза наопаки — браузърът показва
+    # вътрешността му и мебелта изглежда като безформена топка.
+    faces = faces[:, ::-1]
     return (
         torch.from_numpy(vertices.copy()).float(),
         torch.from_numpy(faces.copy()).long(),

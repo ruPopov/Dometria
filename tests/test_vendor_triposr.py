@@ -32,6 +32,17 @@ def test_осите_не_се_разменят():
     assert "[2, 1, 0]" not in code
 
 
+def test_стените_се_обръщат():
+    """Регресия: мебелите изглеждаха като безформени топки.
+
+    scikit-image нарежда стените в обратен ред спрямо torchmcubes. Без
+    обръщане мешът е наопаки, браузърът показва вътрешността му и вместо
+    кресло се вижда сребриста топка. Личи и по отрицателния обем.
+    """
+    source = read("tsr/models/isosurface.py")
+    assert "faces[:, ::-1]" in source
+
+
 def test_повърхността_минава_през_scikit_image():
     """torchmcubes се компилира на място; PyMCubes няма колело за 3.14."""
     source = read("tsr/models/isosurface.py")

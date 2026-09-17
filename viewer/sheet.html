@@ -12,7 +12,7 @@
   #stage{position:relative}
   #labels{position:absolute;inset:0;pointer-events:none}
   .tag{background:rgba(255,255,255,.95);border:1px solid #e3dfd9;border-radius:6px;
-       padding:2px 7px;font-size:11px;white-space:nowrap;transform:translateY(46px)}
+       padding:2px 7px;font-size:11px;white-space:nowrap;transform:translateY(74px)}
 </style>
 <script type="importmap">
 {"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}
@@ -74,7 +74,9 @@ fetch('./model.json').then(r => r.json()).then(async meta => {
   Object.values(meta.styles || {}).forEach(style =>
     style.items.forEach(entry => { if(!seen.has(entry.model_url)) seen.set(entry.model_url, entry); }));
 
-  const all = [...seen.values()];
+  let all = [...seen.values()];
+  const only = new URLSearchParams(location.search).get('only');
+  if(only) all = all.filter(e => e.model_url.includes('/' + only + '/'));
   const perPage = COLUMNS * ROWS;
   const slice = all.slice(page * perPage, (page + 1) * perPage);
   document.getElementById('info').textContent =
