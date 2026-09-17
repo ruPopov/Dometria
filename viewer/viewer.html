@@ -120,6 +120,19 @@
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px}
   #product a.buy:hover{opacity:.9}
+  .found{margin-top:11px}
+  .found .caption{font-size:10.5px;color:var(--muted);margin-bottom:6px}
+  .found .strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;
+                scrollbar-width:thin}
+  .found a{flex:none;width:92px;text-decoration:none;color:var(--ink)}
+  .found .thumb{width:92px;height:70px;border:1px solid var(--line);border-radius:7px;
+                background:#f6f5f2 center/contain no-repeat;display:block;margin-bottom:4px}
+  .found .nm{font-size:10.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;
+             -webkit-box-orient:vertical;overflow:hidden;min-height:27px}
+  .found .pr{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+  .found .sh{font-size:10px;color:var(--muted)}
+  .found a:hover .thumb{border-color:var(--accent)}
+
   .shops{margin-top:9px}
   .shops .caption{font-size:10.5px;color:var(--muted);margin-bottom:5px}
   .shops .links{display:flex;flex-wrap:wrap;gap:5px}
@@ -229,6 +242,7 @@
     <div class="price" id="productPrice"></div>
     <div class="shop" id="productShop"></div>
     <a class="buy" id="productLink" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>
+    <div class="found" id="productFound"></div>
     <div class="shops" id="productShops"></div>
     <div class="credit" id="productCredit"></div>
   </aside>
@@ -630,6 +644,7 @@ function showProduct(entry){
     linkEl.hidden = true;
   }
   linkEl.hidden = !product;
+  showFound(entry);
   showShops(entry);
   el('productCredit').innerHTML =
     '3D модел: ' + entry.credit + '. Размерите са на истинския продукт — ' +
@@ -638,6 +653,32 @@ function showProduct(entry){
       ? '<br><b>Видът е приблизителен:</b> моделът е нагоден към габарита на продукта.'
       : '');
   document.body.classList.add('picked');
+}
+
+/* Намерените в магазините варианти, със снимките, които самите магазини
+   обявяват за тези страници. 3D моделът е само подобен на истинската мебел —
+   затова човек трябва да види няколко и сам да прецени кое прилича.
+
+   Снимките се зареждат от чуждите сайтове. Ако някой магазин не позволява,
+   картинката просто не се показва — редът остава четим. */
+function showFound(entry){
+  const host = el('productFound');
+  const options = entry.options || [];
+  if(options.length < 2){ host.innerHTML = ''; return; }
+
+  host.innerHTML =
+    '<div class="caption">Намерени в магазините (' + options.length + ')</div>' +
+    '<div class="strip">' + options.map(option => {
+      const picture = option.image
+        ? '<span class="thumb" style="background-image:url(&quot;' + option.image + '&quot;)"></span>'
+        : '<span class="thumb"></span>';
+      return '<a href="' + option.url + '" target="_blank" rel="noopener noreferrer" ' +
+             'referrerpolicy="no-referrer" title="' + option.name.replace(/"/g, '&quot;') + '">' +
+             picture +
+             '<span class="nm">' + option.name + '</span>' +
+             '<span class="pr">' + option.price_label + '</span>' +
+             '<span class="sh">' + option.shop + '</span></a>';
+    }).join('') + '</div>';
 }
 
 /* Предложените магазини се подбират по вида на предмета: мебелите се търсят

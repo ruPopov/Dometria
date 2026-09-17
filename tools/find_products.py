@@ -44,6 +44,8 @@ class Candidate:
     price: float
     currency: str
     url: str
+    image: str | None = None
+    exact_page: bool = False
 
 
 # Магазинът се определя от домейна на потвърдената страница, а не от това,
@@ -213,11 +215,18 @@ STOP_WORDS = {
 }
 
 
+DIMENSION = re.compile(r"^\d+(?:[.,]\d+)?[xх×/]\d+", re.IGNORECASE)
+
+
 def _tokens(name: str) -> tuple[list[str], list[str]]:
     """Разделя името на отличителни и на общи думи.
 
-    Отличителни са имената на модели и числата — STRANDMON, KRISTOF,
-    LINGON, 55C6KS. Точно те доказват, че страницата е за този продукт.
+    Отличителни са имената на модели — STRANDMON, KRISTOF, LINGON, 55C6KS.
+    Точно те доказват, че страницата е за този продукт.
+
+    Размерите НЕ са отличителни, макар да съдържат цифри. „140x200" го има
+    на всяка страница с килими и веднъж вече потвърди предложение
+    „Килим STORRAPP" срещу страница на съвсем друг магазин.
     """
     raw = [t for t in re.split(r"[^\w\d]+", name) if t]
     distinctive, ordinary = [], []
@@ -225,25 +234,45 @@ def _tokens(name: str) -> tuple[list[str], list[str]]:
         lowered = token.lower()
         if len(token) < 3 or lowered in STOP_WORDS:
             continue
-        looks_like_model = (token.isupper() and len(token) >= 4) or any(c.isdigit() for c in token)
+        has_letters = any(c.isalpha() for c in token)
+        has_digits = any(c.isdigit() for c in token)
+        if not has_letters or DIMENSION.match(token):
+            continue                      # чисти числа и размери не доказват нищо
+        looks_like_model = (token.isupper() and len(token) >= 4) or (has_digits and len(token) >= 5)
         (distinctive if looks_like_model else ordinary).append(lowered)
     return distinctive, ordinary
 
 
+SCRIPTS = re.compile(r"<(script|style)[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
+
+
+def visible_text(html: str) -> str:
+    """Само видимият текст: без код, без стилове, без етикети.
+
+    Иначе имена като „Class Multi" се „намират" в кода на всяка страница —
+    „class" стои в почти всеки етикет.
+    """
+    without_code = SCRIPTS.sub(" ", html)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", without_code)).lower()
+
+
 def name_on_page(name: str, html: str) -> bool:
-    """Има ли на страницата отличителна дума от името на продукта.
+    """Има ли на страницата отличителна следа от името на продукта.
 
     Само цената не стига: числото може да съвпадне случайно. Точно така
     предложение „ÖKENSAND · ИКЕА" се потвърди срещу страница на JYSK.
-    Затова се иска и нещо характерно — марка, модел или число. Общите
-    думи („лампион", „кресло") не се броят: те стоят на всяка страница
-    от категорията.
+    Затова се иска и нещо характерно — марка или модел.
+
+    Когато такова няма, обикновените думи се търсят като **словосъчетание**,
+    не разпръснати. „Class" и „Multi" поотделно ги има навсякъде; „class
+    multi" едно до друго — само на страницата на този килим.
     """
-    text = re.sub(r"<[^>]+>", " ", html).lower()
+    text = visible_text(html)
     distinctive, ordinary = _tokens(name)
     if distinctive:
         return any(token in text for token in distinctive)
-    return sum(token in text for token in ordinary) >= 2
+    pairs = [f"{a} {b}" for a, b in zip(ordinary, ordinary[1:])]
+    return any(pair in text for pair in pairs)
 
 
 NUMBER = re.compile(r"(?<![\d])(\d{1,3}(?:[  \u00a0,.]\d{3})*|\d+)(?:[.,](\d{1,2}))?(?![\d])")
@@ -277,37 +306,108 @@ def price_on_page(price: float, html: str) -> bool:
     return any(abs(price - found) < 0.005 for found in prices)
 
 
+OG_IMAGE = re.compile(
+    r'<meta[^>]+(?:property|name)=["\']'
+    r'(?:og:image(?::secure_url)?|twitter:image(?::src)?)["\'][^>]*>',
+    re.IGNORECASE)
+CONTENT = re.compile(r'content=["\']([^"\']+)["\']', re.IGNORECASE)
+
+
+PRODUCT_MARKERS = (
+    'property="og:type" content="product',
+    "property='og:type' content='product",
+    '"@type":"product"',
+    '"@type": "product"',
+    'itemtype="https://schema.org/product"',
+    'itemtype="http://schema.org/product"',
+)
+
+
+def is_product_page(html: str) -> bool:
+    """Страница на конкретен продукт ли е, или списък с много.
+
+    Списъкът минава проверката за цена и име — съдържа ги, но заедно с
+    още двайсет продукта, а обявената снимка е рекламен банер. Затова се
+    гледа какво самата страница обявява за себе си: og:type=product или
+    schema.org Product. Тези белези ги слагат магазините заради Google,
+    затова са надеждни.
+    """
+    lowered = html.lower()
+    return any(marker in lowered for marker in PRODUCT_MARKERS)
+
+
+def page_image(html: str, page_url: str) -> str | None:
+    """Снимката, която самият магазин обявява за продукта.
+
+    Всеки сериозен магазин слага ``og:image`` заради споделянето в
+    социалните мрежи. Това е и най-честният източник: взима се точно
+    картинката, която магазинът е посочил за тази страница, а не някоя,
+    изровена от кода ѝ.
+    """
+    for tag in OG_IMAGE.findall(html):
+        found = CONTENT.search(tag)
+        if not found:
+            continue
+        candidate = found.group(1).strip()
+        if not candidate or candidate.startswith("data:"):
+            continue
+        absolute = urllib.parse.urljoin(page_url, candidate)
+        if absolute.startswith("https://"):
+            return absolute
+    return None
+
+
 def domain(url: str) -> str:
     return re.sub(r"^www\.", "", urllib.parse.urlsplit(url).netloc) if url else ""
 
 
-def find_for(item: dict, query: str, limit: int, verbose: bool) -> Candidate | None:
+def find_for(item: dict, query: str, limit: int, verbose: bool,
+             keep: int = 5) -> list[Candidate]:
     size = item.get("size_mm") or item.get("natural_mm") or [600, 600, 800]
     try:
         text, sources, queries = gemini_search(query, size, limit)
     except Exception as error:
         print(f"      търсенето не мина: {str(error)[:90]}", file=sys.stderr)
-        return None
+        return []
 
     rows = parse_rows(text)
     if verbose:
         print(f"      търсения: {queries or 'НЯМА — моделът е отговорил по памет'}", flush=True)
         print(f"      {len(rows)} предложения, {len(sources)} източника", flush=True)
     if not rows:
-        return None
+        return []
 
-    pages = fetch_pages(sources[:5])
+    pages = fetch_pages(sources[:10])   # повече страници = повече потвърдени варианти
     if verbose:
         print(f"      отворени страници: {[domain(u) for u, _ in pages]}", flush=True)
 
-    for name, _claimed_shop, price, currency in rows:
-        for url, html in pages:
-            if price_on_page(price, html) and name_on_page(name, html):
-                return Candidate(name, shop_of(url), price, currency, url)
+    # Страниците на конкретни продукти вървят първи: списъкът също съдържа
+    # цената и името, но води до двайсет мебели и рекламна снимка.
+    ranked = sorted(pages, key=lambda page: not is_product_page(page[1]))
     if verbose:
+        kinds = [("продукт" if is_product_page(h) else "списък") for _, h in ranked]
+        print(f"      страници: {list(zip([domain(u) for u, _ in ranked], kinds))}", flush=True)
+
+    found: list[Candidate] = []
+    used: set[str] = set()
+    for name, _claimed_shop, price, currency in rows:
+        for url, html in ranked:
+            if url in used:
+                continue
+            if price_on_page(price, html) and name_on_page(name, html):
+                used.add(url)
+                found.append(Candidate(name, shop_of(url), price, currency, url,
+                                       page_image(html, url), is_product_page(html)))
+                break
+        if len(found) >= keep:
+            break
+
+    found.sort(key=lambda c: not c.exact_page)
+
+    if verbose and not found:
         print("      нищо не се потвърди: цената и името трябва да са на една страница",
               flush=True)
-    return None
+    return found
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -318,7 +418,8 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="Намира продукти за каталога")
     parser.add_argument("--only", nargs="*", default=None, help="само тези категории")
-    parser.add_argument("--limit", type=int, default=3, help="предложения на предмет")
+    parser.add_argument("--limit", type=int, default=6, help="колко да поиска от модела")
+    parser.add_argument("--keep", type=int, default=5, help="колко потвърдени да запази")
     parser.add_argument("--max-items", type=int, default=8, help="най-много предмета наведнъж")
     parser.add_argument("--refresh", action="store_true",
                         help="търси наново и за автоматично намерените")
@@ -354,29 +455,41 @@ def main(argv: list[str] | None = None) -> int:
     for index, item in enumerate(todo, 1):
         query = shops.terms[item["category"]].q
         print(f"  [{index}/{len(todo)}] {item['name']}  („{query}“)", flush=True)
-        candidate = find_for(item, query, args.limit, args.verbose)
-        if candidate is None:
+        candidates = find_for(item, query, args.limit, args.verbose, args.keep)
+        if not candidates:
             print("      нищо проверено\n", flush=True)
             continue
 
-        symbol = "лв." if candidate.currency == "BGN" else "€"
-        print(f"      ✓ {candidate.name[:52]}")
-        print(f"        {candidate.price} {symbol} · {candidate.shop} · {domain(candidate.url)}\n",
-              flush=True)
+        today = date.today().isoformat()
+        for position, candidate in enumerate(candidates):
+            symbol = "лв." if candidate.currency == "BGN" else "€"
+            mark = "✓" if position == 0 else " "
+            picture = "📷" if candidate.image else "  "
+            if not candidate.exact_page:
+                picture = "📄"          # страница със списък, не с продукт
+            print(f"      {mark} {picture} {candidate.name[:46]:<46} "
+                  f"{candidate.price:>8} {symbol}  {candidate.shop}", flush=True)
+        print(flush=True)
         found += 1
 
         if not args.dry_run:
-            item["name"] = candidate.name[:70]
+            def as_dict(c):
+                return {"name": c.name[:80], "shop": c.shop, "url": c.url,
+                        "price": c.price, "currency": c.currency,
+                        "image": c.image, "checked_on": today,
+                        "product_page": c.exact_page}
+
+            first = candidates[0]
+            item["name"] = first.name[:70]
+            # Първият става "текущият" продукт, но всички остават видими в
+            # приложението — 3D моделът е само подобен и човекът сам преценява
+            # кое от намереното наистина прилича.
             item["product"] = {
-                "shop": candidate.shop,
-                "url": candidate.url,
-                "price": candidate.price,
-                "currency": candidate.currency,
-                "checked_on": date.today().isoformat(),
-                # намерен автоматично: цената е проверена, но размерите в
-                # реда си остават на 3D модела
-                "match": "similar",
+                "shop": first.shop, "url": first.url, "price": first.price,
+                "currency": first.currency, "checked_on": today,
+                "image": first.image, "match": "similar",
             }
+            item["options"] = [as_dict(c) for c in candidates]
             item.pop("note", None)
 
     if found and not args.dry_run:
