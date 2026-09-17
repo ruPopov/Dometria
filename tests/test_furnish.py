@@ -421,3 +421,37 @@ def test_седалките_гледат_навътре_в_помещениет�
 
     assert checked, "нито един модел с изразен гръб не беше проверен"
     assert not looking_away, f"с гърба към стаята: {looking_away}"
+
+
+def test_негодните_модели_от_снимки_не_влизат(catalogue):
+    """Отхвърленото възстановяване отстъпва на библиотечния модел.
+
+    От шест модела, направени от снимки, три излязоха негодни: една маса
+    стана каменна стена, друга е с наклонен плот, трета — кръгла гъба
+    вместо квадратна маса 80/80/42. Решението се пази в каталога, за да
+    се вижда защо, и да не се върне мълчаливо назад.
+    """
+    for item in catalogue.items:
+        if item.photo_ok is False:
+            assert item.source != "generated", f"{item.id} е отхвърлен, но още се ползва"
+            assert item.photo_note, f"{item.id} е отхвърлен без причина"
+        if item.photo_ok is True:
+            assert item.source == "generated", f"{item.id} е приет, но не сочи модел от снимка"
+
+
+def test_поправката_за_лицето_е_отделна_от_изправянето(catalogue):
+    """`model_yaw_deg` е за изправяне на файла, `front_yaw_deg` — за лицето.
+
+    Смесени в едно поле, `tools.measure_models` изтриваше поправката при
+    всяко премерване.
+    """
+    from core.build3d import FACING_DEG
+
+    turned = [item for item in catalogue.items if item.front_yaw_deg]
+    assert turned, "поне един модел от снимка има поправка за лицето"
+    for item in turned:
+        assert item.source == "generated", f"{item.id} не е от снимка"
+        assert item.photo_ok, f"{item.id} има поправка, но не е прегледан"
+        assert -180 < item.front_yaw_deg <= 180
+        # поправката за източника и тази за отделния файл се събират
+        assert FACING_DEG[item.source] == 0.0

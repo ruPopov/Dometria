@@ -45,19 +45,29 @@ class GoogleProvider(PlanVisionProvider):
 
         return genai.Client(api_key=api_key())
 
-    def _call(self, images: list[bytes], prompt: str) -> str:
+    def ask(self, parts: list[bytes | str], schema, temperature: float = 0.0) -> str:
+        """Общ въпрос към Gemini със зададена схема на отговора.
+
+        `parts` се редуват свободно: текст и изображения в реда, в който
+        трябва да ги види моделът. Ползва се и за четене на чертеж, и за
+        разпознаване на предната страна, и за разполагането на мебелите.
+        """
         from google.genai import types
 
         client = self._client()  # извън try: липсващият ключ има собствено съобщение
-        parts = [types.Part.from_bytes(data=data, mime_type="image/png") for data in images]
+        contents = [
+            types.Part.from_bytes(data=part, mime_type="image/png")
+            if isinstance(part, bytes) else part
+            for part in parts
+        ]
         try:
             response = client.models.generate_content(
                 model=self.model,
-                contents=[*parts, prompt],
+                contents=contents,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
-                    response_schema=RawPlan,
-                    temperature=0.0,  # разчитането на чертеж не е творческа задача
+                    response_schema=schema,
+                    temperature=temperature,
                 ),
             )
         except Exception as error:  # SDK-то вдига различни типове според причината
@@ -69,6 +79,10 @@ class GoogleProvider(PlanVisionProvider):
                 "изображението или да е надвишен дневният лимит"
             )
         return response.text
+
+    def _call(self, images: list[bytes], prompt: str) -> str:
+        # разчитането на чертеж не е творческа задача — температура 0
+        return self.ask([*images, prompt], RawPlan, temperature=0.0)
 
     def check(self) -> str:
         """Проверява дали ключът и моделът работят. Връща кратко съобщение."""

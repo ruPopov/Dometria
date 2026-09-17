@@ -1,0 +1,155 @@
+"""Прави изгледи на 3D модел, за да може ИИ да ги разгледа.
+
+Няма OpenGL в тази машина, затова рендерът е свой: проекция, Z-буфер и
+плоско засенчване с numpy. За 24 000 стени отнема части от секундата, а
+проектът не получава нова зависимост — за олимпиада това е плюс.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+import trimesh
+from PIL import Image
+
+BACKGROUND = 245
+LIGHT = np.array([0.4, 0.75, 0.5])      # отгоре и малко отпред
+LIGHT = LIGHT / np.linalg.norm(LIGHT)
+
+
+def camera_basis(azimuth_deg: float, elevation_deg: float = 18.0):
+    """Единични вектори надясно, нагоре и назад за камерата."""
+    az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
+    # посока от камерата към предмета
+    forward = np.array([-math.sin(az) * math.cos(el), -math.sin(el), -math.cos(az) * math.cos(el)])
+    forward /= np.linalg.norm(forward)
+    right = np.cross(np.array([0.0, 1.0, 0.0]), -forward)
+    right /= np.linalg.norm(right)
+    up = np.cross(-forward, right)
+    return right, up, forward
+
+
+def face_colours(mesh) -> np.ndarray:
+    """Цвят на всяка стена: от върховете, иначе от материала, иначе сиво."""
+    colours = None
+    visual = getattr(mesh, "visual", None)
+    if visual is not None:
+        try:
+            vertex = np.asarray(visual.to_color().vertex_colors)[:, :3]
+            colours = vertex[mesh.faces].mean(axis=1)
+        except Exception:
+            colours = None
+    if colours is None or not len(colours):
+        colours = np.full((len(mesh.faces), 3), 170.0)
+    return colours.astype(float)
+
+
+def render(mesh, azimuth_deg: float, size: int = 360, elevation_deg: float = 18.0) -> Image.Image:
+    """Един изглед: azimuth 0° гледа предмета отпред, тоест откъм −Z."""
+    right, up, forward = camera_basis(azimuth_deg, elevation_deg)
+    points = np.asarray(mesh.vertices, dtype=float)
+    centre = (mesh.bounds[0] + mesh.bounds[1]) / 2
+    local = points - centre
+
+    # координати в равнината на екрана и дълбочина
+    sx = local @ right
+    sy = local @ up
+    depth = local @ forward
+
+    span = max(sx.max() - sx.min(), sy.max() - sy.min()) or 1.0
+    scale = (size * 0.82) / span
+    px = (sx * scale + size / 2).astype(np.int32)
+    py = (size / 2 - sy * scale).astype(np.int32)
+
+    normals = np.asarray(mesh.face_normals, dtype=float)
+    shade = np.clip(np.abs(normals @ LIGHT), 0.0, 1.0) * 0.75 + 0.25
+    colours = face_colours(mesh) * shade[:, None]
+
+    image = np.full((size, size, 3), BACKGROUND, dtype=np.float32)
+    zbuffer = np.full((size, size), np.inf, dtype=np.float32)
+
+    faces = np.asarray(mesh.faces)
+    order = np.argsort(-depth[faces].mean(axis=1))      # отдалечените първи
+    for index in order:
+        a, b, c = faces[index]
+        fill_triangle(image, zbuffer,
+                      (px[a], py[a], depth[a]), (px[b], py[b], depth[b]),
+                      (px[c], py[c], depth[c]), colours[index])
+    return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
+
+
+def fill_triangle(image, zbuffer, p0, p1, p2, colour) -> None:
+    """Запълва един триъгълник с проверка по дълбочина."""
+    size = image.shape[0]
+    xs = [p0[0], p1[0], p2[0]]
+    ys = [p0[1], p1[1], p2[1]]
+    x0, x1 = max(min(xs), 0), min(max(xs) + 1, size)
+    y0, y1 = max(min(ys), 0), min(max(ys) + 1, size)
+    if x0 >= x1 or y0 >= y1:
+        return
+
+    ax, ay = p0[0], p0[1]
+    bx, by = p1[0], p1[1]
+    cx, cy = p2[0], p2[1]
+    area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    if area == 0:
+        return
+
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    w0 = ((bx - ax) * (yy - ay) - (by - ay) * (xx - ax)) / area
+    w1 = ((cx - bx) * (yy - by) - (cy - by) * (xx - bx)) / area
+    inside = (w0 >= 0) & (w1 >= 0) & (w0 + w1 <= 1)
+    if not inside.any():
+        return
+
+    # дълбочина по барицентрични тегла
+    depth = p0[2] + (p2[2] - p0[2]) * w0 + (p1[2] - p0[2]) * w1
+    patch = zbuffer[y0:y1, x0:x1]
+    nearer = inside & (depth < patch)
+    if not nearer.any():
+        return
+    patch[nearer] = depth[nearer]
+    image[y0:y1, x0:x1][nearer] = colour
+
+
+def contact_sheet(mesh, angles=(0, 45, 90, 135, 180, 225, 270, 315),
+                  size: int = 300, label: bool = True) -> Image.Image:
+    """Всички изгледи в един ред с надписи — така ИИ ги сравнява наведнъж."""
+    from PIL import ImageDraw, ImageFont
+
+    # вграденият шрифт на PIL няма кирилица и надписите излизат квадратчета
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
+    except OSError:
+        font = ImageFont.load_default()
+
+    views = [render(mesh, angle, size=size) for angle in angles]
+    strip = Image.new("RGB", (size * len(views), size + (26 if label else 0)), (255, 255, 255))
+    for index, view in enumerate(views):
+        strip.paste(view, (index * size, 0))
+    if label:
+        draw = ImageDraw.Draw(strip)
+        for index, angle in enumerate(angles):
+            draw.text((index * size + 8, size + 5), f"изглед {index + 1} ({angle}°)",
+                      fill=(20, 20, 20), font=font)
+    return strip
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Прави изгледи на модел")
+    parser.add_argument("model", type=Path)
+    parser.add_argument("-o", "--out", type=Path, default=Path("views.png"))
+    parser.add_argument("--size", type=int, default=300)
+    args = parser.parse_args(argv)
+
+    mesh = trimesh.load(args.model, force="mesh")
+    contact_sheet(mesh, size=args.size).save(args.out)
+    print(f"  {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

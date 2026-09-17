@@ -38,6 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-o", "--out", type=Path, default=Path("out"), help="изходна папка")
     parser.add_argument("--furnish", action="store_true",
                         help="автоматично обзавеждане по каталога, във всички стилове")
+    parser.add_argument("--ai-layout", action="store_true",
+                        help="Gemini решава къде да застане всяка мебел; "
+                             "проверява се и негодното отстъпва на правилата")
     parser.add_argument("--styles", nargs="*", default=None,
                         help="кои стилове да се построят; празно = всички от каталога")
     parser.add_argument("--serve", action="store_true",
@@ -58,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
 
     styles = None
     if args.furnish:
-        styles = build_styles(project, args.out, args.styles)
+        styles = build_styles(project, args.out, args.styles, args.ai_layout)
 
     floors = build_floors(rows)
     paths = export(project, args.out, styles, floors)
@@ -95,7 +98,27 @@ def build_floors(rows: list[dict]) -> list[dict]:
     return floors
 
 
-def build_styles(project, out_dir: Path, wanted: list[str] | None) -> dict:
+def ai_placements(project, catalogue, style):
+    """Разполагане с Gemini; при отказ се връща само правилата."""
+    from providers.base import Cache, ProviderError, get_provider
+
+    from core.layout_ai import plan_layout
+
+    provider = get_provider("google")
+    try:
+        placements, report = plan_layout(provider, project, catalogue, style, Cache())
+    except ProviderError as error:
+        print(f"    Gemini не отговори ({error}); остават правилата", flush=True)
+        return None
+    print(f"    Gemini разположи {report.from_ai}, правилата {report.from_rules}"
+          f"{', отказани ' + str(len(report.rejected)) if report.rejected else ''}")
+    for item_id, why in report.rejected[:4]:
+        print(f"      {item_id}: {why}")
+    return placements
+
+
+def build_styles(project, out_dir: Path, wanted: list[str] | None,
+                 use_ai: bool = False) -> dict:
     """Обзавежда апартамента във всеки стил и копира нужните модели."""
     from core.build3d import furniture_metadata, price_summary
     from core.catalogue import load as load_catalogue
@@ -114,7 +137,8 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None) -> dict:
 
     print()
     for style in chosen:
-        placements = furnish(project, catalogue, style)
+        placements = (use_ai and ai_placements(project, catalogue, style)) \
+            or furnish(project, catalogue, style)
         styles[style] = {
             "items": furniture_metadata(catalogue, placements, names),
             "total": price_summary(catalogue, placements),
