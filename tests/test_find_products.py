@@ -116,3 +116,11 @@ def test_вградените_снимки_не_стават():
 
 def test_без_снимка_не_гърми():
     assert page_image("<html><body>нищо</body></html>", "https://jysk.bg/p/1") is None
+
+
+def test_адресът_на_снимката_се_чисти_от_невидими_знаци():
+    """Някои магазини разливат адреса на няколко реда в кода на страницата."""
+    from tools.find_products import page_image
+
+    html = '<meta property="og:image" content="https://shop.bg/media/\n   kilim.jpg">'
+    assert page_image(html, "https://shop.bg/p/1") == "https://shop.bg/media/kilim.jpg"

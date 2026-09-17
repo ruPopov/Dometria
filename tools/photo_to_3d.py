@@ -98,6 +98,18 @@ def make_mesh(model, image, device: str, resolution: int):
     return meshes[0]
 
 
+def face_outward(mesh):
+    """Обръща стените навън, ако мешът е излязъл наопаки.
+
+    Отрицателен обем значи обратна навивка: браузърът показва вътрешността
+    и мебелта изглежда като безформена топка. Мрежата е за всеки случай —
+    същинската поправка е в извличането на повърхността.
+    """
+    if mesh.volume < 0:
+        mesh.invert()
+    return mesh
+
+
 def stand_up(mesh):
     """Изправя меша: TripoSR работи със Z нагоре, glTF иска Y.
 
@@ -122,9 +134,23 @@ def simplify(mesh, target: int = TARGET_FACES):
         return mesh, len(mesh.faces)
     before = len(mesh.faces)
     try:
-        return mesh.simplify_quadric_decimation(face_count=target), before
+        smaller = mesh.simplify_quadric_decimation(face_count=target)
     except Exception:
         return mesh, before        # без опростяване е по-добре от нищо
+
+    # Опростяването изхвърля цветовете на върховете и мебелта излиза бяла.
+    # Затова всеки нов връх взима цвета на най-близкия стар.
+    try:
+        from scipy.spatial import cKDTree
+
+        colours = mesh.visual.vertex_colors
+        if colours is not None and len(colours) == len(mesh.vertices):
+            _, nearest = cKDTree(mesh.vertices).query(smaller.vertices)
+            smaller.visual.vertex_colors = colours[nearest]
+    except Exception:
+        pass                       # по-добре опростен и бял, отколкото огромен
+
+    return smaller, before
 
 
 def usable(mesh) -> tuple[bool, str]:
@@ -194,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"      не се получи: {str(error)[:70]}\n", flush=True)
             continue
 
-        mesh = stand_up(mesh)
+        mesh = face_outward(stand_up(mesh))
         mesh, before = simplify(mesh)
         if before != len(mesh.faces):
             print(f"      опростен: {before} → {len(mesh.faces)} стени", flush=True)

@@ -76,9 +76,9 @@
       ],
       "fit": "stretch",
       "natural_mm": [
-        760.2,
-        856.3,
-        876.0
+        759.6,
+        857.7,
+        876.4
       ],
       "product": {
         "shop": "JYSK",
@@ -158,17 +158,17 @@
       "id": "ottoman",
       "name": "Барбарон SNEKKERSTEN 60x90x60 сив",
       "category": "ottoman",
-      "model": "polyhaven:Ottoman_01",
+      "model": "generated:ottoman",
       "styles": [
         "modern",
         "classic",
         "nordic"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "natural_mm": [
-        884.6,
-        621.1,
-        624.3
+        729.7,
+        813.1,
+        962.3
       ],
       "product": {
         "shop": "JYSK",
@@ -249,9 +249,9 @@
       ],
       "fit": "stretch",
       "natural_mm": [
-        935.4,
-        1049.9,
-        665.5
+        936.2,
+        1049.8,
+        665.3
       ],
       "product": {
         "shop": "onlinemebeli.bg",
@@ -350,9 +350,9 @@
       ],
       "fit": "stretch",
       "natural_mm": [
-        907.5,
-        996.6,
-        825.8
+        908.5,
+        992.4,
+        827.1
       ],
       "product": {
         "shop": "mömax",
@@ -1193,8 +1193,8 @@
       "fit": "stretch",
       "natural_mm": [
         573.7,
-        565.8,
-        949.5
+        565.2,
+        950.4
       ],
       "product": {
         "shop": "mebelisto.bg",
