@@ -489,6 +489,20 @@ async function switchStyle(name){
 
   furnitureGroup.visible = el('t-furniture').checked;
   scene.add(furnitureGroup);
+
+  /* ?debug=facing рисува стрелка от всяка мебел по посоката, в която
+     гледа. Проверката трябва да минава по същия път като същинския код —
+     отделна страница вече веднъж ме подведе. */
+  if(new URLSearchParams(location.search).get('debug') === 'facing'){
+    furnitureGroup.children.forEach(piece => {
+      const box = new THREE.Box3().setFromObject(piece);
+      const centre = box.getCenter(new THREE.Vector3());
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
+      const arrow = new THREE.ArrowHelper(forward, new THREE.Vector3(centre.x, box.max.y + 0.05, centre.z),
+                                          0.6, 0xcc2222, 0.18, 0.12);
+      furnitureGroup.add(arrow);
+    });
+  }
   colliders = [parts.walls, parts.glass, ...furnitureGroup.children].filter(Boolean);
 
   const total = style.total || {};
