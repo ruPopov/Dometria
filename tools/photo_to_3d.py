@@ -98,6 +98,23 @@ def make_mesh(model, image, device: str, resolution: int):
     return meshes[0]
 
 
+def cleanup(mesh, smoothing: int = 12):
+    """Маха плаващите парчета и заглажда буците.
+
+    Реконструкцията от една снимка ражда дребни откъснати късчета и
+    висока грапавина. Нито едното променя силуета — измерено е — но
+    видимо загрозяват мебелта отблизо.
+    """
+    import trimesh
+
+    parts = mesh.split(only_watertight=False)
+    if len(parts) > 1:
+        mesh = max(parts, key=lambda part: len(part.faces))
+    if smoothing:
+        trimesh.smoothing.filter_taubin(mesh, iterations=smoothing)
+    return mesh
+
+
 def face_outward(mesh):
     """Обръща стените навън, ако мешът е излязъл наопаки.
 
@@ -220,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"      не се получи: {str(error)[:70]}\n", flush=True)
             continue
 
-        mesh = face_outward(stand_up(mesh))
+        mesh = cleanup(face_outward(stand_up(mesh)))
         mesh, before = simplify(mesh)
         if before != len(mesh.faces):
             print(f"      опростен: {before} → {len(mesh.faces)} стени", flush=True)
