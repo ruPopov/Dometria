@@ -98,6 +98,19 @@ def make_mesh(model, image, device: str, resolution: int):
     return meshes[0]
 
 
+def stand_up(mesh):
+    """Изправя меша: TripoSR работи със Z нагоре, glTF иска Y.
+
+    Без това мебелите лежат настрани — леглото в кухнята всъщност беше
+    холна маса, легнала на една страна.
+    """
+    import numpy as np
+    import trimesh
+
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
+    return mesh
+
+
 def simplify(mesh, target: int = TARGET_FACES):
     """Смъква броя на стените до разумен за браузър.
 
@@ -181,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"      не се получи: {str(error)[:70]}\n", flush=True)
             continue
 
+        mesh = stand_up(mesh)
         mesh, before = simplify(mesh)
         if before != len(mesh.faces):
             print(f"      опростен: {before} → {len(mesh.faces)} стени", flush=True)

@@ -76,9 +76,9 @@
       ],
       "fit": "stretch",
       "natural_mm": [
-        876.0,
         760.2,
-        856.3
+        856.3,
+        876.0
       ],
       "product": {
         "shop": "JYSK",
@@ -218,8 +218,8 @@
       "fit": "stretch",
       "natural_mm": [
         935.4,
-        665.5,
-        1049.9
+        1049.9,
+        665.5
       ],
       "product": {
         "shop": "onlinemebeli.bg",
@@ -251,8 +251,7 @@
           "checked_on": "2026-09-17",
           "product_page": true
         }
-      ],
-      "model_yaw_deg": 90
+      ]
     },
     {
       "id": "ctable-classic",
@@ -319,9 +318,9 @@
       ],
       "fit": "stretch",
       "natural_mm": [
-        825.8,
         907.5,
-        996.6
+        996.6,
+        825.8
       ],
       "product": {
         "shop": "mömax",
@@ -1141,9 +1140,9 @@
       ],
       "fit": "stretch",
       "natural_mm": [
-        949.5,
         573.7,
-        565.8
+        565.8,
+        949.5
       ],
       "product": {
         "shop": "mebelisto.bg",

@@ -59,6 +59,10 @@ class MarchingCubeHelper(IsosurfaceHelper):
     ) -> Tuple[torch.FloatTensor, torch.LongTensor]:
         level = -level.view(self.resolution, self.resolution, self.resolution)
         v_pos, t_pos_idx = self.mc_func(level.detach(), 0.0)
-        v_pos = v_pos[..., [2, 1, 0]]
+        # ПРОМЯНА спрямо оригинала: размяната на осите отпада.
+        #
+        # Оригиналът обръща [2, 1, 0], защото torchmcubes връща върховете в
+        # ред (k, j, i). scikit-image ги връща в реда на самата решетка,
+        # тоест (x, y, z), и размяната обръща мебелите настрани.
         v_pos = v_pos / (self.resolution - 1.0)
         return v_pos.to(level.device), t_pos_idx.to(level.device)
