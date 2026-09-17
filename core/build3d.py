@@ -280,7 +280,7 @@ RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от
 # при изнасяне това става +Z. Тоест лицето сочи натам, накъдето three.js гледа
 # назад — оттам идват 180°. Проверено със страницата viewer/sheet.html:
 # облегалката на дивана и вратите на витрината бяха с гръб към стаята.
-FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0}
+FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0, "generated": 0.0}
 
 
 def node_name(index: int, item_id: str) -> str:
@@ -314,7 +314,11 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "note": item.note,
         "tint": item.tint,
         "approximate": item.approximate,
-        "credit": "Poly Haven, CC0" if item.source == "polyhaven" else "Kenney Furniture Kit, CC0",
+        "credit": {
+            "polyhaven": "Poly Haven, CC0",
+            "kenney": "Kenney Furniture Kit, CC0",
+            "generated": "направен от снимката на продукта (TripoSR, MIT)",
+        }[item.source],
         "options": [
             {
                 "name": option.name,
