@@ -273,14 +273,18 @@ FURNITURE_PREFIX = "Мебел__"
 FURNITURE_SEPARATOR = "__"
 RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от имената
 
-# Накъде гледа моделът в собствения си файл. three.js смята за „лице" посоката
-# -Z, а нашата уговорка при разполагането е „лицето гледа към +Y" в плана.
+# Накъде гледа моделът в собствения си файл.
+#
+# И трите източника искат една и съща поправка, макар и по различни причини:
+# Kenney и Poly Haven изнасят от Blender, а моделите от снимки излизат с
+# гръб към +Z. Проверено със sheet.html?only=generated — стрелката трябва
+# да излиза от лицевата страна, а при 0° излизаше от гърба.
 #
 # И двата източника изнасят от Blender, където предметите са обърнати към -Y;
 # при изнасяне това става +Z. Тоест лицето сочи натам, накъдето three.js гледа
 # назад — оттам идват 180°. Проверено със страницата viewer/sheet.html:
 # облегалката на дивана и вратите на витрината бяха с гръб към стаята.
-FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0, "generated": 0.0}
+FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0, "generated": 180.0}
 
 
 def node_name(index: int, item_id: str) -> str:
@@ -308,6 +312,9 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
             -placement.centre_mm[1] / 1000.0,
         ],
         "yaw_deg": round((yaw + 180) % 360 - 180, 3),
+        # поправката само за източника, без разположението — нужна е на
+        # проверочната страница, за да показва модела както го слага планът
+        "facing_deg": FACING_DEG[item.source] + item.model_yaw_deg,
         "scale": [round(value, 6) for value in item.scale],
         "size_mm": [round(value) for value in item.target_mm],
         "footprint_mm": [round(value) for value in item.footprint_mm],

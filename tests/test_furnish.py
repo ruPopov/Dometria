@@ -321,3 +321,16 @@ def test_моделът_и_продуктът_са_на_едно_и_също_н�
             chosen = pick(catalogue, category, style)
             assert chosen.source == "generated", \
                 f"{style}/{category}: избран е {chosen.id} вместо модел от снимка"
+
+
+def test_всички_източници_се_завъртат_еднакво():
+    """Проверено емпирично със sheet.html?only=generated.
+
+    Kenney и Poly Haven изнасят от Blender с лице към +Z; моделите от
+    снимки също излизат с гръб към +Z. При 0° за генерираните стрелката
+    излизаше от гърба им и мебелите гледаха към стената.
+    """
+    from core.build3d import FACING_DEG
+
+    assert set(FACING_DEG) == {"kenney", "polyhaven", "generated"}
+    assert set(FACING_DEG.values()) == {180.0}
