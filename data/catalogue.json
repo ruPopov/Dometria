@@ -70,11 +70,11 @@
       "id": "armchair-modern",
       "name": "Регулируемо кресло BREDBJERG бежов текстил",
       "category": "armchair",
-      "model": "generated:armchair-modern",
+      "model": "polyhaven:modern_arm_chair_01",
       "styles": [
         "modern"
       ],
-      "fit": "stretch",
+      "fit": "uniform",
       "natural_mm": [
         759.1,
         856.3,
@@ -158,13 +158,13 @@
       "id": "ottoman",
       "name": "Барбарон SNEKKERSTEN 60x90x60 сив",
       "category": "ottoman",
-      "model": "generated:ottoman",
+      "model": "polyhaven:Ottoman_01",
       "styles": [
         "modern",
         "classic",
         "nordic"
       ],
-      "fit": "stretch",
+      "fit": "uniform",
       "natural_mm": [
         726.1,
         811.5,
@@ -243,11 +243,11 @@
       "id": "ctable-modern2",
       "name": "Венеция кашмир - разтегателна холна маса с повдигащ механизъм",
       "category": "coffee_table",
-      "model": "generated:ctable-modern2",
+      "model": "polyhaven:modern_coffee_table_02",
       "styles": [
         "modern"
       ],
-      "fit": "stretch",
+      "fit": "uniform",
       "natural_mm": [
         935.8,
         1048.3,
@@ -344,11 +344,11 @@
       "id": "side-classic",
       "name": "ХОЛНА МАСА РАВЕН 80/80/42 СМ",
       "category": "side_table",
-      "model": "generated:side-classic",
+      "model": "polyhaven:chinese_tea_table",
       "styles": [
         "classic"
       ],
-      "fit": "stretch",
+      "fit": "uniform",
       "natural_mm": [
         906.5,
         994.1,
@@ -1186,11 +1186,11 @@
       "id": "chair-modern",
       "name": "Трапезен стол Крофт цвят капучино",
       "category": "chair",
-      "model": "generated:chair-modern",
+      "model": "polyhaven:dining_chair_02",
       "styles": [
         "modern"
       ],
-      "fit": "stretch",
+      "fit": "uniform",
       "natural_mm": [
         573.3,
         565.1,

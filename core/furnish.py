@@ -428,21 +428,16 @@ class RoomFurnisher:
 def pick(catalogue: Catalogue, category: str, style: str = "") -> Item | None:
     """Кой ред от каталога да се ползва за дадена категория и стил.
 
-    Подрежда по две неща, в този ред:
-
-    1. **3D моделът да е от снимката на същия продукт.** Иначе на екрана
-       стои една мебел, а щракването показва съвсем друга — сърдито и
-       основателно оплакване.
-    2. **Цената да е проверена**, за да излиза сметката с реални числа.
+    Предпочита ред с **проверена цена**, за да излиза сметката с реални
+    числа. Подредбата е устойчива, тоест при равни печели първият в
+    каталога.
     """
     options = catalogue.by_category(category, style or None)
     if not options:
         return None
 
-    def rank(item: Item) -> tuple[int, int]:
-        from_photo = item.source == "generated"
-        priced = item.product is not None and item.product.price is not None
-        return (0 if from_photo else 1, 0 if priced else 1)
+    def rank(item: Item) -> int:
+        return 0 if item.product is not None and item.product.price is not None else 1
 
     return sorted(options, key=rank)[0]
 
