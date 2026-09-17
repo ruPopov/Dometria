@@ -55,6 +55,8 @@ Category = Literal[
 SOURCES = {
     "polyhaven": ROOT / "assets" / "polyhaven",
     "kenney": ROOT / "assets" / "furniture",
+    # направени от снимката на истинския продукт с tools/photo_to_3d.py
+    "generated": ROOT / "assets" / "generated",
 }
 
 
@@ -182,7 +184,7 @@ class Item(BaseModel):
             if not found:
                 raise FileNotFoundError(f"няма модел в {folder}")
             return found[0]
-        return SOURCES["kenney"] / f"{name}.glb"
+        return SOURCES[self.source] / f"{name}.glb"
 
     @property
     def model_url(self) -> str:

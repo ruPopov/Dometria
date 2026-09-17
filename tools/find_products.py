@@ -105,8 +105,15 @@ PROMPT = """ЗАДЪЛЖИТЕЛНО първо потърси в интерне
 
 def gemini_search(query: str, size_mm, limit: int):
     """Пита модела и връща (редове с предложения, адреси от източниците)."""
+    import logging
+
     from google import genai
     from google.genai import types
+
+    # SDK-то предупреждава за "automatic function calling" при всяко
+    # извикване с инструмент. Тук инструментът е търсачката, не наша
+    # функция — съобщението е само шум и скрива същинския изход.
+    logging.getLogger("google_genai.models").setLevel(logging.ERROR)
 
     from providers.google import api_key
 
@@ -348,7 +355,9 @@ def page_image(html: str, page_url: str) -> str | None:
         found = CONTENT.search(tag)
         if not found:
             continue
-        candidate = found.group(1).strip()
+        # някои магазини разливат адреса на няколко реда в кода на
+        # страницата; интервалите и новите редове чупят заявката
+        candidate = "".join(found.group(1).split())
         if not candidate or candidate.startswith("data:"):
             continue
         absolute = urllib.parse.urljoin(page_url, candidate)
@@ -359,6 +368,17 @@ def page_image(html: str, page_url: str) -> str | None:
 
 def domain(url: str) -> str:
     return re.sub(r"^www\.", "", urllib.parse.urlsplit(url).netloc) if url else ""
+
+
+def save(data: dict) -> None:
+    """Записва каталога след всеки намерен продукт.
+
+    Обхождането трае десетки минути и често го прекъсват. Ако записът е
+    чак накрая, едно спиране изяжда цялата работа — затова всеки резултат
+    ляга веднага.
+    """
+    CATALOGUE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8")
 
 
 def find_for(item: dict, query: str, limit: int, verbose: bool,
@@ -491,10 +511,9 @@ def main(argv: list[str] | None = None) -> int:
             }
             item["options"] = [as_dict(c) for c in candidates]
             item.pop("note", None)
+            save(data)   # веднага, не чак накрая
 
     if found and not args.dry_run:
-        CATALOGUE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                             encoding="utf-8")
         print(f"Записани {found} продукта в {CATALOGUE}")
     elif found:
         print(f"{found} намерени (пробно пускане, нищо не е записано)")

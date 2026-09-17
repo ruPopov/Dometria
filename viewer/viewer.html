@@ -664,10 +664,12 @@ function showProduct(entry){
 function showFound(entry){
   const host = el('productFound');
   const options = entry.options || [];
-  if(options.length < 2){ host.innerHTML = ''; return; }
+  if(!options.length){ host.innerHTML = ''; return; }
 
   host.innerHTML =
-    '<div class="caption">Намерени в магазините (' + options.length + ')</div>' +
+    '<div class="caption">' +
+      (options.length === 1 ? 'Намерено в магазина' : 'Намерени в магазините (' + options.length + ')') +
+    '</div>' +
     '<div class="strip">' + options.map(option => {
       const picture = option.image
         ? '<span class="thumb" style="background-image:url(&quot;' + option.image + '&quot;)"></span>'

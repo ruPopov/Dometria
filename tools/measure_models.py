@@ -24,17 +24,23 @@ CATALOGUE = ROOT / "data" / "catalogue.json"
 
 
 def resolve(model: str) -> Path:
-    """'polyhaven:Sofa_01' или 'kenney:toilet' → път до файла."""
+    """'polyhaven:Sofa_01' или 'kenney:toilet' → път до файла.
+
+    Списъкът с източници живее на едно място — в ``core.catalogue`` —
+    за да не се разминават двата, както вече стана с ``generated``.
+    """
+    from core.catalogue import SOURCES
+
     source, _, name = model.partition(":")
+    folder = SOURCES.get(source)
+    if folder is None:
+        raise ValueError(f"непознат източник в {model!r}; познати: {', '.join(SOURCES)}")
     if source == "polyhaven":
-        folder = ROOT / "assets" / "polyhaven" / name
-        found = sorted(folder.glob("*.gltf")) or sorted(folder.glob("*.glb"))
+        found = sorted((folder / name).glob("*.gltf")) or sorted((folder / name).glob("*.glb"))
         if not found:
-            raise FileNotFoundError(f"няма .gltf в {folder}")
+            raise FileNotFoundError(f"няма модел в {folder / name}")
         return found[0]
-    if source == "kenney":
-        return ROOT / "assets" / "furniture" / f"{name}.glb"
-    raise ValueError(f"непознат източник в {model!r}; познати: polyhaven, kenney")
+    return folder / f"{name}.glb"
 
 
 # Кои категории са по-широки, отколкото дълбоки, и кои обратното.

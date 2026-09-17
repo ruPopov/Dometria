@@ -70,15 +70,15 @@
       "id": "armchair-modern",
       "name": "Регулируемо кресло BREDBJERG бежов текстил",
       "category": "armchair",
-      "model": "polyhaven:modern_arm_chair_01",
+      "model": "generated:armchair-modern",
       "styles": [
         "modern"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "natural_mm": [
-        820.3,
-        986.6,
-        1022.9
+        876.0,
+        760.2,
+        856.3
       ],
       "product": {
         "shop": "JYSK",
@@ -193,7 +193,7 @@
         "price": 65.0,
         "currency": "EUR",
         "checked_on": "2026-09-16",
-        "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Sima CAMERA 1_1782379468.jpg?v=1782379704",
+        "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/SimaCAMERA1_1782379468.jpg?v=1782379704",
         "match": "similar"
       },
       "options": [
@@ -203,7 +203,7 @@
           "url": "https://videnov.bg/kholna-masa-sima-14",
           "price": 65.0,
           "currency": "EUR",
-          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Sima CAMERA 1_1782379468.jpg?v=1782379704",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/SimaCAMERA1_1782379468.jpg?v=1782379704",
           "checked_on": "2026-09-16",
           "product_page": true
         }
@@ -211,17 +211,48 @@
     },
     {
       "id": "ctable-modern2",
-      "name": "Холна маса, квадратна",
+      "name": "Венеция кашмир - разтегателна холна маса с повдигащ механизъм",
       "category": "coffee_table",
-      "model": "polyhaven:modern_coffee_table_02",
+      "model": "generated:ctable-modern2",
       "styles": [],
-      "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
+      "fit": "stretch",
       "natural_mm": [
-        1199.1,
-        1199.7,
-        369.2
-      ]
+        935.4,
+        665.5,
+        1049.9
+      ],
+      "product": {
+        "shop": "onlinemebeli.bg",
+        "url": "https://www.onlinemebeli.bg/products/masa-veneciq-kashmir",
+        "price": 735.37,
+        "currency": "BGN",
+        "checked_on": "2026-09-17",
+        "image": "https://cdn.shopify.com/s/files/1/0959/5879/4570/files/raztegatelna-masa-s-povdigasht-mehanizam-venetsiya-kashmir_1.jpg?v=1761116713",
+        "match": "similar"
+      },
+      "options": [
+        {
+          "name": "Венеция кашмир - разтегателна холна маса с повдигащ механизъм",
+          "shop": "onlinemebeli.bg",
+          "url": "https://www.onlinemebeli.bg/products/masa-veneciq-kashmir",
+          "price": 735.37,
+          "currency": "BGN",
+          "image": "https://cdn.shopify.com/s/files/1/0959/5879/4570/files/raztegatelna-masa-s-povdigasht-mehanizam-venetsiya-kashmir_1.jpg?v=1761116713",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        },
+        {
+          "name": "Холна маса СОРЕНТО масима / черна",
+          "shop": "mebeli.kamko.bg",
+          "url": "https://mebeli.kamko.bg/sorento-masa-s-povdigasht-mehanizam-42206/",
+          "price": 735.0,
+          "currency": "BGN",
+          "image": "https://mebeli.kamko.bg/tools-box-1112-1112-00030880/sorento-massima-black.jpg",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        }
+      ],
+      "model_yaw_deg": 90
     },
     {
       "id": "ctable-classic",
@@ -280,18 +311,38 @@
     },
     {
       "id": "side-classic",
-      "name": "Ниска масичка",
+      "name": "ХОЛНА МАСА РАВЕН 80/80/42 СМ",
       "category": "side_table",
-      "model": "polyhaven:chinese_tea_table",
+      "model": "generated:side-classic",
       "styles": [
         "classic"
       ],
-      "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
+      "fit": "stretch",
       "natural_mm": [
-        841.3,
-        835.6,
-        498.6
+        825.8,
+        907.5,
+        996.6
+      ],
+      "product": {
+        "shop": "mömax",
+        "url": "https://moemax.bg/product-85008030027",
+        "price": 179.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-17",
+        "image": "https://moemax.bg/media/catalog/product/cache/0baaa725c61ab589a84ef43a52a27d49/5/e/5e7MzYOwyiyMzjx2jbQDKCH3PNqLIkH7_85008030027.jpg",
+        "match": "similar"
+      },
+      "options": [
+        {
+          "name": "ХОЛНА МАСА РАВЕН 80/80/42 СМ",
+          "shop": "mömax",
+          "url": "https://moemax.bg/product-85008030027",
+          "price": 179.0,
+          "currency": "EUR",
+          "image": "https://moemax.bg/media/catalog/product/cache/0baaa725c61ab589a84ef43a52a27d49/5/e/5e7MzYOwyiyMzjx2jbQDKCH3PNqLIkH7_85008030027.jpg",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        }
       ]
     },
     {
@@ -521,7 +572,7 @@
           "url": "https://videnov.bg/kilim-140200-sm-class-multi",
           "price": 73.0,
           "currency": "EUR",
-          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/CLASS 22065 21 MULTI_1787651513.png?v=1787651522",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/CLASS2206521MULTI_1787651513.png?v=1787651522",
           "checked_on": "2026-09-17",
           "product_page": true
         },
@@ -1084,15 +1135,15 @@
       "id": "chair-modern",
       "name": "Трапезен стол Крофт цвят капучино",
       "category": "chair",
-      "model": "polyhaven:dining_chair_02",
+      "model": "generated:chair-modern",
       "styles": [
         "modern"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "natural_mm": [
-        433.6,
-        576.4,
-        973.4
+        949.5,
+        573.7,
+        565.8
       ],
       "product": {
         "shop": "mebelisto.bg",
