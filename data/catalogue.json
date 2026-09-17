@@ -99,10 +99,7 @@
           "image": "https://cdn3.jysk.com/getimage/wd3.large/284055",
           "checked_on": "2026-09-16"
         }
-      ],
-      "photo_ok": true,
-      "photo_note": "лицето е познато по изгледите и потвърдено с мярката на гърба",
-      "front_yaw_deg": 47
+      ]
     },
     {
       "id": "armchair-classic",
@@ -203,10 +200,7 @@
           "checked_on": "2026-09-17",
           "product_page": true
         }
-      ],
-      "photo_ok": true,
-      "photo_note": "лицето е познато по изгледите и потвърдено с мярката на гърба",
-      "model_yaw_deg": 0
+      ]
     },
     {
       "id": "ctable-modern",
@@ -243,24 +237,21 @@
           "checked_on": "2026-09-16",
           "product_page": true
         }
-      ],
-      "library_model": "polyhaven:modern_coffee_table_01",
-      "photo_ok": false,
-      "photo_note": "възстановяването излиза като каменна стена, а не маса"
+      ]
     },
     {
       "id": "ctable-modern2",
       "name": "Венеция кашмир - разтегателна холна маса с повдигащ механизъм",
       "category": "coffee_table",
-      "model": "polyhaven:modern_coffee_table_02",
+      "model": "generated:ctable-modern2",
       "styles": [
         "modern"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "natural_mm": [
-        1199.1,
-        1199.7,
-        369.2
+        935.8,
+        1048.3,
+        664.0
       ],
       "product": {
         "shop": "onlinemebeli.bg",
@@ -292,10 +283,7 @@
           "checked_on": "2026-09-17",
           "product_page": true
         }
-      ],
-      "library_model": "polyhaven:modern_coffee_table_02",
-      "photo_ok": false,
-      "photo_note": "плотът е наклонен, краката излизат на кръст"
+      ]
     },
     {
       "id": "ctable-classic",
@@ -356,15 +344,15 @@
       "id": "side-classic",
       "name": "ХОЛНА МАСА РАВЕН 80/80/42 СМ",
       "category": "side_table",
-      "model": "polyhaven:chinese_tea_table",
+      "model": "generated:side-classic",
       "styles": [
         "classic"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "natural_mm": [
-        841.3,
-        835.6,
-        498.6
+        906.5,
+        994.1,
+        825.8
       ],
       "product": {
         "shop": "mömax",
@@ -386,10 +374,7 @@
           "checked_on": "2026-09-17",
           "product_page": true
         }
-      ],
-      "library_model": "polyhaven:chinese_tea_table",
-      "photo_ok": false,
-      "photo_note": "излиза кръгла гъба вместо квадратна маса 80/80/42"
+      ]
     },
     {
       "id": "side-nordic",
@@ -1251,10 +1236,7 @@
           "checked_on": "2026-09-16",
           "product_page": false
         }
-      ],
-      "photo_ok": true,
-      "photo_note": "лицето е познато по изгледите; геометричната мярка даваше 33°, но 45° излиза точно отпред",
-      "front_yaw_deg": 45
+      ]
     },
     {
       "id": "chair-classic",

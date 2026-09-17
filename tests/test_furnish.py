@@ -443,13 +443,15 @@ def test_поправката_за_лицето_е_отделна_от_изпр�
     """`model_yaw_deg` е за изправяне на файла, `front_yaw_deg` — за лицето.
 
     Смесени в едно поле, `tools.measure_models` изтриваше поправката при
-    всяко премерване.
+    всяко премерване. Сега полето стои празно: поправките са махнати по
+    искане на потребителя, защото завъртените модели изглеждаха наклонени.
+    Проверката пази двете да не се смесят пак, когато полето се напълни.
     """
     from core.build3d import FACING_DEG
 
-    turned = [item for item in catalogue.items if item.front_yaw_deg]
-    assert turned, "поне един модел от снимка има поправка за лицето"
-    for item in turned:
+    assert all(item.front_yaw_deg == 0 for item in catalogue.items
+               if item.source != "generated"), "поправката е само за модели от снимки"
+    for item in [item for item in catalogue.items if item.front_yaw_deg]:
         assert item.source == "generated", f"{item.id} не е от снимка"
         assert item.photo_ok, f"{item.id} има поправка, но не е прегледан"
         assert -180 < item.front_yaw_deg <= 180
