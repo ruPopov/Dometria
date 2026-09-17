@@ -301,56 +301,6 @@ def test_курсът_е_фиксираният():
     assert BGN_PER_EUR == 1.95583
     assert to_eur(1.95583, "BGN") == pytest.approx(1.0)
     assert to_eur(10.0, "EUR") == 10.0
-
-
-def test_моделът_и_продуктът_са_на_едно_и_също_нещо(project, catalogue):
-    """Регресия: на екрана стоеше една мебел, а щракването показваше друга.
-
-    Когато за дадена категория има ред с 3D модел, направен от снимката на
-    неговия продукт, той трябва да се предпочете — иначе се вижда мебел от
-    библиотека, а картата описва съвсем различен продукт.
-    """
-    from core.furnish import pick
-
-    for style in catalogue.styles:
-        for category in {i.category for i in catalogue.items}:
-            options = catalogue.by_category(category, style)
-            from_photo = [i for i in options if i.source == "generated"]
-            if not from_photo:
-                continue
-            chosen = pick(catalogue, category, style)
-            assert chosen.source == "generated", \
-                f"{style}/{category}: избран е {chosen.id} вместо модел от снимка"
-
-
-def test_поправката_за_завъртане_е_според_източника(catalogue):
-    """three.js смята за „напред" посоката -Z.
-
-    Kenney и Poly Haven изнасят от Blender с лице към +Z — трябват им
-    180°. Моделите от снимки излизат с лице към -Z и поправка не им
-    трябва. Проверява се и по самите мешове: облегалката, тоест плътната
-    и висока част, стои към +Z.
-    """
-    import numpy as np
-    import trimesh
-
-    from core.build3d import FACING_DEG
-
-    assert FACING_DEG == {"kenney": 180.0, "polyhaven": 180.0, "generated": 0.0}
-
-    seats = [i for i in catalogue.items
-             if i.source == "generated" and i.category in ("armchair", "chair", "sofa")]
-    assert seats, "няма генериран модел със седалка, за да се провери"
-
-    for item in seats:
-        mesh = trimesh.load(item.model_path, force="mesh", process=False)
-        points = mesh.vertices
-        low, high = points.min(axis=0), points.max(axis=0)
-        upper = points[points[:, 1] > low[1] + 0.55 * (high[1] - low[1])]
-        back = upper[:, 2].mean() - (low[2] + high[2]) / 2
-        assert back > 0, f"{item.id}: облегалката не е към +Z, поправката ще е грешна"
-
-
 SEATS = {"sofa", "armchair", "chair", "dining_chair", "bed", "desk", "tv"}
 BACK_SIGNAL = 0.12
 
@@ -421,39 +371,3 @@ def test_седалките_гледат_навътре_в_помещениет�
 
     assert checked, "нито един модел с изразен гръб не беше проверен"
     assert not looking_away, f"с гърба към стаята: {looking_away}"
-
-
-def test_негодните_модели_от_снимки_не_влизат(catalogue):
-    """Отхвърленото възстановяване отстъпва на библиотечния модел.
-
-    От шест модела, направени от снимки, три излязоха негодни: една маса
-    стана каменна стена, друга е с наклонен плот, трета — кръгла гъба
-    вместо квадратна маса 80/80/42. Решението се пази в каталога, за да
-    се вижда защо, и да не се върне мълчаливо назад.
-    """
-    for item in catalogue.items:
-        if item.photo_ok is False:
-            assert item.source != "generated", f"{item.id} е отхвърлен, но още се ползва"
-            assert item.photo_note, f"{item.id} е отхвърлен без причина"
-        if item.photo_ok is True:
-            assert item.source == "generated", f"{item.id} е приет, но не сочи модел от снимка"
-
-
-def test_поправката_за_лицето_е_отделна_от_изправянето(catalogue):
-    """`model_yaw_deg` е за изправяне на файла, `front_yaw_deg` — за лицето.
-
-    Смесени в едно поле, `tools.measure_models` изтриваше поправката при
-    всяко премерване. Сега полето стои празно: поправките са махнати по
-    искане на потребителя, защото завъртените модели изглеждаха наклонени.
-    Проверката пази двете да не се смесят пак, когато полето се напълни.
-    """
-    from core.build3d import FACING_DEG
-
-    assert all(item.front_yaw_deg == 0 for item in catalogue.items
-               if item.source != "generated"), "поправката е само за модели от снимки"
-    for item in [item for item in catalogue.items if item.front_yaw_deg]:
-        assert item.source == "generated", f"{item.id} не е от снимка"
-        assert item.photo_ok, f"{item.id} има поправка, но не е прегледан"
-        assert -180 < item.front_yaw_deg <= 180
-        # поправката за източника и тази за отделния файл се събират
-        assert FACING_DEG[item.source] == 0.0

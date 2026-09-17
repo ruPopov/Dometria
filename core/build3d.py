@@ -288,7 +288,7 @@ RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от
 # при изнасяне това става +Z. Тоест лицето сочи натам, накъдето three.js гледа
 # назад — оттам идват 180°. Проверено със страницата viewer/sheet.html:
 # облегалката на дивана и вратите на витрината бяха с гръб към стаята.
-FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0, "generated": 0.0}
+FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0}
 
 
 def node_name(index: int, item_id: str) -> str:
@@ -302,8 +302,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
     е в милиметри с Y нагоре в равнината, затова Z на сцената е −Y на плана.
     """
     product = item.product
-    yaw = (placement.rotation_deg + item.model_yaw_deg + item.front_yaw_deg
-           + FACING_DEG[item.source])
+    yaw = placement.rotation_deg + item.model_yaw_deg + FACING_DEG[item.source]
     return {
         "node": node_name(index, item.id),
         "item_id": item.id,
@@ -319,7 +318,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "yaw_deg": round((yaw + 180) % 360 - 180, 3),
         # поправката само за източника, без разположението — нужна е на
         # проверочната страница, за да показва модела както го слага планът
-        "facing_deg": FACING_DEG[item.source] + item.model_yaw_deg + item.front_yaw_deg,
+        "facing_deg": FACING_DEG[item.source] + item.model_yaw_deg,
         "scale": [round(value, 6) for value in item.scale],
         "size_mm": [round(value) for value in item.target_mm],
         "footprint_mm": [round(value) for value in item.footprint_mm],
@@ -329,7 +328,6 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "credit": {
             "polyhaven": "Poly Haven, CC0",
             "kenney": "Kenney Furniture Kit, CC0",
-            "generated": "направен от снимката на продукта (TripoSR, MIT)",
         }[item.source],
         "options": [
             {

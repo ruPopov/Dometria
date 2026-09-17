@@ -55,8 +55,6 @@ Category = Literal[
 SOURCES = {
     "polyhaven": ROOT / "assets" / "polyhaven",
     "kenney": ROOT / "assets" / "furniture",
-    # направени от снимката на истинския продукт с tools/photo_to_3d.py
-    "generated": ROOT / "assets" / "generated",
 }
 
 
@@ -143,26 +141,8 @@ class Item(BaseModel):
     )
     fit: Literal["uniform", "stretch"] = "uniform"
     model_yaw_deg: int = Field(
-        default=0, description="Завъртане на самия файл, за да легне ширината по X; "
-                               "вади се с tools.measure_models"
+        default=0, description="Завъртане на самия файл, за да легне ширината по X"
     )
-    front_yaw_deg: int = Field(
-        default=0,
-        description="Поправка, за да гледа лицето на модела към -Z. Моделите от "
-                    "снимки излизат под ъгъл, защото магазините снимат на три "
-                    "четвърти; ъгълът идва от tools.model_front или от преглед "
-                    "по изгледите и се пази с tools.review_models",
-    )
-    library_model: str | None = Field(
-        default=None,
-        description="Библиотечният модел, който стоеше тук преди модела от снимка — "
-                    "пази се, за да може негодното възстановяване да се върне назад",
-    )
-    photo_ok: bool | None = Field(
-        default=None,
-        description="Минал ли е моделът от снимка преглед: None = още непрегледан",
-    )
-    photo_note: str = Field(default="", description="Защо е приет или отхвърлен")
     styles: list[str] = Field(default_factory=list)
     product: Product | None = None
     options: list[Option] = Field(

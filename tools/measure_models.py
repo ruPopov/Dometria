@@ -27,7 +27,7 @@ def resolve(model: str) -> Path:
     """'polyhaven:Sofa_01' или 'kenney:toilet' → път до файла.
 
     Списъкът с източници живее на едно място — в ``core.catalogue`` —
-    за да не се разминават двата, както вече стана с ``generated``.
+    за да не се разминават двата.
     """
     from core.catalogue import SOURCES
 
