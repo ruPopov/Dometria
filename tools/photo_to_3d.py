@@ -20,6 +20,7 @@ import argparse
 import io
 import json
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -36,8 +37,23 @@ MIN_FACES = 500         # под това мешът е каша, не мебе�
 TARGET_FACES = 24_000   # горе-долу колкото има един модел от библиотека
 
 
+def safe_url(url: str) -> str:
+    """Кодира интервалите в адреса — Videnov държи снимки с имена като
+    „Sima CAMERA 1.jpg", а urllib отказва такъв адрес."""
+    parts = urllib.parse.urlsplit(url.strip())
+    return urllib.parse.urlunsplit(
+        (
+            parts.scheme,
+            parts.netloc,
+            urllib.parse.quote(parts.path, safe="/%"),
+            urllib.parse.quote(parts.query, safe="=&%?"),
+            parts.fragment,
+        )
+    )
+
+
 def download(url: str, timeout: int = 25) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
+    request = urllib.request.Request(safe_url(url), headers={"User-Agent": UA})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
 
@@ -96,6 +112,52 @@ def make_mesh(model, image, device: str, resolution: int):
         codes = model([ready], device=device)
         meshes = model.extract_mesh(codes, True, resolution=resolution)
     return meshes[0]
+
+
+BACK_SIGNAL = 0.12     # под това предметът е симетричен и въртенето би било напосоки
+
+
+def align_front(mesh):
+    """Завърта модела така, че лицето му да гледа към -Z.
+
+    Магазините снимат мебелите под ъгъл — креслото на JYSK е на три
+    четвърти. TripoSR възстановява предмета така, както го е видял, тоест
+    лицето му не съвпада с никоя ос: измерено, креслото беше на 47°, а
+    столът на 31°. Затова 0° и 180° са еднакво грешни и поправка „за
+    целия източник" няма как да работи.
+
+    Гърбът се познава по масата в горната половина: облегалката е плътна
+    и висока, седалката отпред е ниска и отворена. Мери се по центровете
+    на стените, претеглени по площ — иначе опростяването на мрежата
+    размества върховете и мярката се променя. Предметите без изразен гръб
+    — маси, табуретки — се оставят както са, защото при тях е шум.
+    """
+    import math
+
+    import numpy as np
+    import trimesh
+
+    low, high = mesh.bounds
+    centres = mesh.triangles_center
+    areas = mesh.area_faces
+    top = centres[:, 1] > low[1] + 0.55 * (high[1] - low[1])
+    if top.sum() < 20 or areas[top].sum() <= 0:
+        return mesh, None
+
+    weight = areas[top] / areas[top].sum()
+    centre = (low + high) / 2
+    size = np.maximum(high - low, 1e-9)
+    dx = ((centres[top, 0] * weight).sum() - centre[0]) / size[0]
+    dz = ((centres[top, 2] * weight).sum() - centre[2]) / size[2]
+    if math.hypot(dx, dz) < BACK_SIGNAL:
+        return mesh, None
+
+    back = math.degrees(math.atan2(dz, dx))
+    turn = (back - 90 + 180) % 360 - 180        # гърбът да легне на +Z
+    mesh.apply_transform(
+        trimesh.transformations.rotation_matrix(math.radians(turn), [0, 1, 0])
+    )
+    return mesh, turn
 
 
 def cleanup(mesh, smoothing: int = 12):
@@ -237,7 +299,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"      не се получи: {str(error)[:70]}\n", flush=True)
             continue
 
-        mesh = cleanup(face_outward(stand_up(mesh)))
+        mesh, turned = align_front(cleanup(face_outward(stand_up(mesh))))
+        if turned is not None:
+            print(f"      завъртян с {turned:.0f}°, за да гледа напред", flush=True)
         mesh, before = simplify(mesh)
         if before != len(mesh.faces):
             print(f"      опростен: {before} → {len(mesh.faces)} стени", flush=True)
