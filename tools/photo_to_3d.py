@@ -114,50 +114,34 @@ def make_mesh(model, image, device: str, resolution: int):
     return meshes[0]
 
 
-BACK_SIGNAL = 0.12     # под това предметът е симетричен и въртенето би било напосоки
+BACK_SIGNAL = 0.12     # под това предметът е симетричен и мярката е шум
 
 
-def align_front(mesh):
-    """Завърта модела така, че лицето му да гледа към -Z.
+def back_angle(mesh) -> tuple[float, float]:
+    """Накъде сочи гърбът на модела: ъгъл в равнината XZ и сила на сигнала.
 
-    Магазините снимат мебелите под ъгъл — креслото на JYSK е на три
-    четвърти. TripoSR възстановява предмета така, както го е видял, тоест
-    лицето му не съвпада с никоя ос: измерено, креслото беше на 47°, а
-    столът на 31°. Затова 0° и 180° са еднакво грешни и поправка „за
-    целия източник" няма как да работи.
-
-    Гърбът се познава по масата в горната половина: облегалката е плътна
-    и висока, седалката отпред е ниска и отворена. Мери се по центровете
-    на стените, претеглени по площ — иначе опростяването на мрежата
-    размества върховете и мярката се променя. Предметите без изразен гръб
-    — маси, табуретки — се оставят както са, защото при тях е шум.
+    Мери се по центровете на стените в горната половина, претеглени по
+    площ — облегалката е плътна и висока, седалката отпред е отворена.
+    Мрежата **не се променя**: закотвеното въртене разваляше габарита и
+    предметът заставаше под ъгъл спрямо своя куб. Ъгълът се пази в
+    каталога като `model_yaw_deg`, а решението кой е предният изглед взима
+    `tools/model_front.py` с Gemini.
     """
     import math
 
     import numpy as np
-    import trimesh
 
     low, high = mesh.bounds
-    centres = mesh.triangles_center
-    areas = mesh.area_faces
+    centres, areas = mesh.triangles_center, mesh.area_faces
     top = centres[:, 1] > low[1] + 0.55 * (high[1] - low[1])
     if top.sum() < 20 or areas[top].sum() <= 0:
-        return mesh, None
-
+        return 0.0, 0.0
     weight = areas[top] / areas[top].sum()
-    centre = (low + high) / 2
+    middle = (low + high) / 2
     size = np.maximum(high - low, 1e-9)
-    dx = ((centres[top, 0] * weight).sum() - centre[0]) / size[0]
-    dz = ((centres[top, 2] * weight).sum() - centre[2]) / size[2]
-    if math.hypot(dx, dz) < BACK_SIGNAL:
-        return mesh, None
-
-    back = math.degrees(math.atan2(dz, dx))
-    turn = (back - 90 + 180) % 360 - 180        # гърбът да легне на +Z
-    mesh.apply_transform(
-        trimesh.transformations.rotation_matrix(math.radians(turn), [0, 1, 0])
-    )
-    return mesh, turn
+    dx = ((centres[top, 0] * weight).sum() - middle[0]) / size[0]
+    dz = ((centres[top, 2] * weight).sum() - middle[2]) / size[2]
+    return math.degrees(math.atan2(dz, dx)), math.hypot(dx, dz)
 
 
 def cleanup(mesh, smoothing: int = 12):
@@ -299,9 +283,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"      не се получи: {str(error)[:70]}\n", flush=True)
             continue
 
-        mesh, turned = align_front(cleanup(face_outward(stand_up(mesh))))
-        if turned is not None:
-            print(f"      завъртян с {turned:.0f}°, за да гледа напред", flush=True)
+        mesh = cleanup(face_outward(stand_up(mesh)))
         mesh, before = simplify(mesh)
         if before != len(mesh.faces):
             print(f"      опростен: {before} → {len(mesh.faces)} стени", flush=True)

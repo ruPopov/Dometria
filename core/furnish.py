@@ -447,6 +447,44 @@ def pick(catalogue: Catalogue, category: str, style: str = "") -> Item | None:
     return sorted(options, key=rank)[0]
 
 
+def furnish_room(furnisher: RoomFurnisher, recipe, ceiling_mm: float = 2700.0) -> None:
+    """Прилага правилата за едно помещение върху вече готов мебелировач.
+
+    Извадено отделно, защото го ползва и разполагането с ИИ: там
+    правилото поема предметите, които ИИ не е разположил или чието
+    предложение не е минало проверката.
+    """
+    for item, rule, argument in recipe:
+        if item is None:
+            continue
+        if rule == "against_wall":
+            furnisher.against_wall(item)
+        elif rule == "repeat_along_wall":
+            furnisher.repeat_along_wall(item, int(argument))
+        elif rule == "in_front_of":
+            furnisher.in_front_of(item, str(argument))
+        elif rule == "opposite":
+            furnisher.opposite(item, str(argument))
+        elif rule == "on_top_of":
+            furnisher.on_top_of(item, str(argument))
+        elif rule == "beside":
+            furnisher.beside(item, str(argument))
+        elif rule == "next_to":
+            furnisher.beside(item, str(argument), sides=1)
+        elif rule == "above":
+            furnisher.above(item, str(argument))
+        elif rule == "on_wall":
+            furnisher.on_wall(item, float(argument))
+        elif rule == "corner":
+            furnisher.corner(item)
+        elif rule == "centre":
+            furnisher.centre(item)
+        elif rule == "around":
+            furnisher.around(item, str(argument))
+        elif rule == "ceiling":
+            furnisher.ceiling(item, ceiling_mm)
+
+
 def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Placement]:
     """Обзавежда целия апартамент в даден стил."""
     placements: list[Placement] = []
@@ -455,37 +493,11 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Pla
         if not recipe:
             continue
         furnisher = RoomFurnisher(room, _blocked_zones(project, room), catalogue, style)
-
-        for category, rule, argument in recipe:
-            item = pick(catalogue, category, style)
-            if item is None:
-                continue
-            if rule == "against_wall":
-                furnisher.against_wall(item)
-            elif rule == "repeat_along_wall":
-                furnisher.repeat_along_wall(item, int(argument))
-            elif rule == "in_front_of":
-                furnisher.in_front_of(item, str(argument))
-            elif rule == "opposite":
-                furnisher.opposite(item, str(argument))
-            elif rule == "on_top_of":
-                furnisher.on_top_of(item, str(argument))
-            elif rule == "beside":
-                furnisher.beside(item, str(argument))
-            elif rule == "next_to":
-                furnisher.beside(item, str(argument), sides=1)
-            elif rule == "above":
-                furnisher.above(item, str(argument))
-            elif rule == "on_wall":
-                furnisher.on_wall(item, float(argument))
-            elif rule == "corner":
-                furnisher.corner(item)
-            elif rule == "centre":
-                furnisher.centre(item)
-            elif rule == "around":
-                furnisher.around(item, str(argument))
-            elif rule == "ceiling":
-                furnisher.ceiling(item, project.ceiling_mm)
-
+        furnish_room(
+            furnisher,
+            [(pick(catalogue, category, style), rule, argument)
+             for category, rule, argument in recipe],
+            project.ceiling_mm,
+        )
         placements.extend(furnisher.placements)
     return placements
