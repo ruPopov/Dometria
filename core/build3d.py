@@ -157,13 +157,27 @@ def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[di
         "tint": item.tint,
         "approximate": item.approximate,
             "model_credit": "Kenney Furniture Kit, CC0",
-            "product": None if product is None else {
+            "options": [
+            {
+                "name": option.name,
+                "shop": option.shop,
+                "url": option.url,
+                "price": option.price,
+                "currency": option.currency,
+                "price_label": option.price_label,
+                "image": option.image,
+                "product_page": option.product_page,
+            }
+            for option in item.options
+        ],
+        "product": None if product is None else {
                 "shop": product.shop,
                 "url": product.url,
                 "price": product.price,
                 "currency": product.currency,
                 "price_label": product.price_label,
             "match": product.match,
+            "image": product.image,
                 "checked_on": product.checked_on.isoformat() if product.checked_on else None,
             },
         })
@@ -301,6 +315,19 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "tint": item.tint,
         "approximate": item.approximate,
         "credit": "Poly Haven, CC0" if item.source == "polyhaven" else "Kenney Furniture Kit, CC0",
+        "options": [
+            {
+                "name": option.name,
+                "shop": option.shop,
+                "url": option.url,
+                "price": option.price,
+                "currency": option.currency,
+                "price_label": option.price_label,
+                "image": option.image,
+                "product_page": option.product_page,
+            }
+            for option in item.options
+        ],
         "product": None if product is None else {
             "shop": product.shop,
             "url": product.url,
@@ -308,6 +335,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
             "currency": product.currency,
             "price_label": product.price_label,
             "match": product.match,
+            "image": product.image,
             "checked_on": product.checked_on.isoformat() if product.checked_on else None,
         },
     }

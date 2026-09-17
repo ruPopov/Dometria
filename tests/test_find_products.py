@@ -6,8 +6,8 @@
 
 import pytest
 
-from tools.find_products import (DOMAIN_NAMES, name_on_page, parse_rows,
-                                 price_on_page, shop_of)
+from tools.find_products import (DOMAIN_NAMES, is_product_page, name_on_page,
+                                 page_image, parse_rows, price_on_page, shop_of)
 
 
 def test_разбор_на_редовете():
@@ -53,9 +53,32 @@ def test_името_трябва_да_е_на_същата_страница():
     assert not name_on_page("ÖKENSAND лампион", page)
 
 
+def test_размерите_не_доказват_нищо():
+    """Регресия: „Килим STORRAPP 140x200" се потвърди срещу чужда страница,
+    защото „140x200" мина за отличителна дума. Размерите ги има на всяка
+    страница от категорията."""
+    page = "<div>Килим Class Multi 140/200 см натурал</div>"
+    assert not name_on_page("Килим STORRAPP 140x200 бежов", page)
+    assert name_on_page("Килим Class Multi 140x200", page)
+
+
 def test_общите_думи_не_доказват_нищо():
     """Само "лампа" или "маса" ги има на всяка страница от категорията."""
     assert not name_on_page("лампа маса стол", "<p>лампа маса стол</p>")
+
+
+def test_обикновените_думи_се_искат_една_до_друга():
+    """Регресия: килим „Class Multi" на Виденов се потвърди срещу Praktiker,
+    защото „class" и „multi" се срещат поотделно в кода на всяка страница."""
+    scattered = '<div class="multi-col"><p>килим</p><span>class</span></div>'
+    together = "<h1>Килим 140/200 см Class Multi натурал</h1>"
+    assert not name_on_page("Килим 140/200 см Class Multi", scattered)
+    assert name_on_page("Килим 140/200 см Class Multi", together)
+
+
+def test_кодът_на_страницата_не_се_брои():
+    html = '<script>var product = {"name":"STRANDMON"}</script><h1>Друго кресло</h1>'
+    assert not name_on_page("STRANDMON кресло", html)
 
 
 def test_магазинът_идва_от_адреса_не_от_модела():
@@ -67,3 +90,29 @@ def test_магазинът_идва_от_адреса_не_от_модела():
 def test_познатите_домейни_са_без_www():
     for host in DOMAIN_NAMES:
         assert not host.startswith("www.")
+
+
+def test_разпознава_страница_на_продукт():
+    """Списъкът също съдържа цената и името — но води до двайсет мебели."""
+    product = '<meta property="og:type" content="product"><h1>Килим MOGOP</h1>'
+    schema = '<script type="application/ld+json">{"@type":"Product","name":"x"}</script>'
+    listing = '<meta property="og:type" content="website"><h1>Килими</h1>'
+
+    assert is_product_page(product)
+    assert is_product_page(schema)
+    assert not is_product_page(listing)
+
+
+def test_снимката_се_взима_от_обявената_от_магазина():
+    html = ('<meta property="og:image" content="/media/kilim.jpg">'
+            '<img src="/banner.png">')
+    assert page_image(html, "https://jysk.bg/p/123") == "https://jysk.bg/media/kilim.jpg"
+
+
+def test_вградените_снимки_не_стават():
+    assert page_image('<meta property="og:image" content="data:image/png;base64,AAA">',
+                      "https://jysk.bg/p/1") is None
+
+
+def test_без_снимка_не_гърми():
+    assert page_image("<html><body>нищо</body></html>", "https://jysk.bg/p/1") is None

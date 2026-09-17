@@ -78,6 +78,8 @@ class Product(BaseModel):
     currency: Literal["BGN", "EUR"] = "BGN"
     checked_on: date | None = Field(default=None, description="Кога е проверена цената")
     match: Literal["exact", "similar"] = "exact"
+    image: str | None = Field(default=None, description="Снимка, обявена от магазина")
+    name: str | None = Field(default=None, description="Име на продукта, ако се различава")
 
     @field_validator("url")
     @classmethod
@@ -90,6 +92,38 @@ class Product(BaseModel):
     def price_label(self) -> str:
         if self.price is None:
             return "провери в магазина"
+        amount = f"{self.price:.2f}".rstrip("0").rstrip(".")
+        return f"{amount} {'лв.' if self.currency == 'BGN' else '€'}"
+
+
+class Option(BaseModel):
+    """Един от намерените варианти за този предмет.
+
+    3D моделът е само подобен на истинската мебел, затова не се налага
+    един-единствен продукт: показват се няколко потвърдени и човекът
+    избира кой наистина прилича.
+    """
+
+    name: str
+    shop: str
+    url: str
+    price: float
+    currency: Literal["BGN", "EUR"] = "BGN"
+    image: str | None = None
+    checked_on: date | None = None
+    product_page: bool = Field(
+        default=False, description="Води ли към самия продукт, или към списък"
+    )
+
+    @field_validator("url")
+    @classmethod
+    def _http_only(cls, url: str) -> str:
+        if not url.startswith("https://"):
+            raise ValueError(f"връзката трябва да е https: {url!r}")
+        return url
+
+    @property
+    def price_label(self) -> str:
         amount = f"{self.price:.2f}".rstrip("0").rstrip(".")
         return f"{amount} {'лв.' if self.currency == 'BGN' else '€'}"
 
@@ -111,6 +145,9 @@ class Item(BaseModel):
     )
     styles: list[str] = Field(default_factory=list)
     product: Product | None = None
+    options: list[Option] = Field(
+        default_factory=list, description="Другите потвърдени варианти за същия предмет"
+    )
     tint: str | None = Field(
         default=None, description="Пребоядисване на схематичен модел, например '#c8c3ba'"
     )

@@ -68,7 +68,7 @@
     },
     {
       "id": "armchair-modern",
-      "name": "STRANDMON кресло Nordvalla тъмносиво",
+      "name": "Регулируемо кресло BREDBJERG бежов текстил",
       "category": "armchair",
       "model": "polyhaven:modern_arm_chair_01",
       "styles": [
@@ -81,13 +81,25 @@
         1022.9
       ],
       "product": {
-        "shop": "ИКЕА",
-        "url": "https://www.ikea.bg/products/strandmon-kreslo/20343224/",
-        "price": 219.34,
+        "shop": "JYSK",
+        "url": "https://jysk.bg/dnevna/kresla/reguliruemo-kreslo-bredbjerg-bezhov-tekstil",
+        "price": 299.0,
         "currency": "EUR",
         "checked_on": "2026-09-16",
+        "image": "https://cdn3.jysk.com/getimage/wd3.large/284055",
         "match": "similar"
-      }
+      },
+      "options": [
+        {
+          "name": "Регулируемо кресло BREDBJERG бежов текстил",
+          "shop": "JYSK",
+          "url": "https://jysk.bg/dnevna/kresla/reguliruemo-kreslo-bredbjerg-bezhov-tekstil",
+          "price": 299.0,
+          "currency": "EUR",
+          "image": "https://cdn3.jysk.com/getimage/wd3.large/284055",
+          "checked_on": "2026-09-16"
+        }
+      ]
     },
     {
       "id": "armchair-classic",
@@ -162,7 +174,7 @@
     },
     {
       "id": "ctable-modern",
-      "name": "Маса за кафе LEJRE 60x120 бяла/натурален дъб",
+      "name": "Холна маса Сима",
       "category": "coffee_table",
       "model": "polyhaven:modern_coffee_table_01",
       "styles": [
@@ -176,13 +188,26 @@
       ],
       "model_yaw_deg": 90,
       "product": {
-        "shop": "JYSK",
-        "url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-lejre-60x120-byala-naturalen-db",
-        "price": 64.99,
+        "shop": "Мебели Виденов",
+        "url": "https://videnov.bg/kholna-masa-sima-14",
+        "price": 65.0,
         "currency": "EUR",
         "checked_on": "2026-09-16",
+        "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Sima CAMERA 1_1782379468.jpg?v=1782379704",
         "match": "similar"
-      }
+      },
+      "options": [
+        {
+          "name": "Холна маса Сима",
+          "shop": "Мебели Виденов",
+          "url": "https://videnov.bg/kholna-masa-sima-14",
+          "price": 65.0,
+          "currency": "EUR",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Sima CAMERA 1_1782379468.jpg?v=1782379704",
+          "checked_on": "2026-09-16",
+          "product_page": true
+        }
+      ]
     },
     {
       "id": "ctable-modern2",
@@ -450,7 +475,7 @@
     },
     {
       "id": "rug-200x140",
-      "name": "Килим LINGON 140x200 цвят тъмен пясък",
+      "name": "Килим MOGOP 140x200 см натурал",
       "category": "rug",
       "model": "kenney:rugRectangle",
       "styles": [
@@ -472,12 +497,65 @@
       ],
       "product": {
         "shop": "JYSK",
-        "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi/kilim-mogop-140x200-sm-natural",
-        "price": 27.5,
+        "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi",
+        "price": 40.0,
         "currency": "EUR",
-        "checked_on": "2026-09-16",
+        "checked_on": "2026-09-17",
+        "image": null,
         "match": "similar"
-      }
+      },
+      "options": [
+        {
+          "name": "Килим MOGOP 140x200 см натурал",
+          "shop": "JYSK",
+          "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi",
+          "price": 40.0,
+          "currency": "EUR",
+          "image": null,
+          "checked_on": "2026-09-17",
+          "product_page": true
+        },
+        {
+          "name": "Килим 140/200 см Class Multi",
+          "shop": "Мебели Виденов",
+          "url": "https://videnov.bg/kilim-140200-sm-class-multi",
+          "price": 73.0,
+          "currency": "EUR",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/CLASS 22065 21 MULTI_1787651513.png?v=1787651522",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        },
+        {
+          "name": "КИЛИМ GLAMOUR СУПЕР ШАГИ 140Х200 СМ. БЕЖОВ",
+          "shop": "Praktiker",
+          "url": "https://praktiker.bg/en/Kilimi/KILIM-GLAMOUR-SUPER-ShAGI-140H200-SM--TAUPE/p/479807",
+          "price": 99.99,
+          "currency": "EUR",
+          "image": "https://api.praktiker.bg/medias/479807.jpg-Product-details-main?context=bWFzdGVyfHJvb3R8MTI4ODI3fGltYWdlL2pwZWd8YURreEwyZzVNaTh4TXpnNE5EYzFNakF6TlRnM01DNXFjR2N8NDViZjY3MDA3ZGI0ZjE5NWY2OWEzYTlmYTczN2U4YjY4Mzg1OGM5ODA4YTkzOTNiMmQ2MDEwNWViNmFjMDYzZA",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        },
+        {
+          "name": "Килим 140/200 см Roma Liso Silver",
+          "shop": "Мебели Виденов",
+          "url": "https://videnov.bg/products/kilimi",
+          "price": 100.0,
+          "currency": "EUR",
+          "image": "https://videnov.bg//uploads/product_category/images/Vid_Deko_zone_LP_category_kilimi_banner_2.png?v=1789030354",
+          "checked_on": "2026-09-17",
+          "product_page": false
+        },
+        {
+          "name": "Килим Деко трейдинг Струма 105, Мокетен, Бежов, 140х200",
+          "shop": "eMAG",
+          "url": "https://www.emag.bg/kilimi/filter/razmeri-sm-f6805,140-x-200-v-3634651/c",
+          "price": 37.0,
+          "currency": "EUR",
+          "image": "https://s13emagst.akamaized.net/products/93147/93146502/images/res_0e58dea7a927b19d077d875811e8f7d9.jpg?width=350&amp;height=350&amp;hash=E96F821D82CCC36A3B9B9C5FF402EE73",
+          "checked_on": "2026-09-17",
+          "product_page": false
+        }
+      ]
     },
     {
       "id": "floor-lamp",
@@ -1004,18 +1082,58 @@
     },
     {
       "id": "chair-modern",
-      "name": "Трапезен стол",
+      "name": "Трапезен стол Крофт цвят капучино",
       "category": "chair",
       "model": "polyhaven:dining_chair_02",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         433.6,
         576.4,
         973.4
+      ],
+      "product": {
+        "shop": "mebelisto.bg",
+        "url": "https://mebelisto.bg/%D1%81%D1%82%D0%BE%D0%BB-%D0%B7%D0%B0-%D0%B4%D0%BE%D0%BC%D0%B0-%D0%BA%D1%80%D0%BE%D1%84%D1%82",
+        "price": 85.0,
+        "currency": "BGN",
+        "checked_on": "2026-09-16",
+        "image": "https://mebelisto.bg/wp-content/uploads/2019/12/CROFT-Chair-Pu-Cappuccino-1.jpg",
+        "match": "similar"
+      },
+      "options": [
+        {
+          "name": "Трапезен стол Крофт цвят капучино",
+          "shop": "mebelisto.bg",
+          "url": "https://mebelisto.bg/%D1%81%D1%82%D0%BE%D0%BB-%D0%B7%D0%B0-%D0%B4%D0%BE%D0%BC%D0%B0-%D0%BA%D1%80%D0%BE%D1%84%D1%82",
+          "price": 85.0,
+          "currency": "BGN",
+          "image": "https://mebelisto.bg/wp-content/uploads/2019/12/CROFT-Chair-Pu-Cappuccino-1.jpg",
+          "checked_on": "2026-09-16",
+          "product_page": true
+        },
+        {
+          "name": "Стол за Дома Крофт в три цвята",
+          "shop": "mebeli.shop",
+          "url": "https://mebeli.shop/%D1%81%D1%82%D0%BE%D0%BB_%D0%B7%D0%B0_%D0%B4%D0%BE%D0%BC%D0%B0_%D0%BA%D1%80%D0%BE%D1%84%D1%82_%D0%B2_%D1%82%D1%80%D0%B8_%D1%86%D0%B2%D1%8F%D1%82%D0%B0-19803.html",
+          "price": 125.02,
+          "currency": "BGN",
+          "image": "https://mebeli.shop//sites/mebeli.shop/files/1646123575_e_00015665_enlarge.jpeg",
+          "checked_on": "2026-09-16",
+          "product_page": true
+        },
+        {
+          "name": "ТРАПЕЗЕН СТОЛ ИВАНА ЕКО КОЖА 43/58/96 СМ",
+          "shop": "Aiko",
+          "url": "https://aiko-bg.com/product-88253070006",
+          "price": 23.92,
+          "currency": "EUR",
+          "image": "https://aiko-bg.com/media/catalog/product/cache/6b78ac9ed927a3c2db42a3c84dab4ce5/d/9/d91630447b13215fb777d29c7d7b4c3c_88253070006_big_1.jpg",
+          "checked_on": "2026-09-16",
+          "product_page": false
+        }
       ]
     },
     {
