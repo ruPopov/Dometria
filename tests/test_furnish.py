@@ -323,14 +323,29 @@ def test_моделът_и_продуктът_са_на_едно_и_също_н�
                 f"{style}/{category}: избран е {chosen.id} вместо модел от снимка"
 
 
-def test_всички_източници_се_завъртат_еднакво():
-    """Проверено емпирично със sheet.html?only=generated.
+def test_поправката_за_завъртане_е_според_източника(catalogue):
+    """three.js смята за „напред" посоката -Z.
 
-    Kenney и Poly Haven изнасят от Blender с лице към +Z; моделите от
-    снимки също излизат с гръб към +Z. При 0° за генерираните стрелката
-    излизаше от гърба им и мебелите гледаха към стената.
+    Kenney и Poly Haven изнасят от Blender с лице към +Z — трябват им
+    180°. Моделите от снимки излизат с лице към -Z и поправка не им
+    трябва. Проверява се и по самите мешове: облегалката, тоест плътната
+    и висока част, стои към +Z.
     """
+    import numpy as np
+    import trimesh
+
     from core.build3d import FACING_DEG
 
-    assert set(FACING_DEG) == {"kenney", "polyhaven", "generated"}
-    assert set(FACING_DEG.values()) == {180.0}
+    assert FACING_DEG == {"kenney": 180.0, "polyhaven": 180.0, "generated": 0.0}
+
+    seats = [i for i in catalogue.items
+             if i.source == "generated" and i.category in ("armchair", "chair", "sofa")]
+    assert seats, "няма генериран модел със седалка, за да се провери"
+
+    for item in seats:
+        mesh = trimesh.load(item.model_path, force="mesh", process=False)
+        points = mesh.vertices
+        low, high = points.min(axis=0), points.max(axis=0)
+        upper = points[points[:, 1] > low[1] + 0.55 * (high[1] - low[1])]
+        back = upper[:, 2].mean() - (low[2] + high[2]) / 2
+        assert back > 0, f"{item.id}: облегалката не е към +Z, поправката ще е грешна"

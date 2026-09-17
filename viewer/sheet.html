@@ -109,7 +109,9 @@ fetch('./model.json').then(r => r.json()).then(async meta => {
     scene.add(holder);
 
     // стрелка по локалното -Z: това е „напред" за three.js
-    const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1),
+    // -Z: същата посока, която viewer-ът смята за "напред". Със +Z
+    // страницата показваше обратното и веднъж вече ме подведе.
+    const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1),
       new THREE.Vector3(x, 0.02, z), CELL * 0.52, 0xcc3333, CELL * 0.15, CELL * 0.1);
     scene.add(arrow);
 
