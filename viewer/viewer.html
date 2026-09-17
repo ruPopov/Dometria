@@ -76,6 +76,7 @@
            color:var(--muted);line-height:1.5;flex:none}
   .summary b{display:block;color:var(--ink);font-size:15px;font-weight:600;
              font-variant-numeric:tabular-nums}
+  .summary .inbgn{display:block;font-variant-numeric:tabular-nums;margin-bottom:3px}
   .list{overflow-y:auto;padding:6px 0 10px;min-height:0}
   .list h4{margin:10px 15px 4px;font-size:10px;letter-spacing:.12em;
            text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -490,11 +491,12 @@ async function switchStyle(name){
   scene.add(furnitureGroup);
   colliders = [parts.walls, parts.glass, ...furnitureGroup.children].filter(Boolean);
 
-  const sums = Object.entries(style.total?.by_currency || {})
-    .map(([currency, value]) => money(value) + (currency === 'BGN' ? ' лв.' : ' €'));
-  el('factPrice').textContent = sums.length ? sums.join(' + ') : '—';
-  el('factPrice').title = style.total
-    ? `${style.total.total_items} предмета, ${style.total.unpriced_items} без цена` : '';
+  const total = style.total || {};
+  el('factPrice').textContent = total.total_eur ? money(total.total_eur) + ' €' : '—';
+  el('factPrice').title = total.total_eur
+    ? `${money(total.total_bgn)} лв. · ${total.total_items} предмета, `
+      + `${total.unpriced_items} без цена`
+    : '';
   buildCatalogue(style);
   updateResetButton();
 }
@@ -519,11 +521,10 @@ function buildCatalogue(style){
   list.textContent = '';
 
   const total = style.total || {};
-  const sums = Object.entries(total.by_currency || {})
-    .map(([currency, value]) => money(value) + (currency === 'BGN' ? ' лв.' : ' €'));
   const shops = new Set(style.items.filter(e => e.product).map(e => e.product.shop));
   el('catSummary').innerHTML =
-    '<b>' + (sums.length ? sums.join(' + ') : 'без сметка') + '</b>' +
+    '<b>' + (total.total_eur ? money(total.total_eur) + ' €' : 'без сметка') + '</b>' +
+    (total.total_eur ? '<span class="inbgn">' + money(total.total_bgn) + ' лв.</span>' : '') +
     total.total_items + ' предмета · ' +
     (total.total_items - total.unpriced_items) + ' с цена от ' + shops.size + ' магазина';
 

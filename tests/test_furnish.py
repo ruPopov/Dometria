@@ -279,3 +279,25 @@ def test_сборът_на_цените_е_по_валути(catalogue, placemen
                  if (item := catalogue.get(p.item_id)).product and item.product.price is not None)
     assert totals["unpriced_items"] + priced == len(placements)
     assert totals["total_items"] == len(placements)
+
+
+def test_сборът_е_в_една_валута(catalogue, placements):
+    """Сбор от вида „2643 € + 663 лв." не е използваемо число за сметка."""
+    from core.build3d import BGN_PER_EUR, price_summary
+
+    totals = price_summary(catalogue, placements)
+    by_currency = totals["by_currency"]
+    expected = sum(value / (BGN_PER_EUR if currency == "BGN" else 1.0)
+                   for currency, value in by_currency.items())
+
+    assert totals["total_eur"] == pytest.approx(expected, abs=0.01)
+    assert totals["total_bgn"] == pytest.approx(totals["total_eur"] * BGN_PER_EUR, abs=0.01)
+
+
+def test_курсът_е_фиксираният():
+    """Не е приблизителен и не се мени — затова превръщането е точно."""
+    from core.build3d import BGN_PER_EUR, to_eur
+
+    assert BGN_PER_EUR == 1.95583
+    assert to_eur(1.95583, "BGN") == pytest.approx(1.0)
+    assert to_eur(10.0, "EUR") == 10.0

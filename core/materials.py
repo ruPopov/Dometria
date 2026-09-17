@@ -88,6 +88,9 @@ def for_viewer(materials: Materials, area_m2: float) -> list[dict]:
                 "symbol": product.symbol,
                 "checked_on": product.checked_on.isoformat() if product.checked_on else None,
                 "total": floor.cost(area_m2),
+                "total_eur": None if floor.cost(area_m2) is None else round(
+                    floor.cost(area_m2) / (1.95583 if product.currency == "BGN" else 1.0), 2
+                ),
             },
         })
     return out
