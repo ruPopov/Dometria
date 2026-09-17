@@ -206,11 +206,11 @@
       "id": "ctable-modern",
       "name": "Холна маса Сима",
       "category": "coffee_table",
-      "model": "polyhaven:modern_coffee_table_01",
+      "model": "generated:ctable-modern",
       "styles": [
         "modern"
       ],
-      "fit": "uniform",
+      "fit": "stretch",
       "natural_mm": [
         1201.8,
         600.0,

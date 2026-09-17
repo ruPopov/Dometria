@@ -349,3 +349,75 @@ def test_поправката_за_завъртане_е_според_източ
         upper = points[points[:, 1] > low[1] + 0.55 * (high[1] - low[1])]
         back = upper[:, 2].mean() - (low[2] + high[2]) / 2
         assert back > 0, f"{item.id}: облегалката не е към +Z, поправката ще е грешна"
+
+
+SEATS = {"sofa", "armchair", "chair", "dining_chair", "bed", "desk", "tv"}
+BACK_SIGNAL = 0.12
+
+
+def back_in_model(mesh):
+    """Накъде сочи гърбът в самия файл: ъгъл в равнината XZ и сила.
+
+    Мери се по центровете на стените в горната половина, претеглени по
+    площ — облегалката е плътна и висока, седалката отпред е отворена.
+    """
+    import math
+
+    import numpy as np
+
+    low, high = mesh.bounds
+    centres, areas = mesh.triangles_center, mesh.area_faces
+    top = centres[:, 1] > low[1] + 0.55 * (high[1] - low[1])
+    if top.sum() < 20 or areas[top].sum() <= 0:
+        return 0.0, 0.0
+    weight = areas[top] / areas[top].sum()
+    middle = (low + high) / 2
+    size = np.maximum(high - low, 1e-9)
+    dx = ((centres[top, 0] * weight).sum() - middle[0]) / size[0]
+    dz = ((centres[top, 2] * weight).sum() - middle[2]) / size[2]
+    return math.degrees(math.atan2(dz, dx)), math.hypot(dx, dz)
+
+
+def test_седалките_гледат_навътре_в_помещението(project, catalogue, entries):
+    """Мери мрежата, а не метаданните: къде е гърбът във файла, завърта го
+    с ъгъла от плана и проверява, че лицето сочи към средата на стаята.
+
+    Нарочно не ползва `facing_deg`, защото `yaw_deg` вече я съдържа —
+    сумата им е неизменна спрямо поправката за източника и точно това ме
+    подведе да сложа 180° срещу собственото си измерване.
+    """
+    import math
+
+    import trimesh
+
+    centres = {room.name: room.polygon.centroid for room in detect_rooms(project)}
+    checked, looking_away = [], []
+    for entry in entries:
+        if entry["category"] not in SEATS:
+            continue
+        centre = centres.get(entry["room"])
+        if centre is None:
+            continue
+        mesh = trimesh.load(catalogue.get(entry["item_id"]).model_path, force="mesh")
+        back, strength = back_in_model(mesh)
+        if strength < BACK_SIGNAL:      # предмет без изразен гръб
+            continue
+
+        angle = math.radians(entry["yaw_deg"])
+        bx, bz = math.cos(math.radians(back)), math.sin(math.radians(back))
+        # завъртане около Y, както го прилага viewer-ът
+        wx = bx * math.cos(angle) + bz * math.sin(angle)
+        wz = -bx * math.sin(angle) + bz * math.cos(angle)
+        # във glTF рамката оста сочи обратно: z = -y
+        tx = centre.x / 1000 - entry["position"][0]
+        tz = -centre.y / 1000 - entry["position"][2]
+        span = math.hypot(tx, tz)
+        if span < 0.5:       # мебел в средата — посоката към центъра е шум
+            continue
+        dot = (-wx * tx - wz * tz) / span
+        checked.append(entry["item_id"])
+        if dot < -0.35:
+            looking_away.append((entry["item_id"], entry["category"], round(dot, 2)))
+
+    assert checked, "нито един модел с изразен гръб не беше проверен"
+    assert not looking_away, f"с гърба към стаята: {looking_away}"
