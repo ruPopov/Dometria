@@ -98,9 +98,10 @@ fetch('./model.json').then(r => r.json()).then(async meta => {
     const factor = (CELL * 0.72) / Math.max(size.x, size.z);
     object.scale.setScalar(factor);
     // същата поправка, която прилага и апартаментът
+    // поправката е различна за различните източници — закованите 180°
+    // въртяха генерираните наопаки и проверката лъжеше
     const holder = new THREE.Group();
-    holder.rotation.y = THREE.MathUtils.degToRad(entry.yaw_deg - 0);
-    holder.rotation.y = THREE.MathUtils.degToRad(180);
+    holder.rotation.y = THREE.MathUtils.degToRad(entry.facing_deg ?? 180);
     const centre = box.getCenter(new THREE.Vector3());
     object.position.set(-centre.x * factor, 0, -centre.z * factor);
     holder.add(object);
