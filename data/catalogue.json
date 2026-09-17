@@ -156,7 +156,7 @@
     },
     {
       "id": "ottoman",
-      "name": "Табуретка",
+      "name": "Барбарон SNEKKERSTEN 60x90x60 сив",
       "category": "ottoman",
       "model": "polyhaven:Ottoman_01",
       "styles": [
@@ -165,11 +165,41 @@
         "nordic"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         884.6,
         621.1,
         624.3
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/detski-mebeli/barbaron-snekkersten-60x90x60-siv",
+        "price": 35.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-17",
+        "image": "https://cdn4.jysk.com/getimage/wd3.large/246628",
+        "match": "similar"
+      },
+      "options": [
+        {
+          "name": "Барбарон SNEKKERSTEN 60x90x60 сив",
+          "shop": "JYSK",
+          "url": "https://jysk.bg/domashni-potrebi/detski-mebeli/barbaron-snekkersten-60x90x60-siv",
+          "price": 35.0,
+          "currency": "EUR",
+          "image": "https://cdn4.jysk.com/getimage/wd3.large/246628",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        },
+        {
+          "name": "Табуретка TOGO B-001 жълта 84x62x36",
+          "shop": "malmuk.com",
+          "url": "https://malmuk.com/%D0%BC%D0%B5%D0%BA%D0%B0-%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB/%D1%82%D0%B0%D0%B1%D1%83%D1%80%D0%B5%D1%82%D0%BA%D0%B0-togo-b-001-%D0%B6%D1%8A%D0%BB%D1%82%D0%B0-84-62-36%D1%81%D0%BC/",
+          "price": 88.0,
+          "currency": "BGN",
+          "image": "https://malmuk.com/image/cache/catalog/90012-4-400x400.png",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        }
       ]
     },
     {
@@ -193,7 +223,7 @@
         "price": 65.0,
         "currency": "EUR",
         "checked_on": "2026-09-16",
-        "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/SimaCAMERA1_1782379468.jpg?v=1782379704",
+        "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Sima CAMERA 1_1782379468.jpg?v=1782379704",
         "match": "similar"
       },
       "options": [
@@ -203,7 +233,7 @@
           "url": "https://videnov.bg/kholna-masa-sima-14",
           "price": 65.0,
           "currency": "EUR",
-          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/SimaCAMERA1_1782379468.jpg?v=1782379704",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Sima CAMERA 1_1782379468.jpg?v=1782379704",
           "checked_on": "2026-09-16",
           "product_page": true
         }
@@ -214,7 +244,9 @@
       "name": "Венеция кашмир - разтегателна холна маса с повдигащ механизъм",
       "category": "coffee_table",
       "model": "generated:ctable-modern2",
-      "styles": [],
+      "styles": [
+        "modern"
+      ],
       "fit": "stretch",
       "natural_mm": [
         935.4,
@@ -346,18 +378,38 @@
     },
     {
       "id": "side-nordic",
-      "name": "Помощна маса",
+      "name": "Помощна масичка Ривоа кафяв рустик + черен",
       "category": "side_table",
       "model": "polyhaven:side_table_01",
       "styles": [
         "nordic"
       ],
       "fit": "uniform",
-      "note": "размерите са на самия модел; продукт още не е избран",
       "natural_mm": [
         550.0,
         450.0,
         550.7
+      ],
+      "product": {
+        "shop": "Мебели Виденов",
+        "url": "https://videnov.bg/pomoshchna-masichka-rivoa",
+        "price": 35.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-17",
+        "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Industrie-Design-Serviertisch-auf-Rollen-LNT50X-3_1787727113.png?v=1787727198",
+        "match": "similar"
+      },
+      "options": [
+        {
+          "name": "Помощна масичка Ривоа кафяв рустик + черен",
+          "shop": "Мебели Виденов",
+          "url": "https://videnov.bg/pomoshchna-masichka-rivoa",
+          "price": 35.0,
+          "currency": "EUR",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/Industrie-Design-Serviertisch-auf-Rollen-LNT50X-3_1787727113.png?v=1787727198",
+          "checked_on": "2026-09-17",
+          "product_page": true
+        }
       ]
     },
     {
@@ -571,7 +623,7 @@
           "url": "https://videnov.bg/kilim-140200-sm-class-multi",
           "price": 73.0,
           "currency": "EUR",
-          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/CLASS2206521MULTI_1787651513.png?v=1787651522",
+          "image": "https://videnov.bg/uploads/live/styles/product_image_only_compress/public/uc_product_images/CLASS 22065 21 MULTI_1787651513.png?v=1787651522",
           "checked_on": "2026-09-17",
           "product_page": true
         },

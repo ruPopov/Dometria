@@ -206,11 +206,13 @@ def main(argv: list[str] | None = None) -> int:
 
         target = GENERATED / f"{item['id']}.glb"
         if not args.dry_run:
+            from core.catalogue import patch_item
+
             mesh.export(target)
             item["model"] = f"generated:{item['id']}"
             item["fit"] = "stretch"
-            CATALOGUE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                                 encoding="utf-8")
+            # само този ред: търсенето на продукти може да пише в същия файл
+            patch_item(item["id"], {"model": item["model"], "fit": item["fit"]})
         print(f"      → {target.name}\n", flush=True)
         made += 1
 

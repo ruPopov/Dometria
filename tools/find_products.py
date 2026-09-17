@@ -370,15 +370,17 @@ def domain(url: str) -> str:
     return re.sub(r"^www\.", "", urllib.parse.urlsplit(url).netloc) if url else ""
 
 
-def save(data: dict) -> None:
-    """Записва каталога след всеки намерен продукт.
+def save_item(item: dict) -> None:
+    """Записва един ред веднага след намирането му.
 
-    Обхождането трае десетки минути и често го прекъсват. Ако записът е
-    чак накрая, едно спиране изяжда цялата работа — затова всеки резултат
-    ляга веднага.
+    Обхождането трае десетки минути и често го прекъсват — затова всеки
+    резултат ляга веднага, а не чак накрая. Пише се само този ред: другият
+    инструмент може междувременно да е допълнил същия файл.
     """
-    CATALOGUE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                         encoding="utf-8")
+    from core.catalogue import patch_item
+
+    patch_item(item["id"], {k: item[k] for k in ("name", "product", "options")},
+               remove=("note",))
 
 
 def find_for(item: dict, query: str, limit: int, verbose: bool,
@@ -511,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
             }
             item["options"] = [as_dict(c) for c in candidates]
             item.pop("note", None)
-            save(data)   # веднага, не чак накрая
+            save_item(item)   # веднага, и само този ред
 
     if found and not args.dry_run:
         print(f"Записани {found} продукта в {CATALOGUE}")
