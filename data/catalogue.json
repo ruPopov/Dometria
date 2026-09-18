@@ -863,16 +863,16 @@
       "id": "art-modern",
       "name": "Декоративна картина Еврофирана 602/A Ботаника Бохо Растение 60x45 см",
       "category": "wall_art",
-      "model": "photo:art-modern",
+      "model": "polyhaven:fancy_picture_frame_01",
       "styles": [
         "modern",
         "nordic"
       ],
       "fit": "uniform",
       "natural_mm": [
-        756.2,
-        826.5,
-        1023.1
+        603.0,
+        20.0,
+        464.1
       ],
       "product": {
         "shop": "eMAG",

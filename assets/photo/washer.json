@@ -10,6 +10,8 @@
   "tilt_fixed": 1.03,
   "tilt_after": 0.23,
   "silhouette": 0.9803,
+  "category": "washer",
+  "depth_ratio": 1.182,
   "turned_around": false,
   "faces": 24000,
   "extents_mm": [
