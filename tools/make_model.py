@@ -33,7 +33,7 @@ MODELS = ROOT / "assets" / "photo"
 from core.catalogue import load, patch_item                      # noqa: E402
 from core.mesh_fix import (back_side, biggest_part, extents_mm,   # noqa: E402
                            face_outward, level, simplify, smooth, stand_up,
-                           tilt_deg, turn_to_front)
+                           tilt_deg, top_pieces, turn_to_front)
 from core.photo_shape import (SAME_PRODUCT, cut_out, measure,     # noqa: E402
                               same_product)
 from tools.product_photos import photos_of                        # noqa: E402
@@ -73,6 +73,7 @@ class Report:
     silhouette: float
     category: str
     depth_ratio: float
+    top_pieces: int
     turned_around: bool
     faces: int
     extents_mm: list[float]
@@ -209,6 +210,9 @@ def judge(report: Report) -> tuple[str, str]:
     if report.shape_error is not None and report.shape_error > MAX_SHAPE_ERROR:
         return "отказан", (f"пропорциите се разминават с "
                            f"{report.shape_error:.0%} от обявените")
+    if report.top_pieces > 1:
+        return "отказан", (f"горният край се е разпаднал на {report.top_pieces} "
+                           f"части — облегалката е разцепена")
     limit = FLAT_LIMIT.get(report.category)
     if limit is not None and report.depth_ratio > limit:
         return "отказан", (f"плосък предмет, излязъл дебел: дълбочината е "
@@ -254,6 +258,7 @@ def one_item(item, model, device: str, resolution: int, views: Path | None,
         likeness=likeness, photos_skipped=skipped,
         tilt_before=before, tilt_fixed=fixed, tilt_after=tilt_deg(mesh),
         silhouette=score, category=item.category, depth_ratio=depth_ratio(mesh),
+        top_pieces=top_pieces(mesh),
         turned_around=turned, faces=len(mesh.faces),
         extents_mm=list(extents_mm(mesh, stated[2] if stated else 1000.0)),
         stated_mm=stated, shape_error=shape_error(mesh, stated),

@@ -1,0 +1,31 @@
+{
+  "item_id": "wardrobe-garderob-homcom-2-ot",
+  "product_url": "https://www.emag.bg/garderob-homcom-2-otdelenija-reguliruemi-raftove-pdch-59x31x155cm-bjal-838-097/pd/DZW7XHMBM/",
+  "photos_found": 8,
+  "photo_used": "https://s13emagst.akamaized.net/products/39181/39180922/images/res_907c94c7d9c7f72f340936f397951036.jpg?width=720&amp;height=720&amp;hash=48A189740794EE97952970D2DCAC7650",
+  "frontality": 0.7632,
+  "likeness": 0.3821,
+  "photos_skipped": 3,
+  "tilt_before": 1.98,
+  "tilt_fixed": 1.98,
+  "tilt_after": 1.51,
+  "silhouette": 0.7897,
+  "category": "wardrobe",
+  "depth_ratio": 0.702,
+  "top_pieces": 1,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    1402.8,
+    984.1,
+    1550.0
+  ],
+  "stated_mm": [
+    590.0,
+    310.0,
+    1550.0
+  ],
+  "shape_error": 2.1745,
+  "verdict": "отказан",
+  "why": "няма фронтален кадър: най-добрият е 0.76 при нужни 0.80"
+}

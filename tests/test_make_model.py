@@ -19,7 +19,7 @@ def report(**changes) -> Report:
         photo_used="https://cdn3.jysk.com/getimage/wd3.medium/284053",
         frontality=0.97, likeness=0.95, photos_skipped=0,
         tilt_before=1.96, tilt_fixed=1.96, tilt_after=0.41,
-        silhouette=0.96, category="armchair", depth_ratio=0.88,
+        silhouette=0.96, category="armchair", depth_ratio=0.88, top_pieces=1,
         turned_around=False, faces=24_000,
         extents_mm=[737.5, 841.8, 1000.0], stated_mm=None, shape_error=None,
         verdict="", why="",
@@ -222,3 +222,18 @@ def test_за_обемните_предмети_няма_такова_изиск
 def test_мярката_за_дебелина():
     mesh = trimesh.creation.box(extents=[1.0, 2.0, 0.1])
     assert depth_ratio(mesh) == pytest.approx(0.1, abs=0.001)
+
+
+def test_разцепената_облегалка_се_отказва():
+    """Отпред силуетът е верен, разпадът се вижда само отстрани.
+
+    Реклайнерът vidaXL излезе с две тънки перки вместо една облегалка и
+    мина проверката по снимката с 92 %.
+    """
+    verdict, why = judge(report(top_pieces=2))
+    assert verdict == "отказан"
+    assert "разцепена" in why
+
+
+def test_цялата_облегалка_минава():
+    assert judge(report(top_pieces=1))[0] == "годен"

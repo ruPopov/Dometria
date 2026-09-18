@@ -121,12 +121,13 @@ def test_кешът_пази_и_връща_кадрите(tmp_path, monkeypatch)
               module.Photo(url + "/b.jpg", b"\x03", 900, 700)]
 
     assert module.cached(url) is None
-    module.remember(url, photos)
-    back = module.cached(url)
+    module.remember(url, photos, "Диван ФЛОРИДА")
+    back, title = module.cached(url)
 
     assert [photo.url for photo in back] == [photo.url for photo in photos]
     assert back[0].data == b"\x01\x02"
     assert (back[0].width, back[0].height) == (800, 600)
+    assert title == "Диван ФЛОРИДА", "заглавието трябва да оцелее в кеша"
 
 
 def test_повреденият_кеш_не_чупи(tmp_path, monkeypatch):

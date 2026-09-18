@@ -1,0 +1,27 @@
+{
+  "item_id": "bed-ramka-za-dvoi-no-leg",
+  "product_url": "https://www.emag.bg/ramka-za-dvojno-leglo-v-industrialen-stil-homcom-stomana-160-x-200-sm-cherno-831-413v01/pd/D2D6MVMBM/",
+  "photos_found": 12,
+  "photo_used": "https://s13emagst.akamaized.net/layout/ro/images/feedback/65e17ebc8c3d0.jpg?width=100&amp;height=100&amp;hash=BFC6C302750917C5EF4B47975A92AD32",
+  "frontality": 0.5559,
+  "likeness": 0.3954,
+  "photos_skipped": 9,
+  "tilt_before": 6.2,
+  "tilt_fixed": 6.2,
+  "tilt_after": 5.54,
+  "silhouette": 0.6819,
+  "category": "bed",
+  "depth_ratio": 0.735,
+  "top_pieces": 1,
+  "turned_around": true,
+  "faces": 24000,
+  "extents_mm": [
+    1456.4,
+    1070.4,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "отказан",
+  "why": "няма фронтален кадър: най-добрият е 0.56 при нужни 0.80"
+}
