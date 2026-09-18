@@ -1,0 +1,24 @@
+{
+  "item_id": "armchair-classic",
+  "product_url": "https://www.emag.bg/reklajner-stol-vidaxl-svetlosiv-kadife-16-9-kg-371797vidaxl/pd/DYRSPTYBM/?aid=20eb4b4a-25bc-11f0-bf75-027149f53803&oid=153969989&recid=recads_1_4a86f4b6e0548e82359582550bc7c7b3298b705dab53f51c40b052a60aac91f2_1760073577&ref=sponsored_products_search_r_1_11&scenario_ID=1",
+  "photos_found": 12,
+  "photo_used": "https://s13emagst.akamaized.net/products/63787/63786149/images/res_7a38c32156b50974254225b075d8a2f1.jpg?width=720&amp;height=720&amp;hash=B3EA5C2793F1B08FA027C37859B83FA3",
+  "frontality": 0.9225,
+  "likeness": 0.8126,
+  "photos_skipped": 4,
+  "tilt_before": 0.42,
+  "tilt_fixed": 0.0,
+  "tilt_after": 1.67,
+  "silhouette": 0.9157,
+  "turned_around": true,
+  "faces": 24000,
+  "extents_mm": [
+    696.9,
+    585.6,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "годен",
+  "why": "фронталност 0.92, силует 92%, наклон 1.7°"
+}

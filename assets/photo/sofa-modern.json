@@ -1,0 +1,24 @@
+{
+  "item_id": "sofa-modern",
+  "product_url": "https://moemax.bg/product-57008121250",
+  "photos_found": 1,
+  "photo_used": "https://moemax.bg/media/catalog/product/cache/0d89e99e6dd9b3b1be2c82583f844be3/c/5/c5XaO0pgbz2FNbzzYhc1PPQ3m4lVBIUe_57008121250.jpg",
+  "frontality": 0.8457,
+  "likeness": 1.0,
+  "photos_skipped": 0,
+  "tilt_before": 5.4,
+  "tilt_fixed": 5.4,
+  "tilt_after": 5.0,
+  "silhouette": 0.9118,
+  "turned_around": true,
+  "faces": 24000,
+  "extents_mm": [
+    1953.6,
+    819.7,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "отказан",
+  "why": "остава наклонен с 5.0°"
+}

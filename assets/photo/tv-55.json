@@ -1,0 +1,28 @@
+{
+  "item_id": "tv-55",
+  "product_url": "https://www.technopolis.bg/bg/Televizori/Televizor-TCL-55C6KS-4K-Ultra-HD-QD-Mini-LED/p/14558",
+  "photos_found": 12,
+  "photo_used": "https://api.technopolis.bg/medias/Product-details-main-14558.jpg?context=bWFzdGVyfHJvb3R8MjA1NzIwfGltYWdlL2pwZWd8YURBekwyaGtaUzgyTVRZMk5qTTNOelF3TURNMU1DOVFjbTlrZFdOMExXUmxkR0ZwYkhNdGJXRnBibDh4TkRVMU9DNXFjR2N8MTIwZWFkZWNhZTI3MTFmYWI5OTI3OWJmNjRiOTI1YTU5MjYzMjQ1YzY3ODQzMGRhZTY0OGI3N2I1ZjQwZTMyOQ",
+  "frontality": 0.9047,
+  "likeness": 1.0,
+  "photos_skipped": 9,
+  "tilt_before": 4.63,
+  "tilt_fixed": 4.63,
+  "tilt_after": 3.52,
+  "silhouette": 0.978,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    1165.8,
+    180.4,
+    720.0
+  ],
+  "stated_mm": [
+    1240.0,
+    80.0,
+    720.0
+  ],
+  "shape_error": 1.255,
+  "verdict": "отказан",
+  "why": "остава наклонен с 3.5°"
+}

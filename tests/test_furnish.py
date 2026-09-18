@@ -371,3 +371,40 @@ def test_седалките_гледат_навътре_в_помещениет�
 
     assert checked, "нито един модел с изразен гръб не беше проверен"
     assert not looking_away, f"с гърба към стаята: {looking_away}"
+
+def test_моделите_от_снимки_гледат_напред_без_поправка(catalogue):
+    """Тръбата обръща само на 180°, затова лицето е по -Z по построение.
+
+    Ъгъл за отделен модел не се пази никъде: произволното завъртане
+    разваля габаритния куб и предметът застава накриво спрямо него.
+    """
+    from core.build3d import FACING_DEG
+    from core.mesh_fix import faces_camera, tilt_deg
+
+    import trimesh
+
+    assert FACING_DEG["photo"] == 0.0
+    from_photo = [item for item in catalogue.items if item.source == "photo"]
+    assert from_photo, "няма модел от снимки, за да се провери"
+
+    for item in from_photo:
+        mesh = trimesh.load(item.model_path, force="mesh")
+        assert faces_camera(mesh), f"{item.id} гледа назад"
+        assert tilt_deg(mesh) <= 3.0, f"{item.id} е наклонен"
+        assert item.library_model, f"{item.id} няма запомнен библиотечен модел"
+
+
+def test_всеки_модел_от_снимки_носи_мерките_си(catalogue):
+    """Решението защо е приет се пази до самия модел."""
+    import json
+
+    for item in catalogue.items:
+        if item.source != "photo":
+            continue
+        report = item.model_path.with_suffix(".json")
+        assert report.exists(), f"липсват мерките за {item.id}"
+        data = json.loads(report.read_text(encoding="utf-8"))
+        assert data["verdict"] == "годен"
+        assert data["silhouette"] >= 0.80
+        assert data["frontality"] >= 0.80
+        assert data["photo_used"].startswith("http")

@@ -70,15 +70,15 @@
       "id": "armchair-modern",
       "name": "Регулируемо кресло BREDBJERG бежов текстил",
       "category": "armchair",
-      "model": "polyhaven:modern_arm_chair_01",
+      "model": "photo:armchair-modern",
       "styles": [
         "modern"
       ],
       "fit": "uniform",
       "natural_mm": [
-        759.1,
-        856.3,
-        875.5
+        790.9,
+        692.9,
+        939.5
       ],
       "product": {
         "shop": "JYSK",
@@ -99,21 +99,22 @@
           "image": "https://cdn3.jysk.com/getimage/wd3.large/284055",
           "checked_on": "2026-09-16"
         }
-      ]
+      ],
+      "library_model": "polyhaven:modern_arm_chair_01"
     },
     {
       "id": "armchair-classic",
       "name": "Реклайнер стол vidaXL, Светлосив, Кадифе, 16.9 Kg",
       "category": "armchair",
-      "model": "polyhaven:Rockingchair_01",
+      "model": "photo:armchair-classic",
       "styles": [
         "classic"
       ],
       "fit": "uniform",
       "natural_mm": [
-        708.1,
-        833.5,
-        994.9
+        696.7,
+        585.4,
+        999.7
       ],
       "product": {
         "shop": "eMAG",
@@ -122,7 +123,8 @@
         "currency": "BGN",
         "checked_on": "2026-09-16",
         "match": "similar"
-      }
+      },
+      "library_model": "polyhaven:Rockingchair_01"
     },
     {
       "id": "armchair-nordic",
@@ -166,9 +168,9 @@
       ],
       "fit": "uniform",
       "natural_mm": [
-        726.1,
-        811.5,
-        961.7
+        884.6,
+        621.1,
+        624.3
       ],
       "product": {
         "shop": "JYSK",
@@ -249,9 +251,9 @@
       ],
       "fit": "uniform",
       "natural_mm": [
-        935.8,
-        1048.3,
-        664.0
+        1199.1,
+        1199.7,
+        369.2
       ],
       "product": {
         "shop": "onlinemebeli.bg",
@@ -350,9 +352,9 @@
       ],
       "fit": "uniform",
       "natural_mm": [
-        906.5,
-        994.1,
-        825.8
+        841.3,
+        835.6,
+        498.6
       ],
       "product": {
         "shop": "mömax",
@@ -433,7 +435,8 @@
         "currency": "BGN",
         "checked_on": "2026-09-16",
         "match": "similar"
-      }
+      },
+      "library_model": "polyhaven:modern_wooden_cabinet"
     },
     {
       "id": "tvstand-classic",
@@ -789,7 +792,8 @@
         "currency": "EUR",
         "checked_on": "2026-09-16",
         "match": "similar"
-      }
+      },
+      "library_model": "polyhaven:ceramic_vase_01"
     },
     {
       "id": "vase-classic",
@@ -859,16 +863,16 @@
       "id": "art-modern",
       "name": "Декоративна картина Еврофирана 602/A Ботаника Бохо Растение 60x45 см",
       "category": "wall_art",
-      "model": "polyhaven:fancy_picture_frame_01",
+      "model": "photo:art-modern",
       "styles": [
         "modern",
         "nordic"
       ],
       "fit": "uniform",
       "natural_mm": [
-        603.0,
-        20.0,
-        464.1
+        756.2,
+        826.5,
+        1023.1
       ],
       "product": {
         "shop": "eMAG",
@@ -877,7 +881,8 @@
         "currency": "BGN",
         "checked_on": "2026-09-16",
         "match": "similar"
-      }
+      },
+      "library_model": "polyhaven:fancy_picture_frame_01"
     },
     {
       "id": "art-classic",
@@ -1192,9 +1197,9 @@
       ],
       "fit": "uniform",
       "natural_mm": [
-        573.3,
-        565.1,
-        948.7
+        433.6,
+        576.4,
+        973.4
       ],
       "product": {
         "shop": "mebelisto.bg",
@@ -1466,7 +1471,7 @@
       "id": "washer",
       "name": "Пералня BOSCH WGG244ZREU, 9 кг",
       "category": "washer",
-      "model": "kenney:washer",
+      "model": "photo:washer",
       "styles": [
         "modern",
         "classic",
@@ -1479,9 +1484,9 @@
         850
       ],
       "natural_mm": [
-        390.0,
-        390.0,
-        470.0
+        740.5,
+        875.6,
+        1014.1
       ],
       "product": {
         "shop": "Технополис",
@@ -1489,7 +1494,8 @@
         "price": 725.0,
         "currency": "EUR",
         "checked_on": "2026-09-15"
-      }
+      },
+      "library_model": "kenney:washer"
     },
     {
       "id": "mirror",

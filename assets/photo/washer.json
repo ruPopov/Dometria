@@ -1,0 +1,28 @@
+{
+  "item_id": "washer",
+  "product_url": "https://www.technopolis.bg/bg/Peralni-s-predno-zarezhdane/Peralnya-BOSCH-WGG244ZREU/p/652645",
+  "photos_found": 5,
+  "photo_used": "https://api.technopolis.bg/medias/Product-details-main-652645.jpg?context=bWFzdGVyfHJvb3R8MTc4MTIyfGltYWdlL2pwZWd8YURBM0wyaGpOQzgwTmpnNU1EZ3dNekUyTnpJMk1pOVFjbTlrZFdOMExXUmxkR0ZwYkhNdGJXRnBibDgyTlRJMk5EVXVhbkJufDBlODhmMmJhNTdlMjM3MGRhZjA4ZDRiOTk1OTc1ZmU3M2U1ZGRiYjk0NTJjMzk3NDc5M2MzNDBkOGM1YTUzNTk",
+  "frontality": 0.9362,
+  "likeness": 1.0,
+  "photos_skipped": 2,
+  "tilt_before": 1.03,
+  "tilt_fixed": 1.03,
+  "tilt_after": 0.23,
+  "silhouette": 0.9803,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    620.7,
+    733.9,
+    850.0
+  ],
+  "stated_mm": [
+    600.0,
+    590.0,
+    850.0
+  ],
+  "shape_error": 0.2439,
+  "verdict": "годен",
+  "why": "фронталност 0.94, силует 98%, наклон 0.2°"
+}

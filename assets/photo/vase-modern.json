@@ -1,0 +1,24 @@
+{
+  "item_id": "vase-modern",
+  "product_url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi",
+  "photos_found": 8,
+  "photo_used": "https://cdn2.jysk.com/getimage/wd3.medium/278359",
+  "frontality": 0.9832,
+  "likeness": 1.0,
+  "photos_skipped": 7,
+  "tilt_before": 0.63,
+  "tilt_fixed": 0.63,
+  "tilt_after": 0.07,
+  "silhouette": 0.9821,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    713.4,
+    653.4,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "годен",
+  "why": "фронталност 0.98, силует 98%, наклон 0.1°"
+}
