@@ -38,6 +38,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-o", "--out", type=Path, default=Path("out"), help="изходна папка")
     parser.add_argument("--furnish", action="store_true",
                         help="автоматично обзавеждане по каталога, във всички стилове")
+    parser.add_argument("--само-моите", "--only-mine", dest="only_mine",
+                        action="store_true",
+                        help="обзавежда само с моделите, направени от снимки на "
+                             "продукти; останалите места остават празни")
     parser.add_argument("--ai-layout", action="store_true",
                         help="Gemini решава къде да застане всяка мебел; "
                              "проверява се и негодното отстъпва на правилата")
@@ -61,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
 
     styles = None
     if args.furnish:
-        styles = build_styles(project, args.out, args.styles, args.ai_layout)
+        styles = build_styles(project, args.out, args.styles, args.ai_layout,
+                              {"photo"} if args.only_mine else None)
 
     floors = build_floors(rows)
     paths = export(project, args.out, styles, floors)
@@ -118,7 +123,7 @@ def ai_placements(project, catalogue, style):
 
 
 def build_styles(project, out_dir: Path, wanted: list[str] | None,
-                 use_ai: bool = False) -> dict:
+                 use_ai: bool = False, sources: set[str] | None = None) -> dict:
     """Обзавежда апартамента във всеки стил и копира нужните модели."""
     from core.build3d import furniture_metadata, price_summary
     from core.catalogue import load as load_catalogue
@@ -138,7 +143,7 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
     print()
     for style in chosen:
         placements = (use_ai and ai_placements(project, catalogue, style)) \
-            or furnish(project, catalogue, style)
+            or furnish(project, catalogue, style, sources)
         styles[style] = {
             "items": furniture_metadata(catalogue, placements, names),
             "total": price_summary(catalogue, placements),

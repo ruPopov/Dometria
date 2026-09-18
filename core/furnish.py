@@ -425,14 +425,21 @@ class RoomFurnisher:
         return placed
 
 
-def pick(catalogue: Catalogue, category: str, style: str = "") -> Item | None:
+def pick(catalogue: Catalogue, category: str, style: str = "",
+         sources: set[str] | None = None) -> Item | None:
     """Кой ред от каталога да се ползва за дадена категория и стил.
 
     Предпочита ред с **проверена цена**, за да излиза сметката с реални
     числа. Подредбата е устойчива, тоест при равни печели първият в
     каталога.
+
+    `sources` ограничава избора до дадени източници на модели — например
+    само направените от снимки. Няма ли такъв ред за тази категория,
+    мястото остава празно.
     """
     options = catalogue.by_category(category, style or None)
+    if sources is not None:
+        options = [item for item in options if item.source in sources]
     if not options:
         return None
 
@@ -480,8 +487,13 @@ def furnish_room(furnisher: RoomFurnisher, recipe, ceiling_mm: float = 2700.0) -
             furnisher.ceiling(item, ceiling_mm)
 
 
-def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Placement]:
-    """Обзавежда целия апартамент в даден стил."""
+def furnish(project: Project, catalogue: Catalogue, style: str = "",
+            sources: set[str] | None = None) -> list[Placement]:
+    """Обзавежда целия апартамент в даден стил.
+
+    `sources` ограничава кои модели влизат — ползва се, за да се види
+    какво дава само една част от каталога.
+    """
     placements: list[Placement] = []
     for room in detect_rooms(project):
         recipe = RECIPES.get(room_kind(room.name), [])
@@ -490,7 +502,7 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "") -> list[Pla
         furnisher = RoomFurnisher(room, _blocked_zones(project, room), catalogue, style)
         furnish_room(
             furnisher,
-            [(pick(catalogue, category, style), rule, argument)
+            [(pick(catalogue, category, style, sources), rule, argument)
              for category, rule, argument in recipe],
             project.ceiling_mm,
         )

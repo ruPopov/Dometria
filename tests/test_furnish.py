@@ -408,3 +408,16 @@ def test_всеки_модел_от_снимки_носи_мерките_си(ca
         assert data["silhouette"] >= 0.80
         assert data["frontality"] >= 0.80
         assert data["photo_used"].startswith("http")
+
+
+def test_обзавеждането_може_да_се_ограничи_до_един_източник(project, catalogue):
+    """За оглед: само моделите от снимки, останалите места остават празни."""
+    from core.furnish import furnish, pick
+
+    only_photo = furnish(project, catalogue, "modern", sources={"photo"})
+    assert only_photo, "поне един модел от снимки трябва да влезе"
+    for placement in only_photo:
+        assert catalogue.get(placement.item_id).source == "photo"
+
+    assert len(only_photo) < len(furnish(project, catalogue, "modern"))
+    assert pick(catalogue, "sofa", "modern", sources={"photo"}) is None
