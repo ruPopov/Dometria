@@ -43,6 +43,18 @@ MIN_SILHOUETTE = 0.80      # съвпадение между модела и с�
 MAX_TILT_DEG = 3.0         # остатъчен наклон след изправянето
 MAX_SHAPE_ERROR = 0.30     # отклонение от обявените от магазина размери
 
+# Колко дълбок има право да е плосък предмет спрямо широчината си.
+# От една снимка дебелината не се вижда и възстановяването я надува до
+# куб: картина 60×90 см излезе дълбока колкото е широка и застана в
+# стаята като сандък. Истинската рамка е около 3 см, тоест 0.03.
+FLAT_LIMIT = {
+    "wall_art": 0.2,
+    "mirror": 0.2,
+    "rug": 0.12,
+    "tv": 0.3,
+    "curtain": 0.2,
+}
+
 
 @dataclass
 class Report:
@@ -59,6 +71,8 @@ class Report:
     tilt_fixed: float
     tilt_after: float
     silhouette: float
+    category: str
+    depth_ratio: float
     turned_around: bool
     faces: int
     extents_mm: list[float]
@@ -163,6 +177,12 @@ def load_triposr(device: str):
     return model
 
 
+def depth_ratio(mesh) -> float:
+    """Дълбочина спрямо широчина — колко „дебел" е предметът."""
+    size = mesh.bounds[1] - mesh.bounds[0]
+    return round(float(size[2] / size[0]), 3) if size[0] else 0.0
+
+
 def shape_error(mesh, stated: list[float] | None) -> float | None:
     """Отклонение на пропорциите от обявените от магазина размери.
 
@@ -189,6 +209,11 @@ def judge(report: Report) -> tuple[str, str]:
     if report.shape_error is not None and report.shape_error > MAX_SHAPE_ERROR:
         return "отказан", (f"пропорциите се разминават с "
                            f"{report.shape_error:.0%} от обявените")
+    limit = FLAT_LIMIT.get(report.category)
+    if limit is not None and report.depth_ratio > limit:
+        return "отказан", (f"плосък предмет, излязъл дебел: дълбочината е "
+                           f"{report.depth_ratio:.2f} от широчината при "
+                           f"допустими {limit:.2f}")
     return "годен", (f"фронталност {report.frontality:.2f}, силует "
                      f"{report.silhouette:.0%}, наклон {report.tilt_after:.1f}°")
 
@@ -228,7 +253,8 @@ def one_item(item, model, device: str, resolution: int, views: Path | None,
         photo_used=photo.url, frontality=metrics.frontality,
         likeness=likeness, photos_skipped=skipped,
         tilt_before=before, tilt_fixed=fixed, tilt_after=tilt_deg(mesh),
-        silhouette=score, turned_around=turned, faces=len(mesh.faces),
+        silhouette=score, category=item.category, depth_ratio=depth_ratio(mesh),
+        turned_around=turned, faces=len(mesh.faces),
         extents_mm=list(extents_mm(mesh, stated[2] if stated else 1000.0)),
         stated_mm=stated, shape_error=shape_error(mesh, stated),
         verdict="", why="",

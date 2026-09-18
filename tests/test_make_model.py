@@ -5,9 +5,10 @@ import numpy as np
 import pytest
 import trimesh
 
-from tools.make_model import (MAX_SHAPE_ERROR, MAX_TILT_DEG, MIN_FRONTALITY,
-                              MIN_SILHOUETTE, Report, fit_mask, judge, overlap,
-                              pick_photo, shape_error, silhouette_of)
+from tools.make_model import (FLAT_LIMIT, MAX_SHAPE_ERROR, MAX_TILT_DEG,
+                              MIN_FRONTALITY, MIN_SILHOUETTE, Report,
+                              depth_ratio, fit_mask, judge, overlap, pick_photo,
+                              shape_error, silhouette_of)
 from tools.product_photos import Photo, safe_url
 
 
@@ -18,7 +19,8 @@ def report(**changes) -> Report:
         photo_used="https://cdn3.jysk.com/getimage/wd3.medium/284053",
         frontality=0.97, likeness=0.95, photos_skipped=0,
         tilt_before=1.96, tilt_fixed=1.96, tilt_after=0.41,
-        silhouette=0.96, turned_around=False, faces=24_000,
+        silhouette=0.96, category="armchair", depth_ratio=0.88,
+        turned_around=False, faces=24_000,
         extents_mm=[737.5, 841.8, 1000.0], stated_mm=None, shape_error=None,
         verdict="", why="",
     )
@@ -194,3 +196,29 @@ def test_ако_всичко_е_чуждо_остава_опорният_кад�
     assert chosen.url == "og.png"
     assert likeness == 1.0
     assert skipped == 1
+
+
+# --- плоските предмети ----------------------------------------------------
+
+def test_плоският_предмет_излязъл_дебел_се_отказва():
+    """Картина 60×90 см излезе дълбока колкото е широка и застана в
+    стаята като сандък. От една снимка дебелината не се вижда."""
+    verdict, why = judge(report(category="wall_art", depth_ratio=1.09))
+    assert verdict == "отказан"
+    assert "дебел" in why and "1.09" in why
+
+
+def test_тънката_картина_минава():
+    verdict, _ = judge(report(category="wall_art", depth_ratio=0.05))
+    assert verdict == "годен"
+
+
+def test_за_обемните_предмети_няма_такова_изискване():
+    """Креслото е дълбоко колкото е широко и това е нормално."""
+    assert "armchair" not in FLAT_LIMIT
+    assert judge(report(category="armchair", depth_ratio=0.95))[0] == "годен"
+
+
+def test_мярката_за_дебелина():
+    mesh = trimesh.creation.box(extents=[1.0, 2.0, 0.1])
+    assert depth_ratio(mesh) == pytest.approx(0.1, abs=0.001)

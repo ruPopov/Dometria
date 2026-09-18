@@ -10,6 +10,8 @@
   "tilt_fixed": 0.0,
   "tilt_after": 0.4,
   "silhouette": 0.9806,
+  "category": "wall_art",
+  "depth_ratio": 1.093,
   "turned_around": false,
   "faces": 24000,
   "extents_mm": [
@@ -19,6 +21,6 @@
   ],
   "stated_mm": null,
   "shape_error": null,
-  "verdict": "годен",
-  "why": "фронталност 0.96, силует 98%, наклон 0.4°"
+  "verdict": "отказан",
+  "why": "плосък предмет, излязъл дебел: дълбочината е 1.09 от широчината при допустими 0.20"
 }
