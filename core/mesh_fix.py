@@ -205,3 +205,41 @@ def extents_mm(mesh: trimesh.Trimesh, height_mm: float) -> tuple[float, float, f
     scale = height_mm / size[1] if size[1] else 1.0
     return (round(float(size[0] * scale), 1), round(float(size[2] * scale), 1),
             round(float(height_mm), 1))
+
+
+def top_pieces(mesh: trimesh.Trimesh, share: float = 0.12,
+               grid: int = 48, speck: float = 0.08) -> int:
+    """На колко отделни части се разпада горният край на предмета.
+
+    Възстановяването от една снимка понякога разцепва облегалката на две
+    тънки перки. Отпред силуетът е верен и проверката по снимката не го
+    хваща — разпадът се вижда само отстрани. А мебелта има една
+    облегалка: диван, кресло, легло, шкаф, лампа — всички са с една
+    плътна част горе.
+
+    Мери се по отпечатъка в равнината XZ на най-горния слой; дребните
+    петънца под `speck` от най-голямото се пренебрегват като шум.
+    """
+    from scipy import ndimage
+
+    low, high = mesh.bounds
+    height = high[1] - low[1]
+    if height <= 0:
+        return 0
+
+    centres = mesh.triangles_center
+    top = centres[centres[:, 1] > high[1] - share * height]
+    if len(top) < 20:
+        return 0
+
+    span = np.maximum(high - low, 1e-9)
+    xs = np.clip(((top[:, 0] - low[0]) / span[0] * (grid - 1)).astype(int), 0, grid - 1)
+    zs = np.clip(((top[:, 2] - low[2]) / span[2] * (grid - 1)).astype(int), 0, grid - 1)
+    footprint = np.zeros((grid, grid), bool)
+    footprint[xs, zs] = True
+
+    labels, count = ndimage.label(footprint)
+    if count <= 1:
+        return int(count)
+    sizes = ndimage.sum(footprint, labels, range(1, count + 1))
+    return int((sizes >= sizes.max() * speck).sum())

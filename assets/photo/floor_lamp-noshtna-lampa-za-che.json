@@ -1,0 +1,27 @@
+{
+  "item_id": "floor_lamp-noshtna-lampa-za-che",
+  "product_url": "https://www.emag.bg/noshtna-lampa-za-chetene-3w-8w-montirana-na-stena-noshtna-lampa-s-prevkljuchvatel-i-usb-zarezhdane-led-lampa-za-chetene-spalnja-360-lebedova-shija-s-shtepsel-i-kabel-cheren-yfhg04713/pd/DNQHCCYBM/",
+  "photos_found": 12,
+  "photo_used": "https://s13emagst.akamaized.net/products/76336/76335866/images/res_27f0bd504be2e2ac6bdb5874198b06f6.jpg?width=80&amp;height=80&amp;hash=92EB411E96119C199E2ADAE678446C63",
+  "frontality": 0.7636,
+  "likeness": 0.4609,
+  "photos_skipped": 1,
+  "tilt_before": 2.74,
+  "tilt_fixed": 2.74,
+  "tilt_after": 3.69,
+  "silhouette": 0.6676,
+  "category": "floor_lamp",
+  "depth_ratio": 0.417,
+  "top_pieces": 1,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    1006.9,
+    419.6,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "отказан",
+  "why": "няма фронтален кадър: най-добрият е 0.76 при нужни 0.80"
+}

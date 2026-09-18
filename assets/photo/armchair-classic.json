@@ -10,6 +10,9 @@
   "tilt_fixed": 0.0,
   "tilt_after": 1.67,
   "silhouette": 0.9157,
+  "category": "armchair",
+  "depth_ratio": 0.84,
+  "top_pieces": 2,
   "turned_around": true,
   "faces": 24000,
   "extents_mm": [
@@ -19,6 +22,6 @@
   ],
   "stated_mm": null,
   "shape_error": null,
-  "verdict": "годен",
-  "why": "фронталност 0.92, силует 92%, наклон 1.7°"
+  "verdict": "отказан",
+  "why": "горният край се е разпаднал на 2 части — облегалката е разцепена"
 }

@@ -405,9 +405,13 @@ def test_всеки_модел_от_снимки_носи_мерките_си(ca
         assert report.exists(), f"липсват мерките за {item.id}"
         data = json.loads(report.read_text(encoding="utf-8"))
         assert data["verdict"] == "годен"
-        assert data["silhouette"] >= 0.80
-        assert data["frontality"] >= 0.80
         assert data["photo_used"].startswith("http")
+        if "silhouette" in data:            # възстановен от снимка
+            assert data["silhouette"] >= 0.80
+            assert data["frontality"] >= 0.80
+        else:                               # построен по обявените размери
+            assert data["size_mm"] and all(value > 0 for value in data["size_mm"])
+            assert data["size_from"] != "няма обявени размери"
 
 
 def test_обзавеждането_може_да_се_ограничи_до_един_източник(project, catalogue):

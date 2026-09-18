@@ -1,0 +1,27 @@
+{
+  "item_id": "dining_table-raztegatelna-trapezn",
+  "product_url": "https://www.emag.bg/raztegatelna-trapezna-masa-homcom-mdf-stomana-135sm-x-100sm-x-75sm-dyrvesen-finish-83a-390v80nd/pd/DLGTT12BM/",
+  "photos_found": 11,
+  "photo_used": "https://s13emagst.akamaized.net/products/135974/135973771/images/res_c28ec2e6e3f0a1be2875fb7882fd2dde.jpg?width=80&amp;height=80&amp;hash=39CF026C63D8CE028CF107F3BF1DCF7E",
+  "frontality": 0.6679,
+  "likeness": 0.4833,
+  "photos_skipped": 5,
+  "tilt_before": 1.98,
+  "tilt_fixed": 1.98,
+  "tilt_after": 0.53,
+  "silhouette": 0.3702,
+  "category": "dining_table",
+  "depth_ratio": 0.372,
+  "top_pieces": 2,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    1778.1,
+    661.0,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "отказан",
+  "why": "няма фронтален кадър: най-добрият е 0.67 при нужни 0.80"
+}

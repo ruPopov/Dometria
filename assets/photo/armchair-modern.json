@@ -10,6 +10,9 @@
   "tilt_fixed": 1.96,
   "tilt_after": 0.41,
   "silhouette": 0.9558,
+  "category": "armchair",
+  "depth_ratio": 0.876,
+  "top_pieces": 1,
   "turned_around": false,
   "faces": 24000,
   "extents_mm": [

@@ -1,26 +1,16 @@
 {
   "item_id": "art-modern",
-  "product_url": "https://www.emag.bg/dekorativna-kartina-eurofirany-lotos8-zlaten-lotosov-cvjat-glamur-moderna-floralna-pravoygylna-73x53-sm-mdf-platno-plastmasa-zlatno-cherno-394539/pd/D417QJYBM/",
-  "photos_found": 9,
-  "photo_used": "https://s13emagst.akamaized.net/products/72756/72755159/images/res_360096fc99cc0e620b24bee184a40b91.jpg?width=450&amp;height=450&amp;hash=2084B7F8B49D39DCC38308389451760C",
-  "frontality": 0.9581,
-  "likeness": 1.0,
-  "photos_skipped": 6,
-  "tilt_before": 0.27,
-  "tilt_fixed": 0.0,
-  "tilt_after": 0.4,
-  "silhouette": 0.9806,
   "category": "wall_art",
-  "depth_ratio": 1.093,
-  "turned_around": false,
-  "faces": 24000,
-  "extents_mm": [
-    739.2,
-    807.9,
-    1000.0
+  "product_url": "https://www.emag.bg/dekorativna-kartina-eurofirany-lotos8-zlaten-lotosov-cvjat-glamur-moderna-floralna-pravoygylna-73x53-sm-mdf-platno-plastmasa-zlatno-cherno-394539/pd/D417QJYBM/",
+  "photo_used": "https://s13emagst.akamaized.net/products/72756/72755159/images/res_360096fc99cc0e620b24bee184a40b91.jpg?width=450&amp;height=450&amp;hash=2084B7F8B49D39DCC38308389451760C",
+  "likeness": 1.0,
+  "coverage": 0.721,
+  "size_mm": [
+    600.0,
+    450.0
   ],
-  "stated_mm": null,
-  "shape_error": null,
-  "verdict": "отказан",
-  "why": "плосък предмет, излязъл дебел: дълбочината е 1.09 от широчината при допустими 0.20"
+  "size_from": "от името на продукта",
+  "thickness_mm": 30.0,
+  "verdict": "годен",
+  "why": "600×450 мм от името на продукта, кадър с покритие 72%"
 }

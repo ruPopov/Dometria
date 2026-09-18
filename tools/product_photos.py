@@ -183,6 +183,15 @@ def distinctive(name: str) -> list[str]:
     return [word for word in re.findall(r"[А-Яа-яЁё]{5,}", name)]
 
 
+def matches(title: str, name: str) -> bool:
+    """Заглавието носи ли отличителна дума от името на продукта."""
+    words = distinctive(name)
+    if not words:
+        return True
+    lowered = title.lower()
+    return any(word.lower() in lowered for word in words)
+
+
 def page_is_for(html: str, name: str) -> bool:
     """Тази страница ли е на този продукт.
 
@@ -190,18 +199,14 @@ def page_is_for(html: str, name: str) -> bool:
     schema.org — но заглавието ѝ е на категорията: „Вази", не „Ваза
     TOMMY". Точно оттам на реда за ваза попадна рамкирана картина.
     """
-    words = distinctive(name)
-    if not words:
-        return True            # няма по какво да се съди — не пречим
-    title = page_title(html).lower()
-    return any(word.lower() in title for word in words)
+    return matches(page_title(html), name)
 
 
 def cache_dir(page_url: str) -> pathlib.Path:
     return CACHE / hashlib.sha256(page_url.encode("utf-8")).hexdigest()[:20]
 
 
-def cached(page_url: str) -> list[Photo] | None:
+def cached(page_url: str) -> tuple[list[Photo], str] | None:
     """Свалените кадри от предишно пускане.
 
     Магазините спират да отговарят, ако ги питаш по няколко пъти в час:
@@ -216,15 +221,27 @@ def cached(page_url: str) -> list[Photo] | None:
         rows = json.loads(index.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return None
+    if isinstance(rows, dict):          # нов запис: с присъда за страницата
+        meta, rows = rows, rows.get("photos", [])
+    else:
+        meta = {}
     photos = []
     for row in rows:
         data = folder / row["file"]
         if data.exists():
             photos.append(Photo(row["url"], data.read_bytes(), row["width"], row["height"]))
-    return photos or None
+    if not photos:
+        return None
+    return photos, meta.get("title", "")
 
 
-def remember(page_url: str, photos: list[Photo]) -> None:
+def remember(page_url: str, photos: list[Photo], title: str = "") -> None:
+    """Пази кадрите и заглавието на страницата.
+
+    Заглавието влиза в кеша, за да може проверката „този продукт ли е"
+    да се прави и при следващо пускане — иначе кешът заобикаля
+    проверките, които плащаме с толкова труд.
+    """
     folder = cache_dir(page_url)
     folder.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -234,7 +251,8 @@ def remember(page_url: str, photos: list[Photo]) -> None:
         rows.append({"url": photo.url, "file": name,
                      "width": photo.width, "height": photo.height})
     (folder / "index.json").write_text(
-        json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps({"title": title, "photos": rows}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
 
 
 def photos_of(page_url: str, want: int = MAX_PHOTOS,
@@ -251,7 +269,10 @@ def photos_of(page_url: str, want: int = MAX_PHOTOS,
     if use_cache:
         stored = cached(page_url)
         if stored is not None:
-            return stored[:want], "от кеша"
+            photos, title = stored
+            if name and title and not matches(title, name):
+                return [], f"страницата е на друго: „{title[:40]}“"
+            return photos[:want], "от кеша"
 
     html = page_html(page_url)
     if not html:
@@ -264,7 +285,7 @@ def photos_of(page_url: str, want: int = MAX_PHOTOS,
     photos = download(candidates(html, page_url), want)
     if not photos:
         return [], "няма достатъчно големи кадри"
-    remember(page_url, photos)
+    remember(page_url, photos, page_title(html))
     return photos, "свалени"
 
 

@@ -106,15 +106,15 @@
       "id": "armchair-classic",
       "name": "Реклайнер стол vidaXL, Светлосив, Кадифе, 16.9 Kg",
       "category": "armchair",
-      "model": "photo:armchair-classic",
+      "model": "polyhaven:Rockingchair_01",
       "styles": [
         "classic"
       ],
       "fit": "uniform",
       "natural_mm": [
-        696.7,
-        585.4,
-        999.7
+        708.1,
+        833.5,
+        994.9
       ],
       "product": {
         "shop": "eMAG",
@@ -474,7 +474,7 @@
       "id": "tv-55",
       "name": "Телевизор TCL 55C6KS 4K Ultra HD QD-Mini LED SMART TV, GOOGLE TV, 55.0",
       "category": "tv",
-      "model": "kenney:televisionModern",
+      "model": "photo:tv-55",
       "styles": [
         "modern",
         "nordic"
@@ -487,9 +487,9 @@
       ],
       "tint": "#2a2a2c",
       "natural_mm": [
-        684.8,
-        128.4,
-        454.8
+        1240.0,
+        65.0,
+        720.0
       ],
       "product": {
         "shop": "Технополис",
@@ -498,7 +498,8 @@
         "currency": "EUR",
         "checked_on": "2026-09-16",
         "match": "similar"
-      }
+      },
+      "library_model": "kenney:televisionModern"
     },
     {
       "id": "tv-vintage",
@@ -863,16 +864,16 @@
       "id": "art-modern",
       "name": "Декоративна картина Еврофирана 602/A Ботаника Бохо Растение 60x45 см",
       "category": "wall_art",
-      "model": "polyhaven:fancy_picture_frame_01",
+      "model": "photo:art-modern",
       "styles": [
         "modern",
         "nordic"
       ],
       "fit": "uniform",
       "natural_mm": [
-        603.0,
-        20.0,
-        464.1
+        600.0,
+        30.0,
+        450.0
       ],
       "product": {
         "shop": "eMAG",
@@ -1565,6 +1566,229 @@
         272.8,
         770.0
       ]
+    },
+    {
+      "id": "bed-ramka-za-dvoi-no-leg",
+      "name": "Рамка за двойно легло в индустриален стил, Homcom, стомана, 160 x 200 см, черно - eMAG.bg",
+      "category": "bed",
+      "model": "polyhaven:GothicBed_01",
+      "natural_mm": [
+        1493.8,
+        2040.0,
+        1533.8
+      ],
+      "size_mm": null,
+      "fit": "uniform",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/ramka-za-dvojno-leglo-v-industrialen-stil-homcom-stomana-160-x-200-sm-cherno-831-413v01/pd/D2D6MVMBM/",
+        "price": 110.8,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Рамка за двойно легло в индустриален стил, Homcom, стомана, 160 x 200 см, черно - eMAG.bg"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "dining_table-raztegatelna-trapezn",
+      "name": "Разтегателна трапезна маса, HOMCOM, MDF, стомана, 135см x 100см x 75см, Дървесен финиш - e",
+      "category": "dining_table",
+      "model": "polyhaven:dining_table",
+      "natural_mm": [
+        2255.9,
+        1390.2,
+        877.0
+      ],
+      "size_mm": null,
+      "fit": "uniform",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/raztegatelna-trapezna-masa-homcom-mdf-stomana-135sm-x-100sm-x-75sm-dyrvesen-finish-83a-390v80nd/pd/DLGTT12BM/",
+        "price": 197.86,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Разтегателна трапезна маса, HOMCOM, MDF, стомана, 135см x 100см x 75см, Дървесен финиш - e"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "rug-komplekt-10-samozale",
+      "name": "Комплект 10 Самозалепващи се Килима Dale 60x60 см, Tapetoo Home Decor, Сиви, Модулни, Прот",
+      "category": "rug",
+      "model": "photo:rug-komplekt-10-samozale",
+      "natural_mm": [
+        600.0,
+        600.0,
+        12.0
+      ],
+      "size_mm": null,
+      "fit": "uniform",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/komplekt-10-samozalepvashti-se-kilima-dale-60x60-sm-tapetoo-home-decor-sivi-modulni-protivoplyzgashti-set-10-buc-v0601-29-mocheta-gri/pd/D7DGNW3BM/",
+        "price": 31.15,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Комплект 10 Самозалепващи се Килима Dale 60x60 см, Tapetoo Home Decor, Сиви, Модулни, Прот"
+      },
+      "note": "намерен през търсенето на магазина",
+      "library_model": "kenney:rugRectangle"
+    },
+    {
+      "id": "floor_lamp-noshtna-lampa-za-che",
+      "name": "Нощна лампа за четене, 3W+8W монтирана на стена нощна лампа с превключвател и USB зареждан",
+      "category": "floor_lamp",
+      "model": "kenney:lampRoundFloor",
+      "natural_mm": [
+        152.0,
+        175.6,
+        860.0
+      ],
+      "size_mm": null,
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/noshtna-lampa-za-chetene-3w-8w-montirana-na-stena-noshtna-lampa-s-prevkljuchvatel-i-usb-zarezhdane-led-lampa-za-chetene-spalnja-360-lebedova-shija-s-shtepsel-i-kabel-cheren-yfhg04713/pd/DNQHCCYBM/",
+        "price": 11.28,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Нощна лампа за четене, 3W+8W монтирана на стена нощна лампа с превключвател и USB зареждан"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "tv-televizor-lg-led-43u",
+      "name": "Телевизор LG LED 43UA73003LA, 43\" (108 см), Smart, 4K Ultra HD, Клас G - eMAG.bg",
+      "category": "tv",
+      "model": "polyhaven:Television_01",
+      "natural_mm": [
+        600.0,
+        470.8,
+        456.8
+      ],
+      "size_mm": null,
+      "fit": "uniform",
+      "styles": [
+        "nordic"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/televizor-lg-led-43-108-sm-smart-4k-ultra-hd-klas-g-43ua73003la/pd/DW6FLN3BM/",
+        "price": 239.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Телевизор LG LED 43UA73003LA, 43\" (108 см), Smart, 4K Ultra HD, Клас G - eMAG.bg"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "toilet-toaletna-chiniya-s-p",
+      "name": "Тоалетна чиния с плавно затваряне, Ultrixe, Тоалетна чиния за баня, Издръжлива, U-образна,",
+      "category": "toilet",
+      "model": "kenney:toilet",
+      "natural_mm": [
+        312.5,
+        477.2,
+        451.0
+      ],
+      "size_mm": null,
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/toaletna-chinija-s-plavno-zatvarjane-ultrixe-toaletna-chinija-za-banja-izdryzhliva-u-obrazna-45-x-36-5-sm-lesna-za-montazh-bjala-emgwcs-usp-02a/pd/D5FLW03BM/",
+        "price": 38.08,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Тоалетна чиния с плавно затваряне, Ultrixe, Тоалетна чиния за баня, Издръжлива, U-образна,"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "shower-kvadratna-dush-kabin",
+      "name": "Квадратна душ кабина Super Lux Resing, плъзгащи се врати, без корито, дебелина на стъклото",
+      "category": "shower",
+      "model": "kenney:shower",
+      "natural_mm": [
+        561.8,
+        581.8,
+        1094.0
+      ],
+      "size_mm": [
+        900.0,
+        900.0,
+        1800.0
+      ],
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/kvadratna-dush-kabina-super-lux-resing-plyzgashti-se-vrati-bez-korito-debelina-na-stykloto-5-mm-aluminiev-profil-90h90h180-sm-cd-p90x90slux/pd/DY2WLCMBM/",
+        "price": 163.35,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Квадратна душ кабина Super Lux Resing, плъзгащи се врати, без корито, дебелина на стъклото"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "wardrobe-garderob-homcom-2-ot",
+      "name": "Гардероб HOMCOM, 2 отделения, Регулируеми рафтове, ПДЧ, 59x31x155cm, Бял - eMAG.bg",
+      "category": "wardrobe",
+      "model": "kenney:bookcaseClosedDoors",
+      "natural_mm": [
+        400.0,
+        250.0,
+        850.0
+      ],
+      "size_mm": [
+        590.0,
+        310.0,
+        1550.0
+      ],
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/garderob-homcom-2-otdelenija-reguliruemi-raftove-pdch-59x31x155cm-bjal-838-097/pd/DZW7XHMBM/",
+        "price": 115.58,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Гардероб HOMCOM, 2 отделения, Регулируеми рафтове, ПДЧ, 59x31x155cm, Бял - eMAG.bg"
+      },
+      "note": "намерен през търсенето на магазина"
     }
   ]
 }
