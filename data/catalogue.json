@@ -37,7 +37,16 @@
         2451.7,
         787.3,
         1281.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/vidaxl-trimesten-divan-ekologichna-kozha-cheren-242208/pd/D1K676BBM/",
+        "price": 232.52,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "vidaXL Триместен диван, Екологична кожа, черен - eMAG.bg"
+      }
     },
     {
       "id": "sofa-nordic",
@@ -140,7 +149,16 @@
         1008.6,
         1190.3,
         1169.1
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/fot-ojl-paris-moderen-kadifen-stol-v-cvjat-sin-tjurkoazs-dyrveni-kraka-udobno-modereno-kreslo-za-hol-i-relaks-63x65x75-sm-3630333/pd/DJH0YK2BM/",
+        "price": 129.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Фотьойл Paris – Модерен Кадифен Стол в Цвят Син Тюркоазс Дървени Крака, Удобно Модерено Кр"
+      }
     },
     {
       "id": "armchair-green",
@@ -154,7 +172,16 @@
         673.1,
         664.4,
         1058.5
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/fot-ojl-paris-moderen-kadifen-stol-v-cvjat-sin-tjurkoazs-dyrveni-kraka-udobno-modereno-kreslo-za-hol-i-relaks-63x65x75-sm-3630333/pd/DJH0YK2BM/",
+        "price": 129.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Фотьойл Paris – Модерен Кадифен Стол в Цвят Син Тюркоазс Дървени Крака, Удобно Модерено Кр"
+      }
     },
     {
       "id": "ottoman",
@@ -301,7 +328,16 @@
         1443.1,
         1443.1,
         558.8
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/homcom-raztegatelna-holna-masa-s-otdelenie-za-syhranenie-moderna-108-178-5x53x49-sm-bjal-glanc-83b-567v01wt/pd/D2LGJW3BM/",
+        "price": 132.04,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "HOMCOM Разтегателна холна маса с отделение за съхранение, модерна, 108-178.5x53x49 см, бял"
+      }
     },
     {
       "id": "ctable-nordic",
@@ -317,7 +353,16 @@
         1301.3,
         1301.3,
         491.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/homcom-raztegatelna-holna-masa-s-otdelenie-za-syhranenie-moderna-108-178-5x53x49-sm-bjal-glanc-83b-567v01wt/pd/D2LGJW3BM/",
+        "price": 132.04,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "HOMCOM Разтегателна холна маса с отделение за съхранение, модерна, 108-178.5x53x49 см, бял"
+      }
     },
     {
       "id": "side-modern",
@@ -452,7 +497,16 @@
         857.6,
         457.4,
         545.4
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/tv-shkaf-s-led-osvetlenie-vidaxl-bjal-160x35x40-sm-28-kg-vd804427/pd/DJGY9SMBM/",
+        "price": 118.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "ТВ шкаф с LED осветление vidaXL, Бял, 160x35x40 см, 28 kg - eMAG.bg"
+      }
     },
     {
       "id": "tvstand-nordic",
@@ -468,7 +522,16 @@
         916.2,
         440.0,
         533.1
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/tv-shkaf-s-led-osvetlenie-vidaxl-bjal-160x35x40-sm-28-kg-vd804427/pd/DJGY9SMBM/",
+        "price": 118.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "ТВ шкаф с LED осветление vidaXL, Бял, 160x35x40 см, 28 kg - eMAG.bg"
+      }
     },
     {
       "id": "tv-55",
@@ -515,7 +578,16 @@
         600.0,
         470.8,
         456.8
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/televizor-samsung-qled-55q7f2-55-138-sm-smart-4k-ultra-hd-klas-g-qe55q7f2auxxh/pd/DT3GRT3BM/",
+        "price": 390.74,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Телевизор SAMSUNG QLED 55Q7F2, 55\" (138 см), Smart, 4K Ultra HD, Клас G - eMAG.bg"
+      }
     },
     {
       "id": "cabinet-modern",
@@ -531,7 +603,16 @@
         1141.1,
         488.1,
         1881.3
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/yglova-etazherka-vasagle-stenna-5-niva-za-spalnja-hol-ofis-siv-lbc020m01/pd/D3P4K1MBM/",
+        "price": 21.46,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Ъглова етажерка VASAGLE LBC020M01, Стенна, 5 нива, За спалня, хол, офис, Сив - eMAG.bg"
+      }
     },
     {
       "id": "cabinet-classic",
@@ -547,7 +628,16 @@
         1374.0,
         581.3,
         2063.4
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/yglova-etazherka-vasagle-stenna-5-niva-za-spalnja-hol-ofis-siv-lbc020m01/pd/D3P4K1MBM/",
+        "price": 21.46,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Ъглова етажерка VASAGLE LBC020M01, Стенна, 5 нива, За спалня, хол, офис, Сив - eMAG.bg"
+      }
     },
     {
       "id": "cabinet-nordic",
@@ -563,7 +653,16 @@
         1003.4,
         257.0,
         2080.3
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/yglova-etazherka-vasagle-stenna-5-niva-za-spalnja-hol-ofis-siv-lbc020m01/pd/D3P4K1MBM/",
+        "price": 21.46,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Ъглова етажерка VASAGLE LBC020M01, Стенна, 5 нива, За спалня, хол, офис, Сив - eMAG.bg"
+      }
     },
     {
       "id": "console-classic",
@@ -577,7 +676,16 @@
         1543.0,
         589.3,
         949.1
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/yglova-etazherka-vasagle-stenna-5-niva-za-spalnja-hol-ofis-siv-lbc020m01/pd/D3P4K1MBM/",
+        "price": 21.46,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Ъглова етажерка VASAGLE LBC020M01, Стенна, 5 нива, За спалня, хол, офис, Сив - eMAG.bg"
+      }
     },
     {
       "id": "rug-200x140",
@@ -731,7 +839,16 @@
         701.2,
         657.4,
         841.2
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/izkustveno-rastenie-s-3-sferi-homcom-vkljuchena-saksija-90-sm-cherno-zeleno-830-705v00yg/pd/DMKMTWMBM/",
+        "price": 48.66,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Изкуствено растение с 3 сфери, Homcom, включена саксия, 90 см, черно/зелено - eMAG.bg"
+      }
     },
     {
       "id": "plant-mini",
@@ -770,7 +887,16 @@
         266.0,
         263.5,
         221.9
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/dekorativna-saksija-krygla-bjala-vmestimost-3l-16h18-sm-s-255g-512/pd/D4VH6VMBM/",
+        "price": 4.28,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Декоративна саксия, кръгла, бяла, вместимост 3л, 16х18 см - eMAG.bg"
+      }
     },
     {
       "id": "vase-modern",
@@ -810,7 +936,16 @@
         255.0,
         255.0,
         439.6
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/dekorativna-vaza-rozov-19-sm-1952/pd/DR14W9MBM/",
+        "price": 5.55,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Декоративна ваза, Розов, 19 см - eMAG.bg"
+      }
     },
     {
       "id": "vase-nordic",
@@ -826,7 +961,16 @@
         218.4,
         218.4,
         309.2
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/dekorativna-vaza-rozov-19-sm-1952/pd/DR14W9MBM/",
+        "price": 5.55,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Декоративна ваза, Розов, 19 см - eMAG.bg"
+      }
     },
     {
       "id": "books",
@@ -844,7 +988,16 @@
         551.3,
         163.1,
         237.4
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/biemlerfn-vyrtjashta-se-etazherka-za-knigi-na-4-niva-krygla-biblioteka-s-vyrtjashta-se-osnova-raft-za-syhranenie-s-mnozhestvo-otdelenija-i-chekmedzhe-spestjavashta-mjasto-podova-etazherka-za-knigi-kaf/pd/D0KJG32BM/",
+        "price": 105.68,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Biemlerfn Въртяща се етажерка за книги на 4 нива, кръгла библиотека с въртяща се основа, р"
+      }
     },
     {
       "id": "clock",
@@ -858,7 +1011,16 @@
         131.7,
         66.7,
         174.2
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/biemlerfn-vyrtjashta-se-etazherka-za-knigi-na-4-niva-krygla-biblioteka-s-vyrtjashta-se-osnova-raft-za-syhranenie-s-mnozhestvo-otdelenija-i-chekmedzhe-spestjavashta-mjasto-podova-etazherka-za-knigi-kaf/pd/D0KJG32BM/",
+        "price": 105.68,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Biemlerfn Въртяща се етажерка за книги на 4 нива, кръгла библиотека с въртяща се основа, р"
+      }
     },
     {
       "id": "art-modern",
@@ -899,7 +1061,16 @@
         660.6,
         89.0,
         771.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/kartina-vyrhu-platno-sinbinta-dekorativna-kartina-za-stena-v-hol-kartina-s-geroi-chernokozha-zhena-sys-zlatni-ustni-afrikanska-princesa-kozha-na-liceto-moderno-izkustvo-za-spalnja-hol-tekstil-70-x-60-/pd/DB407GYBM/",
+        "price": 4.61,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Картина върху платно, SINBINTA, Декоративна картина за стена в хол, Картина с герои, Черно"
+      }
     },
     {
       "id": "lamp-modern",
@@ -915,7 +1086,16 @@
         431.6,
         431.7,
         951.6
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/mckalen-polilej-industrialna-tavanna-lampa-6-ramena-e27-osnova-cherna-metalna-za-spalnja-vsekidnevna-kuhnja-napravi-si-forma-diametyr-72-sm-mc30992609/pd/D5F4YCYBM/",
+        "price": 26.95,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Mckalen, полилей, индустриална таванна лампа 6 рамена, E27 основа, черна, метална, за спал"
+      }
     },
     {
       "id": "lamp-classic",
@@ -931,7 +1111,16 @@
         679.0,
         619.1,
         848.1
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/mckalen-polilej-industrialna-tavanna-lampa-6-ramena-e27-osnova-cherna-metalna-za-spalnja-vsekidnevna-kuhnja-napravi-si-forma-diametyr-72-sm-mc30992609/pd/D5F4YCYBM/",
+        "price": 26.95,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Mckalen, полилей, индустриална таванна лампа 6 рамена, E27 основа, черна, метална, за спал"
+      }
     },
     {
       "id": "lamp-nordic",
@@ -947,7 +1136,16 @@
         579.2,
         574.6,
         877.6
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/mckalen-polilej-industrialna-tavanna-lampa-6-ramena-e27-osnova-cherna-metalna-za-spalnja-vsekidnevna-kuhnja-napravi-si-forma-diametyr-72-sm-mc30992609/pd/D5F4YCYBM/",
+        "price": 26.95,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Mckalen, полилей, индустриална таванна лампа 6 рамена, E27 основа, черна, метална, за спал"
+      }
     },
     {
       "id": "lamp-alt1",
@@ -961,7 +1159,16 @@
         746.5,
         815.5,
         798.3
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/mckalen-polilej-industrialna-tavanna-lampa-6-ramena-e27-osnova-cherna-metalna-za-spalnja-vsekidnevna-kuhnja-napravi-si-forma-diametyr-72-sm-mc30992609/pd/D5F4YCYBM/",
+        "price": 26.95,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Mckalen, полилей, индустриална таванна лампа 6 рамена, E27 основа, черна, метална, за спал"
+      }
     },
     {
       "id": "lamp-alt2",
@@ -975,7 +1182,16 @@
         780.4,
         785.5,
         1040.6
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/mckalen-polilej-industrialna-tavanna-lampa-6-ramena-e27-osnova-cherna-metalna-za-spalnja-vsekidnevna-kuhnja-napravi-si-forma-diametyr-72-sm-mc30992609/pd/D5F4YCYBM/",
+        "price": 26.95,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Mckalen, полилей, индустриална таванна лампа 6 рамена, E27 основа, черна, метална, за спал"
+      }
     },
     {
       "id": "bed-classic",
@@ -991,7 +1207,16 @@
         1493.8,
         2040.0,
         1533.8
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/leglo-everest-1600-siti-160h200-sm-dyb-sonoma-grafit-169x229x82-sm-200013991/pd/DMNHS93BM/",
+        "price": 190.26,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Легло Еверест 1600 Сити 160х200 см, Дъб Сонома, Графит, 169x229x82 см - eMAG.bg"
+      }
     },
     {
       "id": "bed-160",
@@ -1013,7 +1238,16 @@
         956.0,
         1125.0,
         375.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/leglo-everest-1600-siti-160h200-sm-dyb-sonoma-grafit-169x229x82-sm-200013991/pd/DMNHS93BM/",
+        "price": 190.26,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Легло Еверест 1600 Сити 160х200 см, Дъб Сонома, Графит, 169x229x82 см - eMAG.bg"
+      }
     },
     {
       "id": "daybed",
@@ -1028,7 +1262,16 @@
         1972.6,
         1127.3
       ],
-      "model_yaw_deg": 90
+      "model_yaw_deg": 90,
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/leglo-everest-1600-siti-160h200-sm-dyb-sonoma-grafit-169x229x82-sm-200013991/pd/DMNHS93BM/",
+        "price": 190.26,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Легло Еверест 1600 Сити 160х200 см, Дъб Сонома, Графит, 169x229x82 см - eMAG.bg"
+      }
     },
     {
       "id": "night-modern",
@@ -1044,7 +1287,16 @@
         384.0,
         384.0,
         761.2
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/moderno-noshtno-shkafche-s-3-rafta-i-edno-chekmedzhe-40x30x53sm-rs1321-1/pd/DH2ZLD2BM/",
+        "price": 20.83,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Модерно нощно шкафче с 3 рафта и едно чекмедже, 40x30x53см - eMAG.bg"
+      }
     },
     {
       "id": "night-classic",
@@ -1060,7 +1312,16 @@
         504.6,
         508.7,
         615.5
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/moderno-noshtno-shkafche-s-3-rafta-i-edno-chekmedzhe-40x30x53sm-rs1321-1/pd/DH2ZLD2BM/",
+        "price": 20.83,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Модерно нощно шкафче с 3 рафта и едно чекмедже, 40x30x53см - eMAG.bg"
+      }
     },
     {
       "id": "night-nordic",
@@ -1076,7 +1337,16 @@
         550.0,
         450.0,
         550.7
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/moderno-noshtno-shkafche-s-3-rafta-i-edno-chekmedzhe-40x30x53sm-rs1321-1/pd/DH2ZLD2BM/",
+        "price": 20.83,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Модерно нощно шкафче с 3 рафта и едно чекмедже, 40x30x53см - eMAG.bg"
+      }
     },
     {
       "id": "wardrobe-billund",
@@ -1121,7 +1391,16 @@
         2000.0,
         947.2,
         787.5
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/sense7-nojo-light-elektrichesko-bjuro-s-reguliruema-visochina-140x70sm-72-118sm-maksimalno-teglo-70kg-dyb-14490995/pd/D0C1KJ3BM/",
+        "price": 98.79,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "SENSE7 Nojo Light Електрическо бюро с регулируема височина, 140x70см, 72-118см, Максимално"
+      }
     },
     {
       "id": "desk-simple",
@@ -1138,7 +1417,16 @@
         711.8,
         546.0,
         882.6
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/sense7-nojo-light-elektrichesko-bjuro-s-reguliruema-visochina-140x70sm-72-118sm-maksimalno-teglo-70kg-dyb-14490995/pd/D0C1KJ3BM/",
+        "price": 98.79,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "SENSE7 Nojo Light Електрическо бюро с регулируема височина, 140x70см, 72-118см, Максимално"
+      }
     },
     {
       "id": "dtable-modern",
@@ -1154,7 +1442,16 @@
         2255.9,
         1390.2,
         877.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/raztegatelna-trapezna-masa-homcom-mdf-stomana-135sm-x-100sm-x-75sm-dyrvesen-finish-83a-390v80nd/pd/DLGTT12BM/",
+        "price": 197.86,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Разтегателна трапезна маса, HOMCOM, MDF, стомана, 135см x 100см x 75см, Дървесен финиш - e"
+      }
     },
     {
       "id": "dtable-classic",
@@ -1170,7 +1467,16 @@
         1399.3,
         1399.3,
         1005.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/raztegatelna-trapezna-masa-homcom-mdf-stomana-135sm-x-100sm-x-75sm-dyrvesen-finish-83a-390v80nd/pd/DLGTT12BM/",
+        "price": 197.86,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Разтегателна трапезна маса, HOMCOM, MDF, стомана, 135см x 100см x 75см, Дървесен финиш - e"
+      }
     },
     {
       "id": "dtable-nordic",
@@ -1186,7 +1492,16 @@
         796.2,
         796.2,
         746.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/raztegatelna-trapezna-masa-homcom-mdf-stomana-135sm-x-100sm-x-75sm-dyrvesen-finish-83a-390v80nd/pd/DLGTT12BM/",
+        "price": 197.86,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Разтегателна трапезна маса, HOMCOM, MDF, стомана, 135см x 100см x 75см, Дървесен финиш - e"
+      }
     },
     {
       "id": "chair-modern",
@@ -1258,7 +1573,16 @@
         431.8,
         539.8,
         956.5
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/trapezen-stol-kring-vidar-dyrvo-tekstil-bezhov-5949129048188/pd/DCB2QPYBM/",
+        "price": 80.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Трапезен стол Kring Vidar, Дърво/Текстил, Бежов - eMAG.bg"
+      }
     },
     {
       "id": "chair-nordic",
@@ -1274,7 +1598,16 @@
         580.8,
         603.9,
         1033.7
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/trapezen-stol-kring-vidar-dyrvo-tekstil-bezhov-5949129048188/pd/DCB2QPYBM/",
+        "price": 80.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Трапезен стол Kring Vidar, Дърво/Текстил, Бежов - eMAG.bg"
+      }
     },
     {
       "id": "chair-alt",
@@ -1288,7 +1621,16 @@
         639.4,
         662.1,
         1263.8
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/trapezen-stol-kring-vidar-dyrvo-tekstil-bezhov-5949129048188/pd/DCB2QPYBM/",
+        "price": 80.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Трапезен стол Kring Vidar, Дърво/Текстил, Бежов - eMAG.bg"
+      }
     },
     {
       "id": "stool-bar",
@@ -1304,7 +1646,16 @@
         483.2,
         486.0,
         750.5
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/bar-stol-kring-kiev-kozha-coffee-6426228125938/pd/D8BQ75BBM/",
+        "price": 27.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Бар стол Kring Kiev, Кожа, Coffee - eMAG.bg"
+      }
     },
     {
       "id": "stool-metal",
@@ -1321,7 +1672,16 @@
         352.0,
         354.6,
         882.8
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/bar-stol-kring-kiev-kozha-coffee-6426228125938/pd/D8BQ75BBM/",
+        "price": 27.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Бар стол Kring Kiev, Кожа, Coffee - eMAG.bg"
+      }
     },
     {
       "id": "kitchen-unit",
@@ -1344,7 +1704,16 @@
         430.0,
         450.0,
         450.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/kuhnenski-shkaf-homcom-pal-natural-835-258gy/pd/DRZ4WCMBM/",
+        "price": 80.39,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Кухненски шкаф, Homcom, Pal, Natural - eMAG.bg"
+      }
     },
     {
       "id": "fridge",
@@ -1391,7 +1760,16 @@
         502.6,
         647.6,
         858.7
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/gotvarska-pechka-s-keramichen-plot-oliver-voltz-4300-w-45l-90-230c-ventilator-osvetlenie-cheren-ov51441e45/pd/DP2QBD3BM/",
+        "price": 169.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Готварска печка с керамичен плот Oliver Voltz OV51441E45, 4300 W, 45L, 90-230C, Вентилатор"
+      }
     },
     {
       "id": "toilet",
@@ -1414,7 +1792,16 @@
         312.5,
         477.2,
         451.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/komplekt-toaletna-chinija-grohe-startedge-podov-montazh-rimless-kapak-softclose-rezervoar-bjal-39814000/pd/D65NKHYBM/",
+        "price": 319.55,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Комплект тоалетна чиния Grohe StartEdge 39814000, Подов монтаж, Rimless, Капак SoftClose, "
+      }
     },
     {
       "id": "bath-sink",
@@ -1437,7 +1824,16 @@
         340.0,
         290.0,
         560.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/shkaf-za-banja-s-maska-za-mivka-i-kosh-za-prane-rodan-kolekcija-modern-front-riflat-100-sm-bjal-s-plot-dyb-kraft-mdf-i-pdch-s-abs-kant-plavno-zatvarjane-okachen-modul-premium-dizajn-vkljucheni-dryzhki/pd/DKLDKJ2BM/",
+        "price": 312.63,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Шкаф за баня с маска за мивка и кош за пране, Rodan, Колекция Modern Front Riflat, 100 см,"
+      }
     },
     {
       "id": "shower-90",
@@ -1519,7 +1915,16 @@
         301.3,
         144.4,
         434.6
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/stenno-ogledalo-za-banja-led-svetlini-nagrevatel-50x70-cm-71245192/pd/DXDLV8YBM/",
+        "price": 51.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Стенно oгледало за баня, LED светлини, Нагревател, 50x70 cм - eMAG.bg"
+      }
     },
     {
       "id": "shoe-rack",
@@ -1542,7 +1947,16 @@
         400.0,
         250.0,
         400.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/pejka-za-syhranenie-na-obuvki-vivendo-ot-mdf-43x35x120sm-10-20-chifta-obuvki-kapacitet-150-kg-vrati-s-panti-udobna-sedalka-antre-spalnja-shkaf-za-obuvki-organizacija-bezhov-sq2601/pd/D36GFQ2BM/",
+        "price": 62.28,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Пейка за съхранение на обувки Vivendo от MDF, 43x35x120см, 10-20 чифта обувки, Капацитет 1"
+      }
     },
     {
       "id": "coat-rack",
@@ -1565,7 +1979,16 @@
         272.8,
         272.8,
         770.0
-      ]
+      ],
+      "product": {
+        "shop": "eMAG",
+        "url": "https://www.emag.bg/dvojna-metalna-zakachalka-za-drehi-i-obuvki-kmdw92/pd/D5GLR93BM/",
+        "price": 16.31,
+        "currency": "EUR",
+        "checked_on": "2026-09-18",
+        "match": "similar",
+        "name": "Двойна метална закачалка за дрехи и обувки - eMAG.bg"
+      }
     },
     {
       "id": "bed-ramka-za-dvoi-no-leg",

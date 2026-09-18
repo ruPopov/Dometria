@@ -425,3 +425,19 @@ def test_обзавеждането_може_да_се_ограничи_до_е�
 
     assert len(only_photo) < len(furnish(project, catalogue, "modern"))
     assert pick(catalogue, "sofa", "modern", sources={"photo"}) is None
+
+
+def test_всеки_предмет_го_има_в_магазин(catalogue):
+    """Целта на каталога: на въпроса „откъде да го купя" винаги има отговор.
+
+    Редовете без продукт се попълват с `tools.fill_products`, който търси
+    през търсачките на самите магазини и проверява цената на страницата.
+    """
+    without = [item.id for item in catalogue.items
+               if item.product is None or item.product.price is None]
+    assert not without, f"без продукт с цена: {without}"
+
+    for item in catalogue.items:
+        assert item.product.url.startswith("https://"), item.id
+        assert item.product.price > 0, item.id
+        assert item.product.shop.strip(), item.id
