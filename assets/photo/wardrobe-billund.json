@@ -1,0 +1,28 @@
+{
+  "item_id": "wardrobe-billund",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderobi/garderob-billund-80x193-byal/cvyat-db",
+  "photos_found": 4,
+  "photo_used": "https://cdn1.jysk.com/getimage/wd3.large/274117",
+  "frontality": 0.1782,
+  "likeness": 1.0,
+  "photos_skipped": 3,
+  "tilt_before": 1.96,
+  "tilt_fixed": 1.96,
+  "tilt_after": 0.26,
+  "silhouette": 0.1987,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    935.3,
+    812.1,
+    1930.0
+  ],
+  "stated_mm": [
+    800.0,
+    510.0,
+    1930.0
+  ],
+  "shape_error": 0.5924,
+  "verdict": "отказан",
+  "why": "няма фронтален кадър: най-добрият е 0.18 при нужни 0.80"
+}

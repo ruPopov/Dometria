@@ -1,0 +1,24 @@
+{
+  "item_id": "ctable-modern",
+  "product_url": "https://videnov.bg/kholna-masa-sima-14",
+  "photos_found": 7,
+  "photo_used": "https://videnov.bg//images/primary_image/primary_image.jpg?v=1789632361",
+  "frontality": 0.0,
+  "likeness": 1.0,
+  "photos_skipped": 4,
+  "tilt_before": 6.41,
+  "tilt_fixed": 6.41,
+  "tilt_after": 7.89,
+  "silhouette": 0.8394,
+  "turned_around": true,
+  "faces": 24000,
+  "extents_mm": [
+    1782.6,
+    831.0,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "отказан",
+  "why": "няма фронтален кадър: най-добрият е 0.00 при нужни 0.80"
+}

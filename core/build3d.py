@@ -288,7 +288,9 @@ RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от
 # при изнасяне това става +Z. Тоест лицето сочи натам, накъдето three.js гледа
 # назад — оттам идват 180°. Проверено със страницата viewer/sheet.html:
 # облегалката на дивана и вратите на витрината бяха с гръб към стаята.
-FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0}
+# Моделите от снимки излизат с лице по -Z по построение: тръбата обръща
+# на 180°, което е безопасно за закотвяне — габаритният куб остава точен.
+FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0, "photo": 0.0}
 
 
 def node_name(index: int, item_id: str) -> str:
@@ -327,6 +329,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "approximate": item.approximate,
         "credit": {
             "polyhaven": "Poly Haven, CC0",
+            "photo": "направен от снимките на самия продукт (TripoSR, MIT)",
             "kenney": "Kenney Furniture Kit, CC0",
         }[item.source],
         "options": [

@@ -55,6 +55,8 @@ Category = Literal[
 SOURCES = {
     "polyhaven": ROOT / "assets" / "polyhaven",
     "kenney": ROOT / "assets" / "furniture",
+    # направени от снимките на истинския продукт с tools/make_model.py
+    "photo": ROOT / "assets" / "photo",
 }
 
 
@@ -142,6 +144,12 @@ class Item(BaseModel):
     fit: Literal["uniform", "stretch"] = "uniform"
     model_yaw_deg: int = Field(
         default=0, description="Завъртане на самия файл, за да легне ширината по X"
+    )
+    library_model: str | None = Field(
+        default=None,
+        description="Моделът, който е стоял на реда преди този от снимки. "
+                    "Пази се, за да може редът да се върне назад, ако "
+                    "възстановяването отпадне при следваща проверка",
     )
     styles: list[str] = Field(default_factory=list)
     product: Product | None = None

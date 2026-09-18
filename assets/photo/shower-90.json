@@ -1,0 +1,28 @@
+{
+  "item_id": "shower-90",
+  "product_url": "https://praktiker.bg/bg/Obiknoveni-dush-kabini/DUSh-KABINA-90H90-INTER-CERAMIC-EMMA-NEW/p/125967",
+  "photos_found": 6,
+  "photo_used": "https://api.praktiker.bg/medias/125967.jpg-Product-zoom?context=bWFzdGVyfHJvb3R8ODY2OTV8aW1hZ2UvanBlZ3xhRFUyTDJobU5pOHlPRGN3T1RVNU56SXhOamM1T0M1cWNHY3wwMjVjZWQ0NjViZmQ3ODJjYWE3ODRjM2EzNTJmOWQxOWQzMDQwZmRkZjVkYzdlNzQ3MzJmYzliOTZiNzMzZWRi",
+  "frontality": 0.8274,
+  "likeness": 0.9896,
+  "photos_skipped": 2,
+  "tilt_before": 1.6,
+  "tilt_fixed": 1.6,
+  "tilt_after": 0.58,
+  "silhouette": 0.8325,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    1776.6,
+    1492.2,
+    1800.0
+  ],
+  "stated_mm": [
+    900.0,
+    900.0,
+    1800.0
+  ],
+  "shape_error": 0.974,
+  "verdict": "отказан",
+  "why": "пропорциите се разминават с 97% от обявените"
+}

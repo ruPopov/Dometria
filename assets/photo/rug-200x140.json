@@ -1,0 +1,28 @@
+{
+  "item_id": "rug-200x140",
+  "product_url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi",
+  "photos_found": 3,
+  "photo_used": "https://cdn3.jysk.com/getimage/wd3.medium/262165",
+  "frontality": 0.9809,
+  "likeness": 0.8347,
+  "photos_skipped": 1,
+  "tilt_before": 0.9,
+  "tilt_fixed": 0.9,
+  "tilt_after": 0.14,
+  "silhouette": 0.9889,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    8.7,
+    9.6,
+    12.0
+  ],
+  "stated_mm": [
+    2000.0,
+    1400.0,
+    12.0
+  ],
+  "shape_error": 0.9956,
+  "verdict": "отказан",
+  "why": "пропорциите се разминават с 100% от обявените"
+}

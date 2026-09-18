@@ -1,0 +1,24 @@
+{
+  "item_id": "plant-mini",
+  "product_url": "https://www.emag.bg/saksija-prosperplast-milly-round-o18-8-sm-plastmasova-s-nabrazden-model-antracit-27-7-sm-visochina-1080699/pd/D3S0WK2BM/?ref=similar_products_7_18&provider=rec&recid=rec_4_4b5c8296ac405b4874d13ef834cd8b5b7be97c8ee2b584f605fca208b8e60cbd_1780570629&scenario_ID=4",
+  "photos_found": 1,
+  "photo_used": "https://s13emagst.akamaized.net/products/122809/122808642/images/res_ea403285c980fbb92be652fa843f7584.jpg?width=450&amp;height=450&amp;hash=4E1815617BD561A445999D8A6C40FE4E",
+  "frontality": 0.8447,
+  "likeness": 1.0,
+  "photos_skipped": 0,
+  "tilt_before": 7.25,
+  "tilt_fixed": 7.25,
+  "tilt_after": 7.77,
+  "silhouette": 0.8915,
+  "turned_around": false,
+  "faces": 24000,
+  "extents_mm": [
+    536.4,
+    667.3,
+    1000.0
+  ],
+  "stated_mm": null,
+  "shape_error": null,
+  "verdict": "отказан",
+  "why": "остава наклонен с 7.8°"
+}
