@@ -28,7 +28,9 @@
         "appliance",
         "decor",
         "lighting",
-        "textile"
+        "textile",
+        "sanitary",
+        "kitchen"
       ]
     },
     {
