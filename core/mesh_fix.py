@@ -10,8 +10,13 @@
 * `back_side` — накъде е гърбът. Ползва се само за избор между две
   посоки, защото кадърът вече е фронтален и оста е позната.
 
-Нищо тук не завърта модела около отвесната ос: закотвеното въртене
-разваля габаритния куб и предметът застава накриво спрямо своя габарит.
+* `square_up` — завърта около отвесната ос, докато стъпката на предмета
+  легне по осите. Дотук такова въртене нарочно го нямаше и това държеше
+  целия подход вързан за фронталния кадър: `turn_to_front` можеше само
+  180°, тоест кадърът трябваше вече да е с лице към обектива. Но
+  магазините снимат мебелите на три четвърти и шестнайсет реда отпадаха
+  само заради това. Ъгълът не е произволен — търси се онзи, при който
+  габаритният куб е **най-стегнат**, а точно тогава той е и верен.
 """
 from __future__ import annotations
 
@@ -21,6 +26,7 @@ import numpy as np
 import trimesh
 
 LEVEL_LIMIT_DEG = 12.0      # над това наклонът е грешка на възстановяването
+SYMMETRIC = 0.04            # под тази сила предметът е симетричен отпред-назад
 FLAT_NORMAL = 0.88          # колко отвесна да е нормалата, за да е „плот"
 
 
@@ -118,6 +124,81 @@ def back_side(mesh: trimesh.Trimesh) -> tuple[float, float]:
     return round(math.degrees(math.atan2(dz, dx)), 1), round(math.hypot(dx, dz), 4)
 
 
+def footprint_area(points: np.ndarray, angle_deg: float) -> float:
+    """Площта на габаритния правоъгълник на стъпката, завъртяна на ъгъл."""
+    radians = math.radians(angle_deg)
+    cos, sin = math.cos(radians), math.sin(radians)
+    x = points[:, 0] * cos - points[:, 1] * sin
+    z = points[:, 0] * sin + points[:, 1] * cos
+    return float((x.max() - x.min()) * (z.max() - z.min()))
+
+
+def square_up(mesh: trimesh.Trimesh, step_deg: float = 1.0) -> tuple[trimesh.Trimesh, float]:
+    """Завърта предмета, докато стъпката му легне по осите.
+
+    Мярката е площта на габаритния правоъгълник отгоре: за мебел тя е
+    най-малка точно когато страните ѝ са успоредни на осите. Диван, снет
+    на три четвърти, излиза завъртян на трийсетина градуса и габаритният
+    му куб е с една трета по-голям от верния; изправен, кубът пасва.
+
+    Търси се само в [0°, 90°): останалите три четвърти оборота не менят
+    габарита, а кой от тях е предният се решава после.
+
+    Връща мрежата и ъгъла, с който е завъртяна.
+    """
+    try:
+        points = mesh.convex_hull.vertices[:, [0, 2]]
+    except Exception:            # изроден корпус — няма какво да се върти
+        return mesh, 0.0
+    if len(points) < 3:
+        return mesh, 0.0
+
+    angles = np.arange(0.0, 90.0, step_deg)
+    best = float(min(angles, key=lambda angle: footprint_area(points, angle)))
+
+    # 89° не е изправяне с 89, а с 1 в обратната посока: четвърт оборот не
+    # мени габарита, а кой от четирите е предният се решава после. Без това
+    # диванът се отчиташе като „изправен с 89°" и звучеше като грешка.
+    if best > 45.0:
+        best -= 90.0
+    if abs(best) < step_deg / 2:
+        return mesh, 0.0
+
+    # обратно на намерения: `footprint_area` върти точките, а тук се върти
+    # самата мрежа — двете посоки са противоположни
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(
+        math.radians(-best), [0, 1, 0], mesh.centroid))
+    return mesh, round(best, 1)
+
+
+def lay_width_along_x(mesh: trimesh.Trimesh,
+                      stated_mm: tuple[float, float, float] | None = None
+                      ) -> tuple[trimesh.Trimesh, bool]:
+    """Слага широката страна по X, както я мери магазинът.
+
+    След изправянето по осите остават четири четвърти оборота. Кой от тях
+    е верен се решава по обявените размери: щом магазинът пише „ширина
+    200, дълбочина 90", по-дългата страна е широчината. Няма ли обявени
+    размери, пак по-дългата отива по X.
+
+    Нужно е за моделите от Tripo: той връща широчината по **Z**, а не по
+    X. При TripoSR това се урежда от `stand_up` и функцията не се вика.
+    """
+    size = mesh.bounds[1] - mesh.bounds[0]
+    x_is_longer = size[0] >= size[2]
+
+    want_x_longer = True
+    if stated_mm and len(stated_mm) >= 2 and stated_mm[1]:
+        want_x_longer = stated_mm[0] >= stated_mm[1]
+
+    if x_is_longer == want_x_longer:
+        return mesh, False
+
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(
+        math.radians(90), [0, 1, 0], mesh.centroid))
+    return mesh, True
+
+
 def turn_to_front(mesh: trimesh.Trimesh) -> tuple[trimesh.Trimesh, bool]:
     """Обръща модела с лице към -Z, ако е с гърба напред.
 
@@ -136,12 +217,17 @@ def turn_to_front(mesh: trimesh.Trimesh) -> tuple[trimesh.Trimesh, bool]:
 def faces_camera(mesh: trimesh.Trimesh) -> bool:
     """Лицето към -Z ли е, или към +Z.
 
-    Кадърът е избран фронтален, тоест оста отпред-назад съвпада с оста на
-    обектива и остава само изборът между две посоки. Сила под 0.12 значи
-    симетричен предмет — там посоката е без значение.
+    След `square_up` оста отпред-назад съвпада с осите, тоест остава само
+    изборът между две посоки.
+
+    Прагът пази от шум при симетричен предмет, където посоката и без това
+    е без значение — затова може да е нисък. Беше 0.12, нагласен по едно
+    кресло, и отсичаше дивана: при него седалката тежи почти колкото
+    облегалката и сигналът излиза 0.095. Резултатът беше диван с гръб към
+    стаята.
     """
     angle, strength = back_side(mesh)
-    if strength < 0.12:
+    if strength < SYMMETRIC:
         return True
     return math.cos(math.radians(angle - 90)) > 0     # гърбът е към +Z
 
@@ -157,10 +243,47 @@ def face_outward(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     return mesh
 
 
+# Колко дребно трябва да е парче, за да мине за боклук — мери се по
+# диагонала на габарита му спрямо този на целия предмет. По големина, а не
+# по брой стени: колко стени има едно тяло зависи от тесселацията, а тя е
+# произволна. Кракът на маса е към половин предмет на дължина, късчето от
+# възстановяването — стотни.
+SPECK_SHARE = 0.08
+
+
 def biggest_part(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
-    """Оставя най-голямото парче — възстановяването ражда откъснати късчета."""
+    """Само най-голямото парче. Виж `solid_parts` за предмети с крака."""
     parts = mesh.split(only_watertight=False)
     return max(parts, key=lambda part: len(part.faces)) if len(parts) > 1 else mesh
+
+
+def solid_parts(mesh: trimesh.Trimesh, share: float = SPECK_SHARE) -> trimesh.Trimesh:
+    """Изхвърля късчетата, но пази отделните части на самия предмет.
+
+    Дотук се пазеше само най-голямото парче и това беше право за вази и
+    шкафове, но не и за маси и столове: при тях краката излизат отделни
+    тела и изчезваха заедно с боклука. Холната маса се възстановяваше
+    като плот, който лежи на пода.
+
+    Затова мярката не е „най-голямото", а „достатъчно голямо": парче,
+    по-късо от осем процента от предмета, е късче; останалото е негова
+    част.
+    """
+    parts = mesh.split(only_watertight=False)
+    if len(parts) <= 1:
+        return mesh
+
+    def диагонал(part) -> float:
+        return float(np.linalg.norm(part.bounds[1] - part.bounds[0]))
+
+    # мери се спрямо главното тяло, а не спрямо целия предмет: отхвърчало
+    # късче далеч встрани надува габарита на цялото и тогава и краката
+    # излизат „дребни"
+    main = max(диагонал(part) for part in parts)
+    kept = [part for part in parts if диагонал(part) >= main * share]
+    if not kept:
+        return max(parts, key=lambda part: len(part.faces))
+    return trimesh.util.concatenate(kept) if len(kept) > 1 else kept[0]
 
 
 def smooth(mesh: trimesh.Trimesh, iterations: int = 12) -> trimesh.Trimesh:

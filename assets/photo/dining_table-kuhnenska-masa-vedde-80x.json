@@ -1,0 +1,19 @@
+{
+  "item_id": "dining_table-kuhnenska-masa-vedde-80x",
+  "category": "dining_table",
+  "builder": "table",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-vedde-80x120-cvyat-div-tmen-db",
+  "photo_used": "цвят „дъб“ от името",
+  "size_mm": [
+    800.0,
+    1200.0,
+    760.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 540,
+  "built_on": "2026-09-23",
+  "verdict": "годен",
+  "why": "800×1200×760 мм от реда в каталога, построен в Blender, цвят „дъб“ от името, на крака",
+  "faces_minus_z": true
+}

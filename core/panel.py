@@ -1,4 +1,4 @@
-"""Прави модел на плосък предмет от снимката и обявените размери.
+"""Прави модел на предмет от снимката и обявените размери.
 
 Възстановяването от една снимка не вижда дебелината и надува плоското до
 куб: картина 60×90 см излизаше дълбока колкото е широка. Но точно при
@@ -8,6 +8,16 @@
 
 Точността е по построение: щом магазинът пише 200×140 см, моделът е
 200×140 см до милиметър. Нищо не се измисля — няма размери, няма модел.
+
+Същият строител върши работа и за **кутиевидните мебели**. Шкаф, гардероб
+и нощно шкафче са паралелепипеди: единствената разлика от картината е, че
+дебелината им не е три сантиметра, а обявената дълбочина. Затова
+`panel_for` приема дълбочина, а геометрията остава същата.
+
+Защо изобщо: възстановяването от снимка (`tools/make_model.py`) дава обли
+мрежи и греши формата — възстанови двуместен диван под името на триместен
+и хладилник с отворени врати. При кутиевидна мебел няма какво да се гада:
+магазинът пише „138×32×41 см" и моделът е точно такъв.
 """
 from __future__ import annotations
 
@@ -28,6 +38,11 @@ THICKNESS_MM = {
 }
 
 LYING = {"rug"}          # тези лежат на пода, лицето им гледа нагоре
+
+# Видове, които са кутии: дебелината им е обявената дълбочина, не число от
+# таблицата. Мебел до стена се гледа отпред, а отпред тя е правоъгълник.
+BOXY = {"tv_stand", "nightstand", "wardrobe", "cabinet", "shoe_rack",
+        "fridge", "washer", "desk", "kitchen_run"}
 
 
 @dataclass(frozen=True)
@@ -106,7 +121,19 @@ def build(panel: Panel, image: np.ndarray, mask: np.ndarray) -> trimesh.Trimesh:
     return mesh
 
 
-def panel_for(category: str, width_mm: float, height_mm: float) -> Panel:
+def panel_for(category: str, width_mm: float, height_mm: float,
+              depth_mm: float | None = None) -> Panel:
+    """Какво да се построи за този вид.
+
+    При кутиевидните дебелината е обявената дълбочина. Липсва ли тя,
+    предметът не се строи — по-добре библиотечен модел, отколкото шкаф с
+    измислена дълбочина.
+    """
+    if category in BOXY:
+        if not depth_mm:
+            raise ValueError(f"{category} е кутия, а дълбочина не е обявена")
+        thickness = float(depth_mm)
+    else:
+        thickness = THICKNESS_MM.get(category, 25.0)
     return Panel(width_mm=width_mm, height_mm=height_mm,
-                 thickness_mm=THICKNESS_MM.get(category, 25.0),
-                 lying=category in LYING)
+                 thickness_mm=thickness, lying=category in LYING)

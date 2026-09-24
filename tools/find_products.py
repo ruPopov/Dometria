@@ -363,6 +363,13 @@ def page_image(html: str, page_url: str) -> str | None:
         absolute = urllib.parse.urljoin(page_url, candidate)
         if absolute.startswith("https://"):
             return absolute
+
+    # Home Max няма ``og:image`` — снимката е само в описанието по
+    # schema.org. То е същият източник по същество: магазинът сам казва
+    # коя картинка е на този продукт.
+    от_кода = re.search(r'"image"\s*:\s*"(https://[^"]+)"', html)
+    if от_кода:
+        return "".join(от_кода.group(1).split()).replace("\\/", "/")
     return None
 
 

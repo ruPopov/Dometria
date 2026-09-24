@@ -27,7 +27,8 @@ from __future__ import annotations
 import json
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from urllib.parse import quote
+from typing import ClassVar, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -50,6 +51,12 @@ Category = Literal[
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
     # антре
     "shoe_rack", "coat_rack",
+    # аранжиране: слоят, който отличава обзаведена стая от подредена —
+    # възглавници по дивана, одеяло, поднос и купа по масите, аплици по
+    # стената. Поотделно са дреболии; заедно правят разликата.
+    "cushion", "throw", "tray", "bowl", "sconce",
+    # прозорецът също е повърхност: гол, стаята остава недовършена
+    "curtain", "blind",
 ]
 
 SOURCES = {
@@ -72,6 +79,13 @@ class Product(BaseModel):
         Продуктът е предложение — намерен е автоматично по вида и
         големината на предмета. Цената е проверена на страницата му, но
         размерите в реда си остават на 3D модела.
+    ``dead``
+        Връзката е проверена и вече не води към този продукт. Редът не
+        влиза в апартамента, но адресът се пази, за да може да се провери
+        пак — магазините връщат продукти.
+
+    Оценката не се пише на ръка, а излиза от `tools/verify.py`, който
+    чете самата страница.
     """
 
     shop: str = Field(description="Име на магазина, например 'JYSK'")
@@ -79,7 +93,7 @@ class Product(BaseModel):
     price: float | None = Field(default=None, description="Цена; None означава непроверена")
     currency: Literal["BGN", "EUR"] = "BGN"
     checked_on: date | None = Field(default=None, description="Кога е проверена цената")
-    match: Literal["exact", "similar"] = "exact"
+    match: Literal["exact", "similar", "dead"] = "exact"
     image: str | None = Field(default=None, description="Снимка, обявена от магазина")
     name: str | None = Field(default=None, description="Име на продукта, ако се различава")
 
@@ -89,6 +103,16 @@ class Product(BaseModel):
         if not url.startswith(("http://", "https://")):
             raise ValueError(f"връзката трябва да е http(s): {url!r}")
         return url
+
+    @property
+    def google_url(self) -> str:
+        """Търсене на същия продукт в Google Shopping.
+
+        Втори път към вещта, до връзката на магазина. Името е онова от
+        самата страница, така че търсенето е за този продукт, а не за
+        вида му. Не се пази във файла — извежда се.
+        """
+        return "https://www.google.com/search?tbm=shop&q=" + quote(self.name or "", safe="")
 
     @property
     def price_label(self) -> str:
@@ -141,7 +165,10 @@ class Item(BaseModel):
     size_mm: Size | None = Field(
         default=None, description="Размери на истинския продукт; None = ползва се естественият"
     )
-    fit: Literal["uniform", "stretch"] = "uniform"
+    # „as_built" е за предмети, чийто модел нарочно не е с обявения
+    # размер: одеялото се продава разгънато 130×170, а на дивана лежи
+    # сгънато. Разтеглен до обявеното, то покрива половин хол.
+    fit: Literal["uniform", "stretch", "as_built"] = "uniform"
     model_yaw_deg: int = Field(
         default=0, description="Завъртане на самия файл, за да легне ширината по X"
     )
@@ -175,6 +202,31 @@ class Item(BaseModel):
             raise ValueError(f"непознат източник {source!r} в {self.model!r}")
         return self
 
+    @property
+    def confirmed(self) -> bool:
+        """Има ли този ред истински продукт, който може да се купи.
+
+        Непотвърденият ред не влиза в апартамента: по-честно е мястото да
+        остане празно, отколкото в него да стои предмет, на чийто въпрос
+        „откъде да го купя" няма отговор.
+        """
+        return (self.product is not None
+                and self.product.price is not None
+                and self.product.match in {"exact", "similar"})
+
+    @property
+    def google_url(self) -> str | None:
+        """Търсенето в Google за този предмет.
+
+        Името от страницата на магазина е по-точно, но докато го няма,
+        върши работа и името на реда. Без продукт няма и търсене.
+        """
+        if self.product is None:
+            return None
+        if self.product.name:
+            return self.product.google_url
+        return "https://www.google.com/search?tbm=shop&q=" + quote(self.name, safe="")
+
     # --- къде е файлът ----------------------------------------------------
 
     @property
@@ -207,6 +259,8 @@ class Item(BaseModel):
     def scale(self) -> Size:
         """Коефициентите по трите оси, с които моделът се свежда до целта."""
         natural, target = self.natural_mm, self.target_mm
+        if self.fit == "as_built":
+            return (1.0, 1.0, 1.0)
         if self.fit == "uniform":
             factor = target[0] / natural[0]
             return (factor, factor, factor)
@@ -261,10 +315,19 @@ class Catalogue(BaseModel):
                 return item
         raise KeyError(f"няма продукт с id {item_id!r}")
 
+    ОБЩ_СТИЛ: ClassVar[str] = "общ"
+
     @property
     def styles(self) -> list[str]:
+        """Стиловете, които каталогът може да построи.
+
+        Ред без обявен стил влиза във всеки стил (виж `by_category`).
+        Затова каталог, в който никой не обявява стил, пак има какво да
+        обзаведе — един общ. Без това строежът връщаше нула предмета при
+        напълно годен каталог.
+        """
         names = {style for item in self.items for style in item.styles}
-        return sorted(names)
+        return sorted(names) if names else [self.ОБЩ_СТИЛ]
 
     def missing_models(self) -> list[Item]:
         out = []
@@ -278,6 +341,10 @@ class Catalogue(BaseModel):
 
     def unpriced(self) -> list[Item]:
         return [i for i in self.items if i.product is None or i.product.price is None]
+
+    def unconfirmed(self) -> list[Item]:
+        """Редовете, които няма да влязат в апартамента."""
+        return [i for i in self.items if not i.confirmed]
 
 
 def load(path: Path = CATALOGUE_PATH) -> Catalogue:
