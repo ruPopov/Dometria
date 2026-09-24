@@ -1,0 +1,19 @@
+{
+  "item_id": "coffee_table-masa-za-kafe-nybo-70-cvy",
+  "category": "coffee_table",
+  "builder": "table",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-nybo-o70-cvyat-topl-db-cherno",
+  "photo_used": "цвят „дъб / черно“ от името",
+  "size_mm": [
+    760.0,
+    770.0,
+    430.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 756,
+  "built_on": "2026-09-23",
+  "verdict": "годен",
+  "why": "760×770×430 мм от реда в каталога, построен в Blender, цвят „дъб / черно“ от името, на метална рамка",
+  "faces_minus_z": true
+}

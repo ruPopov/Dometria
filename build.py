@@ -69,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
                               {"photo"} if args.only_mine else None)
 
     floors = build_floors(rows)
-    paths = export(project, args.out, styles, floors)
+    walls = build_wall_finishes(project)
+    paths = export(project, args.out, styles, floors, walls)
     shutil.copytree(VIEWER_DIR, args.out, dirs_exist_ok=True)
 
     print(f"\n  3D модел : {paths['glb']}  ({paths['glb'].stat().st_size / 1024:.0f} KB)")
@@ -84,6 +85,25 @@ def main(argv: list[str] | None = None) -> int:
 
 
 PORT_ATTEMPTS = 20
+
+
+def build_wall_finishes(project) -> list[dict]:
+    """Облицовките с цената им за акцентните участъци на този апартамент."""
+    from core.build3d import cladding_area_m2
+    from core.materials import for_viewer, load as load_materials
+
+    area = cladding_area_m2(project)
+    if not area:
+        return []
+    покрития = for_viewer(load_materials(), area, "walls")
+    с_цена = [п for п in покрития if п["product"]]
+    if с_цена:
+        print(f"\nОблицовка за {area:.2f} m² акцентна стена:")
+        for покритие in с_цена:
+            product = покритие["product"]
+            print(f"  {покритие['name']:<26} {product['price_per_m2']:>6.2f} {product['symbol']}/m²"
+                  f"  →  {product['total']:>8.2f} {product['symbol']}   {product['shop']}")
+    return покрития
 
 
 def build_floors(rows: list[dict]) -> list[dict]:

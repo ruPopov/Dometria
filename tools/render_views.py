@@ -31,21 +31,73 @@ def camera_basis(azimuth_deg: float, elevation_deg: float = 18.0):
 
 
 def face_colours(mesh) -> np.ndarray:
-    """Цвят на всяка стена: от върховете, иначе от материала, иначе сиво."""
-    colours = None
+    """Цвят на всяка стена: от стените, иначе от върховете, иначе сиво.
+
+    Досега се четяха само цветовете по върхове. Слятата сцена ги няма —
+    цветът ѝ е по стени — и целият модел излизаше в 170,170,170.
+    """
     visual = getattr(mesh, "visual", None)
     if visual is not None:
+        for вземи in (lambda: np.asarray(visual.face_colors),
+                      lambda: np.asarray(visual.to_color().face_colors)):
+            try:
+                по_стени = вземи()
+            except Exception:                              # noqa: BLE001
+                continue
+            if len(по_стени) == len(mesh.faces):
+                return по_стени[:, :3].astype(float)
         try:
-            vertex = np.asarray(visual.to_color().vertex_colors)[:, :3]
-            colours = vertex[mesh.faces].mean(axis=1)
-        except Exception:
-            colours = None
-    if colours is None or not len(colours):
-        colours = np.full((len(mesh.faces), 3), 170.0)
-    return colours.astype(float)
+            по_върхове = np.asarray(visual.to_color().vertex_colors)[:, :3]
+            if len(по_върхове) == len(mesh.vertices):
+                return по_върхове[mesh.faces].mean(axis=1).astype(float)
+        except Exception:                                  # noqa: BLE001
+            pass
+    return np.full((len(mesh.faces), 3), 170.0)
 
 
-def render(mesh, azimuth_deg: float, size: int = 360, elevation_deg: float = 18.0) -> Image.Image:
+def материален_цвят(геометрия):
+    """Основният цвят на материала ѝ като uint8 RGBA, или None."""
+    материал = getattr(getattr(геометрия, "visual", None), "material", None)
+    for поле in ("baseColorFactor", "main_color", "diffuse"):
+        стойност = getattr(материал, поле, None)
+        if стойност is None:
+            continue
+        цвят = np.asarray(стойност, dtype=float).ravel()
+        if цвят.max() <= 1.001:            # някои материали пишат 0..1
+            цвят = цвят * 255.0
+        if цвят.size == 3:
+            цвят = np.append(цвят, 255.0)
+        return цвят[:4].round().clip(0, 255).astype(np.uint8)
+    return None
+
+
+def с_цветовете_на_материалите(сцена):
+    """Слива сцената в една мрежа, но пази цвета на всеки материал.
+
+    `Scene.to_geometry()` слепва геометриите и материалите им се губят —
+    `face_colours` връщаше 170,170,170 за целия модел. Преглеждах моделите
+    точно през този рендер и четях от него „скринът е сив", когато си беше
+    бял: рендерът показваше само форма.
+
+    Цветът се пише като uint8. `ColorVisuals` чете числата с плаваща
+    запетая като 0..1 и всичко над единица става бяло.
+    """
+    части = []
+    for възел in сцена.graph.nodes_geometry:
+        преобразуване, име = сцена.graph[възел]
+        геометрия = сцена.geometry[име].copy()
+        геометрия.apply_transform(преобразуване)
+        цвят = материален_цвят(сцена.geometry[име])
+        if цвят is not None:
+            геометрия.visual = trimesh.visual.ColorVisuals(
+                геометрия,
+                face_colors=np.tile(цвят, (len(геометрия.faces), 1)))
+        части.append(геометрия)
+    return trimesh.util.concatenate(части) if части else сцена.to_geometry()
+
+
+def render(mesh, azimuth_deg: float, size: int = 360, elevation_deg: float = 18.0,
+           разсеяна: float = 0.55) -> Image.Image:
     """Един изглед: azimuth 0° гледа предмета отпред, тоест откъм −Z."""
     right, up, forward = camera_basis(azimuth_deg, elevation_deg)
     points = np.asarray(mesh.vertices, dtype=float)
@@ -63,7 +115,11 @@ def render(mesh, azimuth_deg: float, size: int = 360, elevation_deg: float = 18.
     py = (size / 2 - sy * scale).astype(np.int32)
 
     normals = np.asarray(mesh.face_normals, dtype=float)
-    shade = np.clip(np.abs(normals @ LIGHT), 0.0, 1.0) * 0.75 + 0.25
+    # Разсеяната съставка беше 0.25 и всяка неосветена стена падаше на
+    # четвърт от цвета си. Формата личеше, но цветът — не, а листът за
+    # сверка се гледа тъкмо за цвета.
+    shade = (np.clip(np.abs(normals @ LIGHT), 0.0, 1.0) * (1.0 - разсеяна)
+             + разсеяна)
     colours = face_colours(mesh) * shade[:, None]
 
     image = np.full((size, size, 3), BACKGROUND, dtype=np.float32)
@@ -103,8 +159,13 @@ def fill_triangle(image, zbuffer, p0, p1, p2, colour) -> None:
     if not inside.any():
         return
 
-    # дълбочина по барицентрични тегла
-    depth = p0[2] + (p2[2] - p0[2]) * w0 + (p1[2] - p0[2]) * w1
+    # Дълбочина по барицентрични тегла. `w0` е теглото на **третия** връх,
+    # `w1` — на първия; остатъкът е на втория. Тук p0 и p1 бяха разменени
+    # и дълбочината излизаше накриво. По равни стени грешката е малка, но
+    # между две близки успоредни повърхности — врата на три милиметра пред
+    # корпуса — печелеше ту едната, ту другата и по лицето на гардероба
+    # минаваха назъбени триъгълници.
+    depth = p1[2] + (p0[2] - p1[2]) * w1 + (p2[2] - p1[2]) * w0
     patch = zbuffer[y0:y1, x0:x1]
     nearer = inside & (depth < patch)
     if not nearer.any():

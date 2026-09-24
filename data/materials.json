@@ -54,5 +54,73 @@
       "name": "Бетон, шлайфан",
       "note": "още не е избран продукт"
     }
+  ],
+  "walls": [
+    {
+      "id": "paint",
+      "name": "Само боя",
+      "kind": "paint",
+      "note": "стените остават равни — това е основата, върху която идва всичко друго"
+    },
+    {
+      "id": "slats-oak",
+      "name": "Ламели, дъб",
+      "kind": "slats",
+      "colour": "#7a5a3a",
+      "spec": "PVC ламперия 20×300 см",
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/pvc-lamperiya-dub-kotidj-20h300-sm/",
+        "name": "PVC ламперия Дъб Котидж 20х300 см",
+        "price_per_m2": 8.65,
+        "currency": "EUR",
+        "checked_on": "2026-09-23"
+      }
+    },
+    {
+      "id": "slats-light",
+      "name": "Ламели, светло дърво",
+      "kind": "slats",
+      "colour": "#b9a288",
+      "spec": "PVC ламперия 25×270 см",
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/pvc-lamperiya-nordik-25h270-sm/",
+        "name": "PVC ламперия Нордик 25х270 см",
+        "price_per_m2": 10.74,
+        "currency": "EUR",
+        "checked_on": "2026-09-23"
+      }
+    },
+    {
+      "id": "panel-dark",
+      "name": "Панел, тъмен камък",
+      "kind": "panel",
+      "colour": "#454a4a",
+      "spec": "SPC панел 30×60 см",
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/spc-stenen-panel-dark-stone-30x60/",
+        "name": "SPC Стенен Панел Dark Stone 30x60",
+        "price_per_m2": 26.58,
+        "currency": "EUR",
+        "checked_on": "2026-09-23"
+      }
+    },
+    {
+      "id": "stone-black",
+      "name": "Облицовъчен камък, черен",
+      "kind": "stone",
+      "colour": "#3a3a3c",
+      "spec": "декоративни плочи за стена",
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/oblicovuchni-plochi-chester-black-in/",
+        "name": "Облицовъчни плочи Chester Black In",
+        "price_per_m2": 28.12,
+        "currency": "EUR",
+        "checked_on": "2026-09-23"
+      }
+    }
   ]
 }

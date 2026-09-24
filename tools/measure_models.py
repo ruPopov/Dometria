@@ -62,16 +62,41 @@ def raw_extents(model: str) -> tuple[float, float, float]:
     return (round(x, 1), round(z, 1), round(y, 1))   # ширина, дълбочина, височина
 
 
-def orient(category: str, extents: tuple[float, float, float]) -> tuple[int, tuple]:
+def построен_в_blender(model: str) -> bool:
+    """Има ли до модела доклад от нашето построяване.
+
+    За модел, изваден от снимка, не се знае накъде е обърнат — затова се
+    изправя по правило. Построеният от нас обаче е сглобен точно по
+    обявените ширина, дълбочина и височина: завъртян „да се изправи", той
+    става обратното на себе си, а после напасването до обявения размер го
+    сплесква. Точно така холната маса TRAPPEDAL 50×100 излизаше лента
+    широка 25 см.
+    """
+    if not model.startswith("photo:"):
+        return False
+    доклад = (CATALOGUE.parent.parent / "assets" / "photo"
+              / f"{model.removeprefix('photo:')}.json")
+    if not доклад.exists():
+        return False
+    try:
+        return bool(json.loads(доклад.read_text(encoding="utf-8")).get("builder"))
+    except Exception:                                      # noqa: BLE001
+        return False
+
+
+def orient(category: str, extents: tuple[float, float, float],
+           built: bool = False) -> tuple[int, tuple]:
     """Колко да се завърти моделът, за да легне ширината му по оста X."""
     width, depth, height = extents
+    if built:
+        return 0, extents
     turn = (category in WIDER_THAN_DEEP and depth > width * 1.15) or \
            (category in DEEPER_THAN_WIDE and width > depth * 1.15)
     return (90, (depth, width, height)) if turn else (0, extents)
 
 
 def measure(model: str, category: str = "") -> tuple[float, float, float]:
-    return orient(category, raw_extents(model))[1]
+    return orient(category, raw_extents(model), построен_в_blender(model))[1]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -83,7 +108,9 @@ def main(argv: list[str] | None = None) -> int:
     changed = 0
     for item in data["items"]:
         try:
-            yaw, natural = orient(item.get("category", ""), raw_extents(item["model"]))
+            yaw, natural = orient(item.get("category", ""),
+                                  raw_extents(item["model"]),
+                                  построен_в_blender(item["model"]))
         except Exception as error:
             print(f"  {item['id']:<28} ГРЕШКА: {error}", file=sys.stderr)
             continue

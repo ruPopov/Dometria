@@ -120,6 +120,130 @@ def build_glazing(project: Project) -> trimesh.Trimesh | None:
     return glazing
 
 
+# --- облицовка на акцентната стена ---------------------------------------
+#
+# Това, което прави хола от снимката „дизайн", а не подредени мебели, е
+# едната стена: ламели по цялата ѝ височина. Такъв слой не е боя и не е
+# предмет — той е **облицовка**, продава се на квадратен метър и се лепи
+# върху готовата стена. Затова тук не се пипат стените: слага се тънка
+# плоскост върху лицето на избраната стена, а върху нея — летвите.
+#
+# Геометрията се изнася винаги. Кое покритие е избрано решава огледът:
+# скрива и двата слоя за „боя", показва само плоскостта за плочи и
+# показва и летвите за ламперия.
+
+ОБЛИЦОВКА_MM = 18.0      # дебелина на самата плоскост
+ЛЕТВА_MM = 22.0          # дебелина на летвата над нея
+ЛЕТВА_ШИР_MM = 46.0      # широчина на летвата
+ЛЕТВА_СТЪПКА_MM = 92.0   # от ос до ос — на снимката са гъсти
+НАЙ_КЪСА_MM = 1600.0     # по-къса стена не става за акцент
+
+
+def _отвори_в_план(project: Project) -> list[Polygon]:
+    """Стъпките на всички отвори в план — за да не се облицова прозорец."""
+    следи = []
+    for wall in project.walls:
+        for opening in project.openings_of(wall.id):
+            следи.append(opening_footprint(wall, opening, CUT_MARGIN_MM))
+    return следи
+
+
+def проектен_участък(project: Project, room):
+    """Отсечката, която поема облицовката: най-дългият чист участък.
+
+    Изискването „стена без никакъв отвор" отпадаше точно там, където
+    облицовката е най-нужна: в дневната всяка стена има прозорец или
+    врата. А ламелите и в действителност не минават през прозорец — те
+    тръгват от ъгъла и свършват до него.
+
+    Затова от всяка стена се изваждат следите на отворите и се взима
+    най-дългото останало парче. Връща (център, посока, навътре, дължина)
+    в милиметри, или ``None``.
+    """
+    from shapely.ops import unary_union
+
+    from core.furnish import wall_segments
+
+    отвори = _отвори_в_план(project)
+    сянка = unary_union(отвори) if отвори else None
+    най_добро = None
+    for segment in wall_segments(room.polygon):
+        линия = LineString([segment.start, segment.end])
+        останало = линия.difference(сянка) if сянка is not None else линия
+        парчета = ([останало] if останало.geom_type == "LineString"
+                   else list(getattr(останало, "geoms", [])))
+        for парче in парчета:
+            if парче.is_empty or парче.length < НАЙ_КЪСА_MM:
+                continue
+            if най_добро is None or парче.length > най_добро[3]:
+                (x1, y1), (x2, y2) = парче.coords[0], парче.coords[-1]
+                посока = ((x2 - x1) / парче.length, (y2 - y1) / парче.length)
+                център = ((x1 + x2) / 2, (y1 + y2) / 2)
+                най_добро = (център, посока, segment.inward, парче.length)
+    return най_добро
+
+
+def _лежаща_плоча(център, посока, навътре, отстояние: float,
+                  дебелина: float, широчина: float) -> Polygon:
+    """Правоъгълник в план: по посока, изместен на `отстояние` навътре."""
+    ос = (център[0] + навътре[0] * отстояние, център[1] + навътре[1] * отстояние)
+    половин = широчина / 2
+    краища = [(ос[0] - посока[0] * половин, ос[1] - посока[1] * половин),
+              (ос[0] + посока[0] * половин, ос[1] + посока[1] * половин)]
+    return LineString(краища).buffer(дебелина / 2, cap_style="flat",
+                                     join_style="mitre")
+
+
+def build_cladding(project: Project) -> tuple:
+    """Плоскостта и летвите по акцентния участък на всяка стая.
+
+    Връща двете мрежи: (облицовка, ламели), или (None, None) — стая без
+    достатъчно дълъг чист участък няма къде да ги сложи.
+    """
+    плоскости, летви = [], []
+    for room in detect_rooms(project):
+        участък = проектен_участък(project, room)
+        if участък is None:
+            continue
+        център, посока, навътре, дължина = участък
+        height = project.ceiling_mm
+        широко = дължина - 60.0
+
+        плоскости.append(_prism(
+            _лежаща_плоча(център, посока, навътре, ОБЛИЦОВКА_MM / 2,
+                          ОБЛИЦОВКА_MM, широко),
+            0.0, height))
+
+        брой = max(2, int(широко // ЛЕТВА_СТЪПКА_MM))
+        стъпка = широко / брой
+        за_летва = ОБЛИЦОВКА_MM + ЛЕТВА_MM / 2
+        for номер in range(брой + 1):
+            дял = номер * стъпка - широко / 2
+            изместен = (център[0] + посока[0] * дял, център[1] + посока[1] * дял)
+            летви.append(_prism(
+                _лежаща_плоча(изместен, посока, навътре, за_летва,
+                              ЛЕТВА_MM, ЛЕТВА_ШИР_MM),
+                0.0, height))
+
+    if not плоскости:
+        return None, None
+    облицовка = trimesh.util.concatenate(плоскости)
+    облицовка.visual = trimesh.visual.TextureVisuals(material=MAT_WALL())
+    ламели = trimesh.util.concatenate(летви)
+    ламели.visual = trimesh.visual.TextureVisuals(material=MAT_WALL())
+    return облицовка, ламели
+
+
+def cladding_area_m2(project: Project) -> float:
+    """Колко квадрата облицовка иска апартаментът — за сметката."""
+    общо = 0.0
+    for room in detect_rooms(project):
+        участък = проектен_участък(project, room)
+        if участък is not None:
+            общо += (участък[3] - 60.0) * project.ceiling_mm / 1e6
+    return round(общо, 2)
+
+
 def _to_gltf_frame() -> np.ndarray:
     """mm + Z-нагоре  →  метри + Y-нагоре (конвенцията на glTF)."""
     rotate = trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0])
@@ -136,52 +260,13 @@ def build_scene(project: Project) -> trimesh.Scene:
     if glazing is not None:
         scene.add_geometry(glazing, geom_name="Остъкляване", node_name="Остъкляване")
 
+    облицовка, ламели = build_cladding(project)
+    if облицовка is not None:
+        scene.add_geometry(облицовка, geom_name="Облицовка", node_name="Облицовка")
+        scene.add_geometry(ламели, geom_name="Ламели", node_name="Ламели")
+
     scene.apply_transform(_to_gltf_frame())
     return scene
-
-
-def furniture_metadata(catalogue, placements: list, room_names: dict) -> list[dict]:
-    """Какво viewer-ът показва, когато щракнеш върху предмет."""
-    entries = []
-    for index, placement in enumerate(placements):
-        item = catalogue.get(placement.item_id)
-        product = item.product
-        entries.append({
-            "node": f"{FURNITURE_PREFIX}{index:02d}{FURNITURE_SEPARATOR}{item.id}",
-            "item_id": item.id,
-            "name": item.name,
-            "category": item.category,
-            "room": room_names.get(placement.room_id, ""),
-            "size_mm": list(item.size_mm),
-            "note": item.note,
-        "tint": item.tint,
-        "approximate": item.approximate,
-            "model_credit": "Kenney Furniture Kit, CC0",
-            "options": [
-            {
-                "name": option.name,
-                "shop": option.shop,
-                "url": option.url,
-                "price": option.price,
-                "currency": option.currency,
-                "price_label": option.price_label,
-                "image": option.image,
-                "product_page": option.product_page,
-            }
-            for option in item.options
-        ],
-        "product": None if product is None else {
-                "shop": product.shop,
-                "url": product.url,
-                "price": product.price,
-                "currency": product.currency,
-                "price_label": product.price_label,
-            "match": product.match,
-            "image": product.image,
-                "checked_on": product.checked_on.isoformat() if product.checked_on else None,
-            },
-        })
-    return entries
 
 
 def build_metadata(project: Project) -> dict:
@@ -218,11 +303,12 @@ def build_metadata(project: Project) -> dict:
 
 
 def export(project: Project, out_dir: Path, styles: dict | None = None,
-           floors: list | None = None) -> dict[str, Path]:
+           floors: list | None = None, walls: list | None = None) -> dict[str, Path]:
     """Записва обвивката и метаданните.
 
     ``styles`` е речник {име на стил: списък от редове за viewer-а},
-    ``floors`` — настилките с цените им за площта на този апартамент.
+    ``floors`` — настилките с цените им за площта на този апартамент,
+    ``walls`` — облицовките за акцентните участъци, по същия начин.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     glb_path = out_dir / "apartment-shell.glb"
@@ -236,6 +322,9 @@ def export(project: Project, out_dir: Path, styles: dict | None = None,
         metadata["default_style"] = next(iter(styles))
     if floors:
         metadata["floors"] = floors
+    if walls:
+        metadata["walls"] = walls
+    metadata["cladding_area_m2"] = cladding_area_m2(project)
 
     meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"glb": glb_path, "meta": meta_path}
@@ -293,6 +382,30 @@ RESERVED_IN_THREE = ":./[]"  # знаците, които three.js маха от
 FACING_DEG = {"kenney": 180.0, "polyhaven": 180.0, "photo": 0.0}
 
 
+def credit_for(item) -> str:
+    """Откъде идва моделът — така, както е направен наистина.
+
+    Редовете с източник ``photo`` вече идват по два различни пътя:
+    възстановени от снимка с TripoSR и **построени по размери** в Blender.
+    Кой е кой се вижда в мерките до модела. Един и същи надпис за двата
+    би приписал на TripoSR работа, която не е негова — а точно този надпис
+    се чете на защитата.
+    """
+    if item.source != "photo":
+        return {"polyhaven": "Poly Haven, CC0",
+                "kenney": "Kenney Furniture Kit, CC0"}[item.source]
+    try:
+        мерки = json.loads(
+            item.model_path.with_suffix(".json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        мерки = {}
+    if мерки.get("builder"):
+        return "построен по размерите на магазина (Blender)"
+    if "silhouette" not in мерки and "size_from" in мерки:
+        return "построен по обявените размери, със снимката на продукта"
+    return "направен от снимките на самия продукт (TripoSR, MIT)"
+
+
 def node_name(index: int, item_id: str) -> str:
     return f"{FURNITURE_PREFIX}{index:02d}{FURNITURE_SEPARATOR}{item_id}"
 
@@ -323,15 +436,14 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "facing_deg": FACING_DEG[item.source] + item.model_yaw_deg,
         "scale": [round(value, 6) for value in item.scale],
         "size_mm": [round(value) for value in item.target_mm],
+        # чии са размерите: на обявените от магазина, или на модела. Панелът
+        # го казва, за да не минава габаритът на модела за габарит на стоката
+        "size_from": "продукт" if item.size_mm else "модел",
         "footprint_mm": [round(value) for value in item.footprint_mm],
         "note": item.note,
         "tint": item.tint,
         "approximate": item.approximate,
-        "credit": {
-            "polyhaven": "Poly Haven, CC0",
-            "photo": "направен от снимките на самия продукт (TripoSR, MIT)",
-            "kenney": "Kenney Furniture Kit, CC0",
-        }[item.source],
+        "credit": credit_for(item),
         "options": [
             {
                 "name": option.name,
@@ -348,6 +460,9 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         "product": None if product is None else {
             "shop": product.shop,
             "url": product.url,
+            # вторият път към вещта: търсене в Google по името от страницата
+            "google_url": item.google_url,
+            "name": product.name,
             "price": product.price,
             "currency": product.currency,
             "price_label": product.price_label,

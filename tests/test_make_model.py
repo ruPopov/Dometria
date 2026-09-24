@@ -19,6 +19,7 @@ def report(**changes) -> Report:
         photo_used="https://cdn3.jysk.com/getimage/wd3.medium/284053",
         frontality=0.97, likeness=0.95, photos_skipped=0,
         tilt_before=1.96, tilt_fixed=1.96, tilt_after=0.41,
+        squared_deg=0.0, width_swapped=False,
         silhouette=0.96, category="armchair", depth_ratio=0.88, top_pieces=1,
         turned_around=False, faces=24_000,
         extents_mm=[737.5, 841.8, 1000.0], stated_mm=None, shape_error=None,
@@ -36,10 +37,19 @@ def test_добрият_модел_минава():
     assert "силует" in why
 
 
-def test_без_фронтален_кадър_се_отказва():
+def test_негодният_кадър_се_отказва():
+    """Прагът вече не иска фронтален кадър — `square_up` изправя предмета
+    след възстановяването. Остава само долна граница за кадри, от които
+    предмет не излиза: снимка на плата, на дръжката, на етикета."""
     verdict, why = judge(report(frontality=MIN_FRONTALITY - 0.01))
     assert verdict == "отказан"
-    assert "фронтален" in why
+    assert "кадър" in why
+
+
+def test_кадърът_под_ъгъл_вече_минава():
+    """Магазините снимат мебелите на три четвърти; симетрията там е към
+    0.45. Дотук точно това отсичаше шестнайсет реда."""
+    assert judge(report(frontality=0.45, squared_deg=31.0))[0] == "годен"
 
 
 def test_наклоненият_се_отказва():
@@ -237,3 +247,24 @@ def test_разцепената_облегалка_се_отказва():
 
 def test_цялата_облегалка_минава():
     assert judge(report(top_pieces=1))[0] == "годен"
+
+
+def test_връщането_премерва_наново(tmp_path, monkeypatch):
+    """`natural_mm` описва файла, не продукта. След приемането там влязоха
+    размерите на модела от снимка; останат ли след връщането, мащабът се
+    смята спрямо чужд файл — тв шкафът излезе 5.3 пъти по-голям."""
+    from tools import make_model
+
+    записано = {}
+    monkeypatch.setattr(make_model, "patch_item",
+                        lambda ident, changes: записано.update(changes))
+    monkeypatch.setattr("tools.measure_models.measure",
+                        lambda model, category="": (2440.0, 520.0, 680.0))
+
+    class Ред:
+        id, source = "tvstand-modern", "photo"
+        library_model, category = "polyhaven:modern_wooden_cabinet", "tv_stand"
+
+    make_model.restore(Ред())
+    assert записано["model"] == "polyhaven:modern_wooden_cabinet"
+    assert записано["natural_mm"] == [2440.0, 520.0, 680.0]

@@ -63,3 +63,59 @@ def test_кантът_взима_средния_цвят_на_предмета()
 def test_дебелината_зависи_от_вида():
     assert THICKNESS_MM["rug"] < THICKNESS_MM["wall_art"] < THICKNESS_MM["tv"]
     assert panel_for("непознат вид", 100, 100).thickness_mm > 0
+
+
+# --- изборът на кадър при кутиите --------------------------------------
+
+def test_кутията_получава_обявената_дълбочина():
+    """Шкаф 138×32×41 трябва да е дълбок 32 см, а не три сантиметра."""
+    from core.panel import panel_for
+
+    кутия = panel_for("tv_stand", 1380.0, 410.0, 320.0)
+    assert кутия.thickness_mm == 320.0
+
+
+def test_плоските_си_остават_с_дебелина_по_вид():
+    from core.panel import THICKNESS_MM, panel_for
+
+    assert panel_for("wall_art", 600.0, 450.0).thickness_mm == THICKNESS_MM["wall_art"]
+
+
+def test_кутия_без_дълбочина_не_се_строи():
+    """По-добре библиотечен модел, отколкото шкаф с измислена дълбочина."""
+    import pytest
+
+    from core.panel import panel_for
+
+    with pytest.raises(ValueError, match="дълбочина"):
+        panel_for("wardrobe", 800.0, 1900.0)
+
+
+def test_кадърът_се_избира_по_обявеното_съотношение():
+    """Хладилникът беше избран с отворени врати: те са симетрични и кадърът
+    е пълен. Но 550 широк и 1613 висок може да е само затвореният."""
+    import numpy as np
+
+    from tools.make_panel import pick_by_aspect
+
+    class Кадър:
+        """Тъмен предмет на светъл фон, както го снимат магазините."""
+
+        def __init__(self, предмет_ш, предмет_в):
+            import io
+
+            from PIL import Image
+
+            платно = np.full((1000, 1000, 3), 245, np.uint8)
+            x0 = (1000 - предмет_ш) // 2
+            y0 = (1000 - предмет_в) // 2
+            платно[y0:y0 + предмет_в, x0:x0 + предмет_ш] = 70
+            buf = io.BytesIO()
+            Image.fromarray(платно).save(buf, format="PNG")
+            self.data = buf.getvalue()
+            self.url = f"https://x/{предмет_ш}x{предмет_в}.png"
+            self.width = self.height = 1000
+
+    тесен, широк = Кадър(300, 900), Кадър(880, 900)
+    избран = pick_by_aspect([тесен, широк], target=550 / 1613)
+    assert избран is not None and избран[0] is тесен

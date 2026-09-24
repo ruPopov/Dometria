@@ -1,0 +1,19 @@
+{
+  "item_id": "toilet-monoblok-verso-07240317",
+  "category": "toilet",
+  "builder": "toilet",
+  "product_url": "https://www.home-max.bg/monoblok-verso/",
+  "photo_used": "",
+  "size_mm": [
+    360.0,
+    650.0,
+    795.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 494,
+  "built_on": "2026-09-23",
+  "verdict": "годен",
+  "why": "360×650×795 мм от реда в каталога, построен в Blender, направо на пода",
+  "faces_minus_z": true
+}

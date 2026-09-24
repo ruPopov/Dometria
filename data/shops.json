@@ -8,7 +8,14 @@
         "furniture",
         "decor",
         "lighting",
-        "textile"
+        "textile",
+        "cushion",
+        "throw",
+        "tray",
+        "bowl",
+        "sconce",
+        "curtain",
+        "blind"
       ]
     },
     {
@@ -61,6 +68,46 @@
       "covers": [
         "appliance"
       ]
+    },
+    {
+      "id": "moemax",
+      "name": "mömax",
+      "search": "https://moemax.bg/?q={q}",
+      "covers": [
+        "furniture",
+        "decor",
+        "lighting",
+        "textile"
+      ]
+    },
+    {
+      "id": "onlinemebeli",
+      "name": "Онлайн Мебели",
+      "search": "https://www.onlinemebeli.bg/search?q={q}",
+      "covers": [
+        "furniture"
+      ]
+    },
+    {
+      "id": "aiko",
+      "name": "Айко",
+      "search": "https://aiko-bg.com/?s={q}",
+      "covers": [
+        "furniture",
+        "decor",
+        "textile"
+      ]
+    },
+    {
+      "id": "bauhaus",
+      "name": "Bauhaus",
+      "search": "https://bauhaus.bg/search?q={q}",
+      "covers": [
+        "sanitary",
+        "floor",
+        "kitchen",
+        "lighting"
+      ]
     }
   ],
   "terms": {
@@ -85,7 +132,7 @@
       "group": "furniture"
     },
     "tv_stand": {
-      "q": "тв шкаф за хол",
+      "q": "шкаф за телевизор",
       "group": "furniture"
     },
     "cabinet": {
@@ -199,6 +246,34 @@
     "plant_small": {
       "q": "декоративна саксия",
       "group": "decor"
+    },
+    "cushion": {
+      "q": "декоративна възглавница за диван",
+      "group": "textile"
+    },
+    "throw": {
+      "q": "одеяло за диван",
+      "group": "textile"
+    },
+    "tray": {
+      "q": "декоративен поднос",
+      "group": "decor"
+    },
+    "bowl": {
+      "q": "декоративна купа",
+      "group": "decor"
+    },
+    "sconce": {
+      "q": "аплик за стена",
+      "group": "lighting"
+    },
+    "curtain": {
+      "q": "затъмняваща завеса за прозорец",
+      "group": "textile"
+    },
+    "blind": {
+      "q": "ролетна щора",
+      "group": "textile"
     }
   }
 }

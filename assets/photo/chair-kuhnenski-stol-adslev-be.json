@@ -1,0 +1,19 @@
+{
+  "item_id": "chair-kuhnenski-stol-adslev-be",
+  "category": "chair",
+  "builder": "chair_shell_ribs",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-adslev-bezhov-tekstil-nat-db",
+  "photo_used": "цвят „бежов / дъб“ от името",
+  "size_mm": [
+    590.0,
+    590.0,
+    820.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 6192,
+  "built_on": "2026-09-23",
+  "verdict": "годен",
+  "why": "590×590×820 мм от реда в каталога, построен в Blender, цвят „бежов / дъб“ от името, на крака",
+  "faces_minus_z": true
+}

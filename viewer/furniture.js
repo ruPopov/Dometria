@@ -12,10 +12,16 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const loader = new GLTFLoader();
 const cache = new Map();   // адрес → обещание за заредения модел
 
+/* Печат на времето за заявките: при проектиране моделите се
+   преизграждат постоянно, а браузърът иначе показва вчерашния файл.
+   В рамките на едно отваряне печатът е един и същ, така че кешът в
+   `cache` продължава да върши работа. */
+const свежо = '?v=' + Date.now();
+
 /** Зарежда модел веднъж, колкото и предмета да го ползват. */
 function loadModel(url){
   if(!cache.has(url)){
-    cache.set(url, loader.loadAsync(url).then(gltf => gltf.scene));
+    cache.set(url, loader.loadAsync(url + свежо).then(gltf => gltf.scene));
   }
   return cache.get(url);
 }

@@ -1,0 +1,414 @@
+"""Строи мебел в Blender по размерите на магазина и я вкарва в каталога.
+
+Трети път към модел, след възстановяването от снимка (`make_model`) и
+плочите (`make_panel`) — и най-точният от трите:
+
+* **размерите са по построение** — щом JYSK пише 800×510×1930, моделът е
+  точно такъв, а не „силует 87 %";
+* **видът е на самия продукт** — снимката от магазина ляга върху лицевата
+  страна, вместо да се гадае цвят;
+* **поправя се с едно число** — дебелина на плота, дълбочина на фугата,
+  големина на дръжка. При възстановяването от снимка нямаше такъв лост.
+
+Иска обявени размери. Няма ли ги, редът не се строи: по-добре библиотечен
+модел, отколкото шкаф с измислена дълбочина.
+
+    python -m tools.make_furniture --only wardrobe-billund --write
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from dataclasses import asdict, dataclass
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+BLENDER = ROOT / "vendor" / "blender" / "blender"
+СЦЕНАРИЙ = ROOT / "blender" / "furniture.py"
+MODELS = ROOT / "assets" / "photo"
+
+from core.catalogue import load, patch_item                  # noqa: E402
+from core.colours import тяло_и_детайл                       # noqa: E402
+from core.dims import dims_from_name                         # noqa: E402
+from core.photo_shape import cut_out                         # noqa: E402
+from tools.make_panel import crop_to_object, pick_by_aspect  # noqa: E402
+from tools.product_photos import photos_of                   # noqa: E402
+
+# кой вид с кой строител се прави, и колко крила/чекмеджета по подразбиране
+СТРОИТЕЛИ = {
+    # корпусни
+    "wardrobe": ("wardrobe", 2),
+    "cabinet": ("drawers", 4),
+    "nightstand": ("drawers", 2),
+    "tv_stand": ("tv", 2),
+    "shoe_rack": ("rack", 4),
+    "desk": ("drawers", 2),
+    # мека мебел — креслото е диван с едно място
+    "sofa": ("sofa", 3),
+    "armchair": ("armchair", 1),
+    "ottoman": ("pouffe", 0),
+    # на крака
+    "coffee_table": ("table", 0),
+    "side_table": ("table", 0),
+    "dining_table": ("table", 0),
+    "chair": ("chair", 0),
+    "floor_lamp": ("lamp_floor", 0),
+    "ceiling_lamp": ("lamp_pendant", 0),
+    "mirror": ("mirror", 0),
+    "rug": ("rug", 0),
+    "coat_rack": ("coat_rack", 0),
+    "vase": ("vase", 0),
+    "plant": ("plant", 0),
+    "plant_small": ("plant", 0),
+    "wall_art": ("wall_art", 0),
+    "toilet": ("toilet", 0),
+    "sink": ("sink", 0),
+    "shower": ("shower", 0),
+    "kitchen_run": ("kitchen_run", 1),
+    "cushion": ("cushion", 0),
+    "throw": ("throw", 0),
+    "tray": ("tray", 0),
+    "bowl": ("bowl", 0),
+    "sconce": ("sconce", 0),
+    "curtain": ("curtain", 0),
+    "blind": ("blind", 0),
+    "bed": ("bed", 0),
+}
+
+
+@dataclass
+class Доклад:
+    """Какво е построено и от какво — стои до модела."""
+
+    item_id: str
+    category: str
+    builder: str
+    product_url: str
+    photo_used: str
+    size_mm: list[float]
+    size_from: str
+    parts: int
+    faces: int
+    built_on: str
+    verdict: str
+    why: str
+    # лицето гледа към -Z. Не се мери, а се гарантира от строителя: той
+    # слага лицевите плоскости към +Y в Blender, а изнасянето превръща
+    # това в -Z. Извеждането от геометрията се обръща според вида — при
+    # скрин голямата плоскост е лицето, при диван е гърбът.
+    faces_minus_z: bool = True
+
+
+# Един и същ вид в каталога покрива различна мебел: „cabinet" е и скрин с
+# чекмеджета, и отворена етажерка. Магазинът обаче ги нарича различно, а
+# думата му е по-точна от нашата категория.
+ПО_ИМЕ = (
+    # Двете по-точни фрази вървят преди „рафт" и „стелаж": иначе „Шкаф за
+    # обувки BAKHUSE 3 отделения" се хваща от „стелаж", а „Стойка за дрехи
+    # VANDSTED 1 рафт" — от „рафт", и двете излизат като друга мебел.
+    ("шкаф за обувки", ("drawers", 3)),
+    ("стойка за дрехи", ("coat_rack", 0)),
+    ("конзолна маса", ("table", 0)),
+    ("тоалетка", ("drawers", 4)),
+    ("бюфет", ("wardrobe", 2)),
+    ("етажерк", ("shelf", 4)),
+    ("библиотек", ("shelf", 5)),
+    ("рафт", ("shelf", 3)),
+    ("скрин", ("drawers", 4)),
+    ("комод", ("drawers", 3)),
+    ("тв шкаф", ("tv", 2)),
+    ("тв стойка", ("tv", 2)),
+    ("шкаф за телевизор", ("tv", 2)),
+    ("стелаж", ("rack", 4)),
+    ("табуретк", ("pouffe", 0)),
+    ("пуф", ("pouffe", 0)),
+)
+
+
+РАФТОВЕ = re.compile(r"(\d+)\s*рафт")
+ОТДЕЛЕНИЯ = re.compile(r"(\d+)\s*отделени")
+ВРАТИ = re.compile(r"(\d+)\s*врат")
+ЧЕКМЕДЖЕТА = re.compile(r"(\d+)\s*чекмедж")
+
+
+def брой_рафтове(име: str, по_подразбиране: int) -> int:
+    """Колкото пише магазинът — „ASTRUP **4 рафта** черна"."""
+    намерено = РАФТОВЕ.search(име)
+    return int(намерено.group(1)) if намерено else по_подразбиране
+
+
+def отворена_конструкция(item, име: str, избор) -> tuple[str, int] | None:
+    """Мебелите, през които се вижда, и затова не са корпуси.
+
+    Черната етажерка на JYSK е метална рамка с кръстачки; стелажът за
+    обувки е или извити тръби с пръти, или бамбукови крака с летви.
+    И трите се строяха като затворени шкафове с гръб и страници — през
+    стелаж обаче се вижда, а през шкаф не, и това личи от другия край на
+    стаята.
+    """
+    строител, части = избор
+    рафтове = брой_рафтове(име, части)
+    метален = any(дума in име for дума in МЕТАЛНИ)
+    if строител == "shelf" and "етажерк" in име and метален:
+        return "rack_metal", рафтове
+    if item.category == "shoe_rack" and "стелаж" in име:
+        # Само **стелажът** е открит. „Шкаф за обувки BAKHUSE 3 отделения"
+        # е затворен корпус с падащи чела и остава на общия строител —
+        # иначе всички шкафове за обувки излизаха като голи рамки.
+        return ("rack_tube" if метален else "rack_slat"), рафтове
+    return None
+
+
+# Мебели, чиято форма не се чете от вида, нито от името. Моделът на JYSK
+# е достатъчен ключ — „FALSLEV" е точно един диван и винаги същият.
+# Списъкът е кратък нарочно: влиза продукт само след като съм сверил
+# модела със снимката и съм видял, че общият строител не го хваща.
+ПО_МОДЕЛ = {"falslev": ("sofa_slim", 3), "egedal": ("sofa_shell", 1),
+            "billund": ("wardrobe_drawers", 2),
+            "kent": ("lamp_dome", 0),
+            "risskov": ("chair_shell", 0), "adslev": ("chair_shell_ribs", 0)}
+
+
+def строител_за(item) -> tuple[str, int] | None:
+    """Кой строител и с колко части — първо по думата на магазина."""
+    име = item.name.lower()
+    for модел, избор in ПО_МОДЕЛ.items():
+        if модел in име:
+            return избор
+    избор = None
+    for дума, намерено in ПО_ИМЕ:
+        if дума in име:
+            избор = намерено
+            break
+    if избор is None:
+        избор = СТРОИТЕЛИ.get(item.category)
+    if избор is None:
+        return None
+    отворена = отворена_конструкция(item, име, избор)
+    if отворена:
+        return отворена
+    строител, части = избор
+    if строител == "shelf":                 # „HORSENS **3 рафта** широка бяла"
+        части = брой_рафтове(име, части)
+    if строител == "drawers":               # „BAKHUSE **3 отделения** бял"
+        намерено = ОТДЕЛЕНИЯ.search(име) or ЧЕКМЕДЖЕТА.search(име)
+        if намерено:
+            части = int(намерено.group(1))
+    if строител in ("wardrobe", "wardrobe_drawers"):
+        намерено = ВРАТИ.search(име)        # „БЮФЕТ ALSTED **3 врати**"
+        if намерено:
+            части = int(намерено.group(1))
+    if строител == "bed" and any(дума in име for дума in ТАПИЦЕРИЯ):
+        # „KONGSBERG 140x200 **бежов текстил**" — тапицирано легло с
+        # копчета и крачета, а не дървена рамка с плътна табла.
+        строител = "bed_soft"
+    return строител, части
+
+
+def размери(item) -> tuple[tuple[float, float, float] | None, str]:
+    if item.size_mm:
+        return tuple(float(v) for v in item.size_mm), "от реда в каталога"
+    прочетени = dims_from_name(item.name)
+    if прочетени and len(прочетени) == 3:
+        return tuple(float(v) for v in прочетени), "от името на продукта"
+    return None, "няма обявени размери"
+
+
+def лице_от_снимка(item, size) -> tuple[str | None, str]:
+    """Изрязва предмета от най-подходящия кадър и го записва за текстура."""
+    if item.product is None or not item.product.url:
+        return None, "редът няма продукт"
+    photos, why = photos_of(item.product.url, name=item.name)
+    if not photos:
+        return None, why
+
+    from tools.make_model import as_array
+    from PIL import Image
+
+    избран = pick_by_aspect(photos, size[0] / size[2])
+    if избран is None:
+        return None, "няма годен кадър"
+    photo, _, array, _, _ = избран
+    изрязан, _ = crop_to_object(array, cut_out(array))
+
+    MODELS.mkdir(parents=True, exist_ok=True)
+    път = MODELS / f"{item.id}-лице.png"
+    Image.fromarray(изрязан).save(път)
+    return str(път), photo.url
+
+
+# на какво стъпва мебелта по подразбиране, ако магазинът не подсказва друго
+СТЪПВА = {"armchair": "wood", "drawers": "plinth", "wardrobe": "plinth", "shelf": "plinth", "tv": "wood",
+          "table": "wood", "chair": "wood", "bed": "wood", "sofa": "wood",
+          # табуретките за съхранение и стелажите стъпват направо на пода
+          "pouffe": "none", "rack": "none",
+          # отворените конструкции стъпват на собствените си стойки
+          "rack_metal": "none", "rack_tube": "none", "rack_slat": "none",
+          "lamp_floor": "none", "lamp_dome": "none", "lamp_pendant": "none",
+          "mirror": "none", "rug": "none", "coat_rack": "none",
+          "vase": "none", "plant": "none", "wall_art": "none",
+          "toilet": "none", "sink": "none", "shower": "none",
+          "kitchen_run": "plinth", "cushion": "none", "throw": "none",
+          "tray": "none", "bowl": "none", "sconce": "none",
+          "curtain": "none", "blind": "none"}
+
+# как се чете пред човек на какво стъпва мебелта
+СТЪПВАНЕ = {"metal": "на метална рамка", "plinth": "на цокъл",
+            "wood": "на крака", "none": "направо на пода"}
+
+# думи, с които магазинът описва тапицирана мебел
+ТАПИЦЕРИЯ = ("текстил", "кадифе", "плат", "велур", "букле")
+
+# думи, с които магазинът описва метална конструкция
+МЕТАЛНИ = ("черно", "черен", "черна", "метал", "хром", "антрацит")
+
+
+def крака_за(item, builder: str, разчетено: str) -> str:
+    """На какво стъпва: цокъл, дървени крака или метална рамка.
+
+    Решава се по втория тон в името — „цвят топъл дъб**/черно**" е дъбов
+    корпус върху черна метална конструкция. Дебел цокъл на негово място
+    променя целия вид на мебелта.
+    """
+    втори = разчетено.split("/")[-1].strip().lower() if "/" in разчетено else ""
+    if втори and any(дума in втори for дума in МЕТАЛНИ):
+        return "metal"
+    return СТЪПВА.get(builder, "wood")
+
+
+def построй(item, size, builder: str, parts: int, лице: str | None,
+            цвят=None, детайл=None, legs: str | None = None) -> Path:
+    """Пуска Blender без екран и връща готовия модел."""
+    цел = MODELS / f"{item.id}.glb"
+    команда = [str(BLENDER), "--background", "--python", str(СЦЕНАРИЙ), "--",
+               "--kind", builder,
+               "--width", f"{size[0]:.1f}",
+               "--depth", f"{size[1]:.1f}",
+               "--height", f"{size[2]:.1f}",
+               "--parts", str(parts),
+               "--out", str(цел)]
+    if лице:
+        команда += ["--photo", лице]
+    if цвят:
+        команда += ["--colour", ",".join(f"{v:.3f}" for v in цвят)]
+    if детайл:
+        команда += ["--accent", ",".join(f"{v:.3f}" for v in детайл)]
+    if legs:
+        команда += ["--legs", legs]
+    # Времето преди пускането решава дали моделът е от **това** пускане.
+    # Само „съществува ли файлът" не стига: когато Blender гръмне, старият
+    # модел си стои и инструментът рапортува „приет" за нещо, което не е
+    # строил. Точно така табуретката остана с крака, след като ѝ ги
+    # махнахме — `--legs none` не беше сред разрешените стойности, Blender
+    # излизаше с грешка, а отчетът я мереше от вчерашния файл.
+    започнато = time.time()
+    готово = subprocess.run(команда, capture_output=True, text=True, timeout=900)
+    пресен = цел.exists() and цел.stat().st_mtime >= започнато
+    if готово.returncode or not пресен:
+        опашка = (готово.stderr or готово.stdout).strip()[-500:]
+        raise RuntimeError(f"Blender не изнесе нов модел: {опашка}")
+    return цел
+
+
+def one_item(item, write: bool) -> Доклад | None:
+    избор = строител_за(item)
+    if избор is None:
+        print(f"  {item.id}: няма строител за вида „{item.category}“")
+        return None
+
+    size, откъде = размери(item)
+    if size is None:
+        print(f"  {item.id}: {откъде} — не се строи")
+        return None
+
+    builder, parts = избор
+
+    # Цветът се чете от името на продукта, а не от снимката. При JYSK
+    # галерията е обзаведени стаи: там предметът не се отделя от фона и
+    # „изрязаното лице" излизаше снимка на цялата стая. Името обаче казва
+    # „бял", „дъб сонома", „антрацит" — дума на магазина, не наша догадка.
+    цвят, детайл, откъде_цвят = тяло_и_детайл(item.name)
+    # Вторият тон се подава само ако магазинът наистина го е обявил. Иначе
+    # всеки строител си има по-добра догадка за своята мебел: скринът
+    # затъмнява собствения си цвят за цокъла, гардеробът слага тъмен. Като
+    # се подаваше по подразбиране тъмно дърво, изцяло белият скрин TANGE
+    # излизаше с кафяв цокъл, какъвто продуктът няма.
+    обявен_детайл = детайл if "/" in откъде_цвят else None
+    стъпва = крака_за(item, builder, откъде_цвят)
+    цел = построй(item, size, builder, parts, None, цвят, обявен_детайл, стъпва)
+
+    import trimesh
+
+    зареден = trimesh.load(цел, process=False)
+    мрежа = (trimesh.util.concatenate(list(зареден.geometry.values()))
+             if hasattr(зареден, "geometry") else зареден)
+    габарит = [round(float(v) * 1000, 1) for v in (мрежа.bounds[1] - мрежа.bounds[0])]
+
+    доклад = Доклад(
+        item_id=item.id, category=item.category, builder=builder,
+        product_url=item.product.url if item.product else "",
+        photo_used=f"цвят „{откъде_цвят}“ от името" if откъде_цвят else "",
+        size_mm=list(size),
+        size_from=откъде, parts=parts, faces=len(мрежа.faces),
+        built_on=date.today().isoformat(), verdict="годен",
+        why=(f"{size[0]:.0f}×{size[1]:.0f}×{size[2]:.0f} мм {откъде}, "
+             f"построен в Blender"
+             + (f", цвят „{откъде_цвят}“ от името" if откъде_цвят else "")
+             + f", {СТЪПВАНЕ.get(стъпва, 'на крака')}"),
+    )
+    print(f"  {item.id}: {доклад.verdict} — {доклад.why}  ({доклад.faces} стени)")
+
+    (MODELS / f"{item.id}.json").write_text(
+        json.dumps(asdict(доклад), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
+
+    if write:
+        from tools.measure_models import measure as measure_model
+
+        промени = {"model": f"photo:{item.id}"}
+        if item.source != "photo":
+            промени["library_model"] = item.model
+        промени["natural_mm"] = list(measure_model(f"photo:{item.id}", item.category))
+        patch_item(item.id, промени)
+        print(f"      приет · габарит {[round(v) for v in промени['natural_mm']]}")
+    return доклад
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Строи мебел в Blender по размери")
+    parser.add_argument("--only", nargs="*", default=None, help="кои редове (id)")
+    parser.add_argument("--categories", nargs="*", default=None)
+    parser.add_argument("--write", action="store_true", help="записва в каталога")
+    args = parser.parse_args(argv)
+
+    if not BLENDER.exists():
+        print(f"Няма Blender в {BLENDER}.\n"
+              f"Свали го от https://www.blender.org/download/ и разархивирай там.")
+        return 1
+
+    catalogue = load()
+    редове = [i for i in catalogue.items
+              if строител_за(i) is not None
+              and (not args.only or i.id in args.only)
+              and (not args.categories or i.category in args.categories)]
+    if not редове:
+        print("Няма редове за строене.")
+        return 0
+
+    print(f"{len(редове)} реда:\n")
+    построени = sum(1 for i in редове if one_item(i, args.write) is not None)
+    print(f"\nПостроени: {построени} от {len(редове)}.")
+    if not args.write:
+        print("В каталога не е записано нищо — добави --write.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

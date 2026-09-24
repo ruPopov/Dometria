@@ -121,6 +121,16 @@
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px}
   #product a.buy:hover{opacity:.9}
+  #product a.buy.second{margin-top:6px;background:none;color:var(--ink);
+    border:1px solid var(--line)}
+  #product a.buy.second:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+  #product .shot{height:118px;margin:-4px -4px 8px;border-radius:8px;
+    background:var(--line) center/contain no-repeat;display:none}
+  #product .shot.has{display:block}
+  #product .badge{display:inline-block;margin:5px 0 0;padding:2px 8px;border-radius:99px;
+    font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--line);color:var(--muted)}
+  #product .badge.exact{border-color:var(--accent);color:var(--accent)}
   .found{margin-top:11px}
   .found .caption{font-size:10.5px;color:var(--muted);margin-bottom:6px}
   .found .strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;
@@ -196,6 +206,7 @@
     <label class="toggle"><input type="checkbox" id="t-furniture" checked> Мебели</label>
     <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
     <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
+    <label class="toggle"><input type="checkbox" id="t-lamps"> Лампите светят</label>
   </div>
   <div class="group" id="editing">
     <span class="group-label">Мебели</span>
@@ -228,6 +239,11 @@
       <input type="color" id="wallColor" value="#d6d2cb">
     </div>
     <div class="field">
+      <span>Акцентна стена</span>
+      <select id="claddingSelect"></select>
+      <div id="claddingInfo"></div>
+    </div>
+    <div class="field">
       <span>Под</span>
       <select id="floorSelect"></select>
       <div id="floorInfo"></div>
@@ -237,12 +253,15 @@
 
   <aside class="card" id="product">
     <button class="close" id="productClose" title="Затвори">×</button>
+    <div class="shot" id="productShot"></div>
     <div class="eyebrow" id="productRoom"></div>
     <h3 id="productName"></h3>
     <div class="dims" id="productDims"></div>
+    <div class="badge" id="productMatch"></div>
     <div class="price" id="productPrice"></div>
     <div class="shop" id="productShop"></div>
     <a class="buy" id="productLink" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>
+    <a class="buy second" id="productGoogle" target="_blank" rel="noopener noreferrer">Намери в Google</a>
     <div class="found" id="productFound"></div>
     <div class="shops" id="productShops"></div>
     <div class="credit" id="productCredit"></div>
@@ -324,6 +343,36 @@ const fill = new THREE.DirectionalLight(0xe4edff, 0.45);
 fill.position.set(-7, 5, -6);
 scene.add(fill);
 
+/* Лампите дотук бяха само форми. Истинската светлина идва от тях:
+   всяко осветително тяло получава точков източник на мястото си, топъл
+   и с ограничен обхват, за да се вижда къде свети и къде не.
+
+   Държи се изключено по подразбиране — денем апартаментът се гледа на
+   дневна светлина, а вечерната картина е отделно решение на гледащия. */
+const lampGroup = new THREE.Group();
+scene.add(lampGroup);
+
+const LAMP_KINDS = {
+  ceiling_lamp: {height: 0.92, intensity: 6.0, distance: 6.5},
+  floor_lamp:   {height: 0.88, intensity: 3.2, distance: 4.5},
+  sconce:       {height: 0.55, intensity: 2.0, distance: 3.0},
+};
+
+function lightTheLamps(entries){
+  lampGroup.clear();
+  (entries || []).forEach(entry => {
+    const kind = LAMP_KINDS[entry.category];
+    if(!kind) return;
+    const tall = (entry.size_mm ? entry.size_mm[2] : 300) / 1000;
+    const bulb = new THREE.PointLight(0xffd9a8, kind.intensity, kind.distance, 2);
+    bulb.position.set(entry.position[0],
+                      entry.position[1] + tall * kind.height,
+                      entry.position[2]);
+    lampGroup.add(bulb);
+  });
+  lampGroup.visible = el('t-lamps').checked;
+}
+
 function resize(){
   const {clientWidth:w, clientHeight:h} = stage;
   camera.aspect = w / h;
@@ -382,9 +431,15 @@ function viewFor({dir, margin}){
 const money = value => value.toFixed(2).replace('.', ',');
 
 /* ---------- зареждане ---------- */
+/* Данните се искат с печат на времето. Без него браузърът показва
+   вчерашния `model.json` и вчерашната обвивка, а страницата е новата —
+   и излиза, че поправката „не е подействала", когато всъщност не е
+   стигнала дотук. При проектиране файловете се менят непрекъснато. */
+const свежо = '?v=' + Date.now();
+
 Promise.all([
-  fetch('./model.json').then(r => { if(!r.ok) throw new Error('model.json (' + r.status + ')'); return r.json(); }),
-  new GLTFLoader().loadAsync('./apartment-shell.glb')
+  fetch('./model.json' + свежо).then(r => { if(!r.ok) throw new Error('model.json (' + r.status + ')'); return r.json(); }),
+  new GLTFLoader().loadAsync('./apartment-shell.glb' + свежо)
 ]).then(async ([data, gltf]) => {
   meta = data;
   scene.add(gltf.scene);
@@ -397,6 +452,8 @@ Promise.all([
     if(!node.isMesh) return;
     node.castShadow = node.receiveShadow = true;
     if(node.name === 'Стени') parts.walls = node;
+    if(node.name === 'Облицовка') parts.cladding = node;
+    if(node.name === 'Ламели') parts.slats = node;
     if(node.name === 'Под') parts.slab = node;
     if(node.name === 'Остъкляване') parts.glass = node;
   });
@@ -489,6 +546,7 @@ async function switchStyle(name){
 
   furnitureGroup.visible = el('t-furniture').checked;
   scene.add(furnitureGroup);
+  lightTheLamps(style.items);
 
   /* ?debug=facing рисува стрелка от всяка мебел по посоката, в която
      гледа. Проверката трябва да минава по същия път като същинския код —
@@ -638,32 +696,54 @@ function showProduct(entry){
   const [w, d, h] = entry.size_mm;
   const cm = value => (value / 10).toFixed(0);
   el('productRoom').textContent = entry.room || entry.category;
-  el('productName').textContent = entry.name;
-  el('productDims').textContent = `${cm(w)} × ${cm(d)} × ${cm(h)} см`;
-
   const product = entry.product;
+  /* името от страницата на магазина е по-точно от това на реда — то е на
+     самия продукт, а редът носи общото име на вида */
+  el('productName').textContent = (product && product.name) || entry.name;
+  el('productDims').textContent = `${cm(w)} × ${cm(d)} × ${cm(h)} см` +
+    (entry.size_from === 'продукт' ? ' · по магазина' : ' · по 3D модела');
+
+  /* снимката, която самият магазин обявява за тази страница; зарежда се от
+     чуждия сайт и ако той не позволява, мястото просто остава празно */
+  const shotEl = el('productShot');
+  shotEl.style.backgroundImage = product && product.image
+    ? 'url("' + product.image + '")' : '';
+  shotEl.className = product && product.image ? 'shot has' : 'shot';
+
+  /* колко силна е връзката между модела и продукта — казва се, не се крие */
+  const matchEl = el('productMatch');
+  const badge = {exact: 'точен продукт', similar: 'подобен продукт',
+                 dead: 'връзката не работи'}[product && product.match];
+  matchEl.textContent = badge || '';
+  matchEl.className = 'badge' + (product && product.match === 'exact' ? ' exact' : '');
+  matchEl.hidden = !badge;
+
   const priceEl = el('productPrice'), shopEl = el('productShop'), linkEl = el('productLink');
+  const googleEl = el('productGoogle');
   if(product){
     const known = product.price !== null && product.price !== undefined;
     priceEl.textContent = product.price_label;
     priceEl.className = known ? 'price' : 'price unknown';
-    shopEl.textContent = (product.match === 'similar' ? 'подобен · ' : '') + product.shop +
+    shopEl.textContent = product.shop +
       (known && product.checked_on ? ' · цена към ' + product.checked_on : '');
     linkEl.href = product.url;
     linkEl.textContent = 'Отвори в ' + product.shop;
     linkEl.className = 'buy';
+    googleEl.href = product.google_url || '';
   }else{
     priceEl.textContent = 'няма избран продукт';
     priceEl.className = 'price unknown';
     shopEl.textContent = 'размерите са на 3D модела';
-    linkEl.hidden = true;
   }
   linkEl.hidden = !product;
+  googleEl.hidden = !(product && product.google_url);
   showFound(entry);
   showShops(entry);
   el('productCredit').innerHTML =
-    '3D модел: ' + entry.credit + '. Размерите са на истинския продукт — ' +
-    'провери ги в магазина преди покупка.' +
+    '3D модел: ' + entry.credit + '. ' +
+    (entry.size_from === 'продукт'
+      ? 'Размерите са обявените от магазина — провери ги преди покупка.'
+      : 'Размерите са на 3D модела: магазинът не обявява свои.') +
     (entry.approximate
       ? '<br><b>Видът е приблизителен:</b> моделът е нагоден към габарита на продукта.'
       : '');
@@ -982,7 +1062,80 @@ function showFloorInfo(id){
     (product.checked_on ? '<br><span class="spec">цена към ' + product.checked_on + '</span>' : '');
 }
 
+/* Облицовката е слой върху най-дългия чист участък от стената на всяка
+   стая — точно както се лепи ламперия. Геометрията е изнесена винаги:
+   тук само се показва или скрива, защото кое покритие е избрано е
+   решение на гледащия, а не на модела.
+
+   Летвите вървят само с ламперията. При плочи се вижда самата
+   плоскост, а „само боя" скрива и двете. */
+function setCladding(id){
+  const finish = (meta.walls || []).find(w => w.id === id);
+  const kind = finish ? finish.kind : 'paint';
+  const colour = (finish && finish.colour) || '#8a8378';
+  if(parts.cladding){
+    parts.cladding.visible = kind !== 'paint';
+    parts.cladding.material = parts.cladding.material.clone();
+    parts.cladding.material.color.set(kind === 'slats' ? shade(colour, 0.55) : colour);
+  }
+  if(parts.slats){
+    parts.slats.visible = kind === 'slats';
+    parts.slats.material = parts.slats.material.clone();
+    parts.slats.material.color.set(colour);
+  }
+  showCladdingInfo(id);
+}
+
+/* По-тъмен тон за дъното между летвите — оттам идва сянката, която
+   прави ламелите ламели, а не нарисувани райета. */
+function shade(hex, factor){
+  const n = parseInt(hex.slice(1), 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    .map(v => Math.max(0, Math.round(v * factor)));
+  return '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function showCladdingInfo(id){
+  const finish = (meta.walls || []).find(w => w.id === id);
+  const host = el('claddingInfo');
+  if(!finish){ host.textContent = ''; return; }
+  const product = finish.product;
+  if(!product){
+    host.innerHTML = '<span class="spec">' + (finish.note || finish.spec || '') + '</span>';
+    return;
+  }
+  const rate = product.price_per_m2.toFixed(2).replace('.', ',');
+  host.innerHTML =
+    '<b>' + money(product.total) + ' ' + product.symbol + '</b>' +
+    rate + ' ' + product.symbol + '/м² × ' + money(meta.cladding_area_m2 || 0) + ' м²<br>' +
+    (finish.spec ? '<span class="spec">' + finish.spec + '</span><br>' : '') +
+    '<a href="' + product.url + '" target="_blank" rel="noopener noreferrer">' +
+    product.name + ' · ' + product.shop + '</a>' +
+    (product.checked_on ? '<br><span class="spec">цена към ' + product.checked_on + '</span>' : '');
+}
+
+function buildCladdingPanel(){
+  const select = el('claddingSelect');
+  const списък = meta.walls || [];
+  if(!списък.length){
+    select.closest('.field').style.display = 'none';
+    return;
+  }
+  списък.forEach(finish => {
+    const option = document.createElement('option');
+    option.value = finish.id;
+    option.textContent = finish.name;
+    select.appendChild(option);
+  });
+  /* Тръгва с ламелите: заради тях е цялата работа. */
+  const начало = списък.find(w => w.kind === 'slats') || списък[0];
+  select.value = начало.id;
+  setCladding(начало.id);
+  select.addEventListener('change', e => setCladding(e.target.value));
+}
+
 function buildMaterialPanel(){
+  buildCladdingPanel();
   const swatches = el('wallSwatches');
   WALL_COLOURS.forEach(hex => {
     const button = document.createElement('button');
@@ -1010,6 +1163,9 @@ function buildMaterialPanel(){
   showFloorInfo(select.value);
   select.addEventListener('change', e => setFloor(e.target.value));
   el('wallColor').addEventListener('input', e => paintWalls(e.target.value));
+  el('t-lamps').addEventListener('change', e => {
+    lampGroup.visible = e.target.checked;
+  });
 }
 
 /* ---------- кадър ---------- */

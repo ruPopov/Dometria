@@ -161,3 +161,85 @@ def test_габаритът_се_мащабира_по_обявената_вис
     assert height == 800.0
     assert width == pytest.approx(400.0, abs=1.0)
     assert depth == pytest.approx(200.0, abs=1.0)
+
+
+def test_късчетата_отпадат_но_краката_остават():
+    """Дотук се пазеше само най-голямото тяло и холната маса излизаше
+    плот, който лежи на пода — краката ѝ са отделни части."""
+    from core.mesh_fix import solid_parts
+
+    плот = trimesh.creation.box(extents=[1.0, 0.05, 0.6])
+    плот.apply_translation([0, 0.4, 0])
+    крака = []
+    for x, z in [(-0.45, -0.25), (0.45, -0.25), (-0.45, 0.25), (0.45, 0.25)]:
+        крак = trimesh.creation.box(extents=[0.05, 0.4, 0.05]).subdivide()
+        крак.apply_translation([x, 0.2, z])
+        крака.append(крак)
+    боклук = trimesh.creation.box(extents=[0.01, 0.01, 0.01])
+    боклук.apply_translation([5, 0, 0])
+
+    цяло = trimesh.util.concatenate([плот.subdivide().subdivide(), *крака, боклук])
+    изчистено = solid_parts(цяло)
+
+    # краката остават: предметът пази височината си
+    assert изчистено.bounds[0][1] < 0.05, "краката са изчезнали"
+    # боклукът отпада: предметът не се разпростира до x=5
+    assert изчистено.bounds[1][0] < 1.0, "късчето е останало"
+
+
+# --- изправяне по осите: кадърът вече няма нужда да е фронтален ---------
+
+def завъртян(angle_deg: float) -> trimesh.Trimesh:
+    """Шкаф 120×40, завъртян около отвесната ос."""
+    mesh = trimesh.creation.box(extents=[1.2, 0.8, 0.4])
+    mesh.apply_transform(trimesh.transformations.rotation_matrix(
+        np.radians(angle_deg), [0, 1, 0], mesh.centroid))
+    return mesh
+
+
+@pytest.mark.parametrize("angle", [12.0, 30.0, 45.0, 67.0, 80.0])
+def test_изправянето_връща_стегнат_габарит(angle):
+    """Завъртян шкаф има подут габаритен куб; изправен — верния."""
+    from core.mesh_fix import square_up
+
+    mesh, turned = завъртян(angle), None
+    подут = mesh.bounds[1] - mesh.bounds[0]
+    mesh, turned = square_up(mesh)
+    стегнат = mesh.bounds[1] - mesh.bounds[0]
+
+    assert подут[0] * подут[2] > стегнат[0] * стегнат[2]
+    assert sorted([round(стегнат[0], 2), round(стегнат[2], 2)]) == [0.4, 1.2]
+
+
+def test_вече_изправеното_не_се_пипа():
+    from core.mesh_fix import square_up
+
+    mesh, angle = square_up(завъртян(0.0))
+    assert angle == 0.0
+
+
+def test_широката_страна_ляга_по_x():
+    """Tripo връща широчината по Z; апартаментът я иска по X."""
+    from core.mesh_fix import lay_width_along_x
+
+    mesh = trimesh.creation.box(extents=[0.4, 0.8, 1.2])
+    mesh, turned = lay_width_along_x(mesh, stated_mm=(1200.0, 400.0, 800.0))
+    assert turned and round((mesh.bounds[1] - mesh.bounds[0])[0], 2) == 1.2
+
+
+def test_обявената_дълбочина_може_да_е_по_голяма_от_широчината():
+    """Легло: ширина 160, дължина 200 — дългата страна е дълбочината."""
+    from core.mesh_fix import lay_width_along_x
+
+    mesh = trimesh.creation.box(extents=[2.0, 0.5, 1.6])
+    mesh, turned = lay_width_along_x(mesh, stated_mm=(1600.0, 2000.0, 500.0))
+    size = mesh.bounds[1] - mesh.bounds[0]
+    assert turned and round(size[0], 2) == 1.6 and round(size[2], 2) == 2.0
+
+
+def test_вече_подредената_мрежа_не_се_върти():
+    from core.mesh_fix import lay_width_along_x
+
+    mesh = trimesh.creation.box(extents=[1.2, 0.8, 0.4])
+    _, turned = lay_width_along_x(mesh, stated_mm=(1200.0, 400.0, 800.0))
+    assert not turned

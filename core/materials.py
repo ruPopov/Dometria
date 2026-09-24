@@ -42,10 +42,19 @@ class MaterialProduct(BaseModel):
 
 
 class Floor(BaseModel):
+    """Покритие, което се купува на квадратен метър.
+
+    Ползва се и за подовете, и за стенните облицовки: и двете се мерят по
+    площ, а не по брой. ``kind`` казва на огледа какво да покаже —
+    „slats" иска и летвите над плоскостта, „paint" не иска нищо.
+    """
+
     id: str
     name: str
     spec: str = ""
     note: str = ""
+    kind: Literal["floor", "paint", "slats", "panel", "stone"] = "floor"
+    colour: str = ""
     product: MaterialProduct | None = None
 
     def cost(self, area_m2: float) -> float | None:
@@ -57,6 +66,7 @@ class Floor(BaseModel):
 
 class Materials(BaseModel):
     floors: list[Floor]
+    walls: list[Floor] = []
 
     def get(self, floor_id: str) -> Floor:
         for floor in self.floors:
@@ -69,16 +79,23 @@ def load(path: Path = MATERIALS_PATH) -> Materials:
     return Materials.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
-def for_viewer(materials: Materials, area_m2: float) -> list[dict]:
-    """Списъкът, който viewer-ът показва в падащото меню за подовете."""
+def for_viewer(materials: Materials, area_m2: float,
+               which: str = "floors") -> list[dict]:
+    """Списъкът, който огледът показва в падащото меню.
+
+    ``which`` избира дали са настилките за пода, или облицовките за
+    стената — сметката и на двете е цена по площ.
+    """
     out = []
-    for floor in materials.floors:
+    for floor in getattr(materials, which):
         product = floor.product
         out.append({
             "id": floor.id,
             "name": floor.name,
             "spec": floor.spec,
             "note": floor.note,
+            "kind": floor.kind,
+            "colour": floor.colour,
             "product": None if product is None else {
                 "shop": product.shop,
                 "url": product.url,

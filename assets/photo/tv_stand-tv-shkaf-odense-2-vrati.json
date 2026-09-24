@@ -1,0 +1,19 @@
+{
+  "item_id": "tv_stand-tv-shkaf-odense-2-vrati",
+  "category": "tv_stand",
+  "builder": "tv",
+  "product_url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-odense-2-vrati-1-chekmedzhe-cvyat-topl-db-cherno",
+  "photo_used": "цвят „дъб / черно“ от името",
+  "size_mm": [
+    1300.0,
+    400.0,
+    500.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 2,
+  "faces": 1464,
+  "built_on": "2026-09-23",
+  "verdict": "годен",
+  "why": "1300×400×500 мм от реда в каталога, построен в Blender, цвят „дъб / черно“ от името, на метална рамка",
+  "faces_minus_z": true
+}

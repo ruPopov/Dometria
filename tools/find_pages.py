@@ -100,14 +100,19 @@ def declared_price(html: str) -> tuple[float | None, str]:
     return None, ""
 
 
-def single_product(html: str) -> bool:
+def single_product(html: str, limit: int = MAX_DECLARED) -> bool:
     """Един продукт ли обявява страницата, или цял раздел.
 
     Мерено: страницата на креслото обявява един ``"@type":"Product"``, а
     „Дивани под 450 €" при Виденов — четиридесет. Заглавието и цената не
     стигат, защото разделът има и двете.
+
+    ``limit`` е строг при търсене, където адресът е непознат и грешката
+    струва зле избран продукт. При проверка на вече известен адрес се
+    разхлабва: JYSK обявява шест продукта на страницата на дивана, защото
+    показва и свързаните с него.
     """
-    return len(DECLARED_PRODUCT.findall(html)) <= MAX_DECLARED
+    return len(DECLARED_PRODUCT.findall(html)) <= limit
 
 
 def relates(title: str, term: str) -> bool:
@@ -115,14 +120,19 @@ def relates(title: str, term: str) -> bool:
 
     Търсенето на някои магазини не се съобразява с думата: Praktiker
     връщаше един и същ винтоверт за „легло", „килим" и „тоалетна чиния".
-    Затова заглавието трябва да носи дума от самото търсене. Сравнява се
+    Затова заглавието трябва да носи думите от самото търсене. Сравнява се
     по начало на думата, за да минават и членуваните форми.
+
+    При търсене от две и повече думи се искат **поне две** съвпадения.
+    Една не стига: на „холна маса" се върна „ХОЛНА ГАРНИТУРА НОЕЛ", защото
+    „холна" съвпада. Прилагателното е общо, съществителното казва вещта.
     """
     lowered = title.lower()
     words = [word for word in re.findall(r"[А-Яа-яA-Za-z]{4,}", term.lower())]
     if not words:
         return True
-    return any(word[:5] in lowered for word in words)
+    hits = sum(1 for word in words if word[:5] in lowered)
+    return hits >= (2 if len(words) >= 2 else 1)
 
 
 def looks_specific(title: str) -> bool:
