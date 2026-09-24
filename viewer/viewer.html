@@ -110,6 +110,28 @@
   #floorInfo a{color:var(--accent)}
   #floorInfo .spec{opacity:.85}
 
+  #tab-light{padding:14px 15px 15px;overflow-y:auto}
+  .field em.hint{font-style:normal;font-size:10.5px;opacity:.8}
+  #ceilingInfo{margin-top:7px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  #ceilingInfo b{color:var(--ink);font-variant-numeric:tabular-nums}
+  #ceilingInfo a{color:var(--accent)}
+  #ceilingInfo .line{display:flex;gap:6px}
+  #ceilingInfo .line span:first-child{flex:1}
+  .lux{padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45}
+  .lux:last-child{border-bottom:0}
+  .lux .top{display:flex;align-items:baseline;gap:6px}
+  .lux .top b{flex:1;font-weight:600}
+  .lux .val{font-variant-numeric:tabular-nums;font-weight:600}
+  .lux .sub{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+  .verdict{padding:1px 7px;border-radius:99px;font-size:10px;letter-spacing:.04em;
+           text-transform:uppercase;border:1px solid currentColor}
+  .v-добре{color:#2f8a45}.v-тъмно{color:#3c63b8}.v-ярко{color:#b87a1c}
+  .v-прекалено{color:#b8401c}.v-петна{color:#8a4fb0}
+  .legend{margin-top:6px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:4px}
+  .room-label .lx{margin-left:4px;font-weight:600}
+  body.night{--bg:#0d1016}
+  body.night .room-label{background:rgba(20,22,28,.82);color:#eee;border-color:#333}
   #product{left:16px;bottom:16px;width:288px;padding:14px 16px 15px;display:none}
   body.picked #product{display:block}
   #product h3{margin:3px 0 2px;font-size:15px;font-weight:600;line-height:1.3}
@@ -206,7 +228,11 @@
     <label class="toggle"><input type="checkbox" id="t-furniture" checked> Мебели</label>
     <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
     <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
-    <label class="toggle"><input type="checkbox" id="t-lamps"> Лампите светят</label>
+  </div>
+  <div class="group" id="daynight">
+    <span class="group-label">Време</span>
+    <button class="pill" data-time="day" aria-pressed="true">Ден</button>
+    <button class="pill" data-time="night" aria-pressed="false">Нощ</button>
   </div>
   <div class="group" id="editing">
     <span class="group-label">Мебели</span>
@@ -222,6 +248,25 @@
     <div class="tabs" id="tabs">
       <button data-tab="materials" aria-pressed="true">Материали</button>
       <button data-tab="catalogue" aria-pressed="false">Каталог</button>
+      <button data-tab="light" aria-pressed="false">Светлина</button>
+    </div>
+
+    <div id="tab-light" hidden>
+    <div class="field">
+      <span>Таван</span>
+      <select id="ceilingSelect"></select>
+      <div id="ceilingInfo"></div>
+    </div>
+    <div class="field">
+      <span>Осветеност нощем <em class="hint">по EN 12464-1, на 75 см от пода</em></span>
+      <div id="luxList"></div>
+      <label class="toggle"><input type="checkbox" id="t-heatmap"> Карта на пода</label>
+      <div class="legend" id="luxLegend">
+        <i style="background:#3c6ecd"></i>под нормата
+        <i style="background:#46be5a"></i>в нормата
+        <i style="background:#f0a03c"></i>над нея
+      </div>
+    </div>
     </div>
 
     <div id="tab-catalogue" hidden>
@@ -324,7 +369,8 @@ orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
 orbit.maxPolarAngle = Math.PI / 2 - 0.02;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb4afa7, 0.55));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb4afa7, 0.55);
+scene.add(hemi);
 
 const key = new THREE.DirectionalLight(0xfff4e2, 1.9);
 key.position.set(7, 12, 6);
@@ -343,34 +389,312 @@ const fill = new THREE.DirectionalLight(0xe4edff, 0.45);
 fill.position.set(-7, 5, -6);
 scene.add(fill);
 
-/* Лампите дотук бяха само форми. Истинската светлина идва от тях:
-   всяко осветително тяло получава точков източник на мястото си, топъл
-   и с ограничен обхват, за да се вижда къде свети и къде не.
+/* Нощ: слънцето угасва и светят лампите — с истинския си поток.
 
-   Държи се изключено по подразбиране — денем апартаментът се гледа на
-   дневна светлина, а вечерната картина е отделно решение на гледащия. */
+   Всяко тяло получава източник на мястото си, със силата, която дава
+   крушката му: lm/4π кандели за полилей и лампион, lm/π в оста за
+   луната, която свети надолу. Така стая, която сметката намира тъмна,
+   изглежда тъмна и тук. Една обща скала превежда луксовете в яркостта,
+   на която огледът показва деня.
+
+   Светлината не минава през стени само ако има сянка. Сенките от
+   точкови източници струват скъпо, затова се смятат веднъж, при
+   смяна — сцената нощем не мърда сама. Броят им е колкото позволява
+   видеокартата; най-силните тела ги получават първи. */
 const lampGroup = new THREE.Group();
 scene.add(lampGroup);
+const NIGHT_SCALE = 0.011;      // лукс → яркостта, с която огледът показва деня
+const WARM = {2700: 0xffc98f, 3000: 0xffd6a5, 4000: 0xfff1de};
+const warmth = k => WARM[k] || (k && k >= 3500 ? WARM[4000] : WARM[3000]);
+let night = false, ceilingId = 'cove';
 
-const LAMP_KINDS = {
-  ceiling_lamp: {height: 0.92, intensity: 6.0, distance: 6.5},
-  floor_lamp:   {height: 0.88, intensity: 3.2, distance: 4.5},
-  sconce:       {height: 0.55, intensity: 2.0, distance: 3.0},
-};
+function lampSpec(entry){
+  const sources = meta.styles?.[currentStyle]?.lighting?.[ceilingId] || [];
+  // лентата под горния шкаф е в доклада със свое име
+  const name = entry.category === 'kitchen_upper' ? 'LED лента под ' + entry.name : entry.name;
+  for(const room of sources){
+    const hit = (room.sources || []).find(s => name && s.name === name);
+    if(hit) return hit;
+  }
+  return null;
+}
 
-function lightTheLamps(entries){
+function placeLamp(light, piece){
+  const box = new THREE.Box3().setFromObject(piece);
+  const c = box.getCenter(new THREE.Vector3());
+  const h = box.max.y - box.min.y;
+  const kind = piece.userData.entry.category;
+  if(kind === 'downlight'){
+    light.position.set(c.x, box.min.y - 0.01, c.z);
+    light.target.position.set(c.x, 0, c.z);
+  }else if(kind === 'kitchen_upper'){
+    // профилът е отдолу, до предния ръб; свети право надолу към плота
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
+    const depth = (piece.userData.entry.size_mm?.[1] || 320) / 1000;
+    light.position.copy(c).addScaledVector(forward, depth / 2 - 0.04);
+    light.position.y = box.min.y - 0.005;
+    light.target.position.set(light.position.x, 0, light.position.z);
+    if(light.userData.strip){
+      light.userData.strip.position.copy(light.position);
+      light.userData.strip.position.y += 0.003;
+      light.userData.strip.rotation.y = piece.rotation.y;
+    }
+  }else if(kind === 'ceiling_lamp'){
+    light.position.set(c.x, box.min.y + h * 0.3, c.z);
+  }else if(kind === 'floor_lamp'){
+    light.position.set(c.x, box.max.y - h * 0.15, c.z);
+  }else{
+    // аплик: пред стената, за да не свети отвътре
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
+    light.position.copy(c).addScaledVector(forward, 0.12);
+  }
+}
+
+function lightTheLamps(){
+  lampGroup.children.forEach(l => l.shadow?.map?.dispose());
   lampGroup.clear();
-  (entries || []).forEach(entry => {
-    const kind = LAMP_KINDS[entry.category];
-    if(!kind) return;
-    const tall = (entry.size_mm ? entry.size_mm[2] : 300) / 1000;
-    const bulb = new THREE.PointLight(0xffd9a8, kind.intensity, kind.distance, 2);
-    bulb.position.set(entry.position[0],
-                      entry.position[1] + tall * kind.height,
-                      entry.position[2]);
-    lampGroup.add(bulb);
+  const lights = [];
+  furnitureGroup.children.forEach(piece => {
+    const entry = piece.userData.entry;
+    if(!entry || !['ceiling_lamp','floor_lamp','sconce','downlight','kitchen_upper'].includes(entry.category)) return;
+    const spec = lampSpec(entry);
+    if(entry.category === 'kitchen_upper' && !spec) return;
+    const lumens = spec?.lumens || 800;
+    const colour = warmth(spec?.kelvin);
+    let light;
+    if(entry.category === 'kitchen_upper'){
+      // тясна ивица светлина: широк сноп надолу и видимата лента
+      light = new THREE.SpotLight(colour, lumens / Math.PI * NIGHT_SCALE, 0, Math.PI / 2.3, 1.0, 2);
+      lampGroup.add(light.target);
+      const width = (entry.size_mm?.[0] || 600) / 1000;
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(width - 0.02, 0.004, 0.012),
+                                   new THREE.MeshBasicMaterial({color: 0xffe2b8, toneMapped: false}));
+      light.userData.strip = strip;
+      lampGroup.add(strip);
+    }else if(entry.category === 'downlight'){
+      light = new THREE.SpotLight(colour, lumens / Math.PI * NIGHT_SCALE, 0, Math.PI / 2.6, 0.9, 2);
+      lampGroup.add(light.target);
+    }else{
+      light = new THREE.PointLight(colour, lumens / (4 * Math.PI) * NIGHT_SCALE, 0, 2);
+    }
+    light.userData.piece = piece;
+    light.userData.lumens = lumens;
+    placeLamp(light, piece);
+    lights.push(light);
   });
-  lampGroup.visible = el('t-lamps').checked;
+
+  // скритата лента: по един източник в средата на всяка стая с ниша,
+  // под тавана — стига до пода само отразена, както в сметката
+  const ceiling = (meta.ceilings || []).find(c => c.id === ceilingId);
+  (ceiling?.rooms || []).forEach(roomId => {
+    const room = meta.rooms.find(r => r.id === roomId);
+    const report = (meta.styles?.[currentStyle]?.lighting?.[ceilingId] || [])
+                   .find(r => r.room_id === roomId);
+    const strip = report?.sources?.find(s => /LED лента/.test(s.name));
+    if(!room || !strip) return;
+    const glow = new THREE.PointLight(0xffc68a, strip.lumens / (4 * Math.PI) * NIGHT_SCALE * 0.6, 0, 2);
+    glow.position.set(room.label[0], meta.ceiling_m - 0.25, room.label[2]);
+    glow.userData.lumens = strip.lumens * 0.6;
+    lights.push(glow);
+  });
+
+  // сенки за най-силните, докъдето стигат текстурите на видеокартата
+  const budget = Math.max(0, renderer.capabilities.maxTextures - 8);
+  lights.sort((a, b) => b.userData.lumens - a.userData.lumens)
+        .forEach((light, index) => {
+          light.castShadow = index < budget && !light.userData.strip;
+          if(light.castShadow){
+            light.shadow.mapSize.set(light.isSpotLight ? 512 : 256, light.isSpotLight ? 512 : 256);
+            light.shadow.bias = -0.002;
+            light.shadow.normalBias = 0.03;
+            light.shadow.camera.near = 0.05;
+          }
+          lampGroup.add(light);
+        });
+  lampGroup.visible = night;
+  renderer.shadowMap.needsUpdate = true;
+}
+
+/* лампите вървят след преместената мебел */
+function followLamps(){
+  lampGroup.children.forEach(light => {
+    if(light.userData.piece) placeLamp(light, light.userData.piece);
+  });
+  renderer.shadowMap.needsUpdate = true;
+}
+
+const glowing = [];   // материалите, които нощем светят, с дневния им вид
+function collectGlowing(){
+  glowing.length = 0;
+  const add = node => {
+    if(!node.isMesh) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    materials.forEach((m, i) => {
+      if(!m?.name?.startsWith('свети')) return;
+      const own = m.clone();
+      if(Array.isArray(node.material)) node.material[i] = own; else node.material = own;
+      glowing.push({material: own, emissive: own.emissive.clone(), intensity: own.emissiveIntensity});
+    });
+  };
+  furnitureGroup.children.forEach(piece => {
+    // лампата не пази сянка от собствената си светлина — крушката е вътре в абажура
+    if(['ceiling_lamp','floor_lamp','sconce','downlight'].includes(piece.userData.entry?.category)){
+      piece.traverse(node => { if(node.isMesh) node.castShadow = false; });
+    }
+    piece.traverse(add);
+  });
+  if(parts.strip) parts.strip.traverse(add);
+}
+
+function applyTime(){
+  document.body.classList.toggle('night', night);
+  document.querySelectorAll('#daynight button')
+          .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
+  scene.background.set(night ? 0x0b0e14 : 0xf2f1ee);
+  hemi.color.set(night ? 0x8fa3c8 : 0xffffff);
+  hemi.groundColor.set(night ? 0x2a2622 : 0xb4afa7);
+  hemi.intensity = night ? 0.05 : 0.55;
+  key.visible = !night;
+  fill.color.set(night ? 0x6f86b8 : 0xe4edff);
+  fill.intensity = night ? 0.05 : 0.45;
+  scene.environmentIntensity = night ? 0.06 : 0.45;
+  lampGroup.visible = night;
+  glowing.forEach(g => {
+    if(night){
+      g.material.emissive.set(0xffe2b8);
+      g.material.emissiveIntensity = 1.4;
+    }else{
+      g.material.emissive.copy(g.emissive);
+      g.material.emissiveIntensity = g.intensity;
+    }
+  });
+  // нощем сенките се смятат само при промяна, денем — всеки кадър
+  renderer.shadowMap.autoUpdate = !night;
+  renderer.shadowMap.needsUpdate = true;
+  updateCeilingParts();
+  showLux();
+}
+
+el('daynight').addEventListener('click', event => {
+  const button = event.target.closest('button[data-time]');
+  if(!button) return;
+  night = button.dataset.time === 'night';
+  applyTime();
+});
+
+/* ---------- таван ---------- */
+function updateCeilingParts(){
+  const cove = ceilingId === 'cove';
+  const walking = typeof mode !== 'undefined' && mode === 'walk';
+  if(parts.ceiling) parts.ceiling.visible = walking;
+  if(parts.cove) parts.cove.visible = cove;
+  if(parts.strip) parts.strip.visible = cove;
+  // ореолът е по тавана — има смисъл само когато таванът се вижда
+  if(parts.halo) parts.halo.visible = cove && night && walking;
+  renderer.shadowMap.needsUpdate = true;
+}
+
+function setCeiling(id){
+  ceilingId = id;
+  el('ceilingSelect').value = id;
+  const ceiling = (meta.ceilings || []).find(c => c.id === id);
+  const info = el('ceilingInfo');
+  info.innerHTML = '';
+  if(ceiling){
+    const note = document.createElement('div');
+    note.textContent = ceiling.note || '';
+    info.appendChild(note);
+    (ceiling.lines || []).forEach(line => {
+      const row = document.createElement('div');
+      row.className = 'line';
+      const name = document.createElement('span');
+      if(line.url){
+        const a = document.createElement('a');
+        a.href = line.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = line.name;
+        name.appendChild(a);
+      }else name.textContent = line.name;
+      const sum = document.createElement('span');
+      sum.textContent = `${money(line.qty)} ${line.unit} · ${money(line.total)} €`;
+      row.append(name, sum);
+      info.appendChild(row);
+    });
+    if(ceiling.total_eur){
+      const total = document.createElement('div');
+      total.innerHTML = `Общо <b>${money(ceiling.total_eur)} €</b> · ${money(ceiling.strip_m)} м лента`;
+      info.appendChild(total);
+    }
+  }
+  updateCeilingParts();
+  if(currentStyle){
+    lightTheLamps();
+    showLux();
+  }
+}
+
+/* ---------- колко светло е ---------- */
+const luxLabels = new Map();   // room_id → елементът в етикета
+const heatGroup = new THREE.Group();
+scene.add(heatGroup);
+const heatLoader = new THREE.TextureLoader();
+
+function showLux(){
+  const report = meta?.styles?.[currentStyle]?.lighting?.[ceilingId] || [];
+  const list = el('luxList');
+  list.innerHTML = '';
+  report.forEach(room => {
+    const row = document.createElement('div');
+    row.className = 'lux';
+    const norm = room.norm || {};
+    row.innerHTML =
+      `<div class="top"><b></b><span class="val">${room.lux_avg} lx</span>` +
+      `<span class="verdict v-${room.verdict}">${room.verdict}</span></div>` +
+      `<div class="sub">норма ${norm.min ?? '—'}–${norm.max ?? '—'} lx · най-малко ${room.lux_min} · ` +
+      `U₀ ${room.uniformity.toFixed(2).replace('.', ',')} · ${room.lumens_total} lm</div>` +
+      (room.counter_lux != null
+        ? `<div class="sub">по плота ${room.counter_lux} lx, най-малко ${room.counter_lux_min} — по него е присъдата</div>`
+        : '');
+    row.querySelector('b').textContent = room.room;
+    row.title = (room.sources || []).map(s => `${s.lumens} lm — ${s.name} (${s.how})`).join('\n');
+    list.appendChild(row);
+
+    const label = luxLabels.get(room.room_id);
+    const shown = room.counter_lux ?? room.lux_avg;
+    if(label){
+      label.textContent = night ? `${shown} lx` : '';
+      label.className = 'lx v-' + room.verdict;
+    }
+  });
+
+  const under = meta?.styles?.[currentStyle]?.under_cabinet;
+  if(under?.lines?.length){
+    const box = document.createElement('div');
+    box.className = 'lux';
+    box.innerHTML = `<div class="top"><b>Лента под горните шкафове</b>` +
+      `<span class="val">${money(under.total_eur)} €</span></div><div class="sub"></div>`;
+    // имената идват от страниците на магазините — като текст, не като HTML
+    box.querySelector('.sub').textContent = `${money(under.strip_m)} м · ` +
+      under.lines.map(l => `${l.qty} × ${l.name}`).join(' · ');
+    list.appendChild(box);
+  }
+
+  heatGroup.clear();
+  if(!el('t-heatmap').checked) return;
+  report.forEach(room => {
+    if(!room.heatmap) return;
+    const [x0, z0, x1, z1] = room.heatmap_bounds;
+    const texture = heatLoader.load('./' + room.heatmap + свежо);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.magFilter = THREE.LinearFilter;
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(x1 - x0, z1 - z0),
+      new THREE.MeshBasicMaterial({map: texture, transparent: true, depthWrite: false,
+                                   opacity: 0.85, toneMapped: false}));
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set((x0 + x1) / 2, 0.03, (z0 + z1) / 2);
+    plane.renderOrder = 2;
+    heatGroup.add(plane);
+  });
 }
 
 function resize(){
@@ -456,6 +780,16 @@ Promise.all([
     if(node.name === 'Ламели') parts.slats = node;
     if(node.name === 'Под') parts.slab = node;
     if(node.name === 'Остъкляване') parts.glass = node;
+    if(node.name === 'Таван') parts.ceiling = node;
+    if(node.name === 'Окачен таван') parts.cove = node;
+    if(node.name === 'LED лента') parts.strip = node;
+    if(node.name === 'Ореол'){
+      parts.halo = node;
+      node.castShadow = node.receiveShadow = false;
+      node.material = new THREE.MeshBasicMaterial({vertexColors: true, blending: THREE.AdditiveBlending,
+                                                   transparent: true, depthWrite: false, toneMapped: false,
+                                                   side: THREE.DoubleSide});
+    }
   });
 
   meta.rooms.forEach((room, index) => {
@@ -463,6 +797,9 @@ Promise.all([
     box.className = 'room-label';
     box.innerHTML = '<b>' + (index + 1) + '</b>' + room.name +
                     ' <span>' + money(room.area_m2) + ' м²</span>';
+    const lx = document.createElement('span');
+    box.appendChild(lx);
+    luxLabels.set(room.id, lx);
     const label = new CSS2DObject(box);
     label.position.set(room.label[0], room.label[1], room.label[2]);
     labelGroup.add(label);
@@ -493,6 +830,7 @@ Promise.all([
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === start)));
 
   buildMaterialPanel();
+  buildCeilingPanel();
   buildStyleButtons();
   resize();
   renderer.setAnimationLoop(tick);
@@ -546,7 +884,9 @@ async function switchStyle(name){
 
   furnitureGroup.visible = el('t-furniture').checked;
   scene.add(furnitureGroup);
-  lightTheLamps(style.items);
+  collectGlowing();
+  lightTheLamps();
+  applyTime();
 
   /* ?debug=facing рисува стрелка от всяка мебел по посоката, в която
      гледа. Проверката трябва да минава по същия път като същинския код —
@@ -586,6 +926,7 @@ el('tabs').addEventListener('click', event => {
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === wanted)));
   el('tab-materials').hidden = wanted !== 'materials';
   el('tab-catalogue').hidden = wanted !== 'catalogue';
+  el('tab-light').hidden = wanted !== 'light';
 });
 
 function buildCatalogue(style){
@@ -871,6 +1212,7 @@ canvas.addEventListener('pointerup', event => {
     orbit.enabled = mode === 'orbit';
     document.body.classList.remove('dragging');
     updateResetButton();
+    followLamps();
     return;
   }
 
@@ -907,6 +1249,7 @@ function updateResetButton(){
 
 el('resetAll').addEventListener('click', () => {
   restoreHome(furnitureGroup);
+  followLamps();
   if(picked) selection.setFromObject(picked);
   updateResetButton();
 });
@@ -932,6 +1275,7 @@ function setMode(next){
   el('editing').classList.toggle('hidden', walking);
   document.body.classList.toggle('walk-ready', walking);
   labelGroup.visible = !walking && el('t-labels').checked;
+  updateCeilingParts();
 
   orbit.enabled = !walking;
   t = 1;
@@ -1163,9 +1507,23 @@ function buildMaterialPanel(){
   showFloorInfo(select.value);
   select.addEventListener('change', e => setFloor(e.target.value));
   el('wallColor').addEventListener('input', e => paintWalls(e.target.value));
-  el('t-lamps').addEventListener('change', e => {
-    lampGroup.visible = e.target.checked;
+}
+
+function buildCeilingPanel(){
+  const select = el('ceilingSelect');
+  const ceilings = meta.ceilings || [];
+  ceilings.forEach(c => {
+    const option = document.createElement('option');
+    option.value = c.id;
+    option.textContent = c.name + (c.total_eur ? ` · ${money(c.total_eur)} €` : '');
+    select.appendChild(option);
   });
+  select.addEventListener('change', e => setCeiling(e.target.value));
+  el('t-heatmap').addEventListener('change', showLux);
+  const asked = new URLSearchParams(location.search).get('ceiling');
+  const first = ceilings.find(c => c.id === asked) || ceilings.find(c => c.id === 'cove') || ceilings[0];
+  if(first) setCeiling(first.id);
+  if(new URLSearchParams(location.search).get('time') === 'night') night = true;
 }
 
 /* ---------- кадър ---------- */

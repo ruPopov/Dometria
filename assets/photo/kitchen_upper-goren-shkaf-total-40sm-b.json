@@ -1,0 +1,19 @@
+{
+  "item_id": "kitchen_upper-goren-shkaf-total-40sm-b",
+  "category": "kitchen_upper",
+  "builder": "kitchen_upper",
+  "product_url": "https://www.home-max.bg/goren-shkaf-total-40sm-byalo-dub-puchini/",
+  "photo_used": "цвят „бяло / дъб“ от името",
+  "size_mm": [
+    400.0,
+    320.0,
+    720.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 1,
+  "faces": 216,
+  "built_on": "2026-09-24",
+  "verdict": "годен",
+  "why": "400×320×720 мм от реда в каталога, построен в Blender, цвят „бяло / дъб“ от името, направо на пода",
+  "faces_minus_z": true
+}

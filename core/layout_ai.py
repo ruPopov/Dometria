@@ -20,8 +20,8 @@ from pydantic import BaseModel, Field
 from shapely.geometry import Point
 
 from core.catalogue import Catalogue
-from core.furnish import (RECIPES, Placement, RoomFurnisher, _blocked_zones,
-                          _footprint, furnish_room, pick, room_kind)
+from core.furnish import (RECIPES, Placement, _footprint, furnish_room, pick,
+                          room_furnisher, room_kind)
 from core.geometry import detect_rooms
 from core.schema import Project
 
@@ -165,7 +165,7 @@ def plan_layout(provider, project: Project, catalogue: Catalogue, style: str = "
         recipe = items_for(catalogue, room, style)
         if not recipe:
             continue
-        furnisher = RoomFurnisher(room, _blocked_zones(project, room), catalogue, style)
+        furnisher = room_furnisher(project, room, catalogue, style)
         brief = room_brief(project, room, [item for item, _, _ in recipe])
         proposals = _ask(provider, brief, cache)
 

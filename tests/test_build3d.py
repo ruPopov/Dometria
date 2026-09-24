@@ -46,14 +46,16 @@ def test_сцената_има_очакваните_слоеве(project):
     файл.
     """
     names = set(build_scene(project).geometry)
-    assert names == {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели"}
+    assert names == {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели",
+                     "Таван", "Окачен таван", "LED лента", "Ореол"}
 
 
 def test_моделът_е_в_метри_и_Y_нагоре(project):
     """След трансформацията височината трябва да е по Y и в метри."""
     bounds = build_scene(project).bounds
     height = bounds[1][1] - bounds[0][1]
-    expected = (project.ceiling_mm + project.slab_mm) / 1000.0
+    # таванът е плоча от 30 мм над горния ръб на стените
+    expected = (project.ceiling_mm + project.slab_mm + 30.0) / 1000.0
     assert height == pytest.approx(expected, rel=0.01)
     # апартаментът е ~8 м на ~7.5 м, не 8000
     assert 5 < bounds[1][0] - bounds[0][0] < 12

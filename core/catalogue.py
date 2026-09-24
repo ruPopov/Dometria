@@ -46,7 +46,7 @@ Category = Literal[
     # спалня
     "bed", "nightstand", "wardrobe", "desk",
     # кухня
-    "kitchen_run", "fridge", "stove", "dining_table", "chair", "bar_stool",
+    "kitchen_run", "kitchen_upper", "fridge", "stove", "dining_table", "chair", "bar_stool",
     # санитария
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
     # антре
@@ -57,6 +57,8 @@ Category = Literal[
     "cushion", "throw", "tray", "bowl", "sconce",
     # прозорецът също е повърхност: гол, стаята остава недовършена
     "curtain", "blind",
+    # вграденото в тавана — луните
+    "downlight",
 ]
 
 SOURCES = {
@@ -187,6 +189,13 @@ class Item(BaseModel):
         default=None, description="Пребоядисване на схематичен модел, например '#c8c3ba'"
     )
     note: str = ""
+    # Светлината на осветителното тяло, както я обявява магазинът.
+    # Лампа, продавана без крушка, няма поток — тогава се смята с крушката,
+    # която отива на цокъла ѝ (`data/lighting.json`), и това се казва.
+    lumens: float | None = Field(default=None, gt=0)
+    kelvin: int | None = Field(default=None, ge=1500, le=10000)
+    socket: str | None = None
+    watts: float | None = Field(default=None, gt=0)
 
     @field_validator("natural_mm", "size_mm")
     @classmethod

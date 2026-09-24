@@ -1,0 +1,19 @@
+{
+  "item_id": "sconce-led-aplik-zen-9w-3000k-c",
+  "category": "sconce",
+  "builder": "sconce",
+  "product_url": "https://www.home-max.bg/led-aplik-zen-9w-3000k-cheren/",
+  "photo_used": "цвят „черен“ от името",
+  "size_mm": [
+    140.0,
+    80.0,
+    420.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 184,
+  "built_on": "2026-09-24",
+  "verdict": "годен",
+  "why": "140×80×420 мм от реда в каталога, построен в Blender, цвят „черен“ от името, направо на пода",
+  "faces_minus_z": true
+}

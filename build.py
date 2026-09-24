@@ -167,6 +167,8 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
         styles[style] = {
             "items": furniture_metadata(catalogue, placements, names),
             "total": price_summary(catalogue, placements),
+            "lighting": lighting_report(project, catalogue, placements, out_dir, style),
+            "under_cabinet": under_cabinet(catalogue, placements),
         }
         used_items.update(p.item_id for p in placements)
         total = styles[style]["total"]
@@ -178,6 +180,23 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
     copied = copy_models(catalogue, used_items, out_dir)
     print(f"  Копирани {copied[0]} модела ({copied[1] / 1048576:.1f} MB)")
     return styles
+
+
+def lighting_report(project, catalogue, placements, out_dir: Path, style: str) -> dict:
+    """Осветеността по стаи за всеки таван — и кратък ред в конзолата."""
+    from core.lighting import за_огледа
+
+    доклад = за_огледа(project, catalogue, placements, out_dir, style)
+    for таван, стаи in доклад.items():
+        print(f"      {таван:<6} " + "  ".join(
+            f"{с['room']} {с['lux_avg']} lx {с['verdict']}" for с in стаи))
+    return доклад
+
+
+def under_cabinet(catalogue, placements) -> dict:
+    from core.lighting import под_шкафовете
+
+    return под_шкафовете(catalogue, placements)
 
 
 def copy_models(catalogue, item_ids: set[str], out_dir: Path) -> tuple[int, int]:

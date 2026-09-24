@@ -58,7 +58,14 @@
       "covers": [
         "sanitary",
         "floor",
-        "kitchen"
+        "kitchen",
+        "downlight",
+        "sconce",
+        "toilet",
+        "sink",
+        "shower",
+        "kitchen_run",
+        "kitchen_upper"
       ]
     },
     {
@@ -215,6 +222,10 @@
       "q": "кухненски долен шкаф",
       "group": "kitchen"
     },
+    "kitchen_upper": {
+      "q": "кухненски горен шкаф",
+      "group": "kitchen"
+    },
     "ceiling_lamp": {
       "q": "таванна лампа полилей",
       "group": "lighting"
@@ -274,6 +285,10 @@
     "blind": {
       "q": "ролетна щора",
       "group": "textile"
+    },
+    "downlight": {
+      "q": "LED луна за вграждане",
+      "group": "lighting"
     }
   }
 }

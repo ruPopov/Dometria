@@ -317,7 +317,8 @@ def test_обвивката_не_съдържа_мебели(project, tmp_path, 
     length = struct.unpack("<I", data[12:16])[0]
     gltf = json.loads(data[20:20 + length])
     node_names = {n.get("name") for n in gltf["nodes"]}
-    assert node_names == {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели"}
+    assert node_names == {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели",
+                          "Таван", "Окачен таван", "LED лента", "Ореол"}
     assert len(data) < 200_000, "обвивката трябва да остане лека"
 
     meta = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
