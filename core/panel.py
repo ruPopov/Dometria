@@ -42,7 +42,8 @@ LYING = {"rug"}          # тези лежат на пода, лицето им 
 # Видове, които са кутии: дебелината им е обявената дълбочина, не число от
 # таблицата. Мебел до стена се гледа отпред, а отпред тя е правоъгълник.
 BOXY = {"tv_stand", "nightstand", "wardrobe", "cabinet", "shoe_rack",
-        "fridge", "washer", "desk", "kitchen_run"}
+        "fridge", "washer", "desk", "kitchen_run",
+        "kitchen_upper"}
 
 
 @dataclass(frozen=True)

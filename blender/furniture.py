@@ -257,8 +257,11 @@ def завърти(part, around_x: float = 0.0, around_y: float = 0.0,
     part.data.transform(към_център @ матрица @ към_център.inverted())
 
 
-def материал(part, rgb, roughness: float = 0.55, metallic: float = 0.0) -> None:
-    име = f"м-{'-'.join(f'{c:.2f}' for c in rgb)}-{roughness}"
+def материал(part, rgb, roughness: float = 0.55, metallic: float = 0.0,
+             свети: bool = False) -> None:
+    """Материал по цвят. ``свети`` бележи частта, през която излиза
+    светлината (абажур, плафон, лице на луна) — огледът я пали нощем."""
+    име = ("свети-" if свети else "") + f"м-{'-'.join(f'{c:.2f}' for c in rgb)}-{roughness}"
     mat = bpy.data.materials.get(име) or bpy.data.materials.new(име)
     mat.use_nodes = True
     осн = mat.node_tree.nodes["Principled BSDF"]
@@ -1568,7 +1571,7 @@ def лампион(width: float, depth: float, height: float, parts: int = 0,
         сянка = цилиндър("абажур", width, абажур_в, (0, 0, height - абажур_в / 2))
     else:
         сянка = купол("абажур", width, абажур_в, height - абажур_в)
-    материал(сянка, цвят, roughness=0.8)
+    материал(сянка, цвят, roughness=0.8, свети=True)
     части.append(сянка)
     return слей(части, "лампион")
 
@@ -1591,7 +1594,7 @@ def полилей(width: float, depth: float, height: float, parts: int = 0,
     # Долната половина дава купа, обърната нагоре — точно обратното на
     # това, което виси на снимката.
     сянка = купол("абажур", width, сянка_в, 0.0)
-    материал(сянка, цвят, roughness=0.75)
+    материал(сянка, цвят, roughness=0.75, свети=True)
     части.append(сянка)
 
     кабел = цилиндър("кабел", 9.0, height - сянка_в,
@@ -1926,7 +1929,7 @@ def душ_кабина(width: float, depth: float, height: float, parts: int = 
 
 def кухненски_модул(width: float, depth: float, height: float, parts: int = 1,
                     photo: str | None = None, цвят=None, детайл=None,
-                    legs: str = "plinth"):
+                    legs: str = "plinth", *, чекмеджета: bool = False):
     """Долен кухненски шкаф: корпус, врата и плот отгоре.
 
     Плотът стърчи с два сантиметра пред вратата — по този ръб се познава
@@ -1950,21 +1953,66 @@ def кухненски_модул(width: float, depth: float, height: float, par
 
     крила = max(1, parts)
     поле = width - 2 * ФУГА_MM
-    крило = (поле - (крила - 1) * ФУГА_MM) / крила
     висок = height - ПЛОТ - ЦОКЪЛ - 2 * ФУГА_MM
-    for номер in range(крила):
-        x = -поле / 2 + крило / 2 + номер * (крило + ФУГА_MM)
-        врата = кутия(f"врата-{номер}", (крило, 20.0, висок),
-                      (x, ЛИЦЕ * ((depth - 20.0) / 2 + ОТЛЕПВАНЕ),
-                       ЦОКЪЛ + ФУГА_MM + висок / 2), bevel_mm=2.0)
-        материал(врата, цвят, roughness=0.42)
-        части.append(врата)
+    if чекмеджета:
+        # чекмеджетата са едно над друго, най-горното е плитко — за приборите
+        дялове = [0.2] + [0.8 / (крила - 1)] * (крила - 1) if крила > 1 else [1.0]
+        полезно = висок - (крила - 1) * ФУГА_MM
+        z = ЦОКЪЛ + ФУГА_MM + висок
+        for номер, дял in enumerate(дялове):
+            чело_в = полезно * дял
+            z -= чело_в
+            чело = кутия(f"чекмедже-{номер}", (поле, 20.0, чело_в),
+                         (0, ЛИЦЕ * ((depth - 20.0) / 2 + ОТЛЕПВАНЕ), z + чело_в / 2),
+                         bevel_mm=2.0)
+            материал(чело, цвят, roughness=0.42)
+            части.append(чело)
+            z -= ФУГА_MM
+    else:
+        крило = (поле - (крила - 1) * ФУГА_MM) / крила
+        for номер in range(крила):
+            x = -поле / 2 + крило / 2 + номер * (крило + ФУГА_MM)
+            врата = кутия(f"врата-{номер}", (крило, 20.0, висок),
+                          (x, ЛИЦЕ * ((depth - 20.0) / 2 + ОТЛЕПВАНЕ),
+                           ЦОКЪЛ + ФУГА_MM + висок / 2), bevel_mm=2.0)
+            материал(врата, цвят, roughness=0.42)
+            части.append(врата)
 
     плот = кутия("плот", (width, depth + 20.0, ПЛОТ),
                  (0, ЛИЦЕ * 10.0, height - ПЛОТ / 2), bevel_mm=3.0)
     материал(плот, детайл, roughness=0.35)
     части.append(плот)
     return слей(части, "кухненски модул")
+
+
+def горен_шкаф(width: float, depth: float, height: float, parts: int = 1,
+               photo: str | None = None, цвят=None, детайл=None,
+               legs: str = "none"):
+    """Горен кухненски шкаф: корпус и врати, без цокъл и без плот.
+
+    Виси на стената, затова отдолу е равен — там отива LED лентата, която
+    осветява плота. Корпусът е бял, вратите са в цвета от името, както е
+    в серията TOTAL.
+    """
+    цвят = цвят or СВЕТЛО
+    части = []
+    корпус = кутия("корпус", (width, depth - 20.0, height),
+                   (0, -10.0 * ЛИЦЕ, height / 2), bevel_mm=1.0)
+    материал(корпус, детайл or (0.93, 0.93, 0.91), roughness=0.5)
+    части.append(корпус)
+
+    крила = max(1, parts)
+    поле = width - 2 * ФУГА_MM
+    крило = (поле - (крила - 1) * ФУГА_MM) / крила
+    висок = height - 2 * ФУГА_MM
+    for номер in range(крила):
+        x = -поле / 2 + крило / 2 + номер * (крило + ФУГА_MM)
+        врата = кутия(f"врата-{номер}", (крило, 20.0, висок),
+                      (x, ЛИЦЕ * ((depth - 20.0) / 2), ФУГА_MM + висок / 2),
+                      bevel_mm=2.0)
+        материал(врата, цвят, roughness=0.42)
+        части.append(врата)
+    return слей(части, "горен шкаф")
 
 
 def възглавница(width: float, depth: float, height: float, parts: int = 0,
@@ -2047,7 +2095,7 @@ def аплик(width: float, depth: float, height: float, parts: int = 0,
     части.append(основа)
     тяло = цилиндър("тяло", width, height,
                     (0, ЛИЦЕ * depth * 0.1, height / 2), страни=20)
-    материал(тяло, цвят, roughness=0.5)
+    материал(тяло, цвят, roughness=0.5, свети=True)
     части.append(тяло)
     return слей(части, "аплик")
 
@@ -2105,6 +2153,25 @@ def щора(width: float, depth: float, height: float, parts: int = 0,
     return слей(части, "щора")
 
 
+def луна(width: float, depth: float, height: float, parts: int = 0,
+         photo: str | None = None, цвят=None, детайл=None, legs: str = "none"):
+    """Луна за вграждане: рамка наравно с тавана и светещо лице в нея.
+
+    Моделът е само онова, което се вижда отдолу — тялото е в тавана.
+    Лицето е отделна част, за да може огледът да го накара да свети.
+    """
+    части = []
+    рамка = кутия("рамка", (width, depth, height), (0, 0, height / 2), bevel_mm=2.0)
+    материал(рамка, цвят or (0.12, 0.12, 0.13), roughness=0.4)
+    части.append(рамка)
+    РЪБ = min(width, depth) * 0.1
+    лице = кутия("лице", (width - 2 * РЪБ, depth - 2 * РЪБ, 2.0),
+                 (0, 0, -0.5), bevel_mm=0.5)
+    материал(лице, (0.97, 0.96, 0.92), roughness=0.3, свети=True)
+    части.append(лице)
+    return слей(части, "луна")
+
+
 ВИДОВЕ = {"drawers": шкаф_с_чекмеджета, "wardrobe": гардероб, "sofa": диван,
           "table": маса, "chair": стол, "bed": легло, "shelf": етажерка,
           "pouffe": табуретка, "tv": тв_шкаф, "rack": стелаж,
@@ -2143,9 +2210,11 @@ def щора(width: float, depth: float, height: float, parts: int = 0,
           "vase": ваза, "plant": растение, "wall_art": картина,
           "toilet": тоалетна, "sink": мивка, "shower": душ_кабина,
           "kitchen_run": кухненски_модул,
+          "kitchen_upper": горен_шкаф,
+          "kitchen_drawers": partial(кухненски_модул, чекмеджета=True),
           "cushion": възглавница, "throw": одеяло, "tray": поднос,
           "bowl": купа, "sconce": аплик,
-          "curtain": завеса, "blind": щора}
+          "curtain": завеса, "blind": щора, "downlight": луна}
 
 
 def main() -> None:

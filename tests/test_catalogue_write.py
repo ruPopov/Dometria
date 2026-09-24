@@ -46,3 +46,19 @@ def test_маха_посочените_полета(catalogue_file):
 def test_непознат_ред_дава_ясна_грешка(catalogue_file):
     with pytest.raises(KeyError, match="няма ред"):
         patch_item("няма-такъв", {"name": "x"}, path=catalogue_file)
+
+
+def test_името_е_без_опашката_на_магазина():
+    """Home Max слага в заглавието артикулен номер и реклама."""
+    from tools.add_product import чисто_име
+
+    assert чисто_име("Моноблок VERSO 07240317 на топ цена — Home Max") == "Моноблок VERSO"
+    assert чисто_име("Горен шкаф TOTAL 40см бяло/дъб пучини") == "Горен шкаф TOTAL 40см бяло/дъб пучини"
+
+
+def test_в_каталога_няма_рекламни_опашки():
+    from core.catalogue import load
+
+    for item in load().items:
+        assert "на топ цена" not in item.name, item.id
+

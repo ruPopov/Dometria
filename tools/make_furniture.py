@@ -72,6 +72,7 @@ from tools.product_photos import photos_of                   # noqa: E402
     "sink": ("sink", 0),
     "shower": ("shower", 0),
     "kitchen_run": ("kitchen_run", 1),
+    "kitchen_upper": ("kitchen_upper", 1),
     "cushion": ("cushion", 0),
     "throw": ("throw", 0),
     "tray": ("tray", 0),
@@ -79,6 +80,7 @@ from tools.product_photos import photos_of                   # noqa: E402
     "sconce": ("sconce", 0),
     "curtain": ("curtain", 0),
     "blind": ("blind", 0),
+    "downlight": ("downlight", 0),
     "bed": ("bed", 0),
 }
 
@@ -197,6 +199,10 @@ def строител_за(item) -> tuple[str, int] | None:
     строител, части = избор
     if строител == "shelf":                 # „HORSENS **3 рафта** широка бяла"
         части = брой_рафтове(име, части)
+    if строител == "kitchen_run" and "чекмедж" in име:
+        # „Долен шкаф **с 3 чекмеджета** TOTAL" — чела едно над друго
+        намерено = ЧЕКМЕДЖЕТА.search(име)
+        строител, части = "kitchen_drawers", int(намерено.group(1)) if намерено else 3
     if строител == "drawers":               # „BAKHUSE **3 отделения** бял"
         намерено = ОТДЕЛЕНИЯ.search(име) or ЧЕКМЕДЖЕТА.search(име)
         if намерено:
@@ -255,9 +261,9 @@ def лице_от_снимка(item, size) -> tuple[str | None, str]:
           "mirror": "none", "rug": "none", "coat_rack": "none",
           "vase": "none", "plant": "none", "wall_art": "none",
           "toilet": "none", "sink": "none", "shower": "none",
-          "kitchen_run": "plinth", "cushion": "none", "throw": "none",
+          "kitchen_run": "plinth", "kitchen_drawers": "plinth", "kitchen_upper": "none", "cushion": "none", "throw": "none",
           "tray": "none", "bowl": "none", "sconce": "none",
-          "curtain": "none", "blind": "none"}
+          "curtain": "none", "blind": "none", "downlight": "none"}
 
 # как се чете пред човек на какво стъпва мебелта
 СТЪПВАНЕ = {"metal": "на метална рамка", "plinth": "на цокъл",

@@ -234,6 +234,25 @@ def build_cladding(project: Project) -> tuple:
     return облицовка, ламели
 
 
+def cladding_footprints(project: Project) -> dict[str, Polygon]:
+    """Отпечатъкът на облицовката (плоскост + летви) във всяка стая.
+
+    Разполагането го ползва като мебел: нищо не влиза в ламелите, а
+    окачените неща стоят пред тях. Геометрията е същата като на
+    `build_cladding`, за да не се разминат двете.
+    """
+    дебелина = ОБЛИЦОВКА_MM + ЛЕТВА_MM
+    out = {}
+    for room in detect_rooms(project):
+        участък = проектен_участък(project, room)
+        if участък is None:
+            continue
+        център, посока, навътре, дължина = участък
+        out[room.room_id] = _лежаща_плоча(център, посока, навътре,
+                                          дебелина / 2, дебелина, дължина - 60.0)
+    return out
+
+
 def cladding_area_m2(project: Project) -> float:
     """Колко квадрата облицовка иска апартаментът — за сметката."""
     общо = 0.0
@@ -242,6 +261,76 @@ def cladding_area_m2(project: Project) -> float:
         if участък is not None:
             общо += (участък[3] - 60.0) * project.ceiling_mm / 1e6
     return round(общо, 2)
+
+
+ПЕРВАЗ_MM = 100.0       # вътрешният перваз на борда, на който лежи лентата
+ПЕРВАЗ_ДЕБЕЛИНА_MM = 40.0
+ЛЕНТА_ШИР_MM = 12.0
+ТОПЛО = np.array([255, 196, 120])  # цветът на ореола от лента 2800 K
+
+
+def _ореол(поле: Polygon, ширина: float, z: float) -> trimesh.Trimesh:
+    """Светлото петно по тавана над нишата — от ръба навътре избледнява.
+
+    Лентата свети нагоре и огрява ивица от тавана до себе си. Огледът не
+    може да го изчисли без много скъпи сенки, затова ивицата се носи
+    готова: върховете по ръба са топли, вътрешните са черни, а огледът я
+    рисува с добавяне — черното не добавя нищо.
+    """
+    вътрешно = поле.buffer(-ширина, join_style="mitre")
+    пръстен = поле.difference(вътрешно) if not вътрешно.is_empty else поле
+    върхове, лица = trimesh.creation.triangulate_polygon(пръстен)
+    ръб = поле.exterior
+    from shapely import distance, points
+
+    разстояние = distance(ръб, points(върхове))
+    сила = np.clip(1.0 - разстояние / ширина, 0.0, 1.0) ** 1.6
+    mesh = trimesh.Trimesh(np.column_stack([върхове, np.full(len(върхове), z)]),
+                           лица[:, ::-1], process=False)
+    цветове = np.column_stack([np.outer(сила, ТОПЛО), np.full(len(върхове), 255)])
+    mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=цветове.astype(np.uint8))
+    return mesh
+
+
+def build_ceiling(project: Project) -> dict[str, trimesh.Trimesh]:
+    """Таванът и окаченият борд с лентата.
+
+    * „Таван" — плочата над целия апартамент; огледът я показва само
+      при разходка, отгоре пречи;
+    * „Окачен таван" — бордът по периметъра, спуснат с ``drop_mm``, с
+      тънък перваз навътре, на който лежи лентата;
+    * „LED лента" — самата лента, огледът я пали нощем;
+    * „Ореол" — светлото петно по тавана над нея.
+    """
+    from core.ceiling import ниши
+
+    таван = project.ceiling_mm
+    out = {}
+    плоча = _prism(outer_boundary(project), таван, таван + 30.0)
+    плоча.visual = trimesh.visual.TextureVisuals(material=_material("Таван", (0.93, 0.92, 0.90, 1.0)))
+    out["Таван"] = плоча
+
+    бордове, ленти, ореоли = [], [], []
+    for ниша in ниши(project, "cove").values():
+        низ = таван - ниша.спускане_mm
+        куфар = ниша.поле.buffer(ПЕРВАЗ_MM, join_style="mitre")
+        # куфарът стига до тавана; первазът е нисък и остава отворен отгоре
+        бордове.append(_prism(ниша.борд.difference(куфар).buffer(0), низ, таван))
+        бордове.append(_prism(куфар.difference(ниша.поле), низ, низ + ПЕРВАЗ_ДЕБЕЛИНА_MM))
+        по_средата = ниша.поле.buffer(ПЕРВАЗ_MM / 2, join_style="mitre")
+        лента = по_средата.difference(по_средата.buffer(-ЛЕНТА_ШИР_MM, join_style="mitre"))
+        ленти.append(_prism(лента, низ + ПЕРВАЗ_ДЕБЕЛИНА_MM, низ + ПЕРВАЗ_ДЕБЕЛИНА_MM + 6.0))
+        ореоли.append(_ореол(ниша.поле, ниша.ореол_mm, таван - 1.0))
+
+    if бордове:
+        борд = trimesh.util.concatenate(бордове)
+        борд.visual = trimesh.visual.TextureVisuals(material=_material("Гипсокартон", (0.95, 0.94, 0.92, 1.0)))
+        out["Окачен таван"] = борд
+        лента = trimesh.util.concatenate(ленти)
+        лента.visual = trimesh.visual.TextureVisuals(material=_material("свети-лента", (1.0, 0.86, 0.66, 1.0)))
+        out["LED лента"] = лента
+        out["Ореол"] = trimesh.util.concatenate(ореоли)
+    return out
 
 
 def _to_gltf_frame() -> np.ndarray:
@@ -264,6 +353,9 @@ def build_scene(project: Project) -> trimesh.Scene:
     if облицовка is not None:
         scene.add_geometry(облицовка, geom_name="Облицовка", node_name="Облицовка")
         scene.add_geometry(ламели, geom_name="Ламели", node_name="Ламели")
+
+    for име, mesh in build_ceiling(project).items():
+        scene.add_geometry(mesh, geom_name=име, node_name=име)
 
     scene.apply_transform(_to_gltf_frame())
     return scene
@@ -325,6 +417,9 @@ def export(project: Project, out_dir: Path, styles: dict | None = None,
     if walls:
         metadata["walls"] = walls
     metadata["cladding_area_m2"] = cladding_area_m2(project)
+    from core.ceiling import за_огледа
+
+    metadata["ceilings"] = за_огледа(project)
 
     meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"glb": glb_path, "meta": meta_path}
@@ -434,7 +529,13 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         # поправката само за източника, без разположението — нужна е на
         # проверочната страница, за да показва модела както го слага планът
         "facing_deg": FACING_DEG[item.source] + item.model_yaw_deg,
-        "scale": [round(value, 6) for value in item.scale],
+        # Каталогът пази мащаба като (ширина, дълбочина, височина), а glTF е
+        # с Y нагоре — тук се пренарежда в (x, y, z). Дотук височината и
+        # дълбочината бяха разменени; при коефициенти около 1 не личеше,
+        # но скъсената завеса щеше да излезе скъсена по дълбочина.
+        "scale": [round(item.scale[0], 6),
+                  round(item.scale[2] * getattr(placement, "scale_z", 1.0), 6),
+                  round(item.scale[1], 6)],
         "size_mm": [round(value) for value in item.target_mm],
         # чии са размерите: на обявените от магазина, или на модела. Панелът
         # го казва, за да не минава габаритът на модела за габарит на стоката

@@ -1,0 +1,170 @@
+"""Осветлението, таванът и кухнята — сметнати, а не на око.
+
+Тестовете пазят онова, което беше грешно в демо апартамента: антрето със
+343 lx при норма 100–200, банята, която от две луни скачаше направо на
+шест, горният шкаф, поставен на пода в реда с долните, и кухня от четири
+шкафа за мивка.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from core.catalogue import load
+from core.ceiling import ниши, сметка, за_огледа
+from core.furnish import furnish
+from core.lighting import Източник, Стая, _пряка, доклад, под_шкафовете
+from core.schema import Project
+
+ДЕМО = Path(__file__).parent.parent / "samples" / "demo" / "plan.json"
+СТИЛОВЕ = ["modern", "nordic", "classic"]
+
+
+@pytest.fixture(scope="module")
+def project():
+    return Project.model_validate(json.loads(ДЕМО.read_text(encoding="utf-8")))
+
+
+@pytest.fixture(scope="module")
+def catalogue():
+    return load()
+
+
+@pytest.fixture(scope="module")
+def подредби(project, catalogue):
+    return {стил: furnish(project, catalogue, стил) for стил in СТИЛОВЕ}
+
+
+# --- сметката ---------------------------------------------------------------
+
+def test_обратният_квадрат():
+    """Два пъти по-далече — четири пъти по-тъмно, точно под тялото."""
+    X, Y = np.array([[0.0]]), np.array([[0.0]])
+    близо = _пряка([Източник(0, 0, 1750, 1000, "всички")], X, Y, 750)[0, 0]
+    далече = _пряка([Източник(0, 0, 2750, 1000, "всички")], X, Y, 750)[0, 0]
+    assert близо / далече == pytest.approx(4.0, rel=1e-6)
+
+
+def test_кутия_по_пътя_засенчва():
+    """Горният шкаф пречи на луната в тавана, но не и на лентата под него."""
+    from shapely.geometry import box
+
+    X, Y = np.array([[0.0]]), np.array([[0.0]])
+    шкаф = [(box(-300, -300, 300, 300), 1420.0, 2140.0)]
+    луна = [Източник(0, 0, 2680, 850, "надолу")]
+    лента = [Източник(0, 0, 1420, 144, "надолу")]
+    assert _пряка(луна, X, Y, 820, шкаф)[0, 0] == 0.0
+    assert _пряка(лента, X, Y, 820, шкаф)[0, 0] > 0.0
+
+
+def test_присъдата_следва_нормата():
+    норма = {"min": 100, "max": 200, "u0": 0.4}
+    def стая(лукс, u0=0.9):
+        return Стая("x", "hall", 5, лукс, лукс * u0, u0, норма)
+    assert стая(80).присъда == "тъмно"
+    assert стая(150).присъда == "добре"
+    assert стая(250).присъда == "ярко"
+    assert стая(350).присъда == "прекалено"
+    assert стая(150, u0=0.2).присъда == "петна"
+
+
+# --- демо апартаментът -------------------------------------------------------
+
+@pytest.mark.parametrize("style", СТИЛОВЕ)
+@pytest.mark.parametrize("таван", ["plain", "cove"])
+def test_всяка_стая_е_в_нормата(project, catalogue, подредби, style, таван):
+    for стая in доклад(project, catalogue, подредби[style], таван=таван):
+        assert стая.присъда == "добре", (
+            f"{стая.име}: {стая.мерено:.0f} lx при норма "
+            f"{стая.норма['min']}–{стая.норма['max']}")
+
+
+@pytest.mark.parametrize("style", СТИЛОВЕ)
+def test_банята_не_скача_на_шест_луни(project, catalogue, подредби, style):
+    """2,8 × 1,8 м баня: две луни не стигат, но три стигат — не шест.
+
+    Броят в по-голямата стая държи равномерността (разстояние до 0,75 от
+    тавана), затова тук се пази само случаят, в който сгъстяването на
+    твърди стъпки прескачаше."""
+    луни = [p for p in подредби[style]
+            if p.room_id == "R4" and catalogue.get(p.item_id).category == "downlight"]
+    assert 2 <= len(луни) <= 4
+
+
+@pytest.mark.parametrize("style", СТИЛОВЕ)
+def test_кухнята_се_мери_по_плота(project, catalogue, подредби, style):
+    кухня = next(с for с in доклад(project, catalogue, подредби[style]) if с.вид == "kitchen")
+    assert кухня.плот is not None
+    assert кухня.плот >= кухня.норма["min"]
+    assert any(и.име.startswith("LED лента под") for и in кухня.източници)
+
+
+# --- кухнята ----------------------------------------------------------------
+
+@pytest.mark.parametrize("style", СТИЛОВЕ)
+def test_кухнята_е_комплект(catalogue, подредби, style):
+    долни = [catalogue.get(p.item_id) for p in подредби[style]
+             if catalogue.get(p.item_id).category == "kitchen_run"]
+    assert len(долни) >= 4
+    мивки = [i for i in долни if "мивка" in i.name.lower()]
+    assert len(мивки) == 1, "една мивка, не четири"
+    assert any("чекмедж" in i.name.lower() for i in долни)
+
+
+@pytest.mark.parametrize("style", СТИЛОВЕ)
+def test_горните_шкафове_висят_над_плота(catalogue, подредби, style):
+    горни = [p for p in подредби[style]
+             if catalogue.get(p.item_id).category == "kitchen_upper"]
+    долни = [p for p in подредби[style]
+             if catalogue.get(p.item_id).category == "kitchen_run"]
+    assert горни, "кухня без горни шкафове"
+    for p in горни:
+        assert p.elevation_mm == pytest.approx(1420.0)
+        assert any(p.footprint.intersects(d.footprint) for d in долни)
+
+
+def test_горният_шкаф_не_е_долен(catalogue):
+    """„Горен шкаф" в името значи окачен — никога в реда на пода."""
+    for item in catalogue.items:
+        if "горен шкаф" in item.name.lower():
+            assert item.category == "kitchen_upper", item.id
+
+
+def test_лентата_под_шкафовете_има_цена(catalogue, подредби):
+    сметката = под_шкафовете(catalogue, подредби["modern"])
+    assert сметката["strip_m"] > 0
+    assert сметката["total_eur"] > 0
+    assert all(ред["url"] for ред in сметката["lines"])
+
+
+# --- таванът ----------------------------------------------------------------
+
+def test_нишата_е_в_дневната_и_антрето(project):
+    от_стаите = ниши(project, "cove")
+    assert set(от_стаите) == {"R1", "R3"}
+    for ниша in от_стаите.values():
+        assert ниша.лента_m > 2.0
+        assert ниша.борд.area > 0
+
+
+def test_гладкият_таван_не_струва_нищо(project):
+    assert сметка(project, "plain")["total_eur"] == 0.0
+    окачен = сметка(project, "cove")
+    assert окачен["total_eur"] > 0
+    assert окачен["band_m2"] > 0
+    assert {ред["name"] for ред in окачен["lines"]} >= {
+        "LED лента Optonica 2835 60 SMD/м 2900K IP54 5 м"}
+
+
+def test_лентата_добавя_светлина(project, catalogue, подредби):
+    гладък = {с.име: с.средна for с in доклад(project, catalogue, подредби["modern"])}
+    окачен = {с.име: с.средна for с in доклад(project, catalogue, подредби["modern"], таван="cove")}
+    assert окачен["Дневна"] > гладък["Дневна"]
+    assert окачен["Кухня"] == pytest.approx(гладък["Кухня"])
+
+
+def test_вариантите_стигат_до_огледа(project):
+    варианти = {в["id"]: в for в in за_огледа(project)}
+    assert set(варианти) == {"plain", "cove"}
+    assert варианти["cove"]["rooms"] == ["R1", "R3"]

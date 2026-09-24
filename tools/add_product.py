@@ -46,6 +46,15 @@ from tools.verify import MAX_DECLARED_ON_PAGE, load_page   # noqa: E402
             "onlinemebeli.bg": "Онлайн Мебели", "home-max.bg": "Home Max"}
 
 
+
+# Home Max слага в заглавието артикулния номер и рекламна опашка:
+# „Моноблок VERSO 07240317 на топ цена — Home Max".
+ОПАШКА = re.compile(r"\s+\d{6,}\s+на топ цена.*$|\s+на топ цена.*$|\s+[—-]\s+Home Max.*$")
+
+
+def чисто_име(заглавие: str) -> str:
+    return ОПАШКА.sub("", заглавие.strip()).strip()
+
 def кратко(text: str, предел: int = 24) -> str:
     """Име на латиница за id на реда.
 
@@ -119,6 +128,41 @@ def магазин(url: str) -> str:
 # (`core/osi.ПО_ВИД`), а редът го записва в бележката си.
 
 
+ЛУМЕНИ = re.compile(r"(?:Светлинен поток|Light output)[^\d~]{0,12}~?\s*(\d{2,5})\s*lm(?!\s*/)", re.I)
+ЛУМЕНИ_В_ИМЕТО = re.compile(r"\b(\d{2,5})\s*lm\b", re.I)
+КЕЛВИНИ = re.compile(r"\b(2[5-9]\d\d|[3-6]\d{3})\s*K\b")
+ВАТОВЕ = re.compile(r"(?:\b1x)?(\d{1,3}(?:[.,]\d)?)\s*W\b")
+ЦОКЪЛ = re.compile(r"\b(E27|E14|G9|GU10|G4|GX53)\b", re.I)
+
+
+def светлина(html: str, име: str) -> dict:
+    """Потокът, цветната температура и цокълът — ако магазинът ги казва.
+
+    Луната обявява „Светлинен поток: 850 lm". Лентата — „~240 lm/m", което
+    е на метър и не е поток на тялото, затова „/m" се изключва. Лампа без
+    обявен поток остава без него: ще се смята с крушката за цокъла ѝ.
+    """
+    from core.specs import _plain
+
+    текст = _plain(html)
+    м = re.search(r'"description"\s*:\s*"([^"]{0,1500})"', html)
+    описание = (м.group(1) if м else "").replace("\\n", " ")
+    out = {}
+    намерено = ЛУМЕНИ.search(описание) or ЛУМЕНИ_В_ИМЕТО.search(име)
+    if намерено:
+        out["lumens"] = float(намерено.group(1))
+    намерено = КЕЛВИНИ.search(име) or КЕЛВИНИ.search(описание)
+    if намерено:
+        out["kelvin"] = int(намерено.group(1))
+    намерено = ВАТОВЕ.search(име) or ВАТОВЕ.search(описание)
+    if намерено:
+        out["watts"] = float(намерено.group(1).replace(",", "."))
+    намерено = ЦОКЪЛ.search(име) or ЦОКЪЛ.search(описание) or ЦОКЪЛ.search(текст[:4000])
+    if намерено:
+        out["socket"] = намерено.group(1).upper()
+    return out
+
+
 def прочети(url: str, category: str = "") -> dict | None:
     """Всичко нужно за един ред, извадено от самата страница."""
     html, състояние = load_page(url, retries=1)
@@ -129,7 +173,7 @@ def прочети(url: str, category: str = "") -> dict | None:
         print(f"  {url[:60]}… — не е страница на един продукт")
         return None
 
-    име = page_title(html).split("|")[0].strip()
+    име = чисто_име(page_title(html).split("|")[0])
     if not looks_specific(име):
         print(f"  {url[:60]}… — заглавието е на раздел: „{име[:40]}“")
         return None
@@ -183,6 +227,7 @@ def прочети(url: str, category: str = "") -> dict | None:
     return {"име": име[:90], "цена": цена, "валута": валута or "BGN",
             "размери": [round(v, 1) for v in размери],
             "дебелина_приета": дебелина_приета,
+            "светлина": светлина(html, име),
             "оси_по_вида": оси_по_вида,
             "снимка": page_image(html, url), "url": url}
 
@@ -208,6 +253,7 @@ def ред_за(данни: dict, category: str, styles: list[str]) -> dict:
         "model": ЗАПАСЕН.get(category, "kenney:bookcaseOpen"),
         "natural_mm": [600.0, 600.0, 600.0],     # премерва се с tools.measure_models
         "size_mm": данни["размери"],
+        **данни.get("светлина", {}),
         # Одеялото се строи сгънато и не се разтяга до обявения размер.
         "fit": "as_built" if category in СГЪНАТИ else "stretch",
         "styles": styles,
