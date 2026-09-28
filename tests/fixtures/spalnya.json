@@ -1,0 +1,119 @@
+{
+  "name": "Тестов апартамент — спалня и антре",
+  "ceiling_mm": 2700,
+  "slab_mm": 200,
+  "walls": [
+    {
+      "id": "W1",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        6000,
+        0
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W2",
+      "start": [
+        6000,
+        0
+      ],
+      "end": [
+        6000,
+        3600
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W3",
+      "start": [
+        6000,
+        3600
+      ],
+      "end": [
+        0,
+        3600
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W4",
+      "start": [
+        0,
+        3600
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W5",
+      "start": [
+        4000,
+        0
+      ],
+      "end": [
+        4000,
+        3600
+      ],
+      "thickness_mm": 120
+    }
+  ],
+  "openings": [
+    {
+      "id": "P1",
+      "kind": "window",
+      "wall_id": "W1",
+      "offset_mm": 2000,
+      "width_mm": 1500,
+      "height_mm": 1500,
+      "sill_mm": 850
+    },
+    {
+      "id": "D1",
+      "kind": "door",
+      "wall_id": "W5",
+      "offset_mm": 2800,
+      "width_mm": 800,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D2",
+      "kind": "door",
+      "wall_id": "W2",
+      "offset_mm": 1800,
+      "width_mm": 900,
+      "height_mm": 2100,
+      "sill_mm": 0
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "Спалня",
+      "marker": [
+        2000,
+        1800
+      ],
+      "stated_area_m2": 13.2
+    },
+    {
+      "id": "R2",
+      "name": "Антре",
+      "marker": [
+        5000,
+        1800
+      ]
+    }
+  ]
+}

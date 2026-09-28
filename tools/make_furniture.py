@@ -1,14 +1,15 @@
 """Строи мебел в Blender по размерите на магазина и я вкарва в каталога.
 
-Трети път към модел, след възстановяването от снимка (`make_model`) и
-плочите (`make_panel`) — и най-точният от трите:
+Единственият път към модел в проекта. Преди него бяха опитани готови
+библиотеки (Poly Haven, Kenney) и възстановяване от снимка (TripoSR,
+Tripo3D) — и двата отпаднаха; защо, е в README. Тук:
 
 * **размерите са по построение** — щом JYSK пише 800×510×1930, моделът е
   точно такъв, а не „силует 87 %";
-* **видът е на самия продукт** — снимката от магазина ляга върху лицевата
-  страна, вместо да се гадае цвят;
+* **видът е на самия продукт** — строителят е писан по снимката му, а
+  цветът се чете от името („бял/цвят натурален дъб");
 * **поправя се с едно число** — дебелина на плота, дълбочина на фугата,
-  големина на дръжка. При възстановяването от снимка нямаше такъв лост.
+  големина на дръжка.
 
 Иска обявени размери. Няма ли ги, редът не се строи: по-добре библиотечен
 модел, отколкото шкаф с измислена дълбочина.
@@ -35,11 +36,8 @@ BLENDER = ROOT / "vendor" / "blender" / "blender"
 MODELS = ROOT / "assets" / "photo"
 
 from core.catalogue import load, patch_item                  # noqa: E402
-from core.colours import тяло_и_детайл                       # noqa: E402
+from core.colours import материали_от_името, тяло_и_детайл  # noqa: E402
 from core.dims import dims_from_name                         # noqa: E402
-from core.photo_shape import cut_out                         # noqa: E402
-from tools.make_panel import crop_to_object, pick_by_aspect  # noqa: E402
-from tools.product_photos import photos_of                   # noqa: E402
 
 # кой вид с кой строител се прави, и колко крила/чекмеджета по подразбиране
 СТРОИТЕЛИ = {
@@ -82,6 +80,11 @@ from tools.product_photos import photos_of                   # noqa: E402
     "blind": ("blind", 0),
     "downlight": ("downlight", 0),
     "bed": ("bed", 0),
+    # кухнята: мивка за вграждане, смесител и уредите
+    "kitchen_sink": ("kitchen_sink", 0),
+    "faucet": ("faucet", 0),
+    "fridge": ("fridge", 2),
+    "stove": ("stove", 4),
 }
 
 
@@ -116,6 +119,8 @@ class Доклад:
     # обувки BAKHUSE 3 отделения" се хваща от „стелаж", а „Стойка за дрехи
     # VANDSTED 1 рафт" — от „рафт", и двете излизат като друга мебел.
     ("шкаф за обувки", ("drawers", 3)),
+    # шкафът под мивката има изрез в плота — там влиза мивката
+    ("шкаф за мивка", ("kitchen_sink_base", 1)),
     ("стойка за дрехи", ("coat_rack", 0)),
     ("конзолна маса", ("table", 0)),
     ("тоалетка", ("drawers", 4)),
@@ -178,9 +183,24 @@ def отворена_конструкция(item, име: str, избор) -> tu
             "risskov": ("chair_shell", 0), "adslev": ("chair_shell_ribs", 0)}
 
 
+# Масите, обявени с диаметър, са кръгли — стига габаритът да е кръгъл.
+# NYBO Ø40 е обявена 43 × 53 см: плотът е кръг, но рамката е по-дълга, и
+# като кръгла маса с диаметър 43 би излъгала за дълбочината.
+КРЪГЛИ = {"coffee_table", "side_table", "dining_table"}
+
+
+def кръгла(item) -> bool:
+    if item.category not in КРЪГЛИ or "ø" not in item.name.lower():
+        return False
+    размер, _ = размери(item)
+    return bool(размер) and abs(размер[0] - размер[1]) <= 0.05 * max(размер[0], размер[1])
+
+
 def строител_за(item) -> tuple[str, int] | None:
     """Кой строител и с колко части — първо по думата на магазина."""
     име = item.name.lower()
+    if кръгла(item):
+        return "table_round", 0
     for модел, избор in ПО_МОДЕЛ.items():
         if модел in име:
             return избор
@@ -227,29 +247,6 @@ def размери(item) -> tuple[tuple[float, float, float] | None, str]:
     return None, "няма обявени размери"
 
 
-def лице_от_снимка(item, size) -> tuple[str | None, str]:
-    """Изрязва предмета от най-подходящия кадър и го записва за текстура."""
-    if item.product is None or not item.product.url:
-        return None, "редът няма продукт"
-    photos, why = photos_of(item.product.url, name=item.name)
-    if not photos:
-        return None, why
-
-    from tools.make_model import as_array
-    from PIL import Image
-
-    избран = pick_by_aspect(photos, size[0] / size[2])
-    if избран is None:
-        return None, "няма годен кадър"
-    photo, _, array, _, _ = избран
-    изрязан, _ = crop_to_object(array, cut_out(array))
-
-    MODELS.mkdir(parents=True, exist_ok=True)
-    път = MODELS / f"{item.id}-лице.png"
-    Image.fromarray(изрязан).save(път)
-    return str(път), photo.url
-
-
 # на какво стъпва мебелта по подразбиране, ако магазинът не подсказва друго
 СТЪПВА = {"armchair": "wood", "drawers": "plinth", "wardrobe": "plinth", "shelf": "plinth", "tv": "wood",
           "table": "wood", "chair": "wood", "bed": "wood", "sofa": "wood",
@@ -262,6 +259,8 @@ def лице_от_снимка(item, size) -> tuple[str | None, str]:
           "vase": "none", "plant": "none", "wall_art": "none",
           "toilet": "none", "sink": "none", "shower": "none",
           "kitchen_run": "plinth", "kitchen_drawers": "plinth", "kitchen_upper": "none", "cushion": "none", "throw": "none",
+          "kitchen_sink_base": "plinth", "table_round": "wood",
+          "kitchen_sink": "none", "faucet": "none", "fridge": "none", "stove": "none",
           "tray": "none", "bowl": "none", "sconce": "none",
           "curtain": "none", "blind": "none", "downlight": "none"}
 
@@ -289,25 +288,45 @@ def крака_за(item, builder: str, разчетено: str) -> str:
     return СТЪПВА.get(builder, "wood")
 
 
-def построй(item, size, builder: str, parts: int, лице: str | None,
-            цвят=None, детайл=None, legs: str | None = None) -> Path:
+def вариант_за(item, видове) -> str | None:
+    """Разновидността за меките неща: кадифената възглавница е с по-плътен
+    пълнеж и по-малко гънки от ленената. Числото след „:" е семето на
+    неравностите — от името на реда, за да е същото при всяко строене."""
+    if item.category == "cushion":
+        вид = {"кадифе": "velvet", "букле": "boucle", "лен": "linen",
+               "плетиво": "knit"}.get((видове or ("", ""))[0], "square")
+        return f"{вид}:{sum(map(ord, item.id)) % 97}"
+    if item.category == "throw":
+        return {"плетиво": "knit", "лен": "linen", "букле": "boucle"}.get((видове or ("", ""))[0])
+    return None
+
+
+def построй(item, size, builder: str, parts: int,
+            цвят=None, детайл=None, legs: str | None = None,
+            видове: tuple[str, str] | None = None, вариант: str | None = None) -> Path:
     """Пуска Blender без екран и връща готовия модел."""
     цел = MODELS / f"{item.id}.glb"
+    отдалеч = MODELS / f"{item.id}.lod1.glb"
+    отдалеч.unlink(missing_ok=True)      # старият не бива да остане, ако вече не трябва
     команда = [str(BLENDER), "--background", "--python", str(СЦЕНАРИЙ), "--",
                "--kind", builder,
                "--width", f"{size[0]:.1f}",
                "--depth", f"{size[1]:.1f}",
                "--height", f"{size[2]:.1f}",
                "--parts", str(parts),
-               "--out", str(цел)]
-    if лице:
-        команда += ["--photo", лице]
+               "--out", str(цел), "--lod1", str(отдалеч)]
     if цвят:
         команда += ["--colour", ",".join(f"{v:.3f}" for v in цвят)]
     if детайл:
         команда += ["--accent", ",".join(f"{v:.3f}" for v in детайл)]
     if legs:
         команда += ["--legs", legs]
+    if вариант:
+        команда += ["--variant", вариант]
+    if видове:
+        # от какво е — „зелено кадифе/цвят натурален дъб" е кадифе и дърво;
+        # огледът избира по това текстура и отражение
+        команда += ["--body-kind", видове[0], "--accent-kind", видове[1]]
     # Времето преди пускането решава дали моделът е от **това** пускане.
     # Само „съществува ли файлът" не стига: когато Blender гръмне, старият
     # модел си стои и инструментът рапортува „приет" за нещо, което не е
@@ -340,7 +359,7 @@ def one_item(item, write: bool) -> Доклад | None:
     # галерията е обзаведени стаи: там предметът не се отделя от фона и
     # „изрязаното лице" излизаше снимка на цялата стая. Името обаче казва
     # „бял", „дъб сонома", „антрацит" — дума на магазина, не наша догадка.
-    цвят, детайл, откъде_цвят = тяло_и_детайл(item.name)
+    цвят, детайл, откъде_цвят = тяло_и_детайл(item.name, item.note)
     # Вторият тон се подава само ако магазинът наистина го е обявил. Иначе
     # всеки строител си има по-добра догадка за своята мебел: скринът
     # затъмнява собствения си цвят за цокъла, гардеробът слага тъмен. Като
@@ -348,7 +367,9 @@ def one_item(item, write: bool) -> Доклад | None:
     # излизаше с кафяв цокъл, какъвто продуктът няма.
     обявен_детайл = детайл if "/" in откъде_цвят else None
     стъпва = крака_за(item, builder, откъде_цвят)
-    цел = построй(item, size, builder, parts, None, цвят, обявен_детайл, стъпва)
+    видове = материали_от_името(item.name, item.category)
+    цел = построй(item, size, builder, parts, цвят, обявен_детайл, стъпва, видове,
+                  вариант_за(item, видове))
 
     import trimesh
 
@@ -379,8 +400,6 @@ def one_item(item, write: bool) -> Доклад | None:
         from tools.measure_models import measure as measure_model
 
         промени = {"model": f"photo:{item.id}"}
-        if item.source != "photo":
-            промени["library_model"] = item.model
         промени["natural_mm"] = list(measure_model(f"photo:{item.id}", item.category))
         patch_item(item.id, промени)
         print(f"      приет · габарит {[round(v) for v in промени['natural_mm']]}")

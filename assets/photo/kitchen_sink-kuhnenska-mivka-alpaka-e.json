@@ -1,0 +1,19 @@
+{
+  "item_id": "kitchen_sink-kuhnenska-mivka-alpaka-e",
+  "category": "kitchen_sink",
+  "builder": "kitchen_sink",
+  "product_url": "https://www.home-max.bg/kuhnenska-mivka-alpaka-edinichna-600h450h200/",
+  "photo_used": "цвят „алпака“ от името",
+  "size_mm": [
+    600.0,
+    450.0,
+    200.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 2808,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "600×450×200 мм от реда в каталога, построен в Blender, цвят „алпака“ от името, направо на пода",
+  "faces_minus_z": true
+}

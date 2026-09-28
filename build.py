@@ -53,25 +53,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     project = Project.model_validate(json.loads(args.plan.read_text(encoding="utf-8")))
-    print(f"Проект: {project.name}")
-    print(f"  {len(project.walls)} стени, {len(project.openings)} отвора, {len(project.rooms)} помещения\n")
-
-    rows = validate(project)
-    print_table(rows)
-
-    errors = [abs(r["грешка %"]) for r in rows if r["грешка %"] is not None]
-    if errors:
-        print(f"\nСредна грешка спрямо чертежа: {sum(errors) / len(errors):.2f} %")
-
-    styles = None
-    if args.furnish:
-        styles = build_styles(project, args.out, args.styles, args.ai_layout,
-                              {"photo"} if args.only_mine else None)
-
-    floors = build_floors(rows)
-    walls = build_wall_finishes(project)
-    paths = export(project, args.out, styles, floors, walls)
-    shutil.copytree(VIEWER_DIR, args.out, dirs_exist_ok=True)
+    paths = build_output(project, args.out, args.furnish, args.styles, args.ai_layout,
+                         {"photo"} if args.only_mine else None)
 
     print(f"\n  3D модел : {paths['glb']}  ({paths['glb'].stat().st_size / 1024:.0f} KB)")
     print(f"  метаданни: {paths['meta']}")
@@ -82,6 +65,44 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("\n  За преглед: python build.py ... --serve")
     return 0
+
+
+def build_output(project, out_dir: Path, furnish: bool = True,
+                 wanted_styles: list[str] | None = None, use_ai: bool = False,
+                 sources: set[str] | None = None) -> dict[str, Path]:
+    """Целият строеж: обем, обзавеждане, настилки, облицовки, оглед.
+
+    Извадено от `main`, за да го ползва и уеб сървърът (`server.py`) за
+    качените чертежи — един и същ код, един и същ резултат."""
+    print(f"Проект: {project.name}")
+    print(f"  {len(project.walls)} стени, {len(project.openings)} отвора, "
+          f"{len(project.rooms)} помещения\n")
+
+    rows = validate(project)
+    print_table(rows)
+
+    errors = [abs(r["грешка %"]) for r in rows if r["грешка %"] is not None]
+    if errors:
+        print(f"\nСредна грешка спрямо чертежа: {sum(errors) / len(errors):.2f} %")
+
+    styles = None
+    if furnish:
+        styles = build_styles(project, out_dir, wanted_styles, use_ai, sources)
+
+    floors = build_floors(rows)
+    walls = build_wall_finishes(project)
+    cameras = None
+    if styles:
+        # камерите гледат към обзавеждането — това на основния стил
+        from core.build3d import основен_стил, стайни_камери
+        from core.catalogue import load as load_catalogue
+        from core.furnish import furnish
+
+        catalogue = load_catalogue()
+        cameras = стайни_камери(project, furnish(project, catalogue, основен_стил(styles)), catalogue)
+    paths = export(project, out_dir, styles, floors, walls, cameras)
+    shutil.copytree(VIEWER_DIR, out_dir, dirs_exist_ok=True)
+    return paths
 
 
 PORT_ATTEMPTS = 20
@@ -147,13 +168,15 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
     """Обзавежда апартамента във всеки стил и копира нужните модели."""
     from core.build3d import furniture_metadata, price_summary
     from core.catalogue import load as load_catalogue
+    from core.decor import decorate, for_viewer as decor_for_viewer
     from core.furnish import furnish
     from core.geometry import detect_rooms
 
     catalogue = load_catalogue()
     missing = catalogue.missing_models()
     if missing:
-        print(f"\n  Липсват {len(missing)} модела. Пусни: python -m tools.fetch_models",
+        print(f"\n  {len(missing)} реда още нямат модел и не влизат в апартамента. "
+              "Построй ги: python -m tools.make_furniture --write",
               file=sys.stderr)
 
     names = {room.room_id: room.name for room in detect_rooms(project)}
@@ -164,8 +187,11 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
     for style in chosen:
         placements = (use_ai and ai_placements(project, catalogue, style)) \
             or furnish(project, catalogue, style, sources)
+        # декорът — книги, свещи, възглавници, растения; без цена, по нива
+        decor = decorate(project, placements, catalogue, style)
         styles[style] = {
             "items": furniture_metadata(catalogue, placements, names),
+            "decor": decor_for_viewer(decor, names, style),
             "total": price_summary(catalogue, placements),
             "lighting": lighting_report(project, catalogue, placements, out_dir, style),
             "under_cabinet": under_cabinet(catalogue, placements),
@@ -177,7 +203,7 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
         print(f"  Стил {style:<9} {len(placements):>3} предмета"
               f"{amount}   {total['unpriced_items']} без цена")
 
-    copied = copy_models(catalogue, used_items, out_dir)
+    copied = copy_models(catalogue, used_items, out_dir, styles)
     print(f"  Копирани {copied[0]} модела ({copied[1] / 1048576:.1f} MB)")
     return styles
 
@@ -199,7 +225,8 @@ def under_cabinet(catalogue, placements) -> dict:
     return под_шкафовете(catalogue, placements)
 
 
-def copy_models(catalogue, item_ids: set[str], out_dir: Path) -> tuple[int, int]:
+def copy_models(catalogue, item_ids: set[str], out_dir: Path,
+                styles: dict | None = None) -> tuple[int, int]:
     """Копира само моделите, които някой стил наистина ползва."""
     import shutil
 
@@ -208,8 +235,15 @@ def copy_models(catalogue, item_ids: set[str], out_dir: Path) -> tuple[int, int]
     sources = set()
     for item_id in item_ids:
         item = catalogue.get(item_id)
-        # при Poly Haven .gltf сочи към .bin и текстури до себе си — взима се папката
-        sources.add(item.model_path.parent if item.source == "polyhaven" else item.model_path)
+        sources.add(item.model_path)
+        if item.lod1_path.exists():
+            sources.add(item.lod1_path)
+    # декорът — моделите на стила, които някоя композиция ползва
+    for style, data in (styles or {}).items():
+        for entry in data.get("decor", []):
+            for url in (entry["model_url"], entry.get("lod1_url")):
+                if url:
+                    sources.add(ROOT / url)
 
     total = 0
     for source in sources:

@@ -1,0 +1,88 @@
+{
+ "materials": {
+  "дърво": {
+   "file": "дърво.webp",
+   "meters": 0.6
+  },
+  "лак": {
+   "file": "лак.webp",
+   "meters": 0.5
+  },
+  "плат": {
+   "file": "плат.webp",
+   "meters": 0.24
+  },
+  "кадифе": {
+   "file": "кадифе.webp",
+   "meters": 0.25
+  },
+  "плюш": {
+   "file": "плюш.webp",
+   "meters": 0.3
+  },
+  "полар": {
+   "file": "плюш.webp",
+   "meters": 0.3
+  },
+  "килим": {
+   "file": "килим.webp",
+   "meters": 0.35
+  },
+  "метал": {
+   "file": "метал.webp",
+   "meters": 0.3
+  },
+  "мрамор": {
+   "file": "мрамор.webp",
+   "meters": 0.8
+  },
+  "травертин": {
+   "file": "травертин.webp",
+   "meters": 0.6
+  },
+  "бамбук": {
+   "file": "бамбук.webp",
+   "meters": 0.3
+  },
+  "мазилка": {
+   "file": "мазилка.webp",
+   "meters": 1.2
+  },
+  "керамика": {
+   "file": "керамика.webp",
+   "meters": 0.5
+  },
+  "пръст": {
+   "file": "пръст.webp",
+   "meters": 0.15
+  },
+  "листо": {
+   "file": "листо.webp",
+   "meters": 0.2
+  },
+  "букле": {
+   "file": "букле.webp",
+   "meters": 0.14
+  },
+  "лен": {
+   "file": "лен.webp",
+   "meters": 0.2
+  },
+  "плетиво": {
+   "file": "плетиво.webp",
+   "meters": 0.16
+  }
+ },
+ "floors": {
+  "parquet": {
+   "file": "под-parquet.webp",
+   "rh": "под-parquet-рх.webp",
+   "meters": 2.0
+  },
+  "tiles": {
+   "file": "под-tiles.webp",
+   "rh": "под-tiles-рх.webp",
+   "meters": 1.8
+  }
+ }
+}

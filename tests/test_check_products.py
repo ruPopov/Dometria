@@ -9,7 +9,7 @@ from tools.verify import Check
 def диван(**changes) -> Item:
     row = {
         "id": "sofa-falslev", "name": "Диван FALSLEV триместен сив",
-        "category": "sofa", "model": "polyhaven:sofa_02",
+        "category": "sofa", "model": "photo:sofa-falslev",
         "natural_mm": [1807.0, 818.0, 710.0], "fit": "uniform",
         "product": {"shop": "JYSK", "url": "https://jysk.bg/p/falslev",
                     "price": 999.0, "currency": "BGN", "match": "similar",

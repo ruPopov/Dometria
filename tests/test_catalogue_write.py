@@ -62,3 +62,29 @@ def test_в_каталога_няма_рекламни_опашки():
     for item in load().items:
         assert "на топ цена" not in item.name, item.id
 
+
+
+def _пиши_много(път, ред, брой):
+    from core.catalogue import patch_item
+
+    for n in range(брой):
+        patch_item(ред, {"note": f"{ред}-{n}"}, path=път)
+
+
+def test_два_инструмента_не_си_губят_записите(tmp_path):
+    """`make_furniture` и `check_products` пишат в каталога по едно и също
+    време. Без заключване между четенето и записа единият губи промените си."""
+    import json
+    from multiprocessing import get_context
+
+    път = tmp_path / "catalogue.json"
+    път.write_text(json.dumps({"items": [{"id": "a", "note": ""}, {"id": "b", "note": ""}]}),
+                   encoding="utf-8")
+    ctx = get_context("spawn")
+    процеси = [ctx.Process(target=_пиши_много, args=(път, ред, 150)) for ред in ("a", "b")]
+    for p in процеси:
+        p.start()
+    for p in процеси:
+        p.join()
+    бележки = {i["id"]: i["note"] for i in json.loads(път.read_text(encoding="utf-8"))["items"]}
+    assert бележки == {"a": "a-149", "b": "b-149"}

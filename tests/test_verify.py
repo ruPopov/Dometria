@@ -22,7 +22,7 @@ SIZES = """
 def диван(**changes) -> Item:
     row = {
         "id": "sofa-falslev", "name": "Диван FALSLEV триместен сив",
-        "category": "sofa", "model": "polyhaven:sofa_02",
+        "category": "sofa", "model": "photo:sofa-falslev",
         "natural_mm": [1807.0, 818.0, 710.0], "fit": "uniform",
     }
     row.update(changes)
@@ -91,11 +91,35 @@ def test_пропорциите_се_сравняват_а_не_числата()
 
 
 def test_схематичните_модели_нямат_мащаб_за_сравнение():
-    """Kenney носи условна големина — с нея сравнение на ширина няма."""
+    """Разтегнатият (`stretch`) модел няма собствен мащаб — сравнение на
+    ширина с него няма; при `uniform` има."""
     assert not width_agrees((600, 400, 200), диван())
-    assert width_agrees((600, 400, 200), диван(fit="stretch", model="kenney:toilet"))
+    assert width_agrees((600, 400, 200), диван(fit="stretch", model="photo:toilet"))
 
 
 def test_ред_без_продукт_не_се_проверява():
     from tools.verify import check
     assert check(диван()).grade is None
+
+
+def test_размери_от_описанието_правят_реда_точен():
+    """Home Max пише размерите само в описанието: „Размери: 79.5х65х36 см".
+
+    Числата са на магазина — редът е точен, а огледът казва, че са от
+    описанието, където осите не са назовани."""
+    тоалетна = диван(id="toilet-verso", name="Моноблок VERSO", category="toilet",
+                     natural_mm=[360.0, 780.0, 795.0], fit="stretch",
+                     size_mm=[360.0, 650.0, 795.0])
+    страница = HEAD + PRICE + "<p>Размери: 79.5х65х36 см</p>"
+    check = inspect_page(страница.replace("Диван FALSLEV триместен сив текстил", "Моноблок VERSO"),
+                         URL, тоалетна)
+    assert check.grade == "exact"
+    assert check.size_from == "описание"
+    assert check.size_mm is None          # записаните размери не се пипат
+
+
+def test_без_никакви_обявени_размери_остава_подобен():
+    ред = диван(size_mm=[1500.0, 700.0, 700.0])
+    check = inspect_page(HEAD + PRICE, URL, ред)
+    assert check.grade == "similar"
+    assert check.size_from == "оценка"

@@ -56,3 +56,32 @@ def test_няма_забравена_диагностика():
     text = source()
     assert "DBG" not in text
     assert "console.log(" not in text, "диагностиката трябва да е console.warn/info"
+
+
+def _в_three(име: str) -> str:
+    """Какво прави `PropertyBinding.sanitizeNodeName` от името на възел:
+    празните знаци стават „_", а „[ ] . : /" изчезват."""
+    return re.sub(r"[\[\]\.:/]", "", re.sub(r"\s", "_", име))
+
+
+def test_слоевете_се_търсят_с_името_им_в_three_js():
+    """Регресия: „Окачен таван" и „LED лента" не се намираха никога.
+
+    GLTFLoader сменя интервала в името с „_", а огледът сравняваше с името
+    от файла. Нишата стоеше видима отгоре като сива рамка над стаите, а
+    изборът „без ниша" не я скриваше. Всяко име, по което огледът търси
+    слой, трябва да е точно такова, каквото three.js го оставя, и такъв
+    слой трябва да има в обвивката."""
+    import json
+
+    from core.build3d import build_scene
+    from core.schema import Project
+
+    плана = Path(__file__).parent.parent / "samples" / "demo_apartment" / "plan.json"
+    project = Project.model_validate(json.loads(плана.read_text(encoding="utf-8")))
+    във_файла = {_в_three(име) for име in build_scene(project).graph.nodes_geometry}
+    търсени = re.findall(r"node\.name === '([^']+)'", source())
+    assert "Окачен_таван" in търсени and "LED_лента" in търсени
+    for име in търсени:
+        assert име == _в_three(име), f"{име!r} не оцелява в three.js"
+        assert име in във_файла, f"огледът търси {име!r}, а такъв слой няма"

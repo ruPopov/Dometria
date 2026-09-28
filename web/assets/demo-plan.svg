@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1750 -1750 15800 11300" role="img" aria-labelledby="t">
+<title id="t">План: Демо апартамент — двустаен с балкон</title>
+<rect x="-1750" y="-1750" width="15800" height="11300" fill="#ffffff"/>
+<path d="M5540,3440 L125,3440 L125,125 L5540,125 L5540,3440Z" fill="#f7f3ec"/>
+<path d="M10875,125 L10875,4840 L5660,4840 L5660,125 L10875,125Z" fill="#f7f3ec"/>
+<path d="M7260,4960 L10875,4960 L10875,7675 L7260,7675 L7260,4960Z" fill="#f1efec"/>
+<path d="M3140,7275 L125,7275 L125,3560 L3140,3560 L3140,7275Z" fill="#f1efec"/>
+<path d="M4340,6100 L4340,7275 L3260,7275 L3260,3560 L5540,3560 L5540,4900 L5600,4900 L5600,4960 L7140,4960 L7140,6040 L4400,6040 L4400,6100 L4340,6100Z" fill="#f1efec"/>
+<path d="M4460,6160 L7140,6160 L7140,7675 L4525,7675 L4525,7400 L4460,7400 L4460,6160Z" fill="#f1efec"/>
+<path d="M12250,4850 L11125,4850 L11125,250 L12250,250 L12250,4850Z" fill="#f1efec"/>
+<path d="M4275,7675 L4275,7525 L4350,7525 L4350,7275 L4340,7275 L4340,6160 L4340,6040 L4460,6040 L5450,6040 L5450,6160 L4460,6160 L4460,7275 L4460,7400 L4525,7400 L4525,7675 L7140,7675 L7140,6160 L6150,6160 L6150,6040 L7140,6040 L7140,5900 L7260,5900 L7260,7675 L10875,7675 L10875,6600 L11125,6600 L11125,7675 L11125,7925 L10875,7925 L4525,7925 L4275,7925 L4275,7675Z M125,7525 L-125,7525 L-125,7275 L-125,125 L-125,-125 L125,-125 L800,-125 L800,125 L125,125 L125,3440 L3650,3440 L3650,3560 L3260,3560 L3260,4500 L3140,4500 L3140,3560 L125,3560 L125,7275 L3140,7275 L3140,5300 L3260,5300 L3260,7275 L3450,7275 L3450,7525 L125,7525Z M3750,-125 L3750,125 L2500,125 L2500,-125 L3750,-125Z M7150,-125 L7150,125 L5660,125 L5660,3750 L5540,3750 L5540,3560 L4450,3560 L4450,3440 L5540,3440 L5540,125 L4650,125 L4650,-125 L7150,-125Z M10875,-125 L11125,-125 L11125,125 L11125,1100 L10875,1100 L10875,125 L10250,125 L10250,-125 L10875,-125Z M11125,3700 L10875,3700 L10875,3100 L11125,3100 L11125,3700Z M11125,5500 L10875,5500 L10875,4960 L7260,4960 L7260,5100 L7140,5100 L7140,4960 L5660,4960 L5540,4960 L5540,4840 L5540,4550 L5660,4550 L5660,4840 L10875,4840 L10875,4600 L11125,4600 L11125,5500Z" fill="#1d1c1a" fill-rule="evenodd"/>
+<path d="M12250,4850 L12250,250 L11125,250 L11125,150 L12250,150 L12350,150 L12350,250 L12350,4850 L12350,4950 L12250,4950 L11125,4950 L11125,4850 L12250,4850Z" fill="#8d8984"/>
+<path d="M2500,-125 L2500,125 L800,125 L800,-125 L2500,-125Z" fill="#ffffff" stroke="#6f6b66" stroke-width="18"/>
+<line x1="800" y1="30" x2="2500" y2="30" stroke="#7f9db3" stroke-width="22"/>
+<line x1="800" y1="-30" x2="2500" y2="-30" stroke="#7f9db3" stroke-width="22"/>
+<path d="M4650,-125 L4650,125 L3750,125 L3750,-125 L4650,-125Z" fill="#ffffff" stroke="#6f6b66" stroke-width="18"/>
+<line x1="3750" y1="30" x2="4650" y2="30" stroke="#7f9db3" stroke-width="22"/>
+<line x1="3750" y1="-30" x2="4650" y2="-30" stroke="#7f9db3" stroke-width="22"/>
+<path d="M10250,-125 L10250,125 L7150,125 L7150,-125 L10250,-125Z" fill="#ffffff" stroke="#6f6b66" stroke-width="18"/>
+<line x1="7150" y1="30" x2="10250" y2="30" stroke="#7f9db3" stroke-width="22"/>
+<line x1="7150" y1="-30" x2="10250" y2="-30" stroke="#7f9db3" stroke-width="22"/>
+<path d="M11125,3100 L10875,3100 L10875,1100 L11125,1100 L11125,3100Z" fill="#ffffff" stroke="#6f6b66" stroke-width="18"/>
+<line x1="10970" y1="1100" x2="10970" y2="3100" stroke="#7f9db3" stroke-width="22"/>
+<line x1="11030" y1="1100" x2="11030" y2="3100" stroke="#7f9db3" stroke-width="22"/>
+<path d="M11125,6600 L10875,6600 L10875,5500 L11125,5500 L11125,6600Z" fill="#ffffff" stroke="#6f6b66" stroke-width="18"/>
+<line x1="10970" y1="5500" x2="10970" y2="6600" stroke="#7f9db3" stroke-width="22"/>
+<line x1="11030" y1="5500" x2="11030" y2="6600" stroke="#7f9db3" stroke-width="22"/>
+<line x1="10875" y1="3700" x2="9975" y2="3700" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M9975,3700 A900,900 0 0 1 10875,4600" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<line x1="4350" y1="7275" x2="4350" y2="6375" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M4350,6375 A900,900 0 0 1 3450,7275" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<line x1="3650" y1="3440" x2="3650" y2="2640" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M3650,2640 A800,800 0 0 0 4450,3440" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<line x1="5660" y1="3750" x2="6460" y2="3750" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M6460,3750 A800,800 0 0 0 5660,4550" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<line x1="3140" y1="4500" x2="2340" y2="4500" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M2340,4500 A800,800 0 0 1 3140,5300" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<line x1="7260" y1="5100" x2="8060" y2="5100" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M8060,5100 A800,800 0 0 0 7260,5900" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<line x1="5450" y1="6160" x2="5450" y2="6860" stroke="#1d1c1a" stroke-width="30"/>
+<path d="M5450,6860 A700,700 0 0 1 6150,6160" fill="none" stroke="#6f6b66" stroke-width="14" stroke-dasharray="60 40"/>
+<text x="2832" y="1782" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="300" font-weight="700" fill="#1d1c1a">Спалня</text>
+<text x="2832" y="2122" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="240" fill="#6f6b66">18,0 m²</text>
+<text x="8268" y="2482" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="300" font-weight="700" fill="#1d1c1a">Дневна</text>
+<text x="8268" y="2822" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="240" fill="#6f6b66">24,6 m²</text>
+<text x="9068" y="6318" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="300" font-weight="700" fill="#1d1c1a">Кухня</text>
+<text x="9068" y="6658" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="240" fill="#6f6b66">9,8 m²</text>
+<text x="1632" y="5418" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="300" font-weight="700" fill="#1d1c1a">Баня</text>
+<text x="1632" y="5758" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="240" fill="#6f6b66">11,2 m²</text>
+<text x="5200" y="5500" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="300" font-weight="700" fill="#1d1c1a">Антре</text>
+<text x="5200" y="5840" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="240" fill="#6f6b66">8,7 m²</text>
+<text x="5800" y="6780" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" font-weight="700" fill="#1d1c1a">Килер</text>
+<text x="5800" y="7120" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="210" fill="#6f6b66">4,0 m²</text>
+<text x="11688" y="2550" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" font-weight="700" fill="#1d1c1a">Балкон</text>
+<text x="11688" y="2890" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="210" fill="#6f6b66">5,2 m²</text>
+<line x1="0" y1="-750" x2="12300" y2="-750" stroke="#55514c" stroke-width="14"/>
+<line x1="-90" y1="-660" x2="90" y2="-840" stroke="#55514c" stroke-width="22"/>
+<line x1="5510" y1="-660" x2="5690" y2="-840" stroke="#55514c" stroke-width="22"/>
+<line x1="10910" y1="-660" x2="11090" y2="-840" stroke="#55514c" stroke-width="22"/>
+<line x1="12210" y1="-660" x2="12390" y2="-840" stroke="#55514c" stroke-width="22"/>
+<text x="2800" y="-860" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">5,60 m</text>
+<text x="8300" y="-860" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">5,40 m</text>
+<text x="11650" y="-860" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">1,30 m</text>
+<line x1="0" y1="-1250" x2="12300" y2="-1250" stroke="#55514c" stroke-width="14"/>
+<line x1="-90" y1="-1160" x2="90" y2="-1340" stroke="#55514c" stroke-width="22"/>
+<line x1="12210" y1="-1160" x2="12390" y2="-1340" stroke="#55514c" stroke-width="22"/>
+<text x="6150" y="-1360" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">12,30 m</text>
+<line x1="0" y1="8550" x2="12300" y2="8550" stroke="#55514c" stroke-width="14"/>
+<line x1="-90" y1="8640" x2="90" y2="8460" stroke="#55514c" stroke-width="22"/>
+<line x1="3110" y1="8640" x2="3290" y2="8460" stroke="#55514c" stroke-width="22"/>
+<line x1="4310" y1="8640" x2="4490" y2="8460" stroke="#55514c" stroke-width="22"/>
+<line x1="7110" y1="8640" x2="7290" y2="8460" stroke="#55514c" stroke-width="22"/>
+<line x1="10910" y1="8640" x2="11090" y2="8460" stroke="#55514c" stroke-width="22"/>
+<line x1="12210" y1="8640" x2="12390" y2="8460" stroke="#55514c" stroke-width="22"/>
+<text x="1600" y="8850" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">3,20 m</text>
+<text x="3800" y="8850" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">1,20 m</text>
+<text x="5800" y="8850" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">2,80 m</text>
+<text x="9100" y="8850" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">3,80 m</text>
+<text x="11650" y="8850" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">1,30 m</text>
+<line x1="0" y1="9050" x2="12300" y2="9050" stroke="#55514c" stroke-width="14"/>
+<line x1="-90" y1="9140" x2="90" y2="8960" stroke="#55514c" stroke-width="22"/>
+<line x1="12210" y1="9140" x2="12390" y2="8960" stroke="#55514c" stroke-width="22"/>
+<text x="6150" y="9350" text-anchor="middle" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">12,30 m</text>
+<line x1="-750" y1="7800" x2="-750" y2="0" stroke="#55514c" stroke-width="14"/>
+<line x1="-840" y1="7890" x2="-660" y2="7710" stroke="#55514c" stroke-width="22"/>
+<line x1="-840" y1="7490" x2="-660" y2="7310" stroke="#55514c" stroke-width="22"/>
+<line x1="-840" y1="3590" x2="-660" y2="3410" stroke="#55514c" stroke-width="22"/>
+<line x1="-840" y1="90" x2="-660" y2="-90" stroke="#55514c" stroke-width="22"/>
+<text x="-860" y="5450" text-anchor="middle" transform="rotate(-90 -860 5450)" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">3,90 m</text>
+<text x="-860" y="1750" text-anchor="middle" transform="rotate(-90 -860 1750)" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">3,50 m</text>
+<line x1="-1250" y1="7800" x2="-1250" y2="0" stroke="#55514c" stroke-width="14"/>
+<line x1="-1340" y1="7890" x2="-1160" y2="7710" stroke="#55514c" stroke-width="22"/>
+<line x1="-1340" y1="90" x2="-1160" y2="-90" stroke="#55514c" stroke-width="22"/>
+<text x="-1360" y="3900" text-anchor="middle" transform="rotate(-90 -1360 3900)" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">7,80 m</text>
+<line x1="13050" y1="7800" x2="13050" y2="0" stroke="#55514c" stroke-width="14"/>
+<line x1="12960" y1="7890" x2="13140" y2="7710" stroke="#55514c" stroke-width="22"/>
+<line x1="12960" y1="4990" x2="13140" y2="4810" stroke="#55514c" stroke-width="22"/>
+<line x1="12960" y1="290" x2="13140" y2="110" stroke="#55514c" stroke-width="22"/>
+<line x1="12960" y1="90" x2="13140" y2="-90" stroke="#55514c" stroke-width="22"/>
+<text x="13160" y="6350" text-anchor="middle" transform="rotate(90 13160 6350)" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">2,90 m</text>
+<text x="13160" y="2550" text-anchor="middle" transform="rotate(90 13160 2550)" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">4,70 m</text>
+<line x1="13550" y1="7800" x2="13550" y2="0" stroke="#55514c" stroke-width="14"/>
+<line x1="13460" y1="7890" x2="13640" y2="7710" stroke="#55514c" stroke-width="22"/>
+<line x1="13460" y1="90" x2="13640" y2="-90" stroke="#55514c" stroke-width="22"/>
+<text x="13660" y="3900" text-anchor="middle" transform="rotate(90 13660 3900)" font-family="Manrope, Inter, 'Segoe UI', Arial, sans-serif" font-size="250" fill="#55514c">7,80 m</text>
+</svg>

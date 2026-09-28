@@ -5,8 +5,7 @@
 размерите на истинския продукт). Затова се вадят веднъж и се записват в
 каталога, вместо да се четат при всяко пускане.
 
-За моделите от Poly Haven числата идват от самото API, което ги дава в
-милиметри. За останалите се мери габаритната кутия на меша.
+Мери се габаритната кутия на меша.
 
     python -m tools.measure_models            # показва
     python -m tools.measure_models --write    # записва в data/catalogue.json
@@ -24,7 +23,7 @@ CATALOGUE = ROOT / "data" / "catalogue.json"
 
 
 def resolve(model: str) -> Path:
-    """'polyhaven:Sofa_01' или 'kenney:toilet' → път до файла.
+    """'photo:<id>' → път до файла.
 
     Списъкът с източници живее на едно място — в ``core.catalogue`` —
     за да не се разминават двата.
@@ -35,11 +34,6 @@ def resolve(model: str) -> Path:
     folder = SOURCES.get(source)
     if folder is None:
         raise ValueError(f"непознат източник в {model!r}; познати: {', '.join(SOURCES)}")
-    if source == "polyhaven":
-        found = sorted((folder / name).glob("*.gltf")) or sorted((folder / name).glob("*.glb"))
-        if not found:
-            raise FileNotFoundError(f"няма модел в {folder / name}")
-        return found[0]
     return folder / f"{name}.glb"
 
 

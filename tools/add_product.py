@@ -28,11 +28,13 @@ from core.catalogue import CATALOGUE_PATH, load            # noqa: E402
 from core.colours import colour_from_name                  # noqa: E402
 from core.dims import dims_from_name, обем_от_името
 from core.osi import ПО_ВИД, по_вида
-from core.specs import dims_from_page, from_free_text, labelled                      # noqa: E402
+from core.specs import (dims_from_page, from_free_text, labelled,  # noqa: E402
+                        size_source, противоречие)
 from tools.find_pages import declared_price, looks_specific, single_product  # noqa: E402
 from tools.find_products import is_product_page, page_image
 from tools.product_photos import fetch  # noqa: E402
 from tools.product_photos import page_title                # noqa: E402
+from core.shops import чисто_име                            # noqa: E402,F401
 from tools.verify import MAX_DECLARED_ON_PAGE, load_page   # noqa: E402
 
 ПРЕПИС = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ж": "zh",
@@ -47,13 +49,6 @@ from tools.verify import MAX_DECLARED_ON_PAGE, load_page   # noqa: E402
 
 
 
-# Home Max слага в заглавието артикулния номер и рекламна опашка:
-# „Моноблок VERSO 07240317 на топ цена — Home Max".
-ОПАШКА = re.compile(r"\s+\d{6,}\s+на топ цена.*$|\s+на топ цена.*$|\s+[—-]\s+Home Max.*$")
-
-
-def чисто_име(заглавие: str) -> str:
-    return ОПАШКА.sub("", заглавие.strip()).strip()
 
 def кратко(text: str, предел: int = 24) -> str:
     """Име на латиница за id на реда.
@@ -187,6 +182,9 @@ def прочети(url: str, category: str = "") -> dict | None:
     # като ширина 1 см.
     за_размери = (БРОЙ_ОТПРЕД.sub("", име)
                   if category in ("curtain", "blind") else име)
+    if защо := противоречие(html, за_размери):
+        print(f"  {име[:44]} — {защо}; не се добавя, провери на ръка")
+        return None
     размери = dims_from_page(html, за_размери)
     дебелина_приета = False
     if размери is None and category in ПЛОСКИ:
@@ -226,33 +224,38 @@ def прочети(url: str, category: str = "") -> dict | None:
 
     return {"име": име[:90], "цена": цена, "валута": валута or "BGN",
             "размери": [round(v, 1) for v in размери],
+            "произход": size_source(html, за_размери, размери),
             "дебелина_приета": дебелина_приета,
             "светлина": светлина(html, име),
             "оси_по_вида": оси_по_вида,
-            "снимка": page_image(html, url), "url": url}
+            "снимка": page_image(html, url), "url": url,
+            "цвят": цвят_от_описанието(html)}
 
 
-# кой вид с какъв библиотечен модел стои, докато не се построи
-ЗАПАСЕН = {
-    "sofa": "kenney:loungeSofa", "armchair": "kenney:loungeChair",
-    "coffee_table": "kenney:tableCoffee", "side_table": "kenney:tableCoffee",
-    "dining_table": "kenney:table", "chair": "kenney:chair",
-    "bed": "kenney:bedDouble", "nightstand": "kenney:cabinetBedDrawer",
-    "wardrobe": "kenney:cabinetBed", "cabinet": "kenney:bookcaseOpen",
-    "tv_stand": "kenney:televisionModern", "shoe_rack": "kenney:cabinetBedDrawer",
-    "desk": "kenney:desk",
-}
+ЦВЯТ_В_ОПИСАНИЕТО = re.compile(r"Цвят\s*:\s*([а-яА-Я][а-яА-Я /-]{1,40})")
+
+
+def цвят_от_описанието(html: str) -> str:
+    """„Цвят: сив" от описанието — уредите не го пишат в името."""
+    from core.specs import _plain
+
+    намерено = ЦВЯТ_В_ОПИСАНИЕТО.search(_plain(html))
+    return намерено.group(1).strip().lower() if намерено else ""
 
 
 def ред_за(данни: dict, category: str, styles: list[str]) -> dict:
     цвят, дума = colour_from_name(данни["име"])
+    ид = f"{category}-{кратко(данни['име'])}"
     return {
-        "id": f"{category}-{кратко(данни['име'])}",
+        "id": ид,
         "name": данни["име"],
         "category": category,
-        "model": ЗАПАСЕН.get(category, "kenney:bookcaseOpen"),
-        "natural_mm": [600.0, 600.0, 600.0],     # премерва се с tools.measure_models
+        # Моделът още го няма: `make_furniture` го строи по размерите и
+        # записва истинския габарит. Дотогава редът не влиза в апартамента.
+        "model": f"photo:{ид}",
+        "natural_mm": данни["размери"],
         "size_mm": данни["размери"],
+        "size_from": данни.get("произход"),
         **данни.get("светлина", {}),
         # Одеялото се строи сгънато и не се разтяга до обявения размер.
         "fit": "as_built" if category in СГЪНАТИ else "stretch",
@@ -264,7 +267,8 @@ def ред_за(данни: dict, category: str, styles: list[str]) -> dict:
             "image": данни["снимка"], "name": данни["име"],
         },
         "note": "; ".join(бележка for бележка in (
-            f"цвят „{дума}“ от името" if дума else "",
+            f"цвят „{дума}“ от името" if дума else
+            (f"цвят „{данни['цвят']}“ от описанието" if данни.get("цвят") else ""),
             "дебелината не е обявена от магазина" if данни.get("дебелина_приета")
             else "",
             "магазинът дава трите мерки, без да казва коя ос коя е — "

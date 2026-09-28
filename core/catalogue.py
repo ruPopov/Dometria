@@ -2,21 +2,22 @@
 
 Разделението е важно и трябва да е ясно при защитата:
 
-* **3D моделите** идват от две места. Poly Haven дава фотореалистични
-  модели в **истински мащаб** — диванът там наистина е 157 см широк.
-  Kenney дава стилизирани, чиито пропорции са условни и наполовина по-
-  малки от действителните.
-* **Каталогът** описва истински продукти — име, магазин, връзка, цена.
+* **3D моделите** се строят в Blender по обявените размери на продукта
+  (`tools/make_furniture.py`) и лежат в `assets/photo/`.
+* **Каталогът** описва истински продукти — име, магазин, връзка, цена и
+  откъде са размерите (`size_from`).
 
-Оттам идват и двата начина на напасване:
+Напасването на модела към обявения размер (`fit`):
 
-``uniform``
-    Мащабира се пропорционално по ширината. Ползва се за Poly Haven:
-    разтягането по една ос личи веднага върху фотореалистичен модел.
 ``stretch``
-    Мащабира се по трите оси поотделно, до точните размери на продукта.
-    Ползва се за схематичните модели, чиито пропорции и без това са
-    условни, а габаритът трябва да е верен.
+    По трите оси поотделно, до точните размери на продукта. Строените
+    модели и без това съвпадат с тях до няколко процента.
+``uniform``
+    Пропорционално по ширината — за модел, чиито пропорции не бива да
+    се пипат.
+``as_built``
+    Моделът нарочно е в друго състояние от продавания: одеялото се
+    продава разгънато, а на дивана лежи сгънато.
 
 Цената никога не се измисля. Ако не е проверена, стои ``None`` и
 приложението показва „провери в магазина" вместо число.
@@ -25,6 +26,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
@@ -47,6 +49,7 @@ Category = Literal[
     "bed", "nightstand", "wardrobe", "desk",
     # кухня
     "kitchen_run", "kitchen_upper", "fridge", "stove", "dining_table", "chair", "bar_stool",
+    "kitchen_sink", "faucet",
     # санитария
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
     # антре
@@ -61,10 +64,11 @@ Category = Literal[
     "downlight",
 ]
 
+# Всички модели се строят в Blender по обявените размери
+# (`tools/make_furniture.py`). Папката и представката „photo" са останали
+# от името на първия подход — модели, възстановени от снимки, — който
+# отпадна; библиотеките Poly Haven и Kenney отпаднаха преди него.
 SOURCES = {
-    "polyhaven": ROOT / "assets" / "polyhaven",
-    "kenney": ROOT / "assets" / "furniture",
-    # направени от снимките на истинския продукт с tools/make_model.py
     "photo": ROOT / "assets" / "photo",
 }
 
@@ -162,23 +166,20 @@ class Item(BaseModel):
     id: str
     name: str
     category: Category
-    model: str = Field(description="'polyhaven:Sofa_01' или 'kenney:toilet'")
+    model: str = Field(description="'photo:<id>' — файлът assets/photo/<id>.glb")
     natural_mm: Size = Field(description="Габарит на самия файл; вади се с tools.measure_models")
     size_mm: Size | None = Field(
         default=None, description="Размери на истинския продукт; None = ползва се естественият"
     )
+    # Откъде са размерите: `core.specs.ПРОИЗХОД` — таблицата на магазина,
+    # описанието му, името или оценка. Огледът го казва до размерите.
+    size_from: Literal["страница", "описание", "име", "оценка"] | None = None
     # „as_built" е за предмети, чийто модел нарочно не е с обявения
     # размер: одеялото се продава разгънато 130×170, а на дивана лежи
     # сгънато. Разтеглен до обявеното, то покрива половин хол.
     fit: Literal["uniform", "stretch", "as_built"] = "uniform"
     model_yaw_deg: int = Field(
         default=0, description="Завъртане на самия файл, за да легне ширината по X"
-    )
-    library_model: str | None = Field(
-        default=None,
-        description="Моделът, който е стоял на реда преди този от снимки. "
-                    "Пази се, за да може редът да се върне назад, ако "
-                    "възстановяването отпадне при следваща проверка",
     )
     styles: list[str] = Field(default_factory=list)
     product: Product | None = None
@@ -245,18 +246,29 @@ class Item(BaseModel):
     @property
     def model_path(self) -> Path:
         name = self.model.partition(":")[2]
-        if self.source == "polyhaven":
-            folder = SOURCES["polyhaven"] / name
-            found = sorted(folder.glob("*.gltf")) or sorted(folder.glob("*.glb"))
-            if not found:
-                raise FileNotFoundError(f"няма модел в {folder}")
-            return found[0]
         return SOURCES[self.source] / f"{name}.glb"
+
+    @property
+    def built(self) -> bool:
+        """Построен ли е моделът. Нов ред от `add_product` още няма файл —
+        не влиза в апартамента, докато `make_furniture` не го построи."""
+        return self.model_path.exists()
 
     @property
     def model_url(self) -> str:
         """Пътят, по който viewer-ът зарежда модела — спрямо изходната папка."""
         return "assets/" + str(self.model_path.relative_to(ROOT / "assets")).replace("\\", "/")
+
+    @property
+    def lod1_path(self) -> Path:
+        """Опростеният модел за отдалеч — до основния, ако моделът е тежък."""
+        return self.model_path.with_suffix(".lod1.glb")
+
+    @property
+    def lod1_url(self) -> str | None:
+        if not self.lod1_path.exists():
+            return None
+        return "assets/" + str(self.lod1_path.relative_to(ROOT / "assets")).replace("\\", "/")
 
     # --- напасване към размерите на продукта ------------------------------
 
@@ -339,14 +351,7 @@ class Catalogue(BaseModel):
         return sorted(names) if names else [self.ОБЩ_СТИЛ]
 
     def missing_models(self) -> list[Item]:
-        out = []
-        for item in self.items:
-            try:
-                if not item.model_path.exists():
-                    out.append(item)
-            except FileNotFoundError:
-                out.append(item)
-        return out
+        return [item for item in self.items if not item.built]
 
     def unpriced(self) -> list[Item]:
         return [i for i in self.items if i.product is None or i.product.price is None]
@@ -370,15 +375,36 @@ def patch_item(item_id: str, changes: dict, remove: tuple[str, ...] = (),
     работа — така изчезнаха вече направените модели.
 
     Затова файлът се прочита наново непосредствено преди записа и се
-    сменят само подадените полета.
+    сменят само подадените полета — под заключване, защото и между
+    четенето и записа другият инструмент може да влезе.
     """
-    data = json.loads(path.read_text(encoding="utf-8"))
-    for item in data["items"]:
-        if item["id"] == item_id:
-            item.update(changes)
-            for field in remove:
-                item.pop(field, None)
-            break
-    else:
-        raise KeyError(f"няма ред с id {item_id!r}")
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with _заключен(path):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for item in data["items"]:
+            if item["id"] == item_id:
+                item.update(changes)
+                for field in remove:
+                    item.pop(field, None)
+                break
+        else:
+            raise KeyError(f"няма ред с id {item_id!r}")
+        временен = path.with_suffix(".json.tmp")
+        временен.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8")
+        временен.replace(path)          # или целият нов файл, или старият
+
+
+@contextmanager
+def _заключен(path: Path):
+    """Изключителен достъп до файла между процеси (на Linux и macOS)."""
+    try:
+        import fcntl
+    except ImportError:                 # Windows: без заключване, както досега
+        yield
+        return
+    with open(path.with_suffix(".lock"), "w") as ключ:
+        fcntl.flock(ключ, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(ключ, fcntl.LOCK_UN)

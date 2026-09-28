@@ -289,6 +289,14 @@
     "downlight": {
       "q": "LED луна за вграждане",
       "group": "lighting"
+    },
+    "kitchen_sink": {
+      "q": "кухненска мивка за вграждане",
+      "group": "kitchen"
+    },
+    "faucet": {
+      "q": "смесител за кухня",
+      "group": "kitchen"
     }
   }
 }

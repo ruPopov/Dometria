@@ -60,10 +60,30 @@ class Placement:
 ROOM_KINDS = {
     "дневна": "living", "хол": "living", "всекидневна": "living",
     "спалня": "bedroom", "детска": "bedroom",
-    "кухня": "kitchen", "трапезария": "kitchen",
+    # „кухня с трапезария" е кухня: думата „кухня" е първа
+    "кухня": "kitchen", "кухненски": "kitchen",
+    "трапезария": "dining",
     "антре": "hall", "коридор": "hall", "прихожая": "hall", "вестибюл": "hall",
-    "санузел": "bath", "баня": "bath", "тоалетна": "bath", "wc": "bath",
+    # „баня с тоалетна" е баня; самостоятелната тоалетна е отделен вид
+    "санузел": "bath", "баня": "bath",
+    "тоалетна": "toilet", "wc": "toilet", "клозет": "toilet",
+    "перално": "utility", "мокро помещение": "utility",
+    "килер": "storage", "склад": "storage", "гардеробна": "storage",
+    "балкон": "balcony", "тераса": "balcony", "лоджия": "balcony",
 }
+
+# Проходът: най-малката ширина на пътя между вратите в помещението.
+# Реални стойности, не луфт между мебели: 90 см в дневната и
+# трапезарията, 80 см в антрето и другаде (толкова е и вратата).
+ПРОХОД_MM = {"hall": 800.0, "living": 900.0, "dining": 900.0}
+ПРОХОД_ПО_ПОДРАЗБИРАНЕ_MM = 800.0
+
+# Дневна от толкова квадрата нагоре се обзавежда като отворено
+# пространство: телевизорът на стена, диванът с лице към него в стаята,
+# трапезарията в другата половина. По-малката — по стените, както досега.
+ОТВОРЕНА_ДНЕВНА_M2 = 22.0
+ГЛЕДАНЕ_MM = (2000.0, 2200.0, 2400.0, 2600.0)   # от телевизора до дивана
+МЯСТО_ЗА_СТОЛ_MM = 600.0                          # стол и място да се дръпне
 
 
 def room_kind(name: str) -> str:
@@ -81,29 +101,35 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
     # Редът има значение: всяко правило за композиция се мери спрямо вече
     # разположен предмет, затова опорите вървят първи.
     "living": [
-        ("sofa", "against_wall", None),
+        # голяма дневна: медийна стена и диван с лице към нея
+        ("tv_stand", "media_wall", None),
+        ("sofa", "facing", "tv_stand"),
         ("rug", "under", "sofa"),
         ("coffee_table", "in_front_of", "sofa"),
         ("cushion", "scatter_on", ("sofa", 4)),
         ("throw", "drape_on", "sofa"),
         ("tray", "on_top_of", "coffee_table"),
         ("bowl", "on_top_of", "coffee_table"),
-        ("tv_stand", "opposite", "sofa"),
+        ("tv_stand", "opposite_unless_placed", "sofa"),
         ("tv", "on_top_of", "tv_stand"),
         ("armchair", "angled_to", "sofa"),
         ("side_table", "next_to", ("armchair", "sofa")),
         ("cabinet", "against_wall", None),
         ("vase", "on_top_of", "cabinet"),
         ("plant", "corner", None),
-        ("floor_lamp", "corner", None),
+        ("floor_lamp", "near", "sofa"),
         ("wall_art", "row_on_wall", ("sofa", 1550.0, 3)),
         ("sconce", "flanking", ("sofa", 1650.0)),
         ("curtain", "on_window", "curtain"),
         ("ceiling_lamp", "over", "coffee_table"),
+        # трапезарията — в голямата дневна, в другата ѝ половина
+        ("dining_table", "dining_zone", None),
+        ("chair", "around", "dining_table"),
+        ("ceiling_lamp", "over", "dining_table"),
         ("downlight", "ceiling_grid", None),
     ],
     "bedroom": [
-        ("bed", "against_wall", None),
+        ("bed", "bed_wall", None),
         ("nightstand", "beside", "bed"),
         ("plant_small", "on_top_of", "nightstand"),
         ("cushion", "scatter_on", ("bed", 3)),
@@ -119,10 +145,12 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("downlight", "ceiling_grid", None),
     ],
     "kitchen": [
+        # редицата от ъгъла: шкаф, котлони, чекмеджета, мивка, шкаф — и
+        # хладилникът в края ѝ; уредите са от каталога, с обявените размери
         ("kitchen_run", "kitchen_set", 5),
         ("kitchen_upper", "uppers_over", "kitchen_run"),
-        ("stove", "against_wall", None),
-        ("fridge", "against_wall", None),
+        ("kitchen_sink", "into", "kitchen_run"),
+        ("faucet", "behind", "kitchen_sink"),
         ("dining_table", "centre", None),
         ("chair", "around", "dining_table"),
         ("bowl", "on_top_of", "dining_table"),
@@ -132,26 +160,77 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("ceiling_lamp", "over", "dining_table"),
         ("downlight", "ceiling_grid", None),
     ],
+    # Антрето е вход, не стая: всичко за излизане е до входната врата —
+    # обувки, закачалка, пейка, огледало — а от вратата до всяка друга
+    # врата има проход от 80 см (`_проходимо`). Пътеката лежи по него.
     "hall": [
-        ("shoe_rack", "against_wall", None),
-        ("coat_rack", "corner", None),
-        ("rug", "under", "shoe_rack"),
-        ("plant_small", "corner", None),
-        ("mirror", "on_wall", 1450),
+        ("shoe_rack", "entrance", None),
+        ("coat_rack", "entrance", None),
+        ("ottoman", "entrance", None),
+        ("mirror", "entrance_wall", 1450),
+        ("rug", "runner", None),
         ("tray", "on_top_of", "shoe_rack"),
         ("downlight", "ceiling_grid", None),
     ],
+    # Килерът е за съхранение: стелажите — редица по стената срещу вратата,
+    # на втората стена — шкафът за ботуши; средата — за минаване.
+    "storage": [
+        ("cabinet", "shelving", 4),
+        ("shoe_rack", "shelving_side", 2),
+        ("downlight", "ceiling_grid", None),
+    ],
+    # Балконът: саксиите — в далечния край, вратата остава свободна;
+    # седящият кът (маса и столове) е в декора.
+    "balcony": [
+        ("plant", "far_corner", None),
+        ("plant_small", "far_corner", None),
+    ],
+    # Банята: душът — в ъгъла, най-далеч от вратата; тоалетната — до стена,
+    # с 60 см отпред и по 15 см встрани; умивалникът — на 20 см от тях,
+    # срещу вратата, огледалото над него; етажерка за хавлии, ако има място.
     "bath": [
-        ("toilet", "against_wall", None),
-        ("sink", "on_wall", 850),
+        ("shower", "far_corner", None),
+        ("toilet", "fixture", None),
+        ("sink", "vanity", 850),
         ("mirror", "above", "sink"),
-        ("shower", "corner", None),
         ("washer", "against_wall", None),
+        ("cabinet", "optional_against_wall", 7.0),
         ("blind", "on_window", "blind"),
         ("sconce", "flanking", ("sink", 1700.0)),
         ("downlight", "ceiling_grid", None),
     ],
+    # Самостоятелната тоалетна: чинията, малка мивка на 20 см от нея,
+    # огледало над мивката.
+    "toilet": [
+        ("toilet", "fixture", None),
+        ("sink", "vanity", 850),
+        ("mirror", "above", "sink"),
+        ("sconce", "flanking", ("sink", 1700.0)),
+        ("downlight", "ceiling_grid", None),
+    ],
+    "dining": [
+        ("dining_table", "centre", None),
+        ("chair", "around", "dining_table"),
+        ("cabinet", "against_wall", None),
+        ("wall_art", "row_on_wall", ("dining_table", 1550.0, 2)),
+        ("ceiling_lamp", "over", "dining_table"),
+        ("downlight", "ceiling_grid", None),
+    ],
+    "utility": [
+        ("washer", "against_wall", None),
+        ("cabinet", "against_wall", None),
+        ("downlight", "ceiling_grid", None),
+    ],
 }
+
+# Когато трапезарията е в дневната, кухнята получава кът за закуска: малка
+# маса с дългата страна до свободна стена и два стола в краищата ѝ —
+# само ако пред плота остава работната пътека.
+КУХНЕНСКИ_КЪТ = [
+    ("dining_table", "wall_table", None),
+    ("ceiling_lamp", "over", "dining_table"),
+]
+КЪТ_ОТ_M2 = 8.0
 
 
 # --- геометрични помощници ------------------------------------------------
@@ -161,6 +240,51 @@ def _footprint(item: Item, centre: tuple[float, float], rotation_deg: float) -> 
     half_w, half_d = item.width_mm / 2, item.depth_mm / 2
     rectangle = box(-half_w, -half_d, half_w, half_d)
     return translate(rotate(rectangle, rotation_deg, origin=(0, 0)), *centre)
+
+
+# Място за ползване около мебелта, в мм: (отпред, отстрани). Легло, до
+# което гардеробът е на 30 см, е подредено, но не се живее в него:
+# леглото иска 60 см от двете страни и в краката, гардеробът — място да
+# се отворят вратите, бюрото — за стола. Лицето на мебелта е по +y при 0°.
+ПРОСТОР: dict[str, tuple[float, float]] = {
+    "bed": (600.0, 600.0),
+    "wardrobe": (700.0, 0.0),
+    "desk": (600.0, 0.0),
+    # санитарията: пред тоалетната 60 см и по 15 см встрани (оста ѝ поне на
+    # 33 см от стена или друго тяло); пред душа — да се влиза
+    "toilet": (600.0, 150.0),
+    "shower": (600.0, 0.0),
+    # кухнята: работната пътека пред плота и пред уредите — вратата на
+    # фурната и на хладилника се отварят
+    "kitchen_run": (1000.0, 0.0),
+    "stove": (1000.0, 0.0),
+    "fridge": (900.0, 0.0),
+    # антре и килер: пред шкафа за обувки, закачалката и стелажа се стои
+    "shoe_rack": (500.0, 0.0),
+    "coat_rack": (450.0, 0.0),
+    # шкафът и бюфетът се отварят — отпред не стои кресло
+    "cabinet": (450.0, 0.0),
+}
+# Тези искат страничния си простор в стаята — тоалетна, опряна странично
+# в стена, не става.
+ПРОСТОР_В_СТАЯТА = {"toilet"}
+САНИТАРИЯ = {"toilet", "sink", "shower"}
+САНИТАРЕН_ЛУФТ_MM = 200.0
+# Тези стоят нарочно в простора на опората си — шкафчетата до леглото.
+СПЪТНИЦИ = {"bed": {"nightstand"}}
+# Колко от простора може да се засегне — същото число ползва проверката.
+ПРОСТОР_ТЪРПИМОСТ_MM2 = 100.0
+
+
+def простор(item: Item, centre: tuple[float, float], rotation_deg: float) -> Polygon | None:
+    """Ивицата пред и около мебелта, която трябва да остане свободна."""
+    отпред, отстрани = ПРОСТОР.get(item.category, (0.0, 0.0))
+    if not (отпред or отстрани):
+        return None
+    w, d = item.width_mm / 2, item.depth_mm / 2
+    зона = box(-w - отстрани, -d, w + отстрани, d + отпред)
+    зона = translate(rotate(зона, rotation_deg, origin=(0, 0)), *centre)
+    return зона.difference(_footprint(item, centre, rotation_deg))
 
 
 def _blocked_zones(project: Project, room: RoomGeometry) -> list[Polygon]:
@@ -198,6 +322,12 @@ class Отвор:
     въртене: float
     широчина: float
     лице: float            # половин дебелина на стената
+    навън: bool = False    # отвъд е извън жилището — входната врата
+
+    def в_стаята(self, навътре_mm: float = 350.0) -> tuple[float, float]:
+        """Точката пред отвора, вътре в стаята — оттам се влиза."""
+        d = self.лице + навътре_mm
+        return (self.център[0] + self.навътре[0] * d, self.център[1] + self.навътре[1] * d)
 
 
 def _openings_of(project: Project, room: RoomGeometry) -> list[Отвор]:
@@ -205,6 +335,7 @@ def _openings_of(project: Project, room: RoomGeometry) -> list[Отвор]:
     from core.build3d import CUT_MARGIN_MM, opening_footprint
 
     намерени = []
+    всички = [r.polygon for r in detect_rooms(project)]
     for opening in project.openings:
         wall = project.wall_by_id(opening.wall_id)
         (x1, y1), (x2, y2) = wall.start, wall.end
@@ -216,13 +347,16 @@ def _openings_of(project: Project, room: RoomGeometry) -> list[Отвор]:
             проба = Point(centre[0] + нормала[0] * 300, centre[1] + нормала[1] * 300)
             if room.polygon.contains(проба):
                 долу = opening.sill_mm if opening.kind == "window" else 0.0
+                отвъд = Point(centre[0] - нормала[0] * (wall.thickness_mm / 2 + 300),
+                              centre[1] - нормала[1] * (wall.thickness_mm / 2 + 300))
                 намерени.append(Отвор(
                     вид=opening.kind,
                     зона=opening_footprint(wall, opening, CUT_MARGIN_MM + 300.0),
                     долу=долу, горе=долу + opening.height_mm,
                     център=centre, навътре=нормала,
                     въртене=math.degrees(math.atan2(dy, dx)),
-                    широчина=opening.width_mm, лице=wall.thickness_mm / 2))
+                    широчина=opening.width_mm, лице=wall.thickness_mm / 2,
+                    навън=not any(п.contains(отвъд) for п in всички)))
                 break
     return намерени
 
@@ -302,6 +436,11 @@ def wall_segments(polygon: Polygon) -> list[WallSegment]:
 
 # Окачват се на стената: за тях отворите са пречка, а подът — не.
 ОКАЧЕНИ = {"wall_art", "mirror", "sconce"}
+
+
+def ОКАЧЕН(category: str) -> bool:
+    """Виси (стена, таван) — не пречи на минаването."""
+    return category in ОКАЧЕНИ | {"kitchen_upper", "ceiling_lamp", "downlight", "sink"}
 # Ламелите сами са украсата. Картина върху тях е грешка на вкуса; аплиците
 # обаче стоят точно там — така е и на снимката, от която тръгна всичко.
 НЕ_НА_АКЦЕНТА = {"wall_art", "mirror"}
@@ -311,6 +450,10 @@ def wall_segments(polygon: Polygon) -> list[WallSegment]:
 ВЪРХУ_СЕДАЛКА = {"cushion": {"sofa", "bed", "armchair"},
                  "throw": {"sofa", "bed", "armchair"}}
 ПЕРВАЗ_ТЪРПИМОСТ_MM = 20.0   # мебел до перваза не затваря прозореца
+# Под тях трябва свободен под: умивалникът висеше над казанчето, защото
+# двете се разминаваха по височина с 13 мм и за 3D проверката не се пипаха.
+ПОД_НЕГО_ПРАЗНО = {"sink"}
+ПОД_НЕГО_ПРАЗНО_ЛУФТ_MM = 100.0
 # Над тях не се окачват картини: над плота е мястото на горните шкафове.
 НАД_НЕГО_НЕ = {"kitchen_run", "stove", "fridge"}
 ОБЛИЦОВКА_ДЕБЕЛИНА_MM = 40.0
@@ -341,6 +484,12 @@ class RoomFurnisher:
                     [segment.start, segment.end]).distance(cladding) < 5.0:
                 segment.extra = ОБЛИЦОВКА_ДЕБЕЛИНА_MM
         self.placements: list[Placement] = []
+        self.простори: list[tuple[Polygon, str]] = []
+        # пътищата между вратите — по тях лежи пътеката в антрето; вратите и
+        # ширината на прохода — за проверката `_проходимо`
+        self.пътища: list[LineString] = []
+        self.врати_тук: list[tuple[float, float]] = []
+        self.ширина_на_прохода = ПРОХОД_ПО_ПОДРАЗБИРАНЕ_MM
         self.by_category: dict[str, Placement] = {}
         self._отгоре: dict[int, int] = {}
 
@@ -383,17 +532,80 @@ class RoomFurnisher:
                 return True
         return False
 
-    def _на_пода(self, item: Item, footprint: Polygon, пази_прозорци: bool = False) -> bool:
+    def _на_пода(self, item: Item, footprint: Polygon, пази_прозорци: bool = False,
+                 centre=None, rotation: float | None = None) -> bool:
         """Става ли за мебел на пода тук.
 
         Пред прозорец може само мебел, по-ниска от перваза — иначе го
-        затваря. Телевизорът не може изобщо.
+        затваря. Телевизорът не може изобщо. Нищо не влиза в простора на
+        друга мебел, а собственият простор трябва да е свободен.
         """
         if not self.fits(footprint):
             return False
+        if item.category not in FLAT:
+            # и в три измерения: етажерка под окачения умивалник не става
+            if self._сблъсък(item, footprint, 0.0, item.height_mm):
+                return False
+            # санитарията — на поне 20 см една от друга и от всичко край нея
+            for p in self.placements:
+                друг = self.catalogue.get(p.item_id).category
+                if (друг in САНИТАРИЯ or item.category in САНИТАРИЯ) and друг not in FLAT | ОКАЧЕНИ \
+                        and друг != "downlight" and footprint.distance(p.footprint) < САНИТАРЕН_ЛУФТ_MM:
+                    return False
+            if not self._проходимо(footprint):
+                return False
+            for зона, чия in self.простори:
+                if item.category in СПЪТНИЦИ.get(чия, set()):
+                    continue
+                if footprint.intersection(зона).area > ПРОСТОР_ТЪРПИМОСТ_MM2:
+                    return False
+            if centre is not None and rotation is not None:
+                свой = простор(item, centre, rotation)
+                if свой is not None and item.category in ПРОСТОР_В_СТАЯТА and \
+                        not self.room.polygon.buffer(5).contains(свой):
+                    return False
+                if свой is not None and any(
+                        свой.intersection(p.footprint).area > ПРОСТОР_ТЪРПИМОСТ_MM2
+                        for p in self.placements
+                        if p.elevation_mm == 0.0
+                        and self.catalogue.get(p.item_id).category not in
+                        FLAT | СПЪТНИЦИ.get(item.category, set())):
+                    return False
         if пази_прозорци:
             return not self._на_отвор(footprint, 0.0, 10_000.0, само="window")
         return not self._на_отвор(footprint, 0.0, item.height_mm, само="window")
+
+    def _проходимо(self, footprint: Polygon) -> bool:
+        """Остава ли път от всяка врата до всяка друга, широк колкото
+        `ширина_на_прохода`, ако тук застане още една мебел.
+
+        Не е ивица около предварително начертан път — тя гонеше шкафа за
+        обувки от тесния коридор, макар до него да остават 80 см. Питането е
+        дали човек още минава: свободният под, свит с половин ширина,
+        трябва да свързва всички врати."""
+        if len(self.врати_тук) < 2:
+            return True
+        r = self.ширина_на_прохода / 2
+        заето = [footprint] + [p.footprint for p in self.placements
+                               if p.elevation_mm < 1200.0
+                               and self.catalogue.get(p.item_id).category not in FLAT | {"curtain", "blind"}
+                               and not ОКАЧЕН(self.catalogue.get(p.item_id).category)]
+        if self.cladding is not None:
+            заето.append(self.cladding)
+        from shapely.ops import unary_union
+
+        свободно = self.room.polygon.difference(unary_union(заето)).buffer(-r)
+        if свободно.is_empty:
+            return False
+        части = list(getattr(свободно, "geoms", [свободно]))
+        къде = set()
+        for точка in self.врати_тук:
+            т = Point(точка)
+            номер = min(range(len(части)), key=lambda i: части[i].distance(т))
+            if части[номер].distance(т) > r + 50.0:
+                return False
+            къде.add(номер)
+        return len(къде) == 1
 
     def _на_стената(self, item: Item, footprint: Polygon, долу: float,
                     освен: Placement | None = None) -> bool:
@@ -407,6 +619,13 @@ class RoomFurnisher:
             return False
         if self.cladding is not None and footprint.intersection(self.cladding).area > 50.0:
             return False
+        if item.category in ПОД_НЕГО_ПРАЗНО:
+            свободно = footprint.buffer(ПОД_НЕГО_ПРАЗНО_ЛУФТ_MM)
+            for p in self.placements:
+                друг = self.catalogue.get(p.item_id)
+                if p.elevation_mm == 0.0 and друг.category not in FLAT \
+                        and свободно.intersects(p.footprint):
+                    return False
         return not self._сблъсък(item, footprint, долу, горе, освен)
 
     # --- помощни ------------------------------------------------------------
@@ -419,6 +638,8 @@ class RoomFurnisher:
                               centre, rotation, elevation, footprint, scale_z)
         self.placements.append(placement)
         self.by_category.setdefault(item.category, placement)
+        if elevation == 0.0 and (зона := простор(item, centre, rotation)) is not None:
+            self.простори.append((зона, item.category))
         if elevation == 0.0 and item.category not in FLAT:
             self.occupied.append(footprint)
         return placement
@@ -472,7 +693,7 @@ class RoomFurnisher:
             for d in self._по_стената(segment, item.width_mm):
                 centre = segment.at(d, отстъп)
                 footprint = _footprint(item, centre, segment.rotation_deg)
-                if self._на_пода(item, footprint, пази):
+                if self._на_пода(item, footprint, пази, centre, segment.rotation_deg):
                     return self.commit(item, centre, segment.rotation_deg)
         return None
 
@@ -511,7 +732,11 @@ class RoomFurnisher:
     # Ролите на долните модули, по думите в името. Кухнята не е четири
     # еднакви шкафа — има мивка, чекмеджета и обикновени шкафове.
     РОЛИ = (("мивка", "мивка"), ("чекмеджет", "чекмеджета"))
-    РЕД_НА_РОЛИТЕ = ("шкаф", "мивка", "чекмеджета", "шкаф", "шкаф", "шкаф")
+    # От ъгъла към хладилника: шкаф (плот до котлоните), котлони, чекмеджета
+    # (плот между котлоните и мивката), мивка, шкаф (плот до хладилника),
+    # хладилник. Прочетено от хладилника: хладилник → плот → мивка → плот →
+    # котлони → плот — работната линия на всяка кухня.
+    РЕД_НА_РОЛИТЕ = ("шкаф", "печка", "чекмеджета", "мивка", "шкаф", "шкаф")
 
     @classmethod
     def _роля(cls, item: Item) -> str:
@@ -533,15 +758,90 @@ class RoomFurnisher:
         if not по_роля:
             return []
         резерва = по_роля.get("шкаф") or next(iter(по_роля.values()))
+        # Печката и хладилникът са уреди от каталога, не модули на серията.
+        # Печката застава между чекмеджетата и шкафа — работната линия е
+        # мивка → плот → котлони; хладилникът е висок и отива в края, а
+        # край прозореца `_на_пода` не го пуска и редицата тръгва отсреща.
+        печка = pick(self.catalogue, "stove", self.style)
+        хладилник = pick(self.catalogue, "fridge", self.style)
+        по_роля["печка"] = печка or резерва
         модули = [по_роля.get(роля, резерва) for роля in self.РЕД_НА_РОЛИТЕ[:count]]
+        # хладилникът — в края откъм мивката; стената се избира така, че да
+        # се побере и той
+        if хладилник is not None:
+            модули.append(хладилник)
         # всяка роля веднъж — втора мивка е грешка, не кухня
         видяни: set[str] = set()
         for номер, item in enumerate(модули):
-            роля = self._роля(item)
-            if роля != "шкаф" and роля in видяни:
+            роля = self._роля(item) if item.category == "kitchen_run" else item.category
+            if роля not in ("шкаф",) and роля in видяни:
                 модули[номер] = резерва
             видяни.add(роля)
-        return self._редица_модули(модули)
+        редица = self._редица_модули(модули)
+        if редица and хладилник is not None and not any(p.item_id == хладилник.id for p in редица):
+            self._хладилник(хладилник, [p for p in редица if p.item_id != хладилник.id])
+        return редица
+
+    def _хладилник(self, item: Item, редица: list[Placement]) -> Placement | None:
+        """Хладилникът — в края на редицата откъм мивката (хладилник → плот →
+        мивка), ако там има място; иначе в другия край; иначе на най-близката
+        свободна стена. Не изпада, само защото отвъд плота е прозорецът."""
+        segment = self._стена_до(редица[0])
+        мивка = next((p for p in редица if self._роля(self.catalogue.get(p.item_id)) == "мивка"), None)
+        краища = []
+        if segment is not None:
+            позиции = sorted(segment.project(p.centre_mm) for p in редица)
+            половин = [self.catalogue.get(p.item_id).width_mm / 2 for p in
+                       sorted(редица, key=lambda p: segment.project(p.centre_mm))]
+            краища = [позиции[0] - половин[0] - item.width_mm / 2,
+                      позиции[-1] + половин[-1] + item.width_mm / 2]
+            if мивка is not None:
+                при_мивката = segment.project(мивка.centre_mm)
+                краища.sort(key=lambda d: abs(d - при_мивката))
+            отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
+            for d in краища:
+                if item.width_mm / 2 + WALL_GAP_MM <= d <= segment.length - item.width_mm / 2 - WALL_GAP_MM:
+                    centre = segment.at(d, отстъп)
+                    footprint = _footprint(item, centre, segment.rotation_deg)
+                    if self._на_пода(item, footprint, False, centre, segment.rotation_deg):
+                        return self.commit(item, centre, segment.rotation_deg)
+        # на друга стена — възможно най-близо до плота
+        return self._най(item, lambda s, c, f: min(f.distance(p.footprint) for p in редица))
+
+    def вграден(self, item: Item, category: str) -> Placement | None:
+        """Мивката — в шкафа за мивка, ръбът ѝ на плота.
+
+        Шкафът за мивка има изрез в плота (виж `blender/furniture.py`),
+        мивката е по средата му. Ръбът стои на два милиметра над плота,
+        коритото е под него — застъпването с шкафа е нарочно (`ВЪТРЕ_В` в
+        проверката)."""
+        for p in self.placements:
+            шкаф = self.catalogue.get(p.item_id)
+            if шкаф.category == category and self._роля(шкаф) == "мивка":
+                горе = p.elevation_mm + шкаф.height_mm * p.scale_z
+                return self.commit(item, p.centre_mm, p.rotation_deg,
+                                   elevation=горе + 2.0 - item.height_mm)
+        return None
+
+    def зад(self, item: Item, category: str) -> Placement | None:
+        """Смесителят — на задния ръб на мивката, чучурът над коритото.
+
+        Основата е в задния край на габарита му (виж строителя). Зад
+        мивката плот няма — тя е почти колкото шкафа — затова основата
+        стъпва на самия ръб, опряна в задния му край."""
+        мивка = self.by_category.get(category)
+        if мивка is None:
+            return None
+        основа = self.catalogue.get(мивка.item_id)
+        ъгъл = math.radians(мивка.rotation_deg + 90)
+        навътре = (math.cos(ъгъл), math.sin(ъгъл))       # лицето — към стаята
+        назад = основа.depth_mm / 2 - item.width_mm / 2
+        напред = item.depth_mm / 2 - item.width_mm / 2    # от основата до средата
+        отместване = -назад + напред
+        centre = (мивка.centre_mm[0] + навътре[0] * отместване,
+                  мивка.centre_mm[1] + навътре[1] * отместване)
+        горе = мивка.elevation_mm + основа.height_mm * мивка.scale_z
+        return self.commit(item, centre, мивка.rotation_deg, elevation=горе)
 
     def _редица_модули(self, модули: list[Item]) -> list[Placement]:
         най: tuple[WallSegment, list] | None = None
@@ -616,6 +916,167 @@ class RoomFurnisher:
                         break
         return поставени
 
+    # --- правила: отворената дневна -----------------------------------------
+
+    @property
+    def открита(self) -> bool:
+        return self.room.polygon.area / 1e6 >= ОТВОРЕНА_ДНЕВНА_M2
+
+    def _дълбочина(self, точка, посока) -> float:
+        """Колко има от точката до срещуположната стена по дадена посока."""
+        край = (точка[0] + посока[0] * 30000.0, точка[1] + посока[1] * 30000.0)
+        пресечено = LineString([точка, край]).intersection(self.room.polygon)
+        return пресечено.length if not пресечено.is_empty else 0.0
+
+    def _свободни_участъци(self, segment: WallSegment, долу: float = 0.0, горе: float = 2000.0):
+        """Парчетата от стената без врати и прозорци — [(от, до)] в мм."""
+        заети = []
+        for о in self.openings:
+            if о.долу >= горе or о.горе <= долу:
+                continue
+            проекция = segment.project(о.център)
+            if abs(LineString([segment.start, segment.end]).distance(Point(о.център))) > 400.0:
+                continue
+            половин = о.широчина / 2 + (DOOR_CLEARANCE_MM / 2 if о.вид != "window" else 150.0)
+            заети.append((проекция - половин, проекция + половин))
+        парчета, начало = [], 0.0
+        for от, до in sorted(заети):
+            if от > начало:
+                парчета.append((начало, min(от, segment.length)))
+            начало = max(начало, до)
+        if начало < segment.length:
+            парчета.append((начало, segment.length))
+        return [(a, b) for a, b in парчета if b - a > 0]
+
+    def media_wall(self, item: Item) -> Placement | None:
+        """Телевизорът на стената, която оставя място и за трапезария.
+
+        Проектантът не слага телевизора на най-дългата стена, а там, където
+        диванът с лице към него оставя другата половина на стаята свободна:
+        пробва всяка стена без прозорци и избира онази, зад дивана на която
+        остава най-много място."""
+        if not self.открита:
+            return None
+        най_добро = None
+        for segment in self.segments:
+            for от, до in self._свободни_участъци(segment):
+                if до - от < item.width_mm + 1200.0:
+                    continue
+                d = (от + до) / 2
+                отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
+                centre = segment.at(d, отстъп)
+                footprint = _footprint(item, centre, segment.rotation_deg)
+                if not self._на_пода(item, footprint, True, centre, segment.rotation_deg):
+                    continue
+                дълбоко = self._дълбочина(segment.at(d, 1.0), segment.inward)
+                оценка = (дълбоко, до - от)
+                if най_добро is None or оценка > най_добро[0]:
+                    най_добро = (оценка, centre, segment.rotation_deg)
+        if най_добро is None:
+            return None
+        return self.commit(item, най_добро[1], най_добро[2])
+
+    def facing(self, item: Item, category: str) -> Placement | None:
+        """Диванът с лице към телевизора, на удобно разстояние, в стаята.
+
+        Няма ли телевизор на медийна стена, диванът отива до стена, както
+        досега."""
+        anchor = self.by_category.get(category)
+        if anchor is None:
+            return self.against_wall(item)
+        база = self.catalogue.get(anchor.item_id)
+        ъгъл = math.radians(anchor.rotation_deg)
+        напред = (-math.sin(ъгъл), math.cos(ъгъл))
+        for разстояние in ГЛЕДАНЕ_MM:
+            отдалеч = база.depth_mm / 2 + разстояние + item.depth_mm / 2
+            centre = (anchor.centre_mm[0] + напред[0] * отдалеч,
+                      anchor.centre_mm[1] + напред[1] * отдалеч)
+            rotation = anchor.rotation_deg + 180.0
+            footprint = _footprint(item, centre, rotation)
+            if self._на_пода(item, footprint, False, centre, rotation):
+                return self.commit(item, centre, rotation)
+        return self.against_wall(item)
+
+    def opposite_unless_placed(self, item: Item, category: str) -> Placement | None:
+        """Телевизорът срещу дивана — ако вече не е на медийната стена."""
+        if item.category in self.by_category:
+            return self.by_category[item.category]
+        return self.opposite(item, category)
+
+    def dining_zone(self, item: Item) -> Placement | None:
+        """Трапезната маса в свободната половина на отворената дневна.
+
+        Масата и мястото за столовете от двете ѝ дълги страни трябва да са
+        изцяло свободни. От годните места се взима най-далечното от дивана —
+        двете зони не се застъпват, а между тях се минава."""
+        if not self.открита:
+            return None
+        диван = self.by_category.get("sofa")
+        ниско_x, ниско_y, високо_x, високо_y = self.room.polygon.bounds
+        най_добро = None
+        for rotation in (0.0, 90.0):
+            for x in range(int(ниско_x), int(високо_x), 100):
+                for y in range(int(ниско_y), int(високо_y), 100):
+                    centre = (x + 50.0, y + 50.0)
+                    footprint = _footprint(item, centre, rotation)
+                    # столовете са по дългите страни — мястото им е встрани
+                    # от тях, а дългата страна може да е и дълбочината
+                    w, d = item.width_mm / 2, item.depth_mm / 2
+                    if item.width_mm >= item.depth_mm:
+                        зона = box(-w - 100, -d - МЯСТО_ЗА_СТОЛ_MM, w + 100, d + МЯСТО_ЗА_СТОЛ_MM)
+                    else:
+                        зона = box(-w - МЯСТО_ЗА_СТОЛ_MM, -d - 100, w + МЯСТО_ЗА_СТОЛ_MM, d + 100)
+                    зона = translate(rotate(зона, rotation, origin=(0, 0)), *centre)
+                    if not self.fits(зона) or not self._на_пода(item, footprint) \
+                            or not self._проходимо(зона):
+                        continue
+                    # нито в мебел на пода, нито в завеса пред прозореца
+                    if any(зона.intersects(p.footprint) for p in self.placements
+                           if (p.elevation_mm == 0.0
+                               and self.catalogue.get(p.item_id).category not in FLAT)
+                           or self.catalogue.get(p.item_id).category == "curtain"):
+                        continue
+                    далеч = диван.footprint.distance(зона) if диван else 0.0
+                    if най_добро is None or далеч > най_добро[0]:
+                        най_добро = (далеч, centre, rotation)
+        if най_добро is None:
+            return None
+        return self.commit(item, най_добро[1], най_добро[2])
+
+    def bed_wall(self, item: Item) -> Placement | None:
+        """Леглото с таблата до стена — там, където има място за шкафче
+        от двете страни и то не пречи на вратата.
+
+        Най-дългата стена често е точно тази с вратата: леглото заставаше
+        до нея и второто нощно шкафче нямаше къде да се сложи. Затова
+        първо се пробват плътните стени — без врата в тях; таблата на
+        леглото е там, откъдето се вижда вратата, не до нея."""
+        шкафче = 520.0
+
+        def с_врата(segment) -> bool:
+            линия = LineString([segment.start, segment.end])
+            return any(о.вид != "window" and линия.distance(Point(о.център)) < о.лице + 50.0
+                       for о in self.openings)
+
+        for segment in sorted(self.segments, key=lambda s: (с_врата(s), -s.length)):
+            if segment.length < item.width_mm + 2 * шкафче + 2 * WALL_GAP_MM:
+                continue
+            отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
+            for d in self._по_стената(segment, item.width_mm + 2 * шкафче):
+                centre = segment.at(d, отстъп)
+                rotation = segment.rotation_deg
+                footprint = _footprint(item, centre, rotation)
+                if not self._на_пода(item, footprint, True, centre, rotation):
+                    continue
+                страни = [segment.at(d + знак * (item.width_mm / 2 + шкафче / 2 + 60.0),
+                                     шкафче / 2 + WALL_GAP_MM + segment.extra) for знак in (-1, 1)]
+                if all(self.fits(box(x - шкафче / 2, y - шкафче / 2, x + шкафче / 2, y + шкафче / 2))
+                       and not self._на_отвор(box(x - шкафче / 2, y - шкафче / 2, x + шкафче / 2,
+                                                  y + шкафче / 2), 0.0, 600.0)
+                       for x, y in страни):
+                    return self.commit(item, centre, rotation)
+        return self.against_wall(item)
+
     def in_front_of(self, item: Item, category: str, distance: float = 450.0) -> Placement | None:
         """Разстоянието е между ръбовете на двете мебели, не между центровете —
         иначе холната маса влиза в дивана."""
@@ -631,7 +1092,8 @@ class RoomFurnisher:
                 anchor.centre_mm[0] + math.cos(angle) * gap,
                 anchor.centre_mm[1] + math.sin(angle) * gap,
             )
-            if self.fits(_footprint(item, centre, anchor.rotation_deg)):
+            footprint = _footprint(item, centre, anchor.rotation_deg)
+            if self.fits(footprint) and self._проходимо(footprint):
                 return self.commit(item, centre, anchor.rotation_deg)
         return None
 
@@ -668,13 +1130,21 @@ class RoomFurnisher:
             return []
         angle = math.radians(anchor.rotation_deg)
         base = self.catalogue.get(anchor.item_id)
+        # Гърбът на предмета е на линията на гърба на опората: шкафчето е
+        # до таблата, масичката — до облегалката. Досега стояха до
+        # средата — на метър от стената при легло от два метра.
+        назад = (math.sin(angle), -math.cos(angle))
+        изравни = base.depth_mm / 2 - item.depth_mm / 2
         placed = []
-        for sign in (-1, 1)[:sides]:
+        for sign in (-1, 1):
+            # една страна: първата, която става — досега се пробваше само лявата
+            if len(placed) >= sides:
+                break
             for gap in (base.width_mm / 2 + item.width_mm / 2 + 80.0,
                         base.width_mm / 2 + item.width_mm / 2 + 300.0, 900.0 + item.width_mm / 2):
                 centre = (
-                    anchor.centre_mm[0] + math.cos(angle) * gap * sign,
-                    anchor.centre_mm[1] + math.sin(angle) * gap * sign,
+                    anchor.centre_mm[0] + math.cos(angle) * gap * sign + назад[0] * изравни,
+                    anchor.centre_mm[1] + math.sin(angle) * gap * sign + назад[1] * изравни,
                 )
                 footprint = _footprint(item, centre, anchor.rotation_deg)
                 if self._на_пода(item, footprint):
@@ -730,9 +1200,24 @@ class RoomFurnisher:
         return self.corner(item)
 
     def centre(self, item: Item) -> Placement | None:
-        point = self.room.polygon.representative_point()
-        if self.fits(_footprint(item, (point.x, point.y), 0)):
-            return self.commit(item, (point.x, point.y), 0)
+        """По средата на свободното: масата в кухнята — извън работната пътека
+        пред плота и уредите, с място за столовете наоколо."""
+        свободно = self.room.polygon
+        for зона, _ in self.простори:
+            свободно = свободно.difference(зона)
+        цел = свободно.representative_point() if not свободно.is_empty else self.room.polygon.centroid
+        minx, miny, maxx, maxy = self.room.polygon.bounds
+        точки = [(minx + i * 100.0, miny + j * 100.0)
+                 for i in range(int((maxx - minx) / 100) + 1) for j in range(int((maxy - miny) / 100) + 1)]
+        точки.sort(key=lambda т: math.dist(т, (цел.x, цел.y)))
+        for т in точки[:400]:
+            for ъгъл in (0.0, 90.0):
+                footprint = _footprint(item, т, ъгъл)
+                # масата с 60 см за столовете около нея
+                с_места = footprint.buffer(МЯСТО_ЗА_СТОЛ_MM, join_style="mitre")
+                if self._на_пода(item, footprint, False, т, ъгъл) and self._извън_простора(с_места) \
+                        and self.room.polygon.contains(с_места):
+                    return self.commit(item, т, ъгъл)
         return None
 
     def around(self, item: Item, category: str, count: int = 4) -> list[Placement]:
@@ -740,6 +1225,10 @@ class RoomFurnisher:
         if anchor is None:
             return []
         anchor_item = self.catalogue.get(anchor.item_id)
+        # Дълга маса: по два стола от двете дълги страни, с ръка разстояние
+        # между тях — както се сяда на истинска маса за четирима.
+        if max(anchor_item.width_mm, anchor_item.depth_mm) >= 1.9 * item.width_mm:
+            return self._по_дългите_страни(item, anchor, anchor_item, count)
         placed = []
         for index in range(count):
             ъгъл = math.radians(anchor.rotation_deg + 90 * index)
@@ -749,8 +1238,41 @@ class RoomFurnisher:
                       anchor.centre_mm[1] + math.sin(ъгъл + math.pi / 2) * radius)
             rotation = math.degrees(ъгъл) + 180
             footprint = _footprint(item, centre, rotation)
-            if self.fits(footprint) and not self._сблъсък(item, footprint, 0.0, item.height_mm):
+            if self.fits(footprint) and not self._сблъсък(item, footprint, 0.0, item.height_mm) \
+                    and self._проходимо(footprint) and self._извън_простора(footprint):
                 placed.append(self.commit(item, centre, rotation))
+        return placed
+
+    def _извън_простора(self, footprint: Polygon) -> bool:
+        """Не стои в работната пътека пред кухнята, пред гардероба, леглото."""
+        return all(footprint.intersection(зона).area <= ПРОСТОР_ТЪРПИМОСТ_MM2
+                   for зона, чия in self.простори if чия not in ("dining_table",))
+
+    def _по_дългите_страни(self, item: Item, anchor: Placement, база: Item,
+                           count: int) -> list[Placement]:
+        ъгъл = math.radians(anchor.rotation_deg)
+        ширина_ос = (math.cos(ъгъл), math.sin(ъгъл))
+        дълбочина_ос = (-math.sin(ъгъл), math.cos(ъгъл))
+        # дългата страна е по ширината или по дълбочината на масата
+        if база.width_mm >= база.depth_mm:
+            дълга, къса, по_дължина, напред, завой = база.width_mm, база.depth_mm, ширина_ос, дълбочина_ос, 0.0
+        else:
+            дълга, къса, по_дължина, напред, завой = база.depth_mm, база.width_mm, дълбочина_ос, ширина_ос, -90.0
+        на_страна = max(1, count // 2)
+        стъпка = дълга / на_страна
+        placed = []
+        for знак in (-1, 1):
+            отдалеч = къса / 2 + item.depth_mm / 2 + 20.0
+            for i in range(на_страна):
+                по = -дълга / 2 + стъпка * (i + 0.5)
+                centre = (anchor.centre_mm[0] + по_дължина[0] * по + напред[0] * знак * отдалеч,
+                          anchor.centre_mm[1] + по_дължина[1] * по + напред[1] * знак * отдалеч)
+                # столът гледа към масата
+                rotation = anchor.rotation_deg + завой + (180.0 if знак > 0 else 0.0)
+                footprint = _footprint(item, centre, rotation)
+                if self.fits(footprint) and not self._сблъсък(item, footprint, 0.0, item.height_mm) \
+                        and self._проходимо(footprint) and self._извън_простора(footprint):
+                    placed.append(self.commit(item, centre, rotation))
         return placed
 
     # --- правила: върху, над, под -------------------------------------------
@@ -800,8 +1322,8 @@ class RoomFurnisher:
         segment = self._стена_до(anchor)
         if segment is None:
             return None
-        if segment.extra and item.category in НЕ_НА_АКЦЕНТА:
-            return None
+        # Огледалото над мивката е за ползване, не украса: виси там, където
+        # е мивката, и когато стената е облицована.
         отстъп = item.depth_mm / 2 + 10.0 + segment.extra
         centre = segment.at(segment.project(anchor.centre_mm), отстъп)
         footprint = _footprint(item, centre, segment.rotation_deg)
@@ -852,15 +1374,19 @@ class RoomFurnisher:
 
         После смята осветеността заедно с вече окачените лампи. Решетките
         се пробват по брой на луните, от най-малкия нагоре, и се взима
-        първата, която стига нормата за вида помещение — така прави и
-        проектантът. Сгъстяването на твърди стъпки прескачаше: в банята от
-        две луни направо на шест. Разстоянието остава между 0,3 и 0,75
-        от тавана — по-рядко са петна, по-гъсто е витрина, не дом.
+        първата, която стига нормата за вида помещение **и** е равномерна
+        (U₀ от нормата) — така прави и проектантът. Сгъстяването на твърди
+        стъпки прескачаше: в банята от две луни направо на шест.
+
+        Равномерността се смята, а не се налага с разстояние: правилото
+        „до 0,75 от тавана" слагаше четири луни в спалня, където полилеят и
+        аплиците вече светят и две стигат — стаята излизаше 201 lx при норма
+        до 150. По-гъсто от 0,3 от тавана не се слага: там е витрина, не дом.
 
         Не се слагат точно над полилей — там светлината вече има.
         """
         from core.lighting import (Източник, данни, източници, поток_на,
-                                   средна_за)
+                                   средна_и_равномерност)
 
         настройки = данни()
         норма = настройки["norms"].get(room_kind(self.room.name))
@@ -892,8 +1418,7 @@ class RoomFurnisher:
             return точки
 
         def бива(брой: int, размер: float) -> bool:
-            return (размер / брой <= 0.75 * ceiling_mm
-                    and (брой == 1 or размер / брой >= 0.3 * ceiling_mm))
+            return брой == 1 or размер / брой >= 0.3 * ceiling_mm
 
         # по брой, после по най-квадратната клетка
         решетки = sorted(
@@ -904,6 +1429,13 @@ class RoomFurnisher:
         if not решетки:
             решетки = [(max(1, round(широко / (0.6 * ceiling_mm))),
                         max(1, round(дълбоко / (0.6 * ceiling_mm))))]
+        равномерност = норма.get("u0", 0.4) if норма else 0.0
+        # стига ли стаята и без луни — полилеят и аплиците може да са
+        # достатъчни; тогава в тавана не се пробива нищо
+        if цел and налични:
+            средна, u0 = средна_и_равномерност(self.room, налични, ceiling_mm)
+            if средна >= цел and u0 >= равномерност:
+                return []
         точки = []
         for по_x, по_y in решетки:
             точки = решетка(по_x, по_y)
@@ -913,7 +1445,8 @@ class RoomFurnisher:
                 break
             пробни = налични + [Източник(x, y, ceiling_mm, поток, "надолу")
                                 for x, y in точки]
-            if средна_за(self.room, пробни, ceiling_mm) >= цел:
+            средна, u0 = средна_и_равномерност(self.room, пробни, ceiling_mm)
+            if средна >= цел and u0 >= равномерност:
                 break
         return [self.commit(item, (x, y), 0, elevation=ceiling_mm - item.height_mm)
                 for x, y in точки]
@@ -1118,6 +1651,282 @@ class RoomFurnisher:
                 break
         return placed
 
+    # --- функционално: вход, проходи, килер, санитария, кухненски кът ------
+
+    @property
+    def вход(self) -> tuple[float, float] | None:
+        """Точката пред входната врата (към стълбището), ако е в тази стая."""
+        for о in self.openings:
+            if о.вид != "window" and о.навън:
+                return о.в_стаята()
+        return None
+
+    def _врати(self) -> list[Отвор]:
+        return [о for о in self.openings if о.вид != "window"]
+
+    def _позиции(self, item: Item, стъпка: float = 100.0, сегменти=None):
+        """Всички места за предмета с гръб към стена: (стена, център, отпечатък)."""
+        for segment in (сегменти if сегменти is not None else self.segments):
+            отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
+            for d in self._по_стената(segment, item.width_mm, стъпка=стъпка):
+                centre = segment.at(d, отстъп)
+                yield segment, centre, _footprint(item, centre, segment.rotation_deg)
+
+    def _най(self, item: Item, оценка, сегменти=None, пази: bool = False) -> Placement | None:
+        """Най-доброто място до стена по дадена оценка (по-малкото — по-добро)."""
+        най = None
+        for segment, centre, footprint in self._позиции(item, сегменти=сегменти):
+            if not self._на_пода(item, footprint, пази, centre, segment.rotation_deg):
+                continue
+            с = оценка(segment, centre, footprint)
+            if най is None or с < най[0]:
+                най = (с, centre, segment)
+        if най is None:
+            return None
+        return self.commit(item, най[1], най[2].rotation_deg)
+
+    def entrance(self, item: Item) -> Placement | None:
+        """Входната зона: шкафът за обувки, закачалката, пейката — до стена,
+        възможно най-близо до входната врата, но извън вратата и прохода."""
+        вход = self.вход or self.room.polygon.representative_point().coords[0]
+        return self._най(item, lambda s, c, f: f.distance(Point(вход)))
+
+    def entrance_wall(self, item: Item, height_mm: float = 1450.0) -> Placement | None:
+        """Огледалото на входа — на стената, най-близо до входната врата."""
+        вход = self.вход
+        if вход is None:
+            return self.on_wall(item, height_mm)
+        най = None
+        for segment in self.segments:
+            if segment.extra and item.category in НЕ_НА_АКЦЕНТА:
+                continue
+            намерено = self._редица(item, segment, segment.project(вход), height_mm, 1)
+            if not намерено:
+                continue
+            места, долу = намерено
+            d = Point(места[0]).distance(Point(вход))
+            if най is None or d < най[0]:
+                най = (d, места[0], segment, долу)
+        if най is None:
+            return None
+        _, centre, segment, долу = най
+        return self.commit(item, centre, segment.rotation_deg, elevation=долу)
+
+    def runner(self, item: Item) -> Placement | None:
+        """Пътека по най-дългата права отсечка на прохода, по средата ѝ."""
+        отсечки = []
+        for път in self.пътища:
+            точки = list(път.coords)
+            for a, b in zip(точки, точки[1:]):
+                отсечки.append((math.dist(a, b), a, b))
+        for дължина, a, b in sorted(отсечки, reverse=True):
+            if дължина < item.depth_mm * 0.6:
+                break
+            ux, uy = (b[0] - a[0]) / дължина, (b[1] - a[1]) / дължина
+            ъгъл = math.degrees(math.atan2(-ux, uy))
+            среда = дължина / 2
+            for изместване in [0.0] + [s * k * 100.0 for k in range(1, 15) for s in (1, -1)]:
+                t = среда + изместване
+                centre = (a[0] + ux * t, a[1] + uy * t)
+                footprint = _footprint(item, centre, ъгъл)
+                # тънкият килим може пред вътрешните врати (крилото минава над
+                # него), не и пред входната; в мебелите — не
+                if not self.room.polygon.contains(footprint.buffer(-1)):
+                    continue
+                if any(footprint.intersects(p.footprint) for p in self.placements
+                       if p.elevation_mm < 1200.0
+                       and self.catalogue.get(p.item_id).category not in FLAT):
+                    continue
+                if any(о.навън and footprint.intersects(Point(о.в_стаята(0.0)).buffer(о.широчина / 2 + 150))
+                       for о in self._врати()):
+                    continue
+                return self.commit(item, centre, ъгъл)
+        return None
+
+    def _далеч_от_вратата(self, segment) -> float:
+        врати = self._врати()
+        if not врати:
+            return 0.0
+        return min(Point(о.в_стаята()).distance(LineString([segment.start, segment.end])) for о in врати)
+
+    def shelving(self, item: Item, count: int) -> list[Placement]:
+        """Стелажите на килера: непрекъсната редица по стената срещу вратата —
+        колкото се побират (до ``count``), от ъгъла. Средата остава за
+        минаване, вратата — свободна."""
+        сегменти = [s for s in self.segments if self._далеч_от_вратата(s) > 200.0]
+        return self._редица_по(item, count, сегменти)
+
+    def shelving_side(self, item: Item, count: int) -> list[Placement]:
+        """Втората стена на килера — ботуши, почистване, кутии."""
+        заети = {id(self._стена_до(p)) for p in self.placements if self._стена_до(p) is not None}
+        сегменти = [s for s in sorted(self.segments, key=self._далеч_от_вратата, reverse=True)
+                    if id(s) not in заети and self._далеч_от_вратата(s) > 200.0]
+        return self._редица_по(item, count, сегменти)
+
+    def _редица_по(self, item: Item, count: int, сегменти) -> list[Placement]:
+        най = None
+        for segment in сегменти:
+            отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
+            for от_края in (False, True):
+                редица: list = []
+                d = WALL_GAP_MM + item.width_mm / 2
+                while len(редица) < count and d + item.width_mm / 2 <= segment.length - WALL_GAP_MM:
+                    centre = segment.at(segment.length - d if от_края else d, отстъп)
+                    footprint = _footprint(item, centre, segment.rotation_deg)
+                    if self._на_пода(item, footprint, centre=centre, rotation=segment.rotation_deg):
+                        редица.append(centre)
+                        d += item.width_mm + 10.0
+                    elif редица:
+                        break
+                    else:
+                        d += 50.0
+                if редица and (най is None or len(редица) > len(най[1])
+                               or (len(редица) == len(най[1]) and segment.length > най[0].length)):
+                    най = (segment, редица)
+        if най is None:
+            return []
+        segment, редица = най
+        return [self.commit(item, c, segment.rotation_deg) for c in редица]
+
+    def far_corner(self, item: Item) -> Placement | None:
+        """В ъгъла, най-далеч от вратите — душът, саксиите на балкона."""
+        врати = [Point(о.в_стаята()) for о in self._врати()]
+        кандидати = []
+        for segment in self.segments:
+            отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
+            край = WALL_GAP_MM + item.width_mm / 2
+            for d in (край, segment.length - край):
+                centre = segment.at(d, отстъп)
+                footprint = _footprint(item, centre, segment.rotation_deg)
+                далеч = min((footprint.distance(в) for в in врати), default=0.0)
+                кандидати.append((-далеч, centre, segment, footprint))
+        for _, centre, segment, footprint in sorted(кандидати, key=lambda k: k[0]):
+            if self._на_пода(item, footprint, False, centre, segment.rotation_deg):
+                return self.commit(item, centre, segment.rotation_deg)
+        return self.corner(item)
+
+    def fixture(self, item: Item) -> Placement | None:
+        """Тоалетната: гръб на стена, с простор отпред и встрани в стаята,
+        не срещу вратата — най-далеч от нея."""
+        врати = [Point(о.в_стаята()) for о in self._врати()]
+        return self._най(item, lambda s, c, f: -min((f.distance(в) for в in врати), default=0.0))
+
+    def vanity(self, item: Item, height_mm: float = 850.0) -> Placement | None:
+        """Умивалникът: на стена, на поне 20 см от тоалетната и душа, с 70 см
+        свободно отпред; по възможност на стената срещу вратата — първото,
+        което се вижда при влизане."""
+        санитария = [p.footprint for p in self.placements
+                     if self.catalogue.get(p.item_id).category in ("toilet", "shower")]
+        врати = [о for о in self._врати()]
+        най = None
+        for segment in self.segments:
+            for около in [segment.length * k / 8 for k in range(1, 8)]:
+                намерено = self._редица(item, segment, около, height_mm, 1)
+                if not намерено:
+                    continue
+                места, долу = намерено
+                footprint = _footprint(item, места[0], segment.rotation_deg)
+                if any(footprint.distance(с) < САНИТАРЕН_ЛУФТ_MM for с in санитария):
+                    continue
+                пред = LineString([места[0], segment.at(segment.project(места[0]), 700.0)]).buffer(item.width_mm / 2)
+                if any(пред.intersection(p.footprint).area > 2000.0 for p in self.placements
+                       if p.elevation_mm == 0.0 and self.catalogue.get(p.item_id).category not in FLAT):
+                    continue
+                # срещу вратата: нормалата на стената гледа към нея
+                оценка = 0.0
+                for о in врати:
+                    към = (о.център[0] - места[0][0], о.център[1] - места[0][1])
+                    дълж = math.hypot(*към) or 1.0
+                    оценка -= (segment.inward[0] * към[0] + segment.inward[1] * към[1]) / дълж
+                if най is None or оценка < най[0]:
+                    най = (оценка, места[0], segment, долу)
+        if най is None:
+            return None
+        _, centre, segment, долу = най
+        return self.commit(item, centre, segment.rotation_deg, elevation=долу)
+
+    def optional_against_wall(self, item: Item, от_m2: float) -> Placement | None:
+        """Допълнителна мебел — само в стая над дадената площ."""
+        if self.room.polygon.area / 1e6 < от_m2:
+            return None
+        return self.against_wall(item)
+
+    def wall_table(self, item: Item) -> Placement | None:
+        """Кухненски кът: масата — с дългата страна до свободна стена, с два
+        стола в краищата ѝ. Работната пътека пред плота остава (простора
+        на модулите), вратата — свободна."""
+        стол = pick(self.catalogue, "chair", self.style)
+        if стол is None:
+            return None
+        дълга = max(item.width_mm, item.depth_mm)
+        къса = min(item.width_mm, item.depth_mm)
+        до_стола = дълга / 2 + стол.depth_mm / 2 + 20.0     # в края, до ръба на плота
+        врати = [Point(о.в_стаята()) for о in self._врати()]
+        най = None
+        for segment in self.segments:
+            if segment.length < дълга + 2 * стол.depth_mm:
+                continue
+            ъгъл = segment.rotation_deg + (90.0 if item.depth_mm > item.width_mm else 0.0)
+            for d in self._по_стената(segment, дълга + 2 * (стол.depth_mm + 20.0)):
+                centre = segment.at(d, къса / 2 + WALL_GAP_MM + segment.extra)
+                footprint = _footprint(item, centre, ъгъл)
+                if not self._на_пода(item, footprint, False, centre, ъгъл):
+                    continue
+                столове = []
+                for знак in (-1, 1):
+                    # на оста на масата, в края ѝ
+                    място = segment.at(d + знак * до_стола, къса / 2 + WALL_GAP_MM + segment.extra)
+                    # лицето на стола — към масата: по стената, обратно на знака
+                    към = (-знак * segment.direction[0], -знак * segment.direction[1])
+                    ъгъл_стол = math.degrees(math.atan2(-към[0], към[1]))
+                    отпечатък = _footprint(стол, място, ъгъл_стол)
+                    if not self._на_пода(стол, отпечатък, False):
+                        break
+                    столове.append((място, ъгъл_стол))
+                if len(столове) < 2:
+                    continue
+                далеч = min((footprint.distance(в) for в in врати), default=0.0)
+                if най is None or -далеч < най[0]:
+                    най = (-далеч, centre, ъгъл, столове)
+        if най is None:
+            return None
+        _, centre, ъгъл, столове = най
+        маса = self.commit(item, centre, ъгъл)
+        for място, ъгъл_стол in столове:
+            self.commit(стол, място, ъгъл_стол)
+        return маса
+
+
+
+def отворен_стелаж(item: Item) -> bool:
+    """Отворени рафтове ли са (етажерка, стелаж) — по строителя на модела."""
+    import json
+
+    доклад = item.model_path.with_suffix(".json")
+    try:
+        строител = json.loads(доклад.read_text(encoding="utf-8")).get("builder", "")
+    except (OSError, ValueError):
+        return False
+    return строител == "shelf" or строител.startswith("rack")
+
+
+def _кандидати(catalogue: Catalogue, category: str, style: str, sources, rule: str, argument):
+    """Кандидатите за един ред от рецептата, по реда на предпочитание.
+
+    Килимът под седящата група е голям: първо най-големият от стила, после
+    по-малките — пътеката 80×200 под диван изглежда забравена."""
+    кандидати = pick_all(catalogue, category, style, sources)
+    if category == "rug" and rule == "under" and argument == "sofa":
+        кандидати.sort(key=lambda i: (style not in i.styles, -i.width_mm * i.depth_mm))
+    if rule in ("shelving", "optional_against_wall"):
+        # в килера и банята — отворени рафтове, дори от друг стил: скрин с
+        # чекмеджета в килера не е организирано съхранение
+        кандидати.sort(key=lambda i: not отворен_стелаж(i))
+    if rule == "runner":
+        # пътеката — дълга и тясна, не квадратен килим
+        кандидати.sort(key=lambda i: -max(i.width_mm, i.depth_mm) / min(i.width_mm, i.depth_mm))
+    return кандидати
+
 
 def pick_all(catalogue: Catalogue, category: str, style: str = "",
              sources: set[str] | None = None) -> list[Item]:
@@ -1129,14 +1938,14 @@ def pick_all(catalogue: Catalogue, category: str, style: str = "",
     """
     първи = pick(catalogue, category, style, sources)
     от_стила = [item for item in catalogue.by_category(category, style or None)
-                if item.confirmed and (sources is None or item.source in sources)]
+                if item.confirmed and item.built and (sources is None or item.source in sources)]
     от_стила.sort(key=lambda item: (в_палитрата(item, style),
                                     0 if item.product.match == "exact" else 1))
     if първи is not None and първи in от_стила:
         от_стила.remove(първи)
         от_стила.insert(0, първи)
     други = [item for item in catalogue.by_category(category, None)
-             if item.confirmed and item not in от_стила
+             if item.confirmed and item.built and item not in от_стила
              and (sources is None or item.source in sources)]
     return от_стила + други
 
@@ -1162,7 +1971,7 @@ def pick(catalogue: Catalogue, category: str, style: str = "",
     options = catalogue.by_category(category, style or None)
     if sources is not None:
         options = [item for item in options if item.source in sources]
-    options = [item for item in options if item.confirmed]
+    options = [item for item in options if item.confirmed and item.built]
     if not options:
         return None
 
@@ -1234,6 +2043,43 @@ def _приложи(furnisher: RoomFurnisher, item: Item, rule: str, argument,
         return furnisher.angled_to(item, str(argument))
     if rule == "ceiling_grid":
         return furnisher.ceiling_grid(item, ceiling_mm)
+    if rule == "near":
+        # до опората, от свободната страна; няма ли място — в ъгъла
+        return furnisher.beside(item, str(argument), sides=1) or furnisher.corner(item)
+    if rule == "media_wall":
+        return furnisher.media_wall(item)
+    if rule == "into":
+        return furnisher.вграден(item, str(argument))
+    if rule == "behind":
+        return furnisher.зад(item, str(argument))
+    if rule == "facing":
+        return furnisher.facing(item, str(argument))
+    if rule == "opposite_unless_placed":
+        return furnisher.opposite_unless_placed(item, str(argument))
+    if rule == "dining_zone":
+        return furnisher.dining_zone(item)
+    if rule == "bed_wall":
+        return furnisher.bed_wall(item)
+    if rule == "entrance":
+        return furnisher.entrance(item)
+    if rule == "entrance_wall":
+        return furnisher.entrance_wall(item, float(argument))
+    if rule == "runner":
+        return furnisher.runner(item)
+    if rule == "shelving":
+        return furnisher.shelving(item, int(argument))
+    if rule == "shelving_side":
+        return furnisher.shelving_side(item, int(argument))
+    if rule == "far_corner":
+        return furnisher.far_corner(item)
+    if rule == "fixture":
+        return furnisher.fixture(item)
+    if rule == "vanity":
+        return furnisher.vanity(item, float(argument))
+    if rule == "optional_against_wall":
+        return furnisher.optional_against_wall(item, float(argument))
+    if rule == "wall_table":
+        return furnisher.wall_table(item)
     raise ValueError(f"непознато правило {rule!r}")
 
 
@@ -1273,9 +2119,86 @@ def room_furnisher(project: Project, room: RoomGeometry, catalogue: Catalogue,
 
     if облицовки is None:
         облицовки = cladding_footprints(project)
-    return RoomFurnisher(room, _blocked_zones(project, room), catalogue, style,
-                         _windows_of(project, room), _openings_of(project, room),
-                         облицовки.get(room.room_id), project.ceiling_mm)
+    отвори = _openings_of(project, room)
+    furnisher = RoomFurnisher(room, _blocked_zones(project, room), catalogue, style,
+                              _windows_of(project, room), отвори,
+                              облицовки.get(room.room_id), project.ceiling_mm)
+    ширина = ПРОХОД_MM.get(room_kind(room.name), ПРОХОД_ПО_ПОДРАЗБИРАНЕ_MM)
+    врати = [о for о in отвори if о.вид != "window"]
+    furnisher.пътища = пътища(room.polygon, врати)
+    furnisher.врати_тук = [о.в_стаята(ширина / 2 + 60.0) for о in врати]
+    furnisher.ширина_на_прохода = ширина
+    return furnisher
+
+
+def _път(polygon: Polygon, a, b, стъпка: float = 100.0, от_стената: float = 300.0) -> LineString | None:
+    """Най-краткият път между две точки в стаята, на поне ``от_стената`` от
+    стените — по решетка от 10 см, после изправен. Така пътят завива в
+    Г-образното антре, вместо да минава през ъгъла на стената."""
+    import heapq
+
+    from shapely.prepared import prep
+
+    вътре = polygon.buffer(-от_стената)
+    if вътре.is_empty:
+        вътре = polygon.buffer(-100.0)
+    if вътре.is_empty:
+        return None
+    мин_x, мин_y, макс_x, макс_y = polygon.bounds
+    nx, ny = int((макс_x - мин_x) / стъпка) + 1, int((макс_y - мин_y) / стъпка) + 1
+    свободно = prep(вътре)
+    клетка = lambda i, j: (мин_x + i * стъпка, мин_y + j * стъпка)
+    годни = {(i, j) for i in range(nx) for j in range(ny) if свободно.contains(Point(клетка(i, j)))}
+    if not годни:
+        return None
+
+    def най_близка(точка):
+        return min(годни, key=lambda к: math.dist(клетка(*к), точка))
+
+    начало, край = най_близка(a), най_близка(b)
+    разстояние = {начало: 0.0}
+    откъде = {}
+    опашка = [(0.0, начало)]
+    while опашка:
+        d, к = heapq.heappop(опашка)
+        if к == край:
+            break
+        if d > разстояние.get(к, 1e18):
+            continue
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                съсед = (к[0] + di, к[1] + dj)
+                if (di or dj) and съсед in годни:
+                    нова = d + math.hypot(di, dj)
+                    if нова < разстояние.get(съсед, 1e18):
+                        разстояние[съсед] = нова
+                        откъде[съсед] = к
+                        heapq.heappush(опашка, (нова, съсед))
+    if край not in разстояние:
+        return None
+    точки = [клетка(*край)]
+    к = край
+    while к != начало:
+        к = откъде[к]
+        точки.append(клетка(*к))
+    точки = [tuple(b)] + точки[::-1][::-1] + [tuple(a)]
+    линия = LineString(точки[::-1])
+    return линия.simplify(стъпка * 0.9)
+
+
+def пътища(polygon: Polygon, врати: list) -> list[LineString]:
+    """Пътищата, които трябва да останат свободни: от входната врата (или
+    от първата) до всяка друга врата на стаята."""
+    if len(врати) < 2:
+        return []
+    врати = sorted(врати, key=lambda о: not о.навън)
+    начало = врати[0].в_стаята(200.0)
+    out = []
+    for о in врати[1:]:
+        път = _път(polygon, начало, о.в_стаята(200.0))
+        if път is not None:
+            out.append(път)
+    return out
 
 
 def furnish(project: Project, catalogue: Catalogue, style: str = "",
@@ -1289,16 +2212,30 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "",
 
     облицовки = cladding_footprints(project)
     placements: list[Placement] = []
-    for room in detect_rooms(project):
+    # Дневната първа: ако трапезарията е в нея, кухнята не слага втора.
+    ред = sorted(detect_rooms(project), key=lambda r: room_kind(r.name) != "living")
+    трапезария = False
+    for room in ред:
         recipe = RECIPES.get(room_kind(room.name), [])
         if not recipe:
             continue
+        if трапезария and room_kind(room.name) == "kitchen":
+            recipe = [ред_ for ред_ in recipe
+                      if ред_[0] not in ("dining_table", "chair") and ред_[2] != "dining_table"
+                      and not (isinstance(ред_[2], tuple) and ред_[2][0] == "dining_table")]
+            if room.polygon.area / 1e6 >= КЪТ_ОТ_M2:
+                # кът за закуска — след плота и уредите, преди декора на стената
+                място = next((i for i, ред_ in enumerate(recipe) if ред_[1] in ("corner", "on_window")),
+                             len(recipe))
+                recipe = recipe[:място] + КУХНЕНСКИ_КЪТ + recipe[място:]
         furnisher = room_furnisher(project, room, catalogue, style, облицовки)
         furnish_room(
             furnisher,
-            [(pick_all(catalogue, category, style, sources), rule, argument)
+            [(_кандидати(catalogue, category, style, sources, rule, argument), rule, argument)
              for category, rule, argument in recipe],
             project.ceiling_mm,
         )
+        if room_kind(room.name) == "living" and "dining_table" in furnisher.by_category:
+            трапезария = True
         placements.extend(furnisher.placements)
     return placements

@@ -6,9 +6,11 @@
 <title>3D модел на апартамент</title>
 <style>
   :root{
-    --bg:#f2f1ee; --panel:#ffffff; --ink:#1b1a18; --muted:#78736c;
-    --line:#e3dfd9; --accent:#3d4a3f; --accent-ink:#ffffff; --warn:#8a5a3d;
-    --shadow:0 6px 24px rgba(27,26,24,.10);
+    --bg:#ecebe7; --panel:rgba(255,255,255,.82); --solid:#ffffff; --ink:#1c1b19; --muted:#7a756e;
+    --line:rgba(28,27,25,.10); --chip:rgba(28,27,25,.055); --accent:#2f3a31; --accent-ink:#ffffff;
+    --warn:#8a5a3d; --radius:16px;
+    --shadow:0 12px 40px rgba(28,27,25,.13), 0 1px 3px rgba(28,27,25,.06);
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   }
   *{box-sizing:border-box}
   /* Собствено правило за display бие вградената стойност на [hidden] и
@@ -17,107 +19,145 @@
      екрана със старата връзка от предишния избран предмет. */
   [hidden]{display:none !important}
   html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);
-       font:14px/1.55 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-       display:flex;flex-direction:column;overflow:hidden}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);
+       -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+  button{font:inherit;color:inherit}
+  a{color:var(--accent)}
 
-  header{padding:15px 24px 11px;border-bottom:1px solid var(--line);background:var(--panel);
-         display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
-  .eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-  h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.012em}
-  .facts{display:flex;gap:22px;color:var(--muted);font-size:12px;text-align:right}
-  .facts b{display:block;color:var(--ink);font-size:15px;font-weight:600;
-           font-variant-numeric:tabular-nums;line-height:1.25}
+  header{padding:14px 22px 10px;background:var(--solid);display:flex;align-items:center;
+         justify-content:space-between;gap:22px;position:relative;z-index:3}
+  .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .eyebrow a{color:var(--ink);text-decoration:none;font-weight:600;margin-right:10px}
+  .eyebrow a:hover{text-decoration:underline}
+  h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.015em}
+  .facts{display:flex;gap:24px;color:var(--muted);font-size:11px;text-align:right;letter-spacing:.02em}
+  .facts b{display:block;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em;
+           font-variant-numeric:tabular-nums;line-height:1.3}
 
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
-           padding:9px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .group{display:flex;gap:6px;align-items:center}
-  .group-label{font-size:11px;color:var(--muted);margin-right:2px;white-space:nowrap}
+  /* сегментиран превключвател: „Редактиране | Визуализация" */
+  .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px;margin-left:auto}
+  .seg button{border:0;background:none;padding:6px 15px;border-radius:999px;cursor:pointer;
+              font-size:13px;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
+  .seg button[aria-pressed="true"]{background:var(--solid);color:var(--ink);
+              box-shadow:0 1px 3px rgba(28,27,25,.12),0 0 0 .5px rgba(28,27,25,.06)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:0 22px 12px;
+           background:var(--solid);border-bottom:1px solid var(--line);position:relative;z-index:3}
+  .group{display:flex;gap:2px;align-items:center;background:var(--chip);border-radius:999px;padding:3px}
+  .group-label{font-size:10.5px;letter-spacing:.06em;color:var(--muted);padding:0 7px 0 10px;white-space:nowrap}
   .group.hidden{display:none}
-  button.pill{border:1px solid var(--line);background:transparent;color:var(--ink);
-          padding:6px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;
-          transition:background .15s,border-color .15s,color .15s}
-  button.pill:hover{border-color:var(--muted)}
-  button.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  button.ghost{border:1px solid var(--line);background:transparent;color:var(--muted);
-               padding:5px 11px;border-radius:8px;cursor:pointer;font:inherit;font-size:12.5px}
-  button.ghost:hover{color:var(--ink);border-color:var(--muted)}
+  #layers,#editing{gap:12px;padding:3px 12px 3px 3px}
+  button.pill{border:0;background:transparent;color:var(--ink);padding:5px 12px;border-radius:999px;
+          cursor:pointer;font-size:12.5px;transition:background .18s,box-shadow .18s,color .18s}
+  button.pill:hover{background:rgba(255,255,255,.6)}
+  button.pill[aria-pressed="true"]{background:var(--solid);color:var(--ink);font-weight:500;
+          box-shadow:0 1px 3px rgba(28,27,25,.14),0 0 0 .5px rgba(28,27,25,.05)}
+  select.pill{border:0;background:var(--solid);border-radius:999px;padding:5px 10px;font-size:12.5px;
+              color:var(--ink);cursor:pointer;margin-left:2px}
+  button.ghost{border:1px solid var(--line);background:var(--solid);color:var(--muted);
+               padding:4px 11px;border-radius:999px;cursor:pointer;font-size:12px}
+  button.ghost:hover{color:var(--ink)}
   button.ghost:disabled{opacity:.45;cursor:default}
-  label.toggle{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;user-select:none}
-  label.toggle input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+  /* отметките са превключватели */
+  label.toggle{display:flex;gap:7px;align-items:center;font-size:12.5px;cursor:pointer;user-select:none}
+  label.toggle input{appearance:none;-webkit-appearance:none;width:26px;height:15px;border-radius:99px;
+                     background:rgba(28,27,25,.18);position:relative;cursor:pointer;margin:0;
+                     transition:background .2s;flex:none}
+  label.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;
+                     border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+  label.toggle input:checked{background:var(--accent)}
+  label.toggle input:checked::after{transform:translateX(11px)}
+  label.toggle input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   #stage{position:relative;flex:1;min-height:0}
   #stage canvas{display:block}
-  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  #stage canvas.fade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
   body.moving #stage canvas{cursor:grab}
   body.dragging #stage canvas{cursor:grabbing}
 
-  .room-label{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;
-              background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:999px;
-              font-size:12.5px;white-space:nowrap;box-shadow:0 2px 10px rgba(27,26,24,.10)}
-  .room-label b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
-                background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600}
+  .room-label{display:flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;
+              background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+              border:.5px solid rgba(255,255,255,.7);border-radius:999px;font-size:12px;white-space:nowrap;
+              box-shadow:0 4px 14px rgba(28,27,25,.12)}
+  .room-label b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;
+                background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:600}
   .room-label span{color:var(--muted);font-variant-numeric:tabular-nums}
 
-  aside.card{position:absolute;background:rgba(255,255,255,.97);border:1px solid var(--line);
-             border-radius:13px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
-  #side{top:16px;right:16px;width:262px;padding:0;display:flex;flex-direction:column;
-        max-height:calc(100% - 32px)}
-  #product .eyebrow{font-size:10px;letter-spacing:.13em;
-             text-transform:uppercase;color:var(--muted);font-weight:600}
-  .tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
-  .tabs button{flex:1;border:0;background:none;padding:10px 8px;cursor:pointer;
-               font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-               color:var(--muted);border-bottom:2px solid transparent}
-  .tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-  #tab-materials{padding:14px 15px 15px}
+  aside.card{position:absolute;z-index:3;background:var(--panel);border:.5px solid rgba(255,255,255,.8);
+             border-radius:var(--radius);box-shadow:var(--shadow);
+             backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4)}
+  #side{top:16px;right:16px;width:292px;padding:0;display:flex;flex-direction:column;
+        max-height:calc(100% - 32px);overflow:hidden}
+  #product .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .tabs{display:flex;margin:10px 10px 4px;padding:3px;border-radius:999px;background:var(--chip);flex:none}
+  .tabs button{flex:1;border:0;background:none;padding:6px 6px;cursor:pointer;border-radius:999px;
+               font-size:11.5px;color:var(--muted);transition:background .2s,color .2s}
+  .tabs button[aria-pressed="true"]{color:var(--ink);background:var(--solid);
+               box-shadow:0 1px 3px rgba(28,27,25,.12)}
+  #tab-materials{padding:10px 16px 16px;overflow-y:auto}
   #tab-catalogue{display:flex;flex-direction:column;min-height:0}
-  .summary{padding:11px 15px;border-bottom:1px solid var(--line);font-size:11.5px;
+  .summary{padding:10px 16px 12px;border-bottom:1px solid var(--line);font-size:11.5px;
            color:var(--muted);line-height:1.5;flex:none}
-  .summary b{display:block;color:var(--ink);font-size:15px;font-weight:600;
+  .summary b{display:block;color:var(--ink);font-size:17px;font-weight:600;letter-spacing:-.01em;
              font-variant-numeric:tabular-nums}
   .summary .inbgn{display:block;font-variant-numeric:tabular-nums;margin-bottom:3px}
   .list{overflow-y:auto;padding:6px 0 10px;min-height:0}
-  .list h4{margin:10px 15px 4px;font-size:10px;letter-spacing:.12em;
+  .list h4{margin:12px 16px 4px;font-size:10px;letter-spacing:.14em;
            text-transform:uppercase;color:var(--muted);font-weight:600}
-  .row{display:flex;align-items:baseline;gap:7px;width:100%;padding:5px 15px;
-       border:0;background:none;cursor:pointer;text-align:left;font:inherit}
-  .row:hover,.row.active{background:#f0efec}
+  .row{display:flex;align-items:baseline;gap:7px;width:calc(100% - 12px);margin:0 6px;padding:6px 10px;
+       border:0;background:none;cursor:pointer;text-align:left;border-radius:10px}
+  .row:hover,.row.active{background:rgba(28,27,25,.05)}
   .row .n{flex:1;font-size:12.5px;line-height:1.35}
-  .row .shop{font-size:10.5px;color:var(--muted);white-space:nowrap}
-  .row .shop.has{color:var(--accent)}
+  .row .shop{font-size:10.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .shop.has{color:var(--ink)}
   .row .info{border:1px solid var(--line);border-radius:50%;width:17px;height:17px;
              display:grid;place-items:center;font-size:10px;color:var(--muted);flex:none}
   .row:hover .info{border-color:var(--muted);color:var(--ink)}
-  .details{padding:2px 15px 9px 15px;font-size:11px;color:var(--muted);line-height:1.6}
-  .details a{color:var(--accent)}
+  .details{padding:2px 16px 9px 16px;font-size:11px;color:var(--muted);line-height:1.6}
   .details .price{color:var(--ink);font-weight:600}
-  .field{margin-bottom:11px}
+  .field{margin-bottom:16px}
   .field:last-child{margin-bottom:0}
-  .field > span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-  .field select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;
-                background:var(--panel);font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
-  .swatches{display:flex;gap:6px;flex-wrap:wrap}
-  .swatch{width:25px;height:25px;border-radius:50%;border:2px solid transparent;
-          outline:1px solid var(--line);cursor:pointer;padding:0}
-  .swatch[aria-pressed="true"]{border-color:var(--accent)}
-  .field input[type=color]{width:100%;height:29px;padding:0;border:1px solid var(--line);
-                           border-radius:7px;background:var(--panel);cursor:pointer}
+  .field > span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+                color:var(--muted);font-weight:600;margin-bottom:8px}
+  .field select{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:10px;
+                background:var(--solid);font-size:12.5px;color:var(--ink);cursor:pointer}
+  .field select.carded{display:none}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .swatch{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;padding:0;
+          box-shadow:inset 0 0 0 1px rgba(28,27,25,.12);transition:transform .15s}
+  .swatch:hover{transform:scale(1.08)}
+  .swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(28,27,25,.12),0 0 0 2px var(--solid),0 0 0 4px var(--accent)}
+  .swatches input[type=color]{width:28px;height:28px;padding:0;border:0;border-radius:50%;
+                     background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66);cursor:pointer}
+  .swatches input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .swatches input[type=color]::-webkit-color-swatch{border:0;border-radius:50%;opacity:0}
+  .swatches input[type=color]::-moz-color-swatch{border:0;border-radius:50%;opacity:0}
 
-  #floorInfo{margin-top:7px;font-size:11.5px;line-height:1.5;color:var(--muted)}
-  #floorInfo b{display:block;color:var(--ink);font-size:13px;font-weight:600;
+  /* варианти като карти: картина, име, цена */
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .opt{display:flex;flex-direction:column;border:0;background:var(--solid);border-radius:12px;
+       padding:0;overflow:hidden;text-align:left;cursor:pointer;
+       box-shadow:0 0 0 1px var(--line);transition:box-shadow .18s,transform .18s}
+  .opt:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--line),0 6px 16px rgba(28,27,25,.10)}
+  .opt[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
+  .opt .th{height:52px;background:#ddd center/cover no-repeat}
+  .opt .nm{font-size:11.5px;line-height:1.3;padding:6px 9px 0;display:-webkit-box;-webkit-line-clamp:2;
+           -webkit-box-orient:vertical;overflow:hidden}
+  .opt .pr{font-size:11px;color:var(--muted);padding:1px 9px 8px;font-variant-numeric:tabular-nums}
+
+  #floorInfo,#claddingInfo{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  #floorInfo b,#claddingInfo b{display:block;color:var(--ink);font-size:13px;font-weight:600;
                font-variant-numeric:tabular-nums}
-  #floorInfo a{color:var(--accent)}
-  #floorInfo .spec{opacity:.85}
+  #floorInfo .spec,#claddingInfo .spec{opacity:.85}
 
-  #tab-light{padding:14px 15px 15px;overflow-y:auto}
-  .field em.hint{font-style:normal;font-size:10.5px;opacity:.8}
-  #ceilingInfo{margin-top:7px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  #tab-light{padding:10px 16px 16px;overflow-y:auto}
+  .field em.hint{font-style:normal;font-size:10.5px;opacity:.8;letter-spacing:0;text-transform:none;font-weight:400}
+  #ceilingInfo{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted)}
   #ceilingInfo b{color:var(--ink);font-variant-numeric:tabular-nums}
-  #ceilingInfo a{color:var(--accent)}
   #ceilingInfo .line{display:flex;gap:6px}
   #ceilingInfo .line span:first-child{flex:1}
-  .lux{padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45}
+  .lux{padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45}
   .lux:last-child{border-bottom:0}
   .lux .top{display:flex;align-items:baseline;gap:6px}
   .lux .top b{flex:1;font-weight:600}
@@ -130,64 +170,128 @@
   .legend{margin-top:6px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:4px}
   .room-label .lx{margin-left:4px;font-weight:600}
+
   body.night{--bg:#0d1016}
-  body.night .room-label{background:rgba(20,22,28,.82);color:#eee;border-color:#333}
-  #product{left:16px;bottom:16px;width:288px;padding:14px 16px 15px;display:none}
+  body.night .room-label{background:rgba(22,24,30,.72);color:#eee;border-color:rgba(255,255,255,.08)}
+
+  /* продуктът: снимка отгоре, име, магазин, цена, размери, бутон */
+  #product{left:16px;bottom:16px;width:300px;padding:0 0 16px;display:none;overflow:hidden;
+           max-height:calc(100% - 32px);overflow-y:auto}
   body.picked #product{display:block}
-  #product h3{margin:3px 0 2px;font-size:15px;font-weight:600;line-height:1.3}
+  #product > :not(.shot):not(.close){margin-left:18px;margin-right:18px}
+  #product .eyebrow{margin-top:14px}
+  #product h3{margin:3px 18px 2px;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
   #product .dims{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-  #product .price{margin:9px 0 1px;font-size:19px;font-weight:600}
-  #product .price.unknown{font-size:13px;font-weight:500;color:var(--muted)}
+  #product .price{margin:10px 18px 0;font-size:22px;font-weight:600;letter-spacing:-.02em;
+                  font-variant-numeric:tabular-nums}
+  #product .price.unknown{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
   #product .shop{color:var(--muted);font-size:12px}
-  #product a.buy{display:block;margin-top:10px;padding:8px 12px;border-radius:8px;
+  #product a.buy{display:block;margin-top:12px;padding:10px 12px;border-radius:12px;
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
-                 text-align:center;font-size:13px}
-  #product a.buy:hover{opacity:.9}
-  #product a.buy.second{margin-top:6px;background:none;color:var(--ink);
-    border:1px solid var(--line)}
-  #product a.buy.second:hover{border-color:var(--accent);color:var(--accent);opacity:1}
-  #product .shot{height:118px;margin:-4px -4px 8px;border-radius:8px;
-    background:var(--line) center/contain no-repeat;display:none}
+                 text-align:center;font-size:13px;font-weight:500}
+  #product a.buy::after{content:" →"}
+  #product a.buy:hover{opacity:.92}
+  #product a.buy.second{margin-top:6px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  #product a.buy.second::after{content:""}
+  #product .shot{height:150px;background:#f4f3f0 center/contain no-repeat;display:none;
+                 border-bottom:1px solid var(--line)}
   #product .shot.has{display:block}
-  #product .badge{display:inline-block;margin:5px 0 0;padding:2px 8px;border-radius:99px;
+  #product .badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:99px;
     font-size:10px;letter-spacing:.06em;text-transform:uppercase;
-    border:1px solid var(--line);color:var(--muted)}
-  #product .badge.exact{border-color:var(--accent);color:var(--accent)}
-  .found{margin-top:11px}
+    box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+  #product .badge.exact{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+  .found{margin-top:12px}
   .found .caption{font-size:10.5px;color:var(--muted);margin-bottom:6px}
-  .found .strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;
-                scrollbar-width:thin}
+  .found .strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
   .found a{flex:none;width:92px;text-decoration:none;color:var(--ink)}
-  .found .thumb{width:92px;height:70px;border:1px solid var(--line);border-radius:7px;
+  .found .thumb{width:92px;height:70px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line);
                 background:#f6f5f2 center/contain no-repeat;display:block;margin-bottom:4px}
   .found .nm{font-size:10.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;
              -webkit-box-orient:vertical;overflow:hidden;min-height:27px}
   .found .pr{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
   .found .sh{font-size:10px;color:var(--muted)}
-  .found a:hover .thumb{border-color:var(--accent)}
+  .found a:hover .thumb{box-shadow:inset 0 0 0 1px var(--accent)}
 
-  .shops{margin-top:9px}
+  .shops{margin-top:10px}
   .shops .caption{font-size:10.5px;color:var(--muted);margin-bottom:5px}
   .shops .links{display:flex;flex-wrap:wrap;gap:5px}
-  .shops a{display:inline-block;padding:4px 10px;border:1px solid var(--line);
-           border-radius:999px;font-size:11.5px;color:var(--ink);text-decoration:none}
-  .shops a:hover{border-color:var(--accent);color:var(--accent)}
-  #product .credit{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+  .shops a{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;color:var(--ink);
+           text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
+  .shops a:hover{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+  #product .credit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
                    color:var(--muted);font-size:10.5px;line-height:1.5}
-  #product button.close{position:absolute;top:8px;right:9px;border:0;background:none;
-                        color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:2px 5px}
+  #product button.close{position:absolute;top:10px;right:10px;border:0;width:26px;height:26px;border-radius:50%;
+                        background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.15);
+                        color:var(--ink);font-size:16px;line-height:1;cursor:pointer;padding:0;z-index:1}
 
-  .overlay{position:absolute;pointer-events:none;color:var(--muted);font-size:11.5px;line-height:1.7}
+  .overlay{position:absolute;pointer-events:none;color:var(--muted);font-size:11.5px;line-height:1.7;z-index:2}
   #hint{bottom:14px;right:20px;text-align:right}
-  #loading{inset:0;display:grid;place-items:center;font-size:13px;background:var(--bg);pointer-events:auto}
+  #busy{bottom:18px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;
+        background:rgba(20,20,22,.55);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #loading{inset:0;display:grid;place-items:center;font-size:13px;background:var(--bg);pointer-events:auto;z-index:5}
+
+  /* ---------- визуализация ---------- */
+  body.present header, body.present .toolbar, body.present #side, body.present #hint,
+  body.present #labels, body.present #crosshair{display:none !important}
+  #pv{position:absolute;inset:0;pointer-events:none;z-index:4;color:#fff;
+      --glass:rgba(24,24,26,.34);--glass-strong:rgba(24,24,26,.5)}
+  #pv > *{pointer-events:none}
+  #pv button{pointer-events:auto}
+  .pv-top{position:absolute;top:18px;left:22px;right:22px;display:flex;align-items:flex-start;
+          justify-content:space-between;gap:16px}
+  .pv-brand{display:flex;flex-direction:column;gap:1px;padding:9px 16px;border-radius:14px;
+            background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+            text-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .pv-brand b{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+  .pv-brand span{font-size:12px;opacity:.82}
+  .pv-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .pv-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--glass);gap:2px;
+          backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+  .pv-seg button,.pv-btn,.pv-cams button{border:0;background:none;color:#fff;cursor:pointer;
+          padding:7px 14px;border-radius:999px;font-size:12.5px;transition:background .2s,color .2s}
+  .pv-seg button:hover,.pv-cams button:hover{background:rgba(255,255,255,.14)}
+  .pv-seg button[aria-pressed="true"],.pv-cams button[aria-selected="true"]{background:#fff;color:#1c1b19}
+  .pv-btn{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:10px 16px}
+  .pv-btn:hover{background:var(--glass-strong)}
+  .pv-bottom{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;
+             align-items:center;gap:10px;padding:0 16px}
+  .pv-cams{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--glass);max-width:100%;
+           overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(18px) saturate(1.3);
+           -webkit-backdrop-filter:blur(18px) saturate(1.3)}
+  .pv-cams button{white-space:nowrap}
+  .pv-arrow{width:40px;height:40px;border-radius:50%;border:0;flex:none;cursor:pointer;color:#fff;
+            font-size:17px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .pv-arrow:hover{background:var(--glass-strong)}
+  #pv button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  body.present #product{left:auto;right:22px;bottom:auto;top:84px;width:300px;max-height:calc(100% - 180px)}
+  body.present #stage canvas{cursor:grab}
+
+  /* Вграден в сайта (?embed=1) или при заснемане (?capture=1): само
+     сцената, без интерфейса — страницата около нея е интерфейсът. */
+  html.embed body{background:transparent}
+  html.embed header, html.embed .toolbar, html.embed #side, html.embed #product, html.embed #pv,
+  html.embed #hint, html.embed #labels, html.embed #busy{display:none !important}
+  html.embed #loading{background:transparent;color:rgba(255,255,255,.7)}
   #error{inset:0;display:none;place-items:center;padding:32px;text-align:center;
-         background:var(--bg);color:#8a3d3d;font-size:13px;pointer-events:auto}
-  #crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
-             border-radius:50%;background:rgba(27,26,24,.45);display:none;pointer-events:none}
+         background:var(--bg);color:#8a3d3d;font-size:13px;pointer-events:auto;z-index:6}
+  #crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;z-index:2;
+             border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.25);
+             display:none;pointer-events:none}
   body.walk-ready #crosshair{display:block}
   kbd{display:inline-block;min-width:18px;padding:1px 5px;border:1px solid var(--line);
       border-bottom-width:2px;border-radius:4px;background:#faf9f7;font:inherit;font-size:11px}
   code{background:#eceae6;padding:1px 5px;border-radius:4px;font-size:12px}
+  @media (max-width:760px){
+    header{flex-wrap:wrap;gap:10px}
+    .facts{gap:14px}
+    #side{width:calc(100% - 32px);max-height:45%;top:auto;bottom:16px}
+    .pv-top{flex-direction:column;align-items:stretch}
+    .pv-actions{justify-content:flex-start}
+    body.present #product{left:16px;right:16px;width:auto;top:auto;bottom:80px;max-height:50%}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
 </style>
 <script type="importmap">
 {"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}
@@ -197,8 +301,13 @@
 
 <header>
   <div>
-    <div class="eyebrow">Обем по изходни материали · версия 01</div>
+    <div class="eyebrow"><a id="siteLink" href="/" hidden>← ArchiStudio</a>
+      <span>Обем по изходни материали · версия 01</span></div>
     <h1 id="title">3D модел на апартамент</h1>
+  </div>
+  <div class="seg" id="viewMode" role="group" aria-label="Режим на огледа">
+    <button data-present="0" aria-pressed="true">Редактиране</button>
+    <button data-present="1" aria-pressed="false">Визуализация</button>
   </div>
   <div class="facts">
     <div>площ<b id="factArea">—</b></div>
@@ -218,21 +327,31 @@
   </div>
   <div class="group" id="views">
     <span class="group-label">Изглед</span>
-    <button class="pill view" data-view="iso" aria-pressed="true">Общ</button>
+    <button class="pill view" data-view="hero" aria-pressed="true">Като плана</button>
+    <button class="pill view" data-view="iso" aria-pressed="false">Общ</button>
     <button class="pill view" data-view="top" aria-pressed="false">Отгоре</button>
     <button class="pill view" data-view="windows" aria-pressed="false">Откъм прозорците</button>
     <button class="pill view" data-view="entry" aria-pressed="false">Откъм входа</button>
+    <select id="roomCamera" class="pill" aria-label="Влез в стая" hidden><option value="">Влез в стая…</option></select>
   </div>
   <div class="group" id="layers">
     <span class="group-label">Слоеве</span>
     <label class="toggle"><input type="checkbox" id="t-furniture" checked> Мебели</label>
     <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
     <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
+    <label class="toggle" title="Стените се режат на 1,2 м — вижда се всяка стая отгоре"><input type="checkbox" id="t-cut"> Разрез</label>
   </div>
   <div class="group" id="daynight">
     <span class="group-label">Време</span>
     <button class="pill" data-time="day" aria-pressed="true">Ден</button>
     <button class="pill" data-time="night" aria-pressed="false">Нощ</button>
+  </div>
+  <div class="group" id="decorLevels" role="group" aria-label="Декор">
+    <span class="group-label">Декор</span>
+    <button class="pill" data-level="1" aria-pressed="false" title="Само най-нужното">Минимален</button>
+    <button class="pill" data-level="2" aria-pressed="false" title="Обитаван апартамент">Стандартен</button>
+    <button class="pill" data-level="3" aria-pressed="true" title="Подреден от интериорен дизайнер">Премиум</button>
+    <button class="pill" data-level="4" aria-pressed="false" title="Архитектурна визуализация">Лукс</button>
   </div>
   <div class="group" id="editing">
     <span class="group-label">Мебели</span>
@@ -258,7 +377,7 @@
       <div id="ceilingInfo"></div>
     </div>
     <div class="field">
-      <span>Осветеност нощем <em class="hint">по EN 12464-1, на 75 см от пода</em></span>
+      <span>Осветеност нощем <em class="hint">сметната по метода на EN 12464-1, на 75 см от пода; оценка ±20 %</em></span>
       <div id="luxList"></div>
       <label class="toggle"><input type="checkbox" id="t-heatmap"> Карта на пода</label>
       <div class="legend" id="luxLegend">
@@ -277,21 +396,19 @@
     <div id="tab-materials">
     <div class="field">
       <span>Стени</span>
-      <div class="swatches" id="wallSwatches"></div>
-    </div>
-    <div class="field">
-      <span>Свой цвят</span>
-      <input type="color" id="wallColor" value="#d6d2cb">
-    </div>
-    <div class="field">
-      <span>Акцентна стена</span>
-      <select id="claddingSelect"></select>
-      <div id="claddingInfo"></div>
+      <div class="swatches" id="wallSwatches"><input type="color" id="wallColor" value="#d6d2cb" title="Свой цвят" aria-label="Свой цвят"></div>
     </div>
     <div class="field">
       <span>Под</span>
-      <select id="floorSelect"></select>
+      <select id="floorSelect" class="carded" aria-label="Под"></select>
+      <div class="cards" id="floorCards"></div>
       <div id="floorInfo"></div>
+    </div>
+    <div class="field">
+      <span>Акцентна стена</span>
+      <select id="claddingSelect" class="carded" aria-label="Акцентна стена"></select>
+      <div class="cards" id="claddingCards"></div>
+      <div id="claddingInfo"></div>
     </div>
     </div>
   </aside>
@@ -312,6 +429,31 @@
     <div class="credit" id="productCredit"></div>
   </aside>
 
+  <div id="pv" hidden>
+    <div class="pv-top">
+      <div class="pv-brand"><b>ArchiStudio</b><span id="pvTitle"></span></div>
+      <div class="pv-actions">
+        <div class="pv-seg" id="pvStyles" role="group" aria-label="Стил"></div>
+        <div class="pv-seg" id="pvDecor" role="group" aria-label="Декор">
+          <button data-level="1" title="Минимален декор">Мин</button>
+          <button data-level="2" title="Стандартен декор">Станд</button>
+          <button data-level="3" title="Премиум декор">Премиум</button>
+          <button data-level="4" title="Лукс">Лукс</button>
+        </div>
+        <div class="pv-seg" role="group" aria-label="Време">
+          <button class="pv-time" data-time="day" aria-pressed="true">Ден</button>
+          <button class="pv-time" data-time="night" aria-pressed="false">Нощ</button>
+        </div>
+        <button class="pv-btn" id="pvExit" title="Към редактирането (Esc)">Изход</button>
+      </div>
+    </div>
+    <div class="pv-bottom">
+      <button class="pv-arrow" id="pvPrev" aria-label="Предишна камера" title="←">&#8592;</button>
+      <div class="pv-cams" id="pvCams" role="tablist" aria-label="Камери"></div>
+      <button class="pv-arrow" id="pvNext" aria-label="Следваща камера" title="→">&#8594;</button>
+    </div>
+  </div>
+  <div class="overlay" id="busy" hidden></div>
   <div class="overlay" id="hint">Плъзни — въртене · колело — мащаб · десен бутон — преместване</div>
   <div id="crosshair"></div>
   <div class="overlay" id="loading">Зареждане…</div>
@@ -324,11 +466,22 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {makeFloorTexture, FLOORS} from './textures.js';
-import {loadStyle, disposeGroup, restoreHome, movedCount} from './furniture.js';
+import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
+import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail} from './furniture.js';
+import {loadLibrary, dressWalls, floorMaps, whenTexturesReady} from './materials.js';
+import {Occlusion} from './ao.js';
+import {World} from './world.js';
+import {Probes} from './probes.js';
 
 const STYLE_NAMES = {modern: 'Модерен', classic: 'Класически', nordic: 'Скандинавски'};
 const EYE_HEIGHT = 1.6, BODY_RADIUS = 0.32, WALK_SPEED = 2.6, RUN_SPEED = 5.0;
+// Отвън — нормален обектив; отвътре — широк, както се снима интериор:
+// с 42° стаята се вижда на парчета, с 60° — от ъгъла до ъгъла.
+const ORBIT_FOV = 42, WALK_FOV = 60;
+// Изгледът „като плана" е архитектурна снимка: обектив около 40 мм (34°
+// вертикално) — без изкривяването на широкия ъгъл по краищата.
+const HERO_FOV = 34;
+const CUT_HEIGHT = 1.2;       // разрезът по подразбиране, м
 const FLY_SECONDS = 0.9;
 
 const stage = document.getElementById('stage');
@@ -336,24 +489,65 @@ const loadingEl = document.getElementById('loading');
 const errorEl = document.getElementById('error');
 const el = id => document.getElementById(id);
 
+/* ?embed=1 — вграден в сайта; ?capture=1 — заснема кадри за сайта (само
+   със `server.py --dev`). И двата крият интерфейса. */
+const PARAMS = new URLSearchParams(location.search);
+const EMBED = PARAMS.get('embed') === '1';
+// ?capture=1 — кадрите на сайта; ?capture=qa&set=before|after — визуалната
+// проверка от едни и същи камери (docs/visual-qa/)
+const CAPTURE = ['1', 'qa'].includes(PARAMS.get('capture'));
+const QA_CAPTURE = PARAMS.get('capture') === 'qa';
+if(EMBED || CAPTURE) document.documentElement.classList.add('embed');
+// През сайта (server.py) огледът е под /demo/ или /plans/ — връзка назад
+if(/^\/(demo|plans)\//.test(location.pathname)) el('siteLink').hidden = false;
+
 /* ---------- сцена ---------- */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf2f1ee);
+scene.background = EMBED ? null : new THREE.Color(0xf2f1ee);
 
-const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.05, 500);
+/* Обектив с изместване (shift): архитектурната снимка е в хоризонтал —
+   отвесните ръбове на стените остават отвесни — а кадърът е свален надолу,
+   към пода и мебелите. Изместването е в матрицата на проекцията, затова
+   важи еднакво за рисуването, засенчването, избора с мишката и етикетите. */
+camera.userData.shift = 0;
+{
+  const update = camera.updateProjectionMatrix.bind(camera);
+  camera.updateProjectionMatrix = () => {
+    // хоризонталният обектив на снимката се пази при всяка пропорция на екрана
+    const hfov = camera.userData.hfov;
+    if(hfov) camera.fov = Math.min(80, THREE.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov) / 2) / camera.aspect)));
+    update();
+    if(camera.userData.shift){
+      camera.projectionMatrix.elements[9] = camera.userData.shift;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
+  };
+}
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha: EMBED || CAPTURE,
+                                          preserveDrawingBuffer: CAPTURE});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.98;
+/* Тоналната крива — Khronos PBR Neutral: пази цвета на продукта такъв,
+   какъвто е в магазина (ACES и AgX го избледняват и изместват), а меко
+   сгъва само светлините над бялото. Сравнени на един и същ кадър —
+   docs/visual-qa/viewer/README.md. */
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;   // PCFSoft е махнат в r186
 stage.appendChild(renderer.domElement);
 const canvas = renderer.domElement;
 
+// засенчване в ъглите и при допир (viewer/ao.js); ?ao=0 го изключва
+const occlusion = new Occlusion(renderer);
+occlusion.enabled = PARAMS.get('ao') !== '0';
+const draw = () => occlusion.render(scene, camera);
+
 /* Околна среда за материалите.
 
-   Моделите от Poly Haven са PBR: имат карти за грапавост и метал и
+   Материалите на моделите са PBR: имат грапавост и метал и
    отразяват околното. Без environment map металните и лъскавите части
    нямат какво да отразят и излизат почти черни, независимо колко лампи
    има в сцената. RoomEnvironment е вградена в three.js неутрална стая —
@@ -369,13 +563,19 @@ orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
 orbit.maxPolarAngle = Math.PI / 2 - 0.02;
 
-const hemi = new THREE.HemisphereLight(0xffffff, 0xb4afa7, 0.55);
+/* Ден: околна светлина, ниско слънце и светлината на небето през всеки
+   прозорец (`lightTheWindows`). Околната е слаба нарочно — иначе всяка
+   стена е еднакво светла и стаята изглежда рисувана. */
+const DAY = {hemi: 0.3, fill: 0.22, env: 0.35, sun: 2.6};
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb4afa7, DAY.hemi);
 scene.add(hemi);
 
-const key = new THREE.DirectionalLight(0xfff4e2, 1.9);
+// Слънцето е ниско (около 32°) и идва от изток-югоизток: влиза през
+// източните прозорци и балконската врата и оставя петна по пода.
+const key = new THREE.DirectionalLight(0xfff1dc, DAY.sun);
 key.position.set(7, 12, 6);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.set(4096, 4096);
 key.shadow.bias = -0.0008;
 key.shadow.normalBias = 0.02;
 const shadowBox = key.shadow.camera;
@@ -385,9 +585,55 @@ shadowBox.near = 0.5;
 shadowBox.far = 40;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0xe4edff, 0.45);
+const fill = new THREE.DirectionalLight(0xe4edff, DAY.fill);
 fill.position.set(-7, 5, -6);
 scene.add(fill);
+
+/* Светлината на небето през прозорците.
+
+   Небето свети през всеки прозорец, не само през огрените от слънцето.
+   Тук тази светлина е широк прожектор отвън на всеки отвор, с мек ръб и
+   сянка: стените около отвора я спират и тя влиза само през него — стаята
+   е светла до прозореца и притъмнява навътре, както на снимка. Силата е
+   по площта на отвора. Сенките ѝ се смятат при промяна, не всеки кадър. */
+const windowLights = new THREE.Group();
+scene.add(windowLights);
+const SKY_PER_M2 = 18;          // сила на прожектора за квадратен метър отвор
+
+function lightTheWindows(){
+  windowLights.children.forEach(l => l.shadow?.map?.dispose());
+  windowLights.clear();
+  (meta.windows || []).forEach(w => {
+    const inward = new THREE.Vector3(...w.inward);
+    const centre = new THREE.Vector3(...w.center);
+    const reach = Math.max(w.width, w.height) / 2 + 0.6;
+    const angle = Math.min(1.15, Math.atan(reach / 2.2) + 0.25);
+    const light = new THREE.SpotLight(0xeef3ff, SKY_PER_M2 * w.width * w.height, 0, angle, 0.95, 2);
+    light.position.copy(centre).addScaledVector(inward, -2.2);
+    light.position.y += 0.9;
+    light.target.position.copy(centre).addScaledVector(inward, 2.5);
+    light.target.position.y = 0.2;
+    light.castShadow = true;
+    // небето е голям източник: сянката му е мека, не на стъпала
+    light.shadow.mapSize.set(2048, 2048);
+    light.shadow.radius = 6;
+    light.shadow.blurSamples = 16;
+    light.shadow.bias = -0.0006;
+    light.shadow.normalBias = 0.02;
+    light.shadow.camera.near = 0.5;
+    light.shadow.camera.far = 14;
+    light.shadow.autoUpdate = false;
+    light.shadow.needsUpdate = true;
+    windowLights.add(light, light.target);
+  });
+  windowLights.visible = windowLightOn();
+}
+// Отвътре светлината на небето прави стаята; отгоре, през срязаните
+// стени, същите лъчи падат по пода като прожектори — там стига слънцето.
+const windowLightOn = () => typeof mode !== 'undefined' && mode === 'walk' && tod < 0.9;
+function refreshWindowShadows(){
+  windowLights.children.forEach(l => { if(l.shadow) l.shadow.needsUpdate = true; });
+}
 
 /* Нощ: слънцето угасва и светят лампите — с истинския си поток.
 
@@ -407,6 +653,18 @@ const NIGHT_SCALE = 0.011;      // лукс → яркостта, с която 
 const WARM = {2700: 0xffc98f, 3000: 0xffd6a5, 4000: 0xfff1de};
 const warmth = k => WARM[k] || (k && k >= 3500 ? WARM[4000] : WARM[3000]);
 let night = false, ceilingId = 'cove';
+// Здрач (?time=dusk): лампите светят, но стените и мебелите не потъват в
+// тъмно — както са кадрите за сайта; така живият модел на началната
+// страница застава точно на мястото на кадъра си.
+let dusk = false;
+function applyDusk(){
+  hemi.color.set(0xffe2c4);
+  hemi.groundColor.set(0x5a4c40);
+  hemi.intensity = 0.24;
+  fill.color.set(0x8aa0c8);
+  fill.intensity = 0.16;
+  scene.environmentIntensity = 0.12;
+}
 
 function lampSpec(entry){
   const sources = meta.styles?.[currentStyle]?.lighting?.[ceilingId] || [];
@@ -441,7 +699,7 @@ function placeLamp(light, piece){
     }
   }else if(kind === 'ceiling_lamp'){
     light.position.set(c.x, box.min.y + h * 0.3, c.z);
-  }else if(kind === 'floor_lamp'){
+  }else if(kind === 'floor_lamp' || kind === 'table_lamp'){
     light.position.set(c.x, box.max.y - h * 0.15, c.z);
   }else{
     // аплик: пред стената, за да не свети отвътре
@@ -456,11 +714,12 @@ function lightTheLamps(){
   const lights = [];
   furnitureGroup.children.forEach(piece => {
     const entry = piece.userData.entry;
-    if(!entry || !['ceiling_lamp','floor_lamp','sconce','downlight','kitchen_upper'].includes(entry.category)) return;
+    if(!entry || !['ceiling_lamp','floor_lamp','sconce','downlight','kitchen_upper','table_lamp'].includes(entry.category)) return;
     const spec = lampSpec(entry);
     if(entry.category === 'kitchen_upper' && !spec) return;
-    const lumens = spec?.lumens || 800;
-    const colour = warmth(spec?.kelvin);
+    // настолната лампа от декора: 450 lm, топла — в сметката за осветеността не влиза
+    const lumens = spec?.lumens || (entry.category === 'table_lamp' ? 450 : 800);
+    const colour = warmth(spec?.kelvin || (entry.category === 'table_lamp' ? 2700 : undefined));
     let light;
     if(entry.category === 'kitchen_upper'){
       // тясна ивица светлина: широк сноп надолу и видимата лента
@@ -479,6 +738,7 @@ function lightTheLamps(){
     }
     light.userData.piece = piece;
     light.userData.lumens = lumens;
+    light.userData.full = light.intensity;
     placeLamp(light, piece);
     lights.push(light);
   });
@@ -495,6 +755,7 @@ function lightTheLamps(){
     const glow = new THREE.PointLight(0xffc68a, strip.lumens / (4 * Math.PI) * NIGHT_SCALE * 0.6, 0, 2);
     glow.position.set(room.label[0], meta.ceiling_m - 0.25, room.label[2]);
     glow.userData.lumens = strip.lumens * 0.6;
+    glow.userData.full = glow.intensity;
     lights.push(glow);
   });
 
@@ -502,7 +763,8 @@ function lightTheLamps(){
   const budget = Math.max(0, renderer.capabilities.maxTextures - 8);
   lights.sort((a, b) => b.userData.lumens - a.userData.lumens)
         .forEach((light, index) => {
-          light.castShadow = index < budget && !light.userData.strip;
+          light.castShadow = index < budget && !light.userData.strip && !isDecor(light.userData.piece || {userData: {}});
+          light.userData.shadow = light.castShadow;
           if(light.castShadow){
             light.shadow.mapSize.set(light.isSpotLight ? 512 : 256, light.isSpotLight ? 512 : 256);
             light.shadow.bias = -0.002;
@@ -511,8 +773,46 @@ function lightTheLamps(){
           }
           lampGroup.add(light);
         });
-  lampGroup.visible = night;
+  lampShadowsOff = false;            // новите лампи — по бюджета; setTimeParams ги сверява
+  setTimeParams(tod);
   renderer.shadowMap.needsUpdate = true;
+}
+
+/* ---------- огледалата отразяват стаята ----------
+   Без това огледалото отразява само неутралната околна среда — сив
+   правоъгълник на стената. Тук всяко огледало получава свой кубичен
+   кадър на стаята, заснет от мястото му. Прави се само при промяна (нов
+   стил, ден/нощ, преместена мебел), не всеки кадър. */
+const mirrorProbes = [];
+function reflectMirrors(){
+  mirrorProbes.forEach(probe => probe.target.dispose());
+  mirrorProbes.length = 0;
+  const glassOf = piece => {
+    const found = [];
+    piece.traverse(node => {
+      if(!node.isMesh) return;
+      (Array.isArray(node.material) ? node.material : [node.material])
+        .forEach(m => { if(m?.userData?.archi === 'огледало') found.push(m); });
+    });
+    return found;
+  };
+  const autoUpdate = renderer.shadowMap.autoUpdate;
+  renderer.shadowMap.autoUpdate = false;
+  furnitureGroup.children.forEach(piece => {
+    const glass = glassOf(piece);
+    if(!glass.length || !piece.visible) return;
+    const target = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType});
+    const probe = new THREE.CubeCamera(0.05, 30, target);
+    const box = new THREE.Box3().setFromObject(piece);
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
+    box.getCenter(probe.position).addScaledVector(forward, 0.08);
+    piece.visible = false;
+    probe.update(renderer, scene);
+    piece.visible = true;
+    glass.forEach(m => { m.envMap = target.texture; m.envMapIntensity = 1.0; m.needsUpdate = true; });
+    mirrorProbes.push({target});
+  });
+  renderer.shadowMap.autoUpdate = autoUpdate;
 }
 
 /* лампите вървят след преместената мебел */
@@ -520,12 +820,27 @@ function followLamps(){
   lampGroup.children.forEach(light => {
     if(light.userData.piece) placeLamp(light, light.userData.piece);
   });
+  refreshWindowShadows();
   renderer.shadowMap.needsUpdate = true;
+  reflectMirrors();
 }
 
 const glowing = [];   // материалите, които нощем светят, с дневния им вид
+/* Завесата е тънък плат пред прозореца: денем небето я осветява отзад и
+   тя свети в цвета си, по-силно от стената до нея. */
+const sheers = [];
 function collectGlowing(){
   glowing.length = 0;
+  sheers.length = 0;
+  furnitureGroup.children.forEach(piece => {
+    if(piece.userData.entry?.category !== 'curtain') return;
+    piece.traverse(node => {
+      if(!node.isMesh || node.userData.contactShadow || Array.isArray(node.material)) return;
+      if(!/плат|кадифе/.test(node.material?.userData?.archi || '')) return;
+      node.material = node.material.clone();
+      sheers.push(node.material);
+    });
+  });
   const add = node => {
     if(!node.isMesh) return;
     const materials = Array.isArray(node.material) ? node.material : [node.material];
@@ -538,7 +853,7 @@ function collectGlowing(){
   };
   furnitureGroup.children.forEach(piece => {
     // лампата не пази сянка от собствената си светлина — крушката е вътре в абажура
-    if(['ceiling_lamp','floor_lamp','sconce','downlight'].includes(piece.userData.entry?.category)){
+    if(['ceiling_lamp','floor_lamp','sconce','downlight','table_lamp'].includes(piece.userData.entry?.category)){
       piece.traverse(node => { if(node.isMesh) node.castShadow = false; });
     }
     piece.traverse(add);
@@ -546,49 +861,197 @@ function collectGlowing(){
   if(parts.strip) parts.strip.traverse(add);
 }
 
-function applyTime(){
-  document.body.classList.toggle('night', night);
-  document.querySelectorAll('#daynight button')
-          .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
-  scene.background.set(night ? 0x0b0e14 : 0xf2f1ee);
-  hemi.color.set(night ? 0x8fa3c8 : 0xffffff);
-  hemi.groundColor.set(night ? 0x2a2622 : 0xb4afa7);
-  hemi.intensity = night ? 0.05 : 0.55;
-  key.visible = !night;
-  fill.color.set(night ? 0x6f86b8 : 0xe4edff);
-  fill.intensity = night ? 0.05 : 0.45;
-  scene.environmentIntensity = night ? 0.06 : 0.45;
-  lampGroup.visible = night;
-  glowing.forEach(g => {
-    if(night){
-      g.material.emissive.set(0xffe2b8);
-      g.material.emissiveIntensity = 1.4;
-    }else{
-      g.material.emissive.copy(g.emissive);
-      g.material.emissiveIntensity = g.intensity;
-    }
+/* ---------- време на деня ----------
+   Една величина от 0 (ден) през 0,5 (залез) до 1 (нощ). По нея се сменят
+   слънцето (по-ниско и оранжево на залез, угасва нощем), светлината на
+   небето през прозорците, небето и града отвън, лампите (палят се по
+   здрач), експозицията и корекцията на кадъра. Смяната ден ↔ нощ минава
+   през залеза за около две секунди, не на един кадър. */
+let tod = 0;
+let timeAnim = null;
+// навън (балконът) фотографът затваря бленда: там е два пъти по-светло
+let exposureBias = 1;
+let lampShadowsOff = false;
+const TIME_SECONDS = 2.2;
+const TOD = [
+  {at: 0, hemi: 0.3, hemiSky: 0xffffff, hemiGround: 0xb4afa7, fill: 0.22, fillColor: 0xe4edff,
+   env: 0.35, sun: 2.6, sunColor: 0xfff1dc, sunLift: 6.8, sky: 1, skyColor: 0xeef3ff, lamps: 0,
+   exposure: 1.05,
+   grade: {glow: 0.3, threshold: 1.0, contrast: 1.07, saturation: 1.04, balance: [1.0, 1.0, 0.99], vignette: 0.16}},
+  {at: 0.5, hemi: 0.16, hemiSky: 0xffd2a8, hemiGround: 0x5a4c40, fill: 0.08, fillColor: 0x8aa0c8,
+   env: 0.2, sun: 2.2, sunColor: 0xff9a50, sunLift: 1.4, sky: 0.5, skyColor: 0xffc890, lamps: 0.5,
+   exposure: 1.15,
+   grade: {glow: 0.55, threshold: 0.95, contrast: 1.08, saturation: 1.06, balance: [1.03, 1.0, 0.94], vignette: 0.22}},
+  {at: 1, hemi: 0.05, hemiSky: 0x8fa3c8, hemiGround: 0x2a2622, fill: 0.05, fillColor: 0x6f86b8,
+   env: 0.06, sun: 0, sunColor: 0xff9a50, sunLift: 1.4, sky: 0, skyColor: 0x8fa3c8, lamps: 1,
+   exposure: 1.1,
+   grade: {glow: 0.8, threshold: 0.9, contrast: 1.08, saturation: 1.0, balance: [1.02, 1.0, 0.96], vignette: 0.28}},
+];
+const sunHome = new THREE.Vector3(9.5, 0, 3.2);   // спрямо средата на плана; височината е по часа
+const colourA = new THREE.Color(), colourB = new THREE.Color();
+function timeAt(value){
+  const i = value <= TOD[1].at ? 0 : 1;
+  const a = TOD[i], b = TOD[i + 1];
+  const k = THREE.MathUtils.clamp((value - a.at) / (b.at - a.at), 0, 1);
+  const out = {};
+  for(const key of Object.keys(a)){
+    if(key === 'grade'){
+      out.grade = {};
+      for(const g of Object.keys(a.grade)){
+        const x = a.grade[g], y = b.grade[g];
+        out.grade[g] = Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * k) : x + (y - x) * k;
+      }
+    }else if(/Sky$|Ground$|Color$/.test(key)){
+      out[key] = colourA.set(a[key]).lerp(colourB.set(b[key]), k).getHex();
+    }else out[key] = a[key] + (b[key] - a[key]) * k;
+  }
+  return out;
+}
+
+function setTimeParams(value){
+  tod = value;
+  const p = timeAt(value);
+  hemi.color.set(p.hemiSky);
+  hemi.groundColor.set(p.hemiGround);
+  hemi.intensity = p.hemi;
+  fill.color.set(p.fillColor);
+  fill.intensity = p.fill;
+  scene.environmentIntensity = p.env;
+  key.intensity = p.sun;
+  key.color.set(p.sunColor);
+  key.visible = p.sun > 0.02;
+  key.position.set(key.target.position.x + sunHome.x, p.sunLift, key.target.position.z + sunHome.z);
+  windowLights.children.forEach(l => {
+    if(!l.isSpotLight) return;
+    l.userData.full ??= l.intensity;
+    l.intensity = l.userData.full * p.sky;
+    l.color.set(p.skyColor);
   });
+  windowLights.visible = windowLightOn() && p.sky > 0.02;
+  lampGroup.children.forEach(l => { if(l.isLight) l.intensity = (l.userData.full ?? l.intensity) * p.lamps; });
+  lampGroup.visible = p.lamps > 0.01;
+  /* Сенките на небето през прозорците и тези на лампите заедно не се
+     побират в текстурите на видеокартата — шейдърът не се свързва и
+     апартаментът изчезва. На залез (светят и двете) лампите са без сенки. */
+  const both = windowLights.visible && lampGroup.visible;
+  if(both !== lampShadowsOff){
+    lampShadowsOff = both;
+    lampGroup.children.forEach(l => { if(l.isLight) l.castShadow = !both && !!l.userData.shadow; });
+  }
+  glowing.forEach(g => {
+    g.material.emissive.copy(g.emissive).lerp(colourA.set(0xffe2b8), p.lamps);
+    g.material.emissiveIntensity = g.intensity + (1.4 - g.intensity) * p.lamps;
+  });
+  const through = mode === 'walk' ? 0.22 * p.sky : 0;
+  sheers.forEach(m => { m.emissive.copy(m.color).multiplyScalar(through); });
+  renderer.toneMappingExposure = p.exposure * exposureBias;
+  occlusion.setGrade(p.grade);
+  if(world){
+    world.setSun(key.position.clone().sub(key.target.position));
+    world.setTime(value);
+  }
+  if(dusk && value > 0.99) applyDusk();
+  document.body.classList.toggle('night', value > 0.5);
+}
+
+function applyTime(){
+  timeAnim = null;
+  setTimeParams(night ? 1 : 0);
+  document.querySelectorAll('#daynight button, .pv-time')
+          .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
   // нощем сенките се смятат само при промяна, денем — всеки кадър
   renderer.shadowMap.autoUpdate = !night;
   renderer.shadowMap.needsUpdate = true;
+  refreshWindowShadows();
   updateCeilingParts();
   showLux();
+  if(furnitureGroup.children.length) reflectMirrors();
+  scheduleProbes();
+}
+
+/* Плавно към деня или нощта — през залеза. */
+function changeTime(toNight){
+  if(toNight === night && !timeAnim) return;
+  night = toNight;
+  document.querySelectorAll('#daynight button, .pv-time')
+          .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
+  if(CAPTURE || matchMedia('(prefers-reduced-motion: reduce)').matches){ applyTime(); return; }
+  timeAnim = {from: tod, to: night ? 1 : 0, k: 0};
+  renderer.shadowMap.autoUpdate = true;
+  lampGroup.visible = true;
+}
+
+function stepTime(delta){
+  if(!timeAnim) return;
+  timeAnim.k = Math.min(1, timeAnim.k + delta / TIME_SECONDS);
+  const e = easeInOut(timeAnim.k);
+  setTimeParams(timeAnim.from + (timeAnim.to - timeAnim.from) * e);
+  if(timeAnim.k >= 1) applyTime();
 }
 
 el('daynight').addEventListener('click', event => {
   const button = event.target.closest('button[data-time]');
   if(!button) return;
-  night = button.dataset.time === 'night';
-  applyTime();
+  changeTime(button.dataset.time === 'night');
 });
+
+/* ---------- отразената светлина (viewer/probes.js) ----------
+   Пробите се снимат само отвътре — отгоре апартаментът е макет и там
+   отразената светлина не се ползва. Снимат се наново след всяка промяна,
+   която мени цвета или светлината на стаите. */
+let probes = null, probesDirty = true, probeTimer = 0, probeRoomAt = 0;
+function scheduleProbes(){
+  probesDirty = true;
+  clearTimeout(probeTimer);
+  if(mode === 'walk' && !CAPTURE) probeTimer = setTimeout(() => { probeTimer = 0; bakeProbes(); }, 250);
+}
+function bakeProbes(){
+  if(!probes || mode !== 'walk' || !furnitureGroup.children.length) return;
+  const hidden = [selection, heatGroup].filter(o => o.visible);
+  probes.bake(on => hidden.forEach(o => { o.visible = !on; }));
+  probesDirty = false;
+  probeRoomAt = 0;
+}
+const probeRay = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0), 0, 4);
+function roomUnderCamera(){
+  if(!parts.roomFloors) return null;
+  probeRay.ray.origin.copy(camera.position);
+  const hit = probeRay.intersectObjects(parts.roomFloors.map(f => f.node), false)[0];
+  return hit ? hit.object.name.split('__')[1] : null;
+}
+// при заснемане — веднага, без изчакване и преливане
+function settleProbes(){
+  if(!probes) return;
+  if(mode === 'walk'){ bakeProbes(); probes.use(roomUnderCamera(), true); }
+  else probes.use(null, true);
+}
+function stepProbes(delta){
+  if(!probes) return;
+  if(mode === 'walk'){
+    if(probesDirty && !probeTimer) bakeProbes();
+    if(--probeRoomAt <= 0){
+      probeRoomAt = 10;
+      const room = roomUnderCamera();
+      if(room) probes.use(room);
+    }
+  }else if(probes.current) probes.use(null);
+  probes.step(delta);
+}
 
 /* ---------- таван ---------- */
 function updateCeilingParts(){
   const cove = ceilingId === 'cove';
   const walking = typeof mode !== 'undefined' && mode === 'walk';
   if(parts.ceiling) parts.ceiling.visible = walking;
-  if(parts.cove) parts.cove.visible = cove;
-  if(parts.strip) parts.strip.visible = cove;
+  // Отгоре луните в тавана се виждат откъм гърба — черни квадратчета над
+  // стаите. Както в разрез, таванните тела се показват само при разходка;
+  // светлината им остава.
+  furnitureGroup.children.forEach(piece => {
+    if(piece.userData.entry?.category === 'downlight') piece.visible = walking;
+  });
+  // нишата е част от тавана: отгоре, без тавана, тя висеше като рамка над стаите
+  if(parts.cove) parts.cove.visible = cove && walking;
+  if(parts.strip) parts.strip.visible = cove && walking;
   // ореолът е по тавана — има смисъл само когато таванът се вижда
   if(parts.halo) parts.halo.visible = cove && night && walking;
   renderer.shadowMap.needsUpdate = true;
@@ -721,7 +1184,7 @@ function turn(dx, dy){
 }
 
 /* ---------- прелитане между изгледите ---------- */
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
 let fromPos, toPos, fromTarget, toTarget, t = 1;
 function flyTo(position, target){
   fromPos = camera.position.clone();  toPos = position.clone();
@@ -739,11 +1202,15 @@ selection.visible = false;
 scene.add(selection);
 
 let meta = null, presets = {}, modelSphere = null, floorSize = 8;
+let world = null;              // небето и градът отвън (viewer/world.js)
 let furnitureGroup = new THREE.Group();
 scene.add(furnitureGroup);
 let colliders = [], spawn = new THREE.Vector3(), picked = null, currentStyle = null;
 
-function viewFor({dir, margin}){
+function viewFor({dir, margin, fov: lens}){
+  // всеки изглед носи и обектива си; без изрично — обикновеният
+  camera.fov = lens || ORBIT_FOV;
+  camera.updateProjectionMatrix();
   const fov = THREE.MathUtils.degToRad(camera.fov);
   const byHeight = modelSphere.radius / Math.sin(fov / 2);
   const byWidth  = modelSphere.radius / Math.sin(Math.atan(Math.tan(fov / 2) * camera.aspect));
@@ -753,6 +1220,14 @@ function viewFor({dir, margin}){
 }
 
 const money = value => value.toFixed(2).replace('.', ',');
+
+/* откъде са размерите на продукта — `core.specs.ПРОИЗХОД` */
+const SIZE_SOURCE = {
+  'страница': 'по таблицата на магазина',
+  'описание': 'по описанието на магазина',
+  'име': 'по името на продукта',
+  'оценка': 'оценка — магазинът не обявява',
+};
 
 /* ---------- зареждане ---------- */
 /* Данните се искат с печат на времето. Без него браузърът показва
@@ -779,10 +1254,18 @@ Promise.all([
     if(node.name === 'Облицовка') parts.cladding = node;
     if(node.name === 'Ламели') parts.slats = node;
     if(node.name === 'Под') parts.slab = node;
+    if(node.name.startsWith('Настилка__')){
+      node.material = node.material.clone();
+      (parts.roomFloors ||= []).push({node, wet: node.name.endsWith('__мокра')});
+    }
     if(node.name === 'Остъкляване') parts.glass = node;
+    if(node.name === 'Дограма') parts.joinery = node;
+    if(node.name === 'Первази') parts.skirting = node;
     if(node.name === 'Таван') parts.ceiling = node;
-    if(node.name === 'Окачен таван') parts.cove = node;
-    if(node.name === 'LED лента') parts.strip = node;
+    // GLTFLoader прекарва имената през sanitizeNodeName: интервалът става
+    // „_". С „Окачен таван" нишата не се намираше и стоеше винаги видима.
+    if(node.name === 'Окачен_таван') parts.cove = node;
+    if(node.name === 'LED_лента') parts.strip = node;
     if(node.name === 'Ореол'){
       parts.halo = node;
       node.castShadow = node.receiveShadow = false;
@@ -805,11 +1288,27 @@ Promise.all([
     labelGroup.add(label);
   });
 
+  await loadLibrary();
+  if(parts.walls) dressWalls(parts.walls.material);
+  if(PARAMS.get('debug') === 'scene')
+    window.dbg = {parts, scene, renderer, camera, THREE, windowLights, key, hemi, occlusion, draw, orbit};
+
   const largest = meta.rooms.reduce((a, b) => (b.area_m2 > a.area_m2 ? b : a), meta.rooms[0]);
   if(largest) spawn.set(largest.label[0], EYE_HEIGHT, largest.label[2]);
 
   const box = new THREE.Box3().setFromObject(gltf.scene);
   modelSphere = box.getBoundingSphere(new THREE.Sphere());
+  world = new World(scene, box);
+  world.setInterior(false, EMBED);
+  probes = new Probes(renderer, scene);
+  probes.setRooms(meta.rooms.map(r => ({id: r.id, position: [r.label[0], 1.3, r.label[2]]})));
+  if(window.dbg) Object.assign(window.dbg, {probes, world});
+  const middle = box.getCenter(new THREE.Vector3());
+  key.target.position.set(middle.x, 0, middle.z);
+  key.position.set(middle.x + 9.5, 6.8, middle.z + 3.2);
+  scene.add(key.target);
+  if(parts.glass) parts.glass.castShadow = false;
+  lightTheWindows();
   floorSize = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
   orbit.minDistance = floorSize * 0.2;
   orbit.maxDistance = floorSize * 5;
@@ -818,10 +1317,16 @@ Promise.all([
     iso:     {dir: new THREE.Vector3( 0.85, 0.75,  0.95),  margin: 1.18},
     top:     {dir: new THREE.Vector3( 0.00, 1.00,  0.001), margin: 1.06},
     windows: {dir: new THREE.Vector3( 0.00, 0.38, -1.10),  margin: 1.14},
+    // стръмно отгоре — за сайта: вижда се вътрешността, не външните стени
+    above:   {dir: new THREE.Vector3( 0.62, 1.55,  0.78),  margin: 0.98},
+    // отпред и високо, както е нарисуван планът: север горе, вход долу.
+    // Същата композиция е на първата страница на сайта (?view=hero&cut=1.2).
+    hero:    {dir: new THREE.Vector3(-0.18, 1.45,  1.00),  margin: 0.92, fov: HERO_FOV},
     entry:   {dir: new THREE.Vector3( 1.10, 0.38,  0.00),  margin: 1.14}
   };
+  presets.front = presets.hero;         // старото име в адресите
   const wanted = new URLSearchParams(location.search).get('view');
-  const start = presets[wanted] ? wanted : 'iso';
+  const start = presets[wanted] ? wanted : 'hero';
   const [p0, t0] = viewFor(presets[start]);
   camera.position.copy(p0);
   orbit.target.copy(t0);
@@ -831,6 +1336,7 @@ Promise.all([
 
   buildMaterialPanel();
   buildCeilingPanel();
+  buildCameraPicker();
   buildStyleButtons();
   resize();
   renderer.setAnimationLoop(tick);
@@ -841,6 +1347,31 @@ Promise.all([
     await switchStyle(styles.includes(askedStyle) ? askedStyle : (meta.default_style || styles[0]));
   }
   loadingEl.style.display = 'none';
+
+  // ?camera=living|kitchen|bedroom|bath|R1… — направо в стаята
+  const askedCamera = findCamera(PARAMS.get('camera'));
+  if(askedCamera) goToCamera(askedCamera);
+
+  const cut = parseFloat(PARAMS.get('cut'));
+  if(cut > 0.3 && cut < meta.ceiling_m){ setCut(cut); el('t-cut').checked = true; }
+
+  // ?tab=materials|catalogue|light — сайтът отваря огледа на нужния раздел
+  const tab = PARAMS.get('tab');
+  if(['materials', 'catalogue', 'light'].includes(tab)){
+    document.querySelector(`#tabs button[data-tab="${tab}"]`).click();
+  }
+  if(EMBED){
+    orbit.enableZoom = false;          // колелото остава за страницата
+    // Изгледът „като плана" стои неподвижен — до него е чертежът, по който е
+    // построен, и завъртян вече не се сравнява с него.
+    orbit.autoRotate = PARAMS.get('view') !== 'hero'
+                       && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    orbit.autoRotateSpeed = 0.35;
+    tellParent({type: 'archistudio:ready'});
+  }
+  if(PARAMS.get('present') === '1' && !EMBED && !CAPTURE) setPresent(true);
+  if(QA_CAPTURE) captureQa();
+  else if(CAPTURE) captureShots();
 }).catch(error => {
   loadingEl.style.display = 'none';
   errorEl.style.display = 'grid';
@@ -848,6 +1379,44 @@ Promise.all([
     'Страницата ползва ES модули и <code>fetch</code>, затова иска локален сървър.<br>' +
     'Пусни: <code>python build.py план.json -o папка --furnish --serve</code>';
 });
+
+/* ---------- декор (core/decor.py) ----------
+   Книгите, свещите, възглавниците, растенията — в четири нива: всяко ниво
+   добавя към предишното. По подразбиране „премиум"; ?decor=minimal|
+   standard|premium|luxury. Декорът не е продукт и не влиза в сметката. */
+const DECOR_LEVELS = {minimal: 1, standard: 2, premium: 3, luxury: 4};
+let decorLevel = DECOR_LEVELS[PARAMS.get('decor')] || 3;
+const isDecor = piece => !!piece.userData.entry?.decor;
+const decorShown = piece => !isDecor(piece) || piece.userData.entry.level <= decorLevel;
+function applyDecorLevel(){
+  furnitureGroup.children.forEach(piece => {
+    if(isDecor(piece)) piece.visible = decorShown(piece) && !piece.userData.cutHidden;
+  });
+  // лампите от декора светят само ако ги има
+  lampGroup.children.forEach(light => {
+    if(light.userData.piece && isDecor(light.userData.piece)) light.visible = light.userData.piece.visible;
+  });
+  document.querySelectorAll('.decor-row')
+          .forEach(row => { row.hidden = +row.dataset.level > decorLevel; });
+  document.querySelectorAll('#decorLevels button, #pvDecor button')
+          .forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.level === decorLevel)));
+  if(picked && !picked.visible) deselect();
+  renderer.shadowMap.needsUpdate = true;
+  refreshWindowShadows();
+}
+function setDecorLevel(level){
+  if(level === decorLevel) return;
+  const reveal = crossfade(350);
+  decorLevel = level;
+  applyDecorLevel();
+  if(furnitureGroup.children.length) reflectMirrors();
+  scheduleProbes();
+  reveal();
+}
+['decorLevels', 'pvDecor'].forEach(id => el(id).addEventListener('click', event => {
+  const button = event.target.closest('button[data-level]');
+  if(button) setDecorLevel(+button.dataset.level);
+}));
 
 /* ---------- стилове ---------- */
 function buildStyleButtons(){
@@ -868,24 +1437,38 @@ async function switchStyle(name){
   if(!style || name === currentStyle) return;
   currentStyle = name;
 
-  document.querySelectorAll('#styles button')
+  document.querySelectorAll('#styles button, #pvStyles button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
   deselect();
 
+  /* Първият стил се чака на празен екран. Следващият се зарежда, докато
+     старото обзавеждане още стои, и двете се преливат едно в друго. */
+  const first = !furnitureGroup.children.length;
+  const busy = el('busy');
+  const progress = (done, all) => {
+    const text = `Зареждане на обзавеждането… ${done} от ${all}`;
+    if(first) loadingEl.textContent = text; else busy.textContent = text;
+  };
+  if(first){ loadingEl.textContent = 'Зареждане на обзавеждането…'; loadingEl.style.display = 'grid'; }
+  else busy.hidden = false;
+  const next = await loadStyle([...style.items, ...(style.decor || [])], progress, name);
+  busy.hidden = true;
+  if(currentStyle !== name){ disposeGroup(next); return; }   // междувременно е избран друг
+  const reveal = first ? () => {} : crossfade(650);
+
   scene.remove(furnitureGroup);
   disposeGroup(furnitureGroup);
-
-  loadingEl.textContent = 'Зареждане на обзавеждането…';
-  loadingEl.style.display = 'grid';
-  furnitureGroup = await loadStyle(style.items, (done, all) => {
-    loadingEl.textContent = `Зареждане на обзавеждането… ${done} от ${all}`;
-  });
+  furnitureGroup = next;
+  // стените и подът в тона на стила — докато човек не избере свои
+  if(!wallChosen) paintWalls(STYLE_WALL[name] || WALL_COLOURS[0], false);
+  if(el('floorSelect').value) setFloor(el('floorSelect').value);
   loadingEl.style.display = 'none';
 
   furnitureGroup.visible = el('t-furniture').checked;
   scene.add(furnitureGroup);
   collectGlowing();
   lightTheLamps();
+  applyDecorLevel();
   applyTime();
 
   /* ?debug=facing рисува стрелка от всяка мебел по посоката, в която
@@ -902,6 +1485,10 @@ async function switchStyle(name){
     });
   }
   colliders = [parts.walls, parts.glass, ...furnitureGroup.children].filter(Boolean);
+  if(cutPlane) setCut(cutPlane);
+  refreshWindowShadows();
+  // кадрите за сайта и проверката са с пълните модели, огледът — по разстоянието
+  setDetail(furnitureGroup, captureDetail ? 0 : 'auto');
 
   const total = style.total || {};
   el('factPrice').textContent = total.total_eur ? money(total.total_eur) + ' €' : '—';
@@ -910,7 +1497,31 @@ async function switchStyle(name){
       + `${total.unpriced_items} без цена`
     : '';
   buildCatalogue(style);
+  buildDecorList(style);
+  applyDecorLevel();
   updateResetButton();
+  if(presenting && mode === 'walk'){
+    // предметите на новия стил — пълните модели отблизо
+    setDetail(furnitureGroup, 'auto');
+  }
+  await whenTexturesReady();
+  reveal();
+  tellParent({type: 'archistudio:style', style: name, total: total.total_eur ?? null});
+}
+
+/* ---------- вграден в сайта ----------
+   Страницата около огледа сменя стила и времето със съобщения, а огледът
+   ѝ казва кой стил е зареден и колко струва. Само от същия произход. */
+function tellParent(message){
+  if(EMBED && parent !== window) parent.postMessage(message, location.origin);
+}
+if(EMBED){
+  addEventListener('message', event => {
+    if(event.origin !== location.origin) return;
+    const data = event.data || {};
+    if(data.type === 'archistudio:style' && meta?.styles?.[data.style]) switchStyle(data.style);
+    if(data.type === 'archistudio:time') changeTime(!!data.night);
+  });
 }
 
 /* ---------- каталог ----------
@@ -999,6 +1610,34 @@ function buildCatalogue(style){
   });
 }
 
+/* Декорът — в края на списъка, отделно и без цени: не е продукт. */
+function buildDecorList(style){
+  const list = el('catList');
+  const decor = style.decor || [];
+  if(!decor.length) return;
+  const heading = document.createElement('h4');
+  heading.textContent = 'Декор ArchiStudio · без цена';
+  list.appendChild(heading);
+  decor.forEach(entry => {
+    const row = document.createElement('button');
+    row.className = 'row decor-row';
+    row.dataset.node = entry.node;
+    row.dataset.level = entry.level;
+    const n = document.createElement('span');
+    n.className = 'n';
+    n.textContent = entry.name;
+    const s = document.createElement('span');
+    s.className = 'shop';
+    s.textContent = (entry.room || '') + ' · ' + ['', 'мин.', 'станд.', 'премиум', 'лукс'][entry.level];
+    row.append(n, s);
+    row.addEventListener('click', () => {
+      const piece = furnitureGroup.children.find(p => p.name === entry.node);
+      if(piece && piece.visible) select(piece);
+    });
+    list.appendChild(row);
+  });
+}
+
 function markCatalogueRow(node){
   document.querySelectorAll('.row').forEach(row =>
     row.classList.toggle('active', row.dataset.node === node));
@@ -1018,14 +1657,17 @@ function pieceAt(clientX, clientY){
 }
 
 function select(piece){
+  if(picked && picked !== piece && !captureDetail) setDetail(picked, 'auto');
   picked = piece;
+  setDetail(piece, 0);
   selection.setFromObject(piece);
-  selection.visible = true;
+  selection.visible = !presenting;
   showProduct(piece.userData.entry);
   markCatalogueRow(piece.name);
 }
 
 function deselect(){
+  if(picked && !captureDetail) setDetail(picked, 'auto');
   picked = null;
   selection.visible = false;
   document.body.classList.remove('picked');
@@ -1041,8 +1683,9 @@ function showProduct(entry){
   /* името от страницата на магазина е по-точно от това на реда — то е на
      самия продукт, а редът носи общото име на вида */
   el('productName').textContent = (product && product.name) || entry.name;
-  el('productDims').textContent = `${cm(w)} × ${cm(d)} × ${cm(h)} см` +
-    (entry.size_from === 'продукт' ? ' · по магазина' : ' · по 3D модела');
+  el('productDims').textContent = `${cm(w)} × ${cm(d)} × ${cm(h)} см · ` +
+    (entry.decor ? 'декор' : SIZE_SOURCE[entry.size_source] ||
+     (entry.size_from === 'продукт' ? 'по магазина' : 'по 3D модела'));
 
   /* снимката, която самият магазин обявява за тази страница; зарежда се от
      чуждия сайт и ако той не позволява, мястото просто остава празно */
@@ -1071,6 +1714,11 @@ function showProduct(entry){
     linkEl.textContent = 'Отвори в ' + product.shop;
     linkEl.className = 'buy';
     googleEl.href = product.google_url || '';
+  }else if(entry.decor){
+    // декорът не е продукт: казва се ясно, не се показва цена, която няма
+    priceEl.textContent = 'Декор ArchiStudio';
+    priceEl.className = 'price unknown';
+    shopEl.textContent = 'не е продукт от магазин — само за визуализацията';
   }else{
     priceEl.textContent = 'няма избран продукт';
     priceEl.className = 'price unknown';
@@ -1080,11 +1728,20 @@ function showProduct(entry){
   googleEl.hidden = !(product && product.google_url);
   showFound(entry);
   showShops(entry);
+  if(entry.decor){
+    el('productCredit').textContent = '3D модел: ' + entry.credit + '. Не влиза в сметката на обзавеждането.';
+    document.body.classList.add('picked');
+    return;
+  }
   el('productCredit').innerHTML =
     '3D модел: ' + entry.credit + '. ' +
-    (entry.size_from === 'продукт'
-      ? 'Размерите са обявените от магазина — провери ги преди покупка.'
-      : 'Размерите са на 3D модела: магазинът не обявява свои.') +
+    (entry.size_source === 'оценка'
+      ? 'Магазинът не обявява размери — тези са оценка по вида.'
+      : entry.size_source === 'име'
+        ? 'Размерите са от името на продукта; липсващото число е оценка.'
+        : entry.size_from === 'продукт'
+          ? 'Размерите са обявените от магазина — провери ги преди покупка.'
+          : 'Размерите са на 3D модела: магазинът не обявява свои.') +
     (entry.approximate
       ? '<br><b>Видът е приблизителен:</b> моделът е нагоден към габарита на продукта.'
       : '');
@@ -1162,7 +1819,8 @@ canvas.addEventListener('pointerdown', event => {
   if(mode === 'walk'){
     look.dragging = true;
     capture(event.pointerId);
-    canvas.requestPointerLock?.();
+    // вграден браузър и киоск го забраняват — тогава се гледа с влачене
+    if(!presenting) Promise.resolve(canvas.requestPointerLock?.()).catch(() => {});
     return;
   }
   if(!moveEnabled() || event.button !== 0) return;
@@ -1264,6 +1922,276 @@ el('t-move').addEventListener('change', event => {
 /* ---------- режими ---------- */
 let mode = 'orbit';
 
+/* ---------- разрез (?cut=1.2) ----------
+   Презентационен изглед: стените, стъклата, облицовката и завесите се
+   режат на дадена височина — вижда се вътрешността на всяка стая отгоре.
+   Срязаната стена отвътре е куха; гърбът ѝ се рисува плътно тъмен и
+   отгоре се чете като сечение — както стените на чертежа, от който е
+   построен моделът. Окаченото над разреза (горни шкафове, огледала,
+   картини, аплици, полилеи) остава без стената си и се скрива.
+   Светлината на лампите остава. */
+let cutPlane = null;
+let captureDetail = false;          // при заснемане — пълните модели
+const CAP = new THREE.MeshBasicMaterial({color: 0x34312d, side: THREE.BackSide});
+function setCut(height){
+  height = height > 0.3 && height < (meta?.ceiling_m || 2.6) ? height : 0;
+  const clip = height ? [new THREE.Plane(new THREE.Vector3(0, -1, 0), height)] : [];
+  cutPlane = height || null;
+  renderer.localClippingEnabled = !!height;
+  CAP.clippingPlanes = clip;
+  CAP.needsUpdate = true;
+  const cutMaterial = material => {
+    material.clippingPlanes = clip;
+    material.needsUpdate = true;
+  };
+  [parts.walls, parts.cladding, parts.slats].filter(Boolean).forEach(node => {
+    cutMaterial(node.material);
+    let cap = node.getObjectByName('Сечение');
+    if(!cap){
+      cap = new THREE.Mesh(node.geometry, CAP);
+      cap.name = 'Сечение';
+      cap.raycast = () => {};
+      node.add(cap);
+    }
+    cap.visible = !!height;
+  });
+  [parts.glass, parts.joinery, parts.cove, parts.strip].filter(Boolean)
+    .forEach(node => cutMaterial(node.material));
+  furnitureGroup.children.forEach(piece => {
+    const kind = piece.userData.entry?.category;
+    if(kind === 'curtain' || kind === 'blind'){
+      piece.traverse(node => {
+        if(!node.isMesh) return;
+        if(!node.userData.ownMaterial){ node.material = node.material.clone(); node.userData.ownMaterial = true; }
+        cutMaterial(node.material);
+      });
+      return;
+    }
+    const box = new THREE.Box3().setFromObject(piece);
+    if(height && box.min.y > 0.05 && box.max.y > height){
+      piece.visible = false;
+      piece.userData.cutHidden = true;
+    }else if(piece.userData.cutHidden){
+      piece.userData.cutHidden = false;
+      piece.visible = decorShown(piece);
+    }
+  });
+  if(!height) updateCeilingParts();      // луните пак само при разходка
+  refreshWindowShadows();
+  renderer.shadowMap.needsUpdate = true;
+}
+
+/* ---------- кадри за сайта (?capture=1) ----------
+   Кадрите на сайта са от самия модел, не рисувани: всеки стил отгоре
+   нощем и денем, и по един за картите „Материали", „Осветление" и
+   „Ден / Нощ". Изпращат се на `server.py --dev`, който ги записва в
+   web/assets/renders/. Пуска се наново след всяка промяна в модела. */
+// Кадрите се рисуват ръчно, не чрез requestAnimationFrame: в скрит
+// раздел той не идва и заснемането увисваше на първия кадър. Между тях
+// се отстъпва през MessageChannel, не с таймер: скрит раздел получава
+// таймерите си веднъж в минута и кадър чакаше по шест минути.
+const yieldTask = () => new Promise(done => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => done();
+  channel.port2.postMessage(0);
+});
+const nextFrames = async n => {
+  await whenTexturesReady();
+  for(let i = 0; i < n; i++){
+    draw();
+    await yieldTask();
+  }
+};
+
+async function captureShots(){
+  const styles = Object.keys(meta.styles || {});
+  captureDetail = true;
+  const shots = [];
+  // отпред и високо — като плана: спалнята горе вляво, дневната горе вдясно
+  const above = presets.hero.dir;
+  const living = findCamera('hero') || findCamera('living');
+  styles.forEach(style => {
+    // целият апартамент отгоре — за първата секция на сайта, нощем
+    shots.push({name: 'hero-' + style, style, night: true, dusk: true, dir: above, zoom: 0.84, cut: CUT_HEIGHT,
+                w: 1600, h: 1100, transparent: true});
+    // дневната отвътре — по нея стилът личи
+    shots.push({name: 'style-' + style, style, night: false, camera: living, w: 1200, h: 900});
+  });
+  // „Как работи": стъпка по стъпка, от голите стени до осветения дом
+  shots.push({name: 'step-walls', style: 'modern', cut: CUT_HEIGHT, night: false, dir: above, zoom: 0.9, w: 900, h: 620,
+              furniture: false});
+  shots.push({name: 'step-furnished', style: 'modern', cut: CUT_HEIGHT, night: false, dir: above, zoom: 0.9, w: 900, h: 620});
+  shots.push({name: 'step-checks', style: 'modern', cut: CUT_HEIGHT, night: true, dir: above, zoom: 0.9, w: 900, h: 620,
+              heatmap: true, furniture: false});
+  shots.push({name: 'step-final', style: 'modern', cut: CUT_HEIGHT, night: true, dusk: true, dir: above, zoom: 0.9, w: 900, h: 620});
+  shots.push({name: 'card-materials', style: 'modern', night: false, view: 'top', zoom: 0.62, w: 720, h: 440});
+  shots.push({name: 'card-light', style: 'modern', night: true, camera: living, lookUp: 0.55, w: 720, h: 440});
+  shots.push({name: 'card-daynight', style: 'nordic', night: true, camera: living, w: 720, h: 440});
+  ['bedroom', 'kitchen', 'bath'].forEach(kind => {
+    const cam = findCamera(kind);
+    if(cam) shots.push({name: 'room-' + kind, style: 'modern', night: false, camera: cam, w: 900, h: 620});
+  });
+
+  renderer.setPixelRatio(1);
+  const saved = [];
+  for(const shot of shots){
+    if(!shot.camera && !shot.dir && !shot.walk && !presets[shot.view]){
+      saved.push(shot.name + ':без-камера');
+      continue;
+    }
+    await switchStyle(shot.style);
+    night = shot.night;
+    applyTime();
+    renderer.setSize(shot.w, shot.h, false);
+    camera.aspect = shot.w / shot.h;
+    camera.updateProjectionMatrix();
+    if(shot.dusk) applyDusk();
+    furnitureGroup.visible = shot.furniture !== false;
+    setCut(shot.cut || 0);
+    el('t-heatmap').checked = !!shot.heatmap;
+    showLux();
+    if(shot.camera){
+      goToCamera(shot.camera);
+      if(shot.lookUp){ look.pitch = shot.lookUp; applyLook(); }
+    }else if(shot.walk){
+      if(mode !== 'walk') setMode('walk');
+      look.yaw = shot.walk.yaw;
+      look.pitch = shot.walk.pitch;
+      applyLook();
+    }else{
+      if(mode !== 'orbit') setMode('orbit');
+      if(shot.room){
+        // отблизо в най-голямата стая — там е обзавеждането, по което стилът личи
+        const room = meta.rooms.reduce((a, b) => (b.area_m2 > a.area_m2 ? b : a));
+        const target = new THREE.Vector3(room.label[0], 0.4, room.label[2]);
+        camera.position.copy(target.clone().add(shot.dir.clone().normalize().multiplyScalar(shot.distance)));
+        orbit.target.copy(target);
+      }else{
+        const [position, target] = viewFor(shot.dir ? {dir: shot.dir, margin: 1.0, fov: HERO_FOV}
+                                                    : presets[shot.view]);
+        camera.position.copy(target.clone().add(position.clone().sub(target).multiplyScalar(shot.zoom)));
+        orbit.target.copy(target);
+      }
+      orbit.update();
+      t = 1;
+    }
+    world.setInterior(mode === 'walk', !!shot.transparent);
+    renderer.shadowMap.needsUpdate = true;
+    await nextFrames(2);
+    settleProbes();
+    await nextFrames(28);
+    draw();
+    const blob = await (await fetch(renderer.domElement.toDataURL('image/webp', 0.86))).blob();
+    const reply = await fetch('/api/dev/render?name=' + shot.name, {method: 'POST', body: blob});
+    saved.push(shot.name + ':' + reply.status);
+  }
+  document.title = 'Кадрите: ' + saved.join(' ');
+  document.body.dataset.capture = saved.join(' ');
+}
+
+/* ---------- визуална проверка (?capture=qa&set=before|after) ----------
+   Шест кадъра на основния стил: целият апартамент отгоре, четирите стаи
+   отвътре и нощта. Камерата на всеки кадър се записва (положение,
+   ориентация, обектив, режим) и се връща в `data-qa`; подадена обратно с
+   `&cams=`, тя се използва точно — така „след" е от същата точка като
+   „преди", колкото и да се е променило обзавеждането. */
+async function captureQa(){
+  const set = PARAMS.get('set') || 'before';
+  captureDetail = true;
+  let given = {};
+  try{ given = JSON.parse(PARAMS.get('cams') || '{}'); }catch{ given = {}; }
+  const style = meta.default_style || Object.keys(meta.styles || {})[0];
+  const shots = [
+    {name: 'hero', view: 'hero', night: false, cut: CUT_HEIGHT},
+    {name: 'overview', view: 'hero', night: false},
+    {name: 'living', room: 'living', night: false},
+    {name: 'kitchen', room: 'kitchen', night: false},
+    {name: 'bedroom', room: 'bedroom', night: false},
+    {name: 'bath', room: 'bath', night: false},
+    {name: 'night', view: 'hero', night: true, dusk: true, cut: CUT_HEIGHT},
+    {name: 'living-night', room: 'living', night: true},
+    // камерите на визуализацията (по-новите: хоризонт, изместен кадър)
+    ...['hero', 'living', 'kitchen', 'bedroom', 'bath', 'balcony']
+      .map(kind => ({name: 'pv-' + kind, room: kind, night: false})),
+    {name: 'pv-hero-sunset', room: 'hero', night: false, time: 0.5},
+    {name: 'pv-hero-night', room: 'hero', night: true},
+    {name: 'pv-top', view: 'hero', night: false, cut: CUT_HEIGHT},
+    // право отгоре, като чертеж — по него се вижда подредбата на стаите
+    {name: 'plan-top', view: 'top', night: false, cut: CUT_HEIGHT},
+    // отблизо — там личат възглавниците, одеялата и дребните предмети
+    // (точките са за демо апартамента; в друг план — от cameras.json)
+    {name: 'close-sofa', eye: [6.35, 1.15, -6.55], at: [8.45, 0.55, -6.0], fov: 48, night: false},
+    {name: 'close-bed', eye: [3.35, 1.35, -4.75], at: [1.0, 0.55, -5.95], fov: 50, night: false},
+    {name: 'close-kitchen', eye: [9.2, 1.55, -2.45], at: [9.4, 0.85, -0.35], fov: 52, night: false},
+    {name: 'close-dining', eye: [8.25, 1.45, -3.75], at: [10.0, 0.7, -5.3], fov: 50, night: false},
+    {name: 'close-hall', eye: [5.9, 1.55, -2.9], at: [3.6, 0.9, -1.9], fov: 56, night: false},
+    {name: 'close-bath', eye: [2.6, 1.55, -1.3], at: [0.4, 0.9, -2.8], fov: 56, night: false},
+    {name: 'close-balcony', eye: [11.7, 1.5, -3.2], at: [11.7, 0.5, -6.8], fov: 56, night: false},
+  ];
+  // &only=pv-hero,close-sofa — само тези кадри
+  const only = PARAMS.get('only')?.split(',');
+  if(only) shots.splice(0, shots.length, ...shots.filter(s => only.includes(s.name)));
+  renderer.setPixelRatio(1);
+  const W = 1200, H = 800, used = {}, saved = [];
+  await switchStyle(style);
+  for(const shot of shots){
+    document.body.dataset.qaStep = shot.name;
+    night = shot.night;
+    applyTime();
+    if(shot.time !== undefined) setTimeParams(shot.time);
+    if(shot.dusk) applyDusk();
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    setCut(shot.cut || 0);
+    const fixed = given[shot.name];
+    if(fixed){
+      if(mode !== fixed.mode) setMode(fixed.mode);
+      if(fixed.cut !== undefined) setCut(fixed.cut || 0);
+      camera.position.fromArray(fixed.position);
+      camera.quaternion.fromArray(fixed.quaternion);
+      camera.userData.hfov = 0;
+      camera.userData.shift = fixed.shift || 0;
+      camera.fov = fixed.fov;
+      if(mode === 'orbit'){ orbit.enabled = false; t = 1; }
+    }else if(shot.eye){
+      if(mode !== 'walk') setMode('walk');
+      goToCamera({position: shot.eye, target: shot.at});
+      camera.userData.hfov = 0;
+      camera.fov = shot.fov;
+    }else if(shot.room){
+      const cam = findCamera(shot.room);
+      if(!cam){ saved.push(shot.name + ':без-камера'); continue; }
+      goToCamera(cam);
+    }else{
+      if(mode !== 'orbit') setMode('orbit');
+      const [position, target] = viewFor(presets[shot.view]);
+      camera.position.copy(position);
+      orbit.target.copy(target);
+      orbit.update();
+      t = 1;
+    }
+    camera.updateProjectionMatrix();
+    world.setInterior(mode === 'walk');
+    renderer.shadowMap.needsUpdate = true;
+    await nextFrames(2);
+    settleProbes();
+    await nextFrames(4);
+    if(fixed){ camera.position.fromArray(fixed.position); camera.quaternion.fromArray(fixed.quaternion); }
+    draw();
+    used[shot.name] = {mode, cut: cutPlane || 0, fov: camera.fov, shift: camera.userData.shift || 0,
+                       position: camera.position.toArray().map(v => +v.toFixed(4)),
+                       quaternion: camera.quaternion.toArray().map(v => +v.toFixed(6))};
+    const blob = await (await fetch(renderer.domElement.toDataURL('image/webp', 0.9))).blob();
+    const reply = await fetch(`/api/dev/render?set=${encodeURIComponent(set)}&name=${shot.name}`,
+                              {method: 'POST', body: blob});
+    saved.push(shot.name + ':' + reply.status);
+    if(fixed && mode === 'orbit') orbit.enabled = true;
+  }
+  document.body.dataset.qa = JSON.stringify(used);
+  document.title = 'Проверка: ' + saved.join(' ');
+  document.body.dataset.capture = saved.join(' ');
+}
+
 function setMode(next){
   if(next === mode || !modelSphere) return;
   mode = next;
@@ -1275,10 +2203,22 @@ function setMode(next){
   el('editing').classList.toggle('hidden', walking);
   document.body.classList.toggle('walk-ready', walking);
   labelGroup.visible = !walking && el('t-labels').checked;
+  world?.setInterior(walking, EMBED && !walking);
+  if(walking) probesDirty = true;
   updateCeilingParts();
 
   orbit.enabled = !walking;
   t = 1;
+  walkFly = null;
+  exposureBias = 1;
+  camera.userData.hfov = 0;
+  camera.userData.shift = 0;
+  camera.fov = walking ? WALK_FOV : ORBIT_FOV;
+  camera.updateProjectionMatrix();
+  setTimeParams(tod);              // светлината на прозорците и завесите — само отвътре
+  refreshWindowShadows();
+  // отвътре разрезът няма смисъл — таванът се вижда, стените са цели
+  if(walking && cutPlane){ setCut(0); el('t-cut').checked = false; }
 
   if(walking){
     deselect();
@@ -1289,7 +2229,7 @@ function setMode(next){
                            'влачи с мишката · <kbd>Shift</kbd> бързо';
   }else{
     if(document.pointerLockElement === canvas) document.exitPointerLock();
-    const [position, target] = viewFor(presets.iso);
+    const [position, target] = viewFor(presets.hero);
     camera.position.copy(position);
     orbit.target.copy(target);
     orbit.update();
@@ -1323,8 +2263,8 @@ function moveWalker(delta){
   let ahead = 0, side = 0;
   if(pressed.has('KeyW') || pressed.has('ArrowUp'))    ahead += 1;
   if(pressed.has('KeyS') || pressed.has('ArrowDown'))  ahead -= 1;
-  if(pressed.has('KeyD') || pressed.has('ArrowRight')) side  += 1;
-  if(pressed.has('KeyA') || pressed.has('ArrowLeft'))  side  -= 1;
+  if(pressed.has('KeyD') || (!presenting && pressed.has('ArrowRight'))) side  += 1;
+  if(pressed.has('KeyA') || (!presenting && pressed.has('ArrowLeft')))  side  -= 1;
   if(!ahead && !side) return;
 
   camera.getWorldDirection(forward);
@@ -1346,6 +2286,74 @@ function moveWalker(delta){
 }
 
 /* ---------- изгледи, слоеве, материали ---------- */
+/* ---------- камери на стаите ----------
+   Изчислени от плана (`core.build3d.стайни_камери`): от вратата към
+   стаята, на височината на фотограф. Отвеждат в разходка — там е таванът. */
+function goToCamera(cam, animate = false){
+  if(!cam) return;
+  if(mode !== 'walk'){ setMode('walk'); animate = false; }
+  const dx = cam.target[0] - cam.position[0], dy = cam.target[1] - cam.position[1],
+        dz = cam.target[2] - cam.position[2];
+  const goal = {position: new THREE.Vector3(...cam.position), yaw: Math.atan2(-dx, -dz),
+                pitch: Math.atan2(dy, Math.hypot(dx, dz)), hfov: cam.hfov || 0, shift: cam.shift || 0};
+  currentCamera = cam;
+  exposureBias = cam.kind === 'balcony' ? 0.72 : 1;
+  setTimeParams(tod);
+  if(animate && !CAPTURE && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    // по-късия път около оста — иначе от 350° до 10° се върти през целия кръг
+    let yaw = goal.yaw;
+    while(yaw - look.yaw > Math.PI) yaw -= 2 * Math.PI;
+    while(yaw - look.yaw < -Math.PI) yaw += 2 * Math.PI;
+    walkFly = {k: 0, from: {position: camera.position.clone(), yaw: look.yaw, pitch: look.pitch,
+                            hfov: camera.userData.hfov || hfovOf(camera), shift: camera.userData.shift || 0},
+               to: {...goal, yaw, hfov: goal.hfov || hfovOf(camera)}};
+    return;
+  }
+  walkFly = null;
+  camera.position.copy(goal.position);
+  look.yaw = goal.yaw;
+  look.pitch = goal.pitch;
+  camera.userData.hfov = goal.hfov;
+  camera.userData.shift = goal.shift;
+  if(!goal.hfov) camera.fov = WALK_FOV;
+  camera.updateProjectionMatrix();
+  applyLook();
+}
+let currentCamera = null, walkFly = null;
+const WALK_FLY_SECONDS = 0.9;
+const hfovOf = cam => THREE.MathUtils.radToDeg(
+  2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect));
+function stepWalkFly(delta){
+  if(!walkFly) return false;
+  walkFly.k = Math.min(1, walkFly.k + delta / WALK_FLY_SECONDS);
+  const e = easeInOut(walkFly.k), a = walkFly.from, b = walkFly.to;
+  camera.position.lerpVectors(a.position, b.position, e);
+  look.yaw = a.yaw + (b.yaw - a.yaw) * e;
+  look.pitch = a.pitch + (b.pitch - a.pitch) * e;
+  camera.userData.hfov = a.hfov + (b.hfov - a.hfov) * e;
+  camera.userData.shift = a.shift + (b.shift - a.shift) * e;
+  camera.updateProjectionMatrix();
+  applyLook();
+  if(walkFly.k >= 1){
+    if(!b.hfov) camera.userData.hfov = 0;
+    walkFly = null;
+  }
+  return true;
+}
+const findCamera = key => (meta?.cameras || []).find(c => c.id === key || c.kind === key);
+
+function buildCameraPicker(){
+  const select = el('roomCamera');
+  (meta.cameras || []).forEach(cam => {
+    const option = document.createElement('option');
+    option.value = cam.id;
+    option.textContent = cam.name;
+    select.appendChild(option);
+  });
+  select.hidden = !(meta.cameras || []).length;
+  select.addEventListener('change', e => { goToCamera(findCamera(e.target.value), true); e.target.value = ''; });
+}
+
 el('views').addEventListener('click', event => {
   const button = event.target.closest('button.view');
   if(!button || !presets[button.dataset.view]) return;
@@ -1357,6 +2365,10 @@ el('views').addEventListener('click', event => {
 const bind = (id, apply) => el(id).addEventListener('change', e => apply(e.target.checked));
 bind('t-glass', on => { if(parts.glass) parts.glass.visible = on; });
 bind('t-labels', on => { labelGroup.visible = on && mode === 'orbit'; });
+bind('t-cut', on => {
+  if(on && mode === 'walk') setMode('orbit');
+  setCut(on ? CUT_HEIGHT : 0);
+});
 bind('t-furniture', on => {
   furnitureGroup.visible = on;
   if(!on) deselect();
@@ -1364,14 +2376,72 @@ bind('t-furniture', on => {
 
 const WALL_COLOURS = ['#d6d2cb', '#efece6', '#c9cec4', '#b9a89a', '#8f9a8c', '#6b705c'];
 
-function paintWalls(hex){
+/* Стилът избира тона на стените и на дъба: модерният е топло сиво-бежово
+   с натурален дъб, скандинавският — почти бяло с избелен дъб, класическият
+   — кремаво с топъл, по-тъмен дъб. Архитектурата не се мени. */
+const STYLE_WALL = {modern: '#dcd6cd', nordic: '#efede8', classic: '#e8dfcf'};
+const STYLE_OAK = {modern: [0.70, 0.54, 0.37], nordic: [0.80, 0.69, 0.55], classic: [0.56, 0.39, 0.25]};
+const BASE_OAK = [0.74, 0.60, 0.43];    // тонът на текстурата (tools/make_textures.ДЪБ)
+let wallChosen = false;
+
+function floorTint(kind){
+  if(kind !== 'parquet' && kind !== 'herring') return new THREE.Color(1, 1, 1);
+  const target = new THREE.Color().setRGB(...(STYLE_OAK[currentStyle] || STYLE_OAK.modern),
+                                          THREE.SRGBColorSpace);
+  const base = new THREE.Color().setRGB(...BASE_OAK, THREE.SRGBColorSpace);
+  return new THREE.Color(target.r / base.r, target.g / base.g, target.b / base.b);
+}
+
+function paintWalls(hex, chosen = true){
+  if(chosen) wallChosen = true;
   if(parts.walls) parts.walls.material.color.set(hex);
+  scheduleProbes();
   document.querySelectorAll('.swatch')
           .forEach(s => s.setAttribute('aria-pressed', String(s.dataset.hex === hex)));
   el('wallColor').value = hex;
 }
 
+/* Сухите стаи получават избраната настилка, мокрите — гранитогрес (или
+   избраното, ако е плочка или камък). Без покритие — навсякъде плочата. */
+const WET_OK = new Set(['tiles', 'terrazzo', 'concrete', 'none']);
 function setFloor(id){
+  if(parts.roomFloors?.length){
+    const cache = new Map();
+    const textureFor = kind => {
+      if(!cache.has(kind)) cache.set(kind, makeFloorTextureMeters(kind));
+      return cache.get(kind);
+    };
+    parts.roomFloors.forEach(({node, wet}) => {
+      const kind = wet && !WET_OK.has(id) ? 'tiles' : id;
+      const material = node.material;
+      if(!material.map?.userData?.shared) material.map?.dispose();
+      // Паркетът и гранитогресът са от генерираните текстури: цвят, релеф на
+      // фугите и грапавост. Останалите се рисуват в <canvas>.
+      const maps = floorMaps(kind);
+      if(maps){
+        [maps.map, maps.rh].forEach(t => {
+          t.repeat.set(1 / maps.meters, 1 / maps.meters);
+          t.userData.shared = true;
+        });
+        material.map = maps.map;
+        material.bumpMap = maps.rh;
+        material.bumpScale = 2.0;
+        material.roughnessMap = maps.rh;
+        // лакиран с мат лак: отблясъкът на слънцето е мек, не огледален
+        material.roughness = kind === 'tiles' ? 1.1 : 1.25;
+        material.color.copy(floorTint(kind));
+      }else{
+        material.map = textureFor(kind);
+        material.bumpMap = material.roughnessMap = null;
+        material.color.set(material.map ? 0xffffff : 0xb8b3ac);
+        material.roughness = kind === 'tiles' || kind === 'terrazzo' ? 0.45 : 0.72;
+      }
+      material.needsUpdate = true;
+    });
+    showFloorInfo(id);
+    scheduleProbes();
+    return;
+  }
   if(parts.slab){
     const material = parts.slab.material;
     const previous = material.map;
@@ -1428,6 +2498,7 @@ function setCladding(id){
     parts.slats.material.color.set(colour);
   }
   showCladdingInfo(id);
+  scheduleProbes();
 }
 
 /* По-тъмен тон за дъното между летвите — оттам идва сянката, която
@@ -1474,8 +2545,59 @@ function buildCladdingPanel(){
   /* Тръгва с ламелите: заради тях е цялата работа. */
   const начало = списък.find(w => w.kind === 'slats') || списък[0];
   select.value = начало.id;
+  cards(el('claddingCards'), select, списък.map(finish => ({
+    id: finish.id, name: finish.name, image: claddingThumb(finish),
+    price: finish.product ? `${money(finish.product.total)} ${finish.product.symbol}` : 'само боя'})),
+    id => setCladding(id));
   setCladding(начало.id);
   select.addEventListener('change', e => setCladding(e.target.value));
+}
+
+/* Изборът като карти: картина на материала, име, цена за този апартамент.
+   Скритият <select> остава източникът — картите само го сменят. */
+function cards(host, select, options, apply){
+  host.textContent = '';
+  const mark = () => host.querySelectorAll('.opt')
+    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === select.value)));
+  options.forEach(option => {
+    const button = document.createElement('button');
+    button.className = 'opt';
+    button.dataset.id = option.id;
+    button.title = option.name;
+    const th = document.createElement('span');
+    th.className = 'th';
+    if(option.image) th.style.background = option.image;
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = option.name;
+    const pr = document.createElement('span');
+    pr.className = 'pr';
+    pr.textContent = option.price;
+    button.append(th, nm, pr);
+    button.addEventListener('click', () => { select.value = option.id; mark(); apply(option.id); });
+    host.appendChild(button);
+  });
+  select.addEventListener('change', mark);
+  mark();
+}
+
+/* Картината на настилката — от същата текстура, която се слага на пода. */
+function floorThumb(id){
+  const maps = floorMaps(id);
+  if(maps?.url) return `center/260% url("${maps.url}")`;
+  const texture = makeFloorTextureMeters(id);
+  const image = texture?.image;
+  if(image?.toDataURL) return `center/cover url("${image.toDataURL('image/jpeg', 0.8)}")`;
+  return '#cfcac2';
+}
+function claddingThumb(finish){
+  const colour = finish.colour || '#d6d2cb';
+  if(finish.kind === 'slats'){
+    const dark = shade(colour, 0.55);
+    return `repeating-linear-gradient(90deg, ${colour} 0 7px, ${dark} 7px 9px)`;
+  }
+  if(finish.kind === 'paint') return 'linear-gradient(135deg, #e7e3dc, #cfc9c0)';
+  return colour;
 }
 
 function buildMaterialPanel(){
@@ -1489,9 +2611,9 @@ function buildMaterialPanel(){
     button.title = hex;
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => paintWalls(hex));
-    swatches.appendChild(button);
+    swatches.insertBefore(button, el('wallColor'));
   });
-  paintWalls(WALL_COLOURS[0]);
+  paintWalls(WALL_COLOURS[0], false);
 
   /* Списъкът идва от каталога на материалите, но се показват само тези, за
      които има нарисувана настилка — иначе изборът нямаше да променя нищо. */
@@ -1504,7 +2626,13 @@ function buildMaterialPanel(){
     option.textContent = floor.name;
     select.appendChild(option);
   });
-  showFloorInfo(select.value);
+  // по подразбиране — паркет, ако го има: апартамент без под изглежда недовършен
+  if([...select.options].some(o => o.value === 'parquet')) select.value = 'parquet';
+  cards(el('floorCards'), select, (floors.length ? floors : FLOORS).map(floor => ({
+    id: floor.id, name: floor.name, image: floorThumb(floor.id),
+    price: floor.product ? `${money(floor.product.total)} ${floor.product.symbol}` : 'без цена'})),
+    id => setFloor(id));
+  setFloor(select.value);
   select.addEventListener('change', e => setFloor(e.target.value));
   el('wallColor').addEventListener('input', e => paintWalls(e.target.value));
 }
@@ -1523,14 +2651,179 @@ function buildCeilingPanel(){
   const asked = new URLSearchParams(location.search).get('ceiling');
   const first = ceilings.find(c => c.id === asked) || ceilings.find(c => c.id === 'cove') || ceilings[0];
   if(first) setCeiling(first.id);
-  if(new URLSearchParams(location.search).get('time') === 'night') night = true;
+  const time = new URLSearchParams(location.search).get('time');
+  if(time === 'night' || time === 'dusk') night = true;
+  if(time === 'dusk') dusk = true;
 }
 
+/* ---------- визуализация ----------
+   Режимът за гледане: апартаментът на цял екран, само най-нужното отгоре
+   и отдолу, камерите на фотограф една след друга. Всичко останало —
+   мебелите, цените, избора с мишката — работи както в редактирането. */
+let presenting = false, shotIndex = 0, shots = [];
+const SHOT_NAMES = {hero: 'Общ план', living: 'Дневна', kitchen: 'Кухня', bedroom: 'Спалня',
+                    bath: 'Баня', balcony: 'Балкон'};
+
+function presentationShots(){
+  const list = ['hero', 'living', 'kitchen', 'bedroom', 'bath', 'balcony']
+    .map(kind => (meta.cameras || []).find(c => c.kind === kind))
+    .filter(Boolean)
+    .map(cam => ({cam, name: SHOT_NAMES[cam.kind] || cam.name}));
+  list.push({top: true, name: 'Отгоре'});
+  return list;
+}
+
+function buildPresentation(){
+  shots = presentationShots();
+  const host = el('pvCams');
+  host.textContent = '';
+  shots.forEach((shot, index) => {
+    const button = document.createElement('button');
+    button.setAttribute('role', 'tab');
+    button.textContent = shot.name;
+    button.addEventListener('click', () => goShot(index));
+    host.appendChild(button);
+  });
+  const styles = el('pvStyles');
+  styles.textContent = '';
+  Object.keys(meta.styles || {}).forEach(name => {
+    const button = document.createElement('button');
+    button.dataset.style = name;
+    button.textContent = STYLE_NAMES[name] || name;
+    button.setAttribute('aria-pressed', String(name === currentStyle));
+    button.addEventListener('click', () => switchStyle(name));
+    styles.appendChild(button);
+  });
+  el('pvTitle').textContent = meta.name || '';
+}
+
+/* Смяната на кадъра без прелитане (отгоре → в стаята) е затъмняване:
+   последният кадър остава като картина над сцената и се разтапя. */
+function crossfade(ms = 480){
+  if(CAPTURE) return () => {};
+  draw();
+  const snap = document.createElement('canvas');
+  snap.width = canvas.width;
+  snap.height = canvas.height;
+  try{ snap.getContext('2d').drawImage(canvas, 0, 0); }catch{ return () => {}; }
+  snap.className = 'fade';
+  stage.insertBefore(snap, el('labels'));
+  return () => {
+    draw();
+    snap.style.transition = `opacity ${ms}ms ease`;
+    requestAnimationFrame(() => { snap.style.opacity = '0'; });
+    setTimeout(() => snap.remove(), ms + 80);
+  };
+}
+
+function goShot(index, animate = true){
+  if(!shots.length) return;
+  shotIndex = (index + shots.length) % shots.length;
+  const shot = shots[shotIndex];
+  document.querySelectorAll('#pvCams button')
+          .forEach((b, i) => b.setAttribute('aria-selected', String(i === shotIndex)));
+  deselect();
+  if(shot.top){
+    const reveal = crossfade();
+    if(mode !== 'orbit') setMode('orbit');
+    const [position, target] = viewFor(presets.hero);
+    camera.position.copy(position);
+    orbit.target.copy(target);
+    orbit.update();
+    t = 1;
+    setCut(CUT_HEIGHT);
+    el('t-cut').checked = true;
+    labelGroup.visible = false;
+    reveal();
+    return;
+  }
+  if(mode === 'walk' && animate){
+    goToCamera(shot.cam, true);
+    return;
+  }
+  const reveal = crossfade();
+  goToCamera(shot.cam);
+  labelGroup.visible = false;
+  reveal();
+}
+
+function setPresent(on){
+  if(on === presenting || !meta) return;
+  presenting = on;
+  document.body.classList.toggle('present', on);
+  el('pv').hidden = !on;
+  document.querySelectorAll('#viewMode button')
+          .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.present === '1') === on)));
+  const url = new URL(location.href);
+  if(on) url.searchParams.set('present', '1'); else url.searchParams.delete('present');
+  history.replaceState(null, '', url);
+  if(on){
+    if(el('t-move').checked){ el('t-move').checked = false; el('t-move').dispatchEvent(new Event('change')); }
+    buildPresentation();
+    goShot(0, false);
+  }else{
+    const reveal = crossfade();
+    if(document.pointerLockElement === canvas) document.exitPointerLock();
+    setMode('orbit');
+    const [position, target] = viewFor(presets.hero);
+    camera.position.copy(position);
+    orbit.target.copy(target);
+    orbit.update();
+    setCut(0);
+    el('t-cut').checked = false;
+    labelGroup.visible = el('t-labels').checked;
+    document.querySelectorAll('button.view')
+            .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === 'hero')));
+    reveal();
+  }
+  resize();
+}
+
+el('viewMode').addEventListener('click', event => {
+  const button = event.target.closest('button[data-present]');
+  if(button) setPresent(button.dataset.present === '1');
+});
+el('pvExit').addEventListener('click', () => setPresent(false));
+el('pvPrev').addEventListener('click', () => goShot(shotIndex - 1));
+el('pvNext').addEventListener('click', () => goShot(shotIndex + 1));
+document.querySelectorAll('.pv-time').forEach(button =>
+  button.addEventListener('click', () => changeTime(button.dataset.time === 'night')));
+addEventListener('keydown', event => {
+  if(!presenting || event.target.closest?.('input, select, textarea')) return;
+  if(event.code === 'ArrowRight'){ goShot(shotIndex + 1); event.preventDefault(); }
+  else if(event.code === 'ArrowLeft'){ goShot(shotIndex - 1); event.preventDefault(); }
+  else if(event.code === 'Escape' && document.pointerLockElement !== canvas) setPresent(false);
+});
+
 /* ---------- кадър ---------- */
+/* Плавност пред острота: ако кадрите трайно траят над 24 мс (под ~40 в
+   секунда), плътността на пикселите се сваля на стъпки до 1. Обратно не
+   се вдига — иначе картината би пулсирала. */
+const pace = {sum: 0, n: 0};
+function adaptResolution(delta){
+  // скрит раздел или пауза — това не е бавна видеокарта
+  if(CAPTURE || document.hidden || delta <= 0 || delta > 0.1) return;
+  pace.sum += delta; pace.n++;
+  if(pace.n < 90) return;
+  const average = pace.sum / pace.n;
+  pace.sum = pace.n = 0;
+  const ratio = renderer.getPixelRatio();
+  if(average > 0.024 && ratio > 1){
+    renderer.setPixelRatio(Math.max(1, ratio - 0.25));
+    resize();
+    console.info(`Огледът: ${(average * 1000).toFixed(0)} мс на кадър — плътност ${renderer.getPixelRatio()}`);
+  }
+}
+
 function tick(){
-  const delta = Math.min(clock.getDelta(), 0.1);   // след дълга пауза delta е огромна
+  clock.update();
+  const raw = clock.getDelta();
+  const delta = Math.min(raw, 0.1);   // след дълга пауза delta е огромна
+  adaptResolution(raw);
+  stepTime(delta);
+  stepProbes(delta);
   if(mode === 'walk'){
-    moveWalker(delta);
+    if(!stepWalkFly(delta)) moveWalker(delta);
   }else{
     if(t < 1){
       t = Math.min(1, t + delta / FLY_SECONDS);
@@ -1540,7 +2833,7 @@ function tick(){
     }
     orbit.update();
   }
-  renderer.render(scene, camera);
+  draw();
   labelRenderer.render(scene, camera);
 }
 </script>

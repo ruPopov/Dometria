@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог — ArchiStudio</title>
+<meta name="description" content="Реалните продукти, с които ArchiStudio обзавежда апартамента: цени, размери и връзки към магазините JYSK и Home Max.">
+<meta property="og:title" content="Каталог — ArchiStudio">
+<meta property="og:description" content="Реалните продукти, с които ArchiStudio обзавежда апартамента: цени, размери и връзки към магазините.">
+<meta property="og:locale" content="bg_BG">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script>
+  try{ const t = localStorage.getItem('archistudio-theme');
+       document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+
+<header class="site-header on-light">
+  <nav class="wrap nav" aria-label="Основно меню">
+    <a class="logo" href="/" aria-label="ArchiStudio — начало">
+      <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Начало</a></li>
+      <li><a href="/#kak-raboti">Как работи</a></li>
+      <li><a href="/#stilove">Стилове</a></li>
+      <li><a href="/catalog" aria-current="page">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+      <li><a href="/#za-proekta">За проекта</a></li>
+    </ul>
+    <div class="nav-tools">
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема">
+        <svg class="moon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>
+        <svg class="sun" aria-hidden="true"><use href="/assets/icons.svg#sun"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/upload">Започни с план</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <ul>
+      <li><a href="/">Начало</a></li>
+      <li><a href="/#kak-raboti">Как работи</a></li>
+      <li><a href="/#stilove">Стилове</a></li>
+      <li><a href="/catalog" aria-current="page">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+      <li><a href="/#za-proekta">За проекта</a></li>
+    </ul>
+    <a class="btn btn-primary" href="/upload">Започни с план</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="kicker">Реални продукти</p>
+      <h1>Каталог</h1>
+      <p>Всеки предмет в апартамента е истински продукт с проверена цена и връзка към магазина.
+        Размерите са обявените от магазина — до всеки пише откъде са.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Продукти">
+    <form class="filters" id="filters" role="search" onsubmit="return false">
+      <label class="field">Търсене
+        <input class="input" type="search" id="q" placeholder="Име на продукт" autocomplete="off"></label>
+      <label class="field">Вид
+        <select class="select" id="category"><option value="">Всички видове</option></select></label>
+      <label class="field">Магазин
+        <select class="select" id="shop"><option value="">Всички магазини</option></select></label>
+      <label class="field">Стил
+        <select class="select" id="style"><option value="">Всички стилове</option>
+          <option value="modern">Модерен</option><option value="nordic">Скандинавски</option>
+          <option value="classic">Класически</option></select></label>
+      <p class="count" id="count" aria-live="polite">Зареждане…</p>
+    </form>
+    <ul class="catalog-grid" id="grid"></ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
+        <p style="margin-top:10px">От план до 3D дом.</p>
+      </div>
+      <nav aria-label="Долно меню">
+        <ul class="footer-links">
+          <li><a href="/">Начало</a></li>
+          <li><a href="/#kak-raboti">Как работи</a></li>
+          <li><a href="/#stilove">Стилове</a></li>
+          <li><a href="/catalog">Каталог</a></li>
+          <li><a href="/#ceni">Цени</a></li>
+          <li><a href="/#za-proekta">За проекта</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>Проект за НОИТ — „Софтуерни приложения“</span>
+      <span>© <span data-year>2026</span> ArchiStudio</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script type="module" src="/assets/catalog.js"></script>
+</body>
+</html>
