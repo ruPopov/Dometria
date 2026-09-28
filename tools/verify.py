@@ -41,7 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core.specs import dims_from_page                           # noqa: E402
+from core.specs import dims_from_page, size_source, противоречие  # noqa: E402
 from tools.find_pages import declared_price, looks_specific, single_product  # noqa: E402
 from tools.find_products import is_product_page, page_image     # noqa: E402
 from tools.product_photos import UA, page_is_for, page_title  # noqa: E402
@@ -85,6 +85,7 @@ class Check:
     currency: str = ""
     size_mm: tuple[float, float, float] | None = None
     image: str | None = None
+    size_from: str | None = None       # откъде са размерите в каталога
 
     @property
     def alive(self) -> bool:
@@ -142,18 +143,36 @@ def inspect_page(html: str, url: str, item) -> Check:
 
     image = page_image(html, url)
     size = dims_from_page(html, title)
+    # произходът на размерите, които каталогът вече има
+    произход = size_source(html, item.name, item.size_mm)
+
+    if защо := противоречие(html, title):
+        return Check("similar", защо, title=title, price=price, currency=currency,
+                     image=image, size_from=произход)
+
+    # Размерите на реда са обявени от магазина, макар и не в таблица: в
+    # описанието („Размери: 79.5х65х36 см") или в името („130x170").
+    # Това е същото обещание — предметът е голям колкото стоката; огледът
+    # казва откъде е числото.
+    if (size is None or not shape_agrees(size, item.natural_mm)
+            or not width_agrees(size, item)) and произход in ("описание", "име"):
+        return Check("exact", f"размерите са от {'описанието' if произход == 'описание' else 'името'}"
+                     " на страницата", title=title, price=price, currency=currency,
+                     image=image, size_from=произход)
 
     if size is None:
         return Check("similar", "жива страница с цена, но без обявени размери",
-                     title=title, price=price, currency=currency, image=image)
+                     title=title, price=price, currency=currency, image=image,
+                     size_from=произход)
 
     if not shape_agrees(size, item.natural_mm) or not width_agrees(size, item):
         return Check("similar", f"обявените размери не пасват на предмета: {size}",
-                     title=title, price=price, currency=currency, image=image)
+                     title=title, price=price, currency=currency, image=image,
+                     size_from=произход)
 
     return Check("exact", "продукт с обявени цена и размери",
                  title=title, price=price, currency=currency,
-                 size_mm=size, image=image)
+                 size_mm=size, image=image, size_from="страница")
 
 
 def load_page(url: str, timeout: int = 20, retries: int = 1) -> tuple[str, str]:

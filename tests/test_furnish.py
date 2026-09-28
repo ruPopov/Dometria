@@ -98,24 +98,6 @@ def test_стиловете_дават_различна_мебел(project, cata
             assert seen[first] != seen[second], f"{first} и {second} са еднакви"
 
 
-def test_фотореалистичните_без_продукт_не_се_деформират(catalogue):
-    """Разтягането по една ос личи веднага върху фотореалистичен модел.
-
-    Изключение има само когато редът сочи към истински продукт: тогава
-    габаритът трябва да е неговият, дори с цената на изкривяване — но то
-    се обявява чрез ``approximate``.
-    """
-    for item in catalogue.items:
-        if item.source != "polyhaven":
-            continue
-        if item.product is not None:
-            assert item.approximate or item.fit == "uniform"
-            continue
-        assert item.fit == "uniform", f"{item.id} ще се деформира без причина"
-        sx, sy, sz = item.scale
-        assert sx == pytest.approx(sy) == pytest.approx(sz)
-
-
 def test_продуктът_и_моделът_са_с_едни_размери(catalogue):
     """Ред с потвърден продукт трябва да носи неговите размери, не на модела.
 
@@ -156,12 +138,6 @@ def test_разтегнатите_модели_се_обявяват(catalogue):
         pytest.skip("в каталога още няма разтегнат модел")
 
 
-def test_схематичните_приемат_точния_габарит(catalogue):
-    for item in catalogue.items:
-        if item.source == "kenney" and item.size_mm:
-            assert item.footprint_mm == pytest.approx(item.size_mm, rel=1e-6)
-
-
 def test_цените_не_са_измислени(catalogue):
     """Ред без проверена цена трябва да го казва, а не да показва число."""
     for item in catalogue.items:
@@ -186,7 +162,7 @@ def test_връзките_са_истински_адреси(catalogue):
     ("Спалня", "bedroom"), ("Детска стая", "bedroom"),
     ("Кухня", "kitchen"), ("Антре", "hall"),
     ("Санузел", "bath"), ("Баня с тоалетна", "bath"),
-    ("Килер", "other"),
+    ("Килер", "storage"), ("Балкон", "balcony"), ("Мазе", "other"),
 ])
 def test_типът_помещение_се_познава_по_името(name, expected):
     assert room_kind(name) == expected
@@ -317,8 +293,10 @@ def test_обвивката_не_съдържа_мебели(project, tmp_path, 
     length = struct.unpack("<I", data[12:16])[0]
     gltf = json.loads(data[20:20 + length])
     node_names = {n.get("name") for n in gltf["nodes"]}
-    assert node_names == {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели",
-                          "Таван", "Окачен таван", "LED лента", "Ореол"}
+    assert {n for n in node_names if not n.startswith("Настилка__")} == {
+        "Стени", "Под", "Остъкляване", "Облицовка", "Ламели", "Дограма", "Первази",
+        "Ключове", "Таван", "Окачен таван", "LED лента", "Ореол"}
+    assert not any(n.startswith(FURNITURE_PREFIX) for n in node_names)
     assert len(data) < 200_000, "обвивката трябва да остане лека"
 
     meta = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
@@ -427,76 +405,36 @@ def test_седалките_гледат_навътре_в_помещениет�
         pytest.skip("в този стил още няма седалка с изразен гръб")
     assert not looking_away, f"с гърба към стаята: {looking_away}"
 
-def test_моделите_от_снимки_гледат_напред_без_поправка(catalogue):
-    """Тръбата обръща само на 180°, затова лицето е по -Z по построение.
+def test_всеки_модел_е_строен_с_лице_към_стаята(catalogue):
+    """Строителите слагат лицето по −Z — „напред" в three.js — и го
+    записват в мерките до модела. Затова поправка на посоката няма.
 
-    Ъгъл за отделен модел не се пази никъде: произволното завъртане
-    разваля габаритния куб и предметът застава накриво спрямо него.
-    """
-    from core.build3d import FACING_DEG
-    from core.mesh_fix import faces_camera, tilt_deg
-
-    import trimesh
-
-    assert FACING_DEG["photo"] == 0.0
-    from_photo = [item for item in catalogue.items if item.source == "photo"]
-    if not from_photo:
-        pytest.skip("още няма модел от снимки")
-
+    Произволното завъртане на отделен модел разваля габаритния куб и
+    предметът застава накриво спрямо него — затова ъгъл не се пази никъде."""
     import json
 
-    for item in from_photo:
-        mesh = trimesh.load(item.model_path, force="mesh")
+    from core.build3d import FACING_DEG
+
+    assert FACING_DEG == {"photo": 0.0}
+    for item in catalogue.items:
         мерки = json.loads(item.model_path.with_suffix(".json").read_text(encoding="utf-8"))
-
-        # При построените посоката е гарантирана от строителя и записана в
-        # мерките — няма какво да се мери. Опитът да се изведе от
-        # геометрията се обръща според вида: при скрин голямата плоскост е
-        # лицето, при диван — гърбът.
-        if мерки.get("builder"):
-            # При построените и посоката, и наклонът са по построение.
-            # Облегалката на фотьойл е наклонена нарочно и `tilt_deg` я
-            # отчита като 3.7° — това е формата, не дефект.
-            assert мерки.get("faces_minus_z"), f"{item.id} не е строен с лице към стаята"
-        else:
-            assert faces_camera(mesh), f"{item.id} гледа назад"
-            assert tilt_deg(mesh) <= 3.0, f"{item.id} е наклонен"
-
-        # Построените в Blender не идват от библиотечен модел: няма какво
-        # да се помни и няма накъде да се връща. Само възстановените от
-        # снимка могат да отпаднат при следваща проверка.
-        мерки = json.loads(item.model_path.with_suffix(".json").read_text(encoding="utf-8"))
-        if not мерки.get("builder"):
-            assert item.library_model, f"{item.id} няма запомнен библиотечен модел"
+        assert мерки.get("builder"), f"{item.id} не е построен в Blender"
+        assert мерки.get("faces_minus_z"), f"{item.id} не е строен с лице към стаята"
 
 
-def test_всеки_модел_от_снимки_носи_мерките_си(catalogue):
-    """Решението защо е приет се пази до самия модел."""
+def test_всеки_модел_носи_мерките_си(catalogue):
+    """Решението защо е приет се пази до самия модел: размерите, по които е
+    строен, и откъде са."""
     import json
 
     for item in catalogue.items:
-        if item.source != "photo":
-            continue
         report = item.model_path.with_suffix(".json")
         assert report.exists(), f"липсват мерките за {item.id}"
         data = json.loads(report.read_text(encoding="utf-8"))
         assert data["verdict"] == "годен"
-        if not data.get("builder"):
-            assert data["photo_used"].startswith("http")
-        if data.get("builder"):             # построен в Blender по размери
-            assert data["size_mm"] and all(v > 0 for v in data["size_mm"])
-            assert data["size_from"] != "няма обявени размери"
-        elif "silhouette" in data:          # възстановен от снимка
-            from tools.make_model import MIN_FRONTALITY, MIN_SILHOUETTE
-
-            # силуетът е истинската мярка: сравнява готовия модел със самата
-            # снимка. Фронталността вече само отсява негодни кадри — предметът
-            # се изправя по осите след възстановяването, не преди него
-            assert data["silhouette"] >= MIN_SILHOUETTE
-            assert data["frontality"] >= MIN_FRONTALITY
-        else:                               # построен по обявените размери
-            assert data["size_mm"] and all(value > 0 for value in data["size_mm"])
-            assert data["size_from"] != "няма обявени размери"
+        assert data["builder"]
+        assert data["size_mm"] and all(value > 0 for value in data["size_mm"])
+        assert data["size_from"] != "няма обявени размери"
 
 
 def test_обзавеждането_може_да_се_ограничи_до_един_източник(project, catalogue):
@@ -612,34 +550,6 @@ def test_всеки_предмет_води_нанякъде(catalogue, placemen
         assert item.google_url and item.google_url.startswith("https://www.google.com")
 
 
-def test_моделите_от_снимки_гледат_стаята(catalogue):
-    """Предмет с гръб към стаята е най-видимата грешка в апартамента.
-
-    Посоката се решава по това накъде тежи горната половина — там е
-    облегалката. Прагът за „симетричен предмет" беше нагласен по едно
-    кресло и отсичаше дивана, чиято седалка тежи почти колкото
-    облегалката: диванът оставаше обърнат. Тестът пази поправката.
-    """
-    import json
-
-    import trimesh
-
-    from core.mesh_fix import faces_camera
-
-    photo_models = [item for item in catalogue.items if item.source == "photo"]
-    if not photo_models:
-        pytest.skip("още няма модел от снимки")
-
-    for item in photo_models:
-        mesh = trimesh.load(item.model_path, process=False)
-        if hasattr(mesh, "geometry"):
-            mesh = trimesh.util.concatenate(list(mesh.geometry.values()))
-        мерки = json.loads(item.model_path.with_suffix(".json").read_text(encoding="utf-8"))
-        гледа = (мерки.get("faces_minus_z") if мерки.get("builder")
-                 else faces_camera(mesh))
-        assert гледа, f"{item.id} стои с гръб към стаята"
-
-
 def test_габаритът_в_каталога_съвпада_с_файла(catalogue):
     """`natural_mm` описва файла на модела. Разминат ли се, мащабът се
     смята спрямо чужд модел: тв шкафът веднъж излезе 5.3 пъти по-голям и
@@ -662,7 +572,7 @@ def test_каталог_без_обявени_стилове_пак_строи()
 
     ред = Item.model_validate({
         "id": "x", "name": "Скрин", "category": "cabinet",
-        "model": "kenney:bookcaseOpen", "natural_mm": [600, 300, 1000],
+        "model": "photo:skrin", "natural_mm": [600, 300, 1000],
     })
     сам = Catalogue(items=[ред])
     assert сам.styles == [Catalogue.ОБЩ_СТИЛ]
@@ -673,19 +583,26 @@ def test_каталог_без_обявени_стилове_пак_строи()
 
 
 def test_кредитът_казва_как_е_направен_моделът(catalogue):
-    """Редовете с източник „photo" идват по два пътя: възстановени с
-    TripoSR и построени по размери в Blender. Един надпис за двата би
-    приписал на TripoSR чужда работа — а този надпис се чете на защитата."""
-    import json
-
+    """Надписът в картата на продукта се чете на защитата: всички модели са
+    построени в Blender по размерите на магазина и това пише."""
     from core.build3d import credit_for
 
     for item in catalogue.items:
         надпис = credit_for(item)
-        assert надпис
-        if item.source != "photo":
-            continue
-        мерки = json.loads(item.model_path.with_suffix(".json").read_text(encoding="utf-8"))
-        if мерки.get("builder"):
-            assert "Blender" in надпис, f"{item.id}: {надпис}"
-            assert "TripoSR" not in надпис
+        assert "Blender" in надпис, f"{item.id}: {надпис}"
+        assert "TripoSR" not in надпис
+
+
+def test_масичката_отива_от_свободната_страна(project, catalogue):
+    """`next_to` пробва и двете страни на опората.
+
+    Досега се пробваше само лявата; в дневната тя пада в прохода към
+    кухнята и масичката не се слагаше в нито един стил. В класическия
+    стил креслото стои до дивана на същата стена и от двете страни няма
+    място — там масичка честно няма."""
+    from core.furnish import furnish
+
+    for стил in ("modern", "nordic"):
+        масички = [p for p in furnish(project, catalogue, стил)
+                   if catalogue.get(p.item_id).category == "side_table"]
+        assert масички, стил

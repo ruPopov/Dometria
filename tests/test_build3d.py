@@ -4,11 +4,17 @@ import json
 from pathlib import Path
 
 import pytest
+import trimesh
+from shapely.geometry import Point
 
-from core.build3d import build_metadata, build_scene, build_walls, export
+from core.build3d import МОКРИ, build_metadata, build_scene, build_walls, export
 from core.schema import Project
 
 PLAN = Path(__file__).parent.parent / "samples" / "demo" / "plan.json"
+
+# Слоевете на обвивката освен настилките на стаите — огледът ги намира по име.
+ОБВИВКА = {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели", "Дограма", "Первази",
+           "Ключове", "Таван", "Окачен таван", "LED лента", "Ореол"}
 
 
 @pytest.fixture(scope="module")
@@ -20,6 +26,28 @@ def test_стените_са_затворен_обем(project):
     walls = build_walls(project)
     assert walls.is_watertight, "мешът на стените има дупки — булевата операция е сгрешила"
     assert walls.volume > 0
+
+
+def test_външните_ъгли_са_плътни(project):
+    """Правоъгълниците на стените свършват на оста на съседната — отвън в
+    ъгъла оставаше празно квадратче. Сега стените са продължени и слети."""
+    from core.geometry import outer_boundary
+
+    walls = build_walls(project)
+    външни = [w for w in project.walls if w.thickness_mm >= 200]
+    ъгли = {w.start for w in външни} & {w.end for w in външни}
+    assert ъгли
+    xs = [c for w in project.walls for c in (w.start[0], w.end[0])]
+    ys = [c for w in project.walls for c in (w.start[1], w.end[1])]
+    for x, y in ъгли:
+        if x not in (min(xs), max(xs)) or y not in (min(ys), max(ys)):
+            continue                     # само ъглите на правоъгълника отвън
+        dx = -100.0 if x == min(xs) else 100.0
+        dy = -100.0 if y == min(ys) else 100.0
+        кубче = trimesh.creation.box([50.0, 50.0, 50.0])
+        кубче.apply_translation([x + dx, y + dy, 1000.0])
+        assert walls.intersection(кубче, engine="manifold").volume == pytest.approx(50.0 ** 3), (x, y)
+        assert outer_boundary(project).contains(Point(x + dx, y + dy)), (x, y)
 
 
 def test_отворите_наистина_изрязват_материал(project):
@@ -46,8 +74,21 @@ def test_сцената_има_очакваните_слоеве(project):
     файл.
     """
     names = set(build_scene(project).geometry)
-    assert names == {"Стени", "Под", "Остъкляване", "Облицовка", "Ламели",
-                     "Таван", "Окачен таван", "LED лента", "Ореол"}
+    настилки = {n for n in names if n.startswith("Настилка__")}
+    assert names - настилки == ОБВИВКА
+
+
+def test_всяка_стая_има_своя_настилка(project):
+    """Плочата няма UV и текстура по нея не се рисува: всяка стая има
+    своя настилка с UV в метри, а огледът по името ѝ знае мокра ли е."""
+    from core.furnish import room_kind
+    from core.geometry import detect_rooms
+
+    names = {n for n in build_scene(project).geometry if n.startswith("Настилка__")}
+    очаквани = {f"Настилка__{r.room_id}__{'мокра' if room_kind(r.name) in МОКРИ else 'суха'}"
+                for r in detect_rooms(project)}
+    assert names == очаквани
+    assert any(n.endswith("__мокра") for n in names) and any(n.endswith("__суха") for n in names)
 
 
 def test_моделът_е_в_метри_и_Y_нагоре(project):

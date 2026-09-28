@@ -4,9 +4,8 @@
 магазини. Тук намереното става ред от каталога, готов за строене на модел:
 име, вид, магазин, цена и адрес — всичко от самата страница.
 
-Моделът засега сочи към библиотечния за този вид; истинският се прави
-после с `tools.make_panel` или `tools.make_model` и влиза само ако мине
-проверките.
+Моделът още го няма: строи се после с `tools.make_furniture` по
+обявените размери. Дотогава редът не влиза в апартамента.
 """
 from __future__ import annotations
 
@@ -45,20 +44,24 @@ def slug(text: str, limit: int = 28) -> str:
     return "".join(out).strip("-")[:limit].strip("-")
 
 
-def row_for(found: dict, category: str, styles: list[str], library: str) -> dict:
+def row_for(found: dict, category: str, styles: list[str]) -> dict:
     """Един ред от каталога по намереното."""
-    title = found["title"].split("|")[0].strip()
+    from core.shops import чисто_име
+
+    title = чисто_име(found["title"])
     dims = found.get("dims_mm") or dims_from_name(title)
+    ид = f"{category}-{slug(title, 20)}"
+    размери = list(dims) if dims and len(dims) == 3 else None
     return {
-        "id": f"{category}-{slug(title, 20)}",
+        "id": ид,
         "name": title[:90],
         "category": category,
-        "model": library,
-        "natural_mm": [600.0, 600.0, 600.0],     # премерва се с tools.measure_models
-        "size_mm": list(dims) if dims and len(dims) == 3 else None,
-        # схематичните модели се разтягат до обявените размери; на
-        # фотореалистичните това им личи, затова те пазят мащаба си
-        "fit": "stretch" if library.startswith("kenney:") else "uniform",
+        "model": f"photo:{ид}",
+        # без обявени размери няма какво да се строи — редът чака
+        "natural_mm": размери or [600.0, 600.0, 600.0],
+        "size_mm": размери,
+        "size_from": "страница" if found.get("dims_mm") else ("име" if размери else None),
+        "fit": "stretch",
         "styles": styles,
         "product": {
             "shop": SHOP_NAMES.get(found["shop"], found["shop"]),
@@ -77,7 +80,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Добавя намерени продукти в каталога")
     parser.add_argument("found", type=Path, help="файл от tools.find_pages --out")
     parser.add_argument("--category", required=True)
-    parser.add_argument("--library", required=True, help="библиотечен модел за този вид")
     parser.add_argument("--styles", nargs="*", default=[])
     parser.add_argument("--take", type=int, default=1, help="колко от намерените")
     parser.add_argument("--write", action="store_true")
@@ -91,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     for found in rows:
         if added >= args.take:
             break
-        row = row_for(found, args.category, args.styles, args.library)
+        row = row_for(found, args.category, args.styles)
         if row["id"] in known:
             print(f"  вече го има: {row['id']}")
             continue

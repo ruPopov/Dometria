@@ -1,0 +1,339 @@
+/**
+ * Библиотеката от материали на огледа.
+ *
+ * Моделите от Blender носят за всеки материал цвят, грапавост, метал и
+ * **вид** (`userData.archi` — glTF extras): „дърво", „плат", „метал"…
+ * Видът е прочетен от името на продукта (`core.colours.материали_от_името`).
+ * Тук по него материалът става материал, а не цвят:
+ *
+ *  - текстура на детайла (`viewer/textures/*.webp`, от tools/make_textures):
+ *    жилка на дървото, нишка на плата, четка на метала — нанесена
+ *    тристранно (triplanar) в координатите на предмета, без UV; мести ли се
+ *    предметът, шарката върви с него;
+ *  - релеф от височината в текстурата — нормалата се пречупва по нея;
+ *  - физика по вида: мекият блясък по ръба на плата (sheen), лакът на
+ *    глазурата (clearcoat), пречупването на стъклото (transmission);
+ *  - малко различие между еднаквите предмети: четири еднакви стола не са
+ *    четири копия — тонът, грапавостта и мястото на шарката се местят с
+ *    число, изведено от името на предмета. Не е случайно: същият предмет
+ *    изглежда еднакво при всяко отваряне.
+ *
+ * Цветът остава този от продукта — текстурата само го разлюлява с ±15 %.
+ */
+import * as THREE from 'three';
+
+const BASE = new URL('./textures/', import.meta.url);
+const texLoader = new THREE.TextureLoader();
+let manifest = null;
+const textures = new Map();
+
+export async function loadLibrary(){
+  if(manifest) return manifest;
+  try{
+    manifest = await fetch(new URL('textures.json', BASE)).then(r => r.json());
+  }catch{
+    manifest = {materials: {}, floors: {}};
+  }
+  return manifest;
+}
+
+// Текстурите идват по мрежата; заснемането чака всичките, преди да рисува.
+const pending = new Set();
+export function whenTexturesReady(){
+  return Promise.all([...pending]);
+}
+
+function texture(file, color = false){
+  if(!textures.has(file)){
+    let done;
+    const ready = new Promise(resolve => { done = resolve; });
+    pending.add(ready);
+    const t = texLoader.load(new URL(file, BASE).href, () => done(), undefined, () => done());
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = 8;
+    textures.set(file, t);
+  }
+  return textures.get(file);
+}
+
+/* ---------- детерминирано различие ---------- */
+export function hash(text){
+  let h = 2166136261;
+  for(let i = 0; i < text.length; i++){
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967296;
+}
+const rnd = (seed, k) => hash(seed + ':' + k);
+
+/* ---------- физика по вида ----------
+   amp — колко силно текстурата мени цвета; rough — грапавостта; bump —
+   колко дълбок е релефът; sheen — мекият блясък на влакното по ръба. */
+const KINDS = {
+  'дърво':     {amp: 0.8, roughAmp: 0.8, bump: 0.3},
+  // сатенен лак: мек отблясък, не огледален гланц
+  'лак':       {amp: 0.6, roughAmp: 0.6, bump: 0.08, clearcoat: 0.15, clearcoatRoughness: 0.45},
+  'плат':      {amp: 0.3, roughAmp: 0.4, bump: 0.35, sheen: 0.7, sheenRoughness: 0.75, minRough: 0.82},
+  // букле, лен, плетиво — текстурата е самият плат: релефът е висок
+  'букле':     {amp: 0.5, roughAmp: 0.3, bump: 0.9, sheen: 0.5, sheenRoughness: 0.8, minRough: 0.9},
+  'лен':       {amp: 0.45, roughAmp: 0.5, bump: 0.5, sheen: 0.25, sheenRoughness: 0.85, minRough: 0.85},
+  'плетиво':   {amp: 0.55, roughAmp: 0.3, bump: 1.0, sheen: 0.45, sheenRoughness: 0.8, minRough: 0.9},
+  'восък':     {amp: 0.1, roughAmp: 0.2, bump: 0.02, texture: 'керамика'},
+  'кадифе':    {amp: 0.35, roughAmp: 0.3, bump: 0.4, sheen: 1.0, sheenRoughness: 0.42, minRough: 0.85},
+  'плюш':      {amp: 0.4, roughAmp: 0.3, bump: 0.7, sheen: 0.9, sheenRoughness: 0.55, minRough: 0.88},
+  'полар':     {amp: 0.4, roughAmp: 0.3, bump: 0.7, sheen: 0.9, sheenRoughness: 0.6, minRough: 0.9},
+  'килим':     {amp: 0.45, roughAmp: 0.3, bump: 0.9, sheen: 0.35, sheenRoughness: 0.8, minRough: 0.9},
+  'метал':     {amp: 0.6, roughAmp: 0.6, bump: 0.08},
+  'стъкло':    {transmission: true},
+  'огледало':  {mirror: true},
+  'керамика':  {amp: 0.5, roughAmp: 0.6, bump: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.08},
+  'мрамор':    {amp: 1.0, roughAmp: 0.6, bump: 0.05, clearcoat: 0.4, clearcoatRoughness: 0.12},
+  'травертин': {amp: 1.0, roughAmp: 0.6, bump: 0.35},
+  'бамбук':    {amp: 1.0, roughAmp: 0.4, bump: 0.7},
+  'абажур':    {amp: 0.3, roughAmp: 0.3, bump: 0.3, sheen: 0.3, sheenRoughness: 0.8, texture: 'плат'},
+  'листо':     {amp: 0.8, roughAmp: 0.5, bump: 0.2, sheen: 0.25, sheenRoughness: 0.5},
+  'пръст':     {amp: 1.0, roughAmp: 0.2, bump: 0.8, minRough: 0.9},
+  'хартия':    {art: true},
+};
+
+/* ---------- тристранното нанасяне ----------
+   В шейдъра се добавя една функция и три реда: цветът, грапавостта и
+   нормалата се пипат след стандартните им части. */
+const VERT_DECL = /* glsl */`
+varying vec3 vArchiPos;
+varying vec3 vArchiNrm;
+`;
+const FRAG_DECL = /* glsl */`
+uniform sampler2D archiMap;
+uniform float archiScale;
+uniform vec3 archiOffset;
+uniform float archiAmp;
+uniform float archiRoughAmp;
+uniform float archiBump;
+varying vec3 vArchiPos;
+varying vec3 vArchiNrm;
+vec3 archiSample(){
+  // Мрежи без нормали (стените идват от булеви операции) дават нула —
+  // тогава посоката се взима от наклона на самата повърхност.
+  vec3 nn = vArchiNrm;
+  if(dot(nn, nn) < 1e-8) nn = cross(dFdx(vArchiPos), dFdy(vArchiPos));
+  vec3 n = abs(normalize(nn));
+  n = pow(n, vec3(4.0));
+  n /= (n.x + n.y + n.z);
+  vec3 p = vArchiPos / archiScale + archiOffset;
+  vec3 tx = texture2D(archiMap, p.zy).rgb;
+  vec3 ty = texture2D(archiMap, p.xz).rgb;
+  vec3 tz = texture2D(archiMap, p.xy).rgb;
+  return tx * n.x + ty * n.y + tz * n.z;
+}
+vec3 archiPerturb(vec3 surfPos, vec3 surfNorm, vec2 dHdxy, float faceDir){
+  vec3 sx = normalize(dFdx(surfPos));
+  vec3 sy = normalize(dFdy(surfPos));
+  vec3 r1 = cross(sy, surfNorm);
+  vec3 r2 = cross(surfNorm, sx);
+  float det = dot(sx, r1) * faceDir;
+  vec3 grad = sign(det) * (dHdxy.x * r1 + dHdxy.y * r2);
+  return normalize(abs(det) * surfNorm - grad);
+}
+`;
+
+function triplanar(material, uniforms){
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n' + VERT_DECL)
+      .replace('#include <begin_vertex>',
+               '#include <begin_vertex>\nvArchiPos = transformed;\nvArchiNrm = objectNormal;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + FRAG_DECL)
+      .replace('#include <map_fragment>',
+               '#include <map_fragment>\nvec3 archiT = archiSample();\n' +
+               'diffuseColor.rgb *= 1.0 + (archiT.r - 0.5) * 2.0 * archiAmp;')
+      .replace('#include <roughnessmap_fragment>',
+               '#include <roughnessmap_fragment>\n' +
+               'roughnessFactor = clamp(roughnessFactor * (1.0 + (archiT.g - 0.5) * 2.0 * archiRoughAmp), 0.03, 1.0);')
+      .replace('#include <normal_fragment_maps>',
+               '#include <normal_fragment_maps>\n' +
+               'normal = archiPerturb(-vViewPosition, normal, vec2(dFdx(archiT.b), dFdy(archiT.b)) * archiBump, faceDirection);');
+  };
+  material.customProgramCacheKey = () => 'archi-triplanar';
+}
+
+/* ---------- картина в рамката ----------
+   Рамките се продават празни. Отпечатъкът е абстрактна композиция в
+   палитрата на стила: няколко меки форми и линия, по номера `archi_art`. */
+const PALETTES = {
+  modern:  ['#2f2c29', '#b7a58c', '#d8cfc2', '#6f7d73', '#c47d56', '#efe9df'],
+  nordic:  ['#dfe3de', '#9fb3a3', '#e9e1d3', '#c9b89a', '#6c7f86', '#f6f3ec'],
+  classic: ['#6b4a36', '#c9a46a', '#e8dcc6', '#8a5a44', '#3d3a34', '#f2eadb'],
+};
+const artCache = new Map();
+function artTexture(id, style){
+  const key = style + ':' + id;
+  if(artCache.has(key)) return artCache.get(key);
+  const palette = PALETTES[style] || PALETTES.modern;
+  const canvas = document.createElement('canvas');
+  canvas.width = 384; canvas.height = 512;
+  const g = canvas.getContext('2d');
+  const r = k => rnd('art' + id, k);
+  g.fillStyle = palette[5];
+  g.fillRect(0, 0, 384, 512);
+  const shapes = 2 + Math.floor(r(0) * 3);
+  for(let i = 0; i < shapes; i++){
+    g.fillStyle = palette[Math.floor(r(10 + i) * 5)];
+    g.globalAlpha = 0.85;
+    const x = 60 + r(20 + i) * 264, y = 80 + r(30 + i) * 350, s = 70 + r(40 + i) * 150;
+    g.beginPath();
+    if(r(50 + i) < 0.5) g.arc(x, y, s / 2, 0, Math.PI * 2);
+    else g.ellipse(x, y, s / 2, s / 3.2, r(60 + i) * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.strokeStyle = palette[0];
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(40 + r(70) * 80, 440);
+  g.bezierCurveTo(140, 300 + r(71) * 120, 250, 120 + r(72) * 150, 344 - r(73) * 60, 60);
+  g.stroke();
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  artCache.set(key, t);
+  return t;
+}
+
+/* ---------- замяната ---------- */
+function physical(source){
+  const m = new THREE.MeshPhysicalMaterial();
+  THREE.MeshStandardMaterial.prototype.copy.call(m, source);   // цвят, грапавост, метал, прозрачност
+  // копието на Standard връща define-ите само на STANDARD — без PHYSICAL
+  // блясъкът на плата и стъклото не влизат в шейдъра
+  m.defines = {STANDARD: '', PHYSICAL: ''};
+  m.name = source.name;
+  m.userData = {...source.userData};
+  return m;
+}
+
+/**
+ * Прилага библиотеката към един предмет.
+ * @param {THREE.Object3D} piece — предметът (вече клониран за себе си)
+ * @param {string} seed — ключ за различието, напр. името на възела
+ * @param {string} style — стилът (за отпечатъка в картините)
+ */
+export function dressPiece(piece, seed, style){
+  if(!manifest) return;
+  const done = new Map();
+  piece.traverse(node => {
+    if(!node.isMesh || node.userData.contactShadow) return;
+    const list = Array.isArray(node.material) ? node.material : [node.material];
+    const dressed = list.map(source => {
+      if(!source || !source.userData?.archi) return source;
+      if(done.has(source)) return done.get(source);
+      const m = dress(source, seed, style);
+      done.set(source, m);
+      return m;
+    });
+    node.material = Array.isArray(node.material) ? dressed : dressed[0];
+    if(dressed.some(m => m.transmission > 0)) node.castShadow = false;
+  });
+}
+
+function dress(source, seed, style){
+  const kind = source.userData.archi;
+  const spec = KINDS[kind] || {};
+  const m = physical(source);
+  const key = seed + ':' + source.name;
+
+  // малко различие: тон, светлина, грапавост
+  const hsl = {};
+  m.color.getHSL(hsl);
+  m.color.setHSL(hsl.h + (rnd(key, 1) - 0.5) * 0.012,
+                 Math.min(1, hsl.s * (1 + (rnd(key, 2) - 0.5) * 0.10)),
+                 Math.min(1, hsl.l * (1 + (rnd(key, 3) - 0.5) * 0.06)));
+  m.roughness = THREE.MathUtils.clamp(m.roughness * (1 + (rnd(key, 4) - 0.5) * 0.12),
+                                      0.02, 1.0);
+  if(spec.minRough) m.roughness = Math.max(m.roughness, spec.minRough);
+
+  if(spec.mirror){
+    m.metalness = 1.0;
+    m.roughness = 0.02;
+    m.envMapIntensity = 2.2;
+    return m;
+  }
+  if(spec.transmission){
+    m.transparent = false;
+    m.opacity = 1.0;
+    m.transmission = 1.0;
+    m.thickness = 0.008;
+    m.ior = 1.5;
+    m.roughness = 0.04;
+    m.metalness = 0.0;
+    m.depthWrite = true;
+    m.color.lerp(new THREE.Color(1, 1, 1), 0.6);
+    return m;
+  }
+  if(spec.art){
+    if(source.userData.archi_art !== undefined){
+      // две еднакви рамки една до друга не бива да носят един и същ лист
+      const art = source.userData.archi_art * 1000 + Math.floor(rnd(key, 9) * 1000);
+      m.map = artTexture(art, style);
+      m.color.set(0xffffff);
+    }
+    m.roughness = 0.75;
+    return m;
+  }
+  if(spec.sheen){
+    m.sheen = spec.sheen;
+    m.sheenRoughness = spec.sheenRoughness;
+    m.sheenColor = m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.35);
+  }
+  if(spec.clearcoat){
+    m.clearcoat = spec.clearcoat;
+    m.clearcoatRoughness = spec.clearcoatRoughness;
+  }
+  const entry = manifest.materials[spec.texture || kind];
+  if(entry){
+    const scale = entry.meters * (0.9 + rnd(key, 5) * 0.2);
+    triplanar(m, {
+      archiMap: {value: texture(entry.file)},
+      archiScale: {value: scale},
+      archiOffset: {value: new THREE.Vector3(rnd(key, 6), rnd(key, 7), rnd(key, 8))},
+      archiAmp: {value: spec.amp ?? 1.0},
+      archiRoughAmp: {value: spec.roughAmp ?? 0.5},
+      archiBump: {value: spec.bump ?? 0.3},
+    });
+  }
+  return m;
+}
+
+/**
+ * Стените: боядисана мазилка — почти равна, с много ниска вълна.
+ * Тристранно в координатите на обвивката (метри).
+ */
+export function dressWalls(material){
+  if(!manifest?.materials?.['мазилка']) return;
+  const entry = manifest.materials['мазилка'];
+  triplanar(material, {
+    archiMap: {value: texture(entry.file)},
+    archiScale: {value: entry.meters},
+    archiOffset: {value: new THREE.Vector3(0.13, 0.57, 0.31)},
+    archiAmp: {value: 0.8},
+    archiRoughAmp: {value: 0.6},
+    archiBump: {value: 0.12},
+  });
+  material.needsUpdate = true;
+}
+
+/**
+ * Настилка от генерираните текстури: цвят + релеф и грапавост в един файл
+ * (R — релеф за bumpMap, G — грапавост за roughnessMap). null, ако такава
+ * настилка няма — тогава огледът рисува своята в <canvas>.
+ */
+export function floorMaps(id){
+  const entry = manifest?.floors?.[id];
+  if(!entry) return null;
+  const map = texture(entry.file, true);
+  const rh = texture(entry.rh);
+  return {map, rh, meters: entry.meters, url: new URL(entry.file, BASE).href};
+}

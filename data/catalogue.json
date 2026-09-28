@@ -7,7 +7,7 @@
       "model": "photo:wardrobe-billund",
       "natural_mm": [
         800.0,
-        513.0,
+        510.0,
         1930.0
       ],
       "size_mm": [
@@ -22,12 +22,13 @@
         "url": "https://jysk.bg/skhranenie/garderobi/garderobi/garderob-billund-80x193-byal/cvyat-db",
         "price": 189.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/274117",
         "name": "Гардероб BILLUND 80x193 бял/цвят натурален дъб"
       },
-      "note": "построен параметрично в Blender по размерите на магазина"
+      "note": "построен параметрично в Blender по размерите на магазина",
+      "size_from": "страница"
     },
     {
       "id": "cabinet-tange",
@@ -53,13 +54,13 @@
         "url": "https://jysk.bg/skhranenie/skrinove/skrin-s-4-chekmedzheta-tange-byal",
         "price": 70.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/251346",
         "name": "Скрин с 4 чекмеджета TANGE бял"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-falslev-trimesten",
@@ -69,7 +70,7 @@
       "natural_mm": [
         2160.0,
         780.0,
-        759.7
+        762.2
       ],
       "size_mm": [
         2160.0,
@@ -85,13 +86,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-falslev-trimesten-siv-tekstil",
         "price": 250.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/264058",
         "name": "Диван FALSLEV триместен сив текстил"
       },
       "note": "цвят „сив“ от името",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-gedved-3-mesten-sv",
@@ -101,7 +102,7 @@
       "natural_mm": [
         2100.0,
         780.0,
-        831.0
+        833.4
       ],
       "size_mm": [
         2100.0,
@@ -117,13 +118,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-gedved-3-mesten-svetlosiv-tekstil",
         "price": 265.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/247622",
         "name": "Диван GEDVED 3-местен светлосив текстил"
       },
       "note": "",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-egedal-2-5-mesten",
@@ -149,13 +150,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-egedal-25-mesten-zeleno-kadife",
         "price": 285.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/256315",
         "name": "Диван EGEDAL 2,5-местен зелено кадифе"
       },
       "note": "",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "coffee_table-masa-za-kafe-trappedal-5",
@@ -182,13 +183,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-trappedal-50x100-cvyat-topl-db-cherno",
         "price": 40.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/254272",
         "name": "Маса за кафе TRAPPEDAL 50x100 цвят топъл дъб/черно"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "coffee_table-masa-za-kafe-kildedal-60",
@@ -198,7 +199,7 @@
       "natural_mm": [
         600.0,
         600.0,
-        401.4
+        400.4
       ],
       "size_mm": [
         600.0,
@@ -214,13 +215,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-kildedal-60x60-cvyat-travertin",
         "price": 12.5,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/237524",
         "name": "Маса за кафе KILDEDAL 60x60 цвят травертин"
       },
       "note": "",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "armchair-kreslo-hundested-zeleno",
@@ -247,13 +248,13 @@
         "url": "https://jysk.bg/dnevna/kresla/kreslo-hundested-zeleno-kadife-cvyat-naturalen-db",
         "price": 90.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/268065",
         "name": "Кресло HUNDESTED зелено кадифе/цвят натурален дъб"
       },
       "note": "цвят „натурален дъб“ от името",
-      "library_model": "kenney:loungeChair"
+      "size_from": "страница"
     },
     {
       "id": "armchair-kreslo-onsevig-kadife-si",
@@ -279,13 +280,13 @@
         "url": "https://jysk.bg/dnevna/kresla/kreslo-onsevig-kadife-sivo-cherno",
         "price": 65.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/258535",
         "name": "Кресло ONSEVIG кадифе сиво/черно"
       },
       "note": "цвят „сиво“ от името",
-      "library_model": "kenney:loungeChair"
+      "size_from": "страница"
     },
     {
       "id": "tv_stand-tv-shkaf-odense-2-vrati",
@@ -312,13 +313,13 @@
         "url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-odense-2-vrati-1-chekmedzhe-cvyat-topl-db-cherno",
         "price": 90.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/237596",
         "name": "ТВ шкаф ODENSE 2 врати 1 чекмедже цвят топъл дъб/черно"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:televisionModern"
+      "size_from": "страница"
     },
     {
       "id": "tv_stand-tv-shkaf-favrbo-cvyat-sv",
@@ -344,13 +345,13 @@
         "url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-favrbo-cvyat-svetl-db-byal",
         "price": 115.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/267142",
         "name": "ТВ шкаф FAVRBO цвят светъл дъб/бял"
       },
       "note": "цвят „светъл дъб“ от името",
-      "library_model": "kenney:televisionModern"
+      "size_from": "страница"
     },
     {
       "id": "cabinet-etazherka-astrup-4-rafta",
@@ -376,13 +377,13 @@
         "url": "https://jysk.bg/skhranenie/etazherki/etazherka-astrup-4-rafta-cherna",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/235588",
         "name": "Етажерка ASTRUP 4 рафта черна"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "cabinet-etazherka-horsens-3-raft",
@@ -408,13 +409,13 @@
         "url": "https://jysk.bg/skhranenie/etazherki/etazherka-horsens-3-rafta-shiroka-byala",
         "price": 35.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/245737",
         "name": "Етажерка HORSENS 3 рафта широка бяла"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "ottoman-taburetka-auning-76x38-s",
@@ -422,9 +423,9 @@
       "category": "ottoman",
       "model": "photo:ottoman-taburetka-auning-76x38-s",
       "natural_mm": [
-        760.0,
-        380.0,
-        380.0
+        758.6,
+        378.6,
+        378.6
       ],
       "size_mm": [
         760.0,
@@ -441,13 +442,13 @@
         "url": "https://jysk.bg/dnevna/taburetki/taburetka-auning-76x38-s-myasto-za-skhranenie-kadife-tpyask",
         "price": 15.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/238431",
         "name": "Табуретка AUNING 76x38 с място за съхранение кадифе т.пясък"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "ottoman-taburetka-nysted-38x38-s",
@@ -455,9 +456,9 @@
       "category": "ottoman",
       "model": "photo:ottoman-taburetka-nysted-38x38-s",
       "natural_mm": [
-        380.0,
-        380.0,
-        380.0
+        378.6,
+        378.6,
+        378.6
       ],
       "size_mm": [
         380.0,
@@ -473,13 +474,13 @@
         "url": "https://jysk.bg/dnevna/taburetki/taburetka-nysted-38x38-s-myasto-za-skhranenie-svkremav-plyush",
         "price": 12.5,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/238449",
         "name": "Табуретка NYSTED 38x38 с място за съхранение св.кремав плюш"
       },
       "note": "цвят „кремав“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-stelazh-za-obuvki-hals-4",
@@ -506,13 +507,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/stelazh-za-obuvki-hals-4-rafta-cheren",
         "price": 27.5,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/246408",
         "name": "Стелаж за обувки HALS 4 рафта черен"
       },
       "note": "цвят „черен“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-stelazh-za-obuvki-egtved",
@@ -539,13 +540,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/stelazh-za-obuvki-egtved-stifirashch-2-rafta-bambuk",
         "price": 12.5,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/236489",
         "name": "Стелаж за обувки EGTVED стифиращ 2 рафта бамбук"
       },
       "note": "",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "bed-ramka-za-leglo-kongsberg",
@@ -553,9 +554,9 @@
       "category": "bed",
       "model": "photo:bed-ramka-za-leglo-kongsberg",
       "natural_mm": [
-        1538.1,
-        2157.7,
-        1007.9
+        1539.1,
+        2159.0,
+        1008.6
       ],
       "size_mm": [
         1540.0,
@@ -571,13 +572,13 @@
         "url": "https://jysk.bg/spalnya/legla/osnovi-i-ramki-za-legla/ramki-za-legla/ramka-za-leglo-kongsberg-140x200-bezhov",
         "price": 165.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/257177",
         "name": "Рамка за легло KONGSBERG 140x200 бежов текстил"
       },
       "note": "цвят „бежов“ от името",
-      "library_model": "kenney:bedDouble"
+      "size_from": "страница"
     },
     {
       "id": "bed-ramka-za-leglo-olsker-14",
@@ -604,13 +605,13 @@
         "url": "https://jysk.bg/spalnya/legla/osnovi-i-ramki-za-legla/ramki-za-legla/ramka-za-leglo-olsker-140x200-byala",
         "price": 200.0,
         "currency": "EUR",
-        "checked_on": "2026-09-20",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/262851",
         "name": "Рамка за легло OLSKER 140x200 бяла"
       },
       "note": "",
-      "library_model": "kenney:bedDouble"
+      "size_from": "страница"
     },
     {
       "id": "dining_table-kuhnenska-masa-vedde-80x",
@@ -618,9 +619,9 @@
       "category": "dining_table",
       "model": "photo:dining_table-kuhnenska-masa-vedde-80x",
       "natural_mm": [
-        813.6,
-        1213.6,
-        759.6
+        800.0,
+        1200.0,
+        758.6
       ],
       "size_mm": [
         800.0,
@@ -636,13 +637,13 @@
         "url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-vedde-80x120-cvyat-div-tmen-db",
         "price": 85.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/259467",
         "name": "Кухненска маса VEDDE 80x120 цвят див тъмен дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:table"
+      "size_from": "страница"
     },
     {
       "id": "dining_table-kuhnenska-masa-jegind-80",
@@ -650,9 +651,9 @@
       "category": "dining_table",
       "model": "photo:dining_table-kuhnenska-masa-jegind-80",
       "natural_mm": [
-        812.2,
-        1312.2,
-        749.7
+        800.0,
+        1300.0,
+        748.7
       ],
       "size_mm": [
         800.0,
@@ -668,13 +669,13 @@
         "url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-jegind-80x130-byala-cvyat-natural",
         "price": 75.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/259696",
         "name": "Кухненска маса JEGIND 80x130 бяла/цвят натурал"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:table"
+      "size_from": "страница"
     },
     {
       "id": "dining_table-kuhnenska-masa-aabenraa",
@@ -700,13 +701,13 @@
         "url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-aabenraa-80x120-cvyat-topl-db-cherno",
         "price": 149.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/259470",
         "name": "Кухненска маса AABENRAA 80x120 цвят топъл дъб/черно"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:table"
+      "size_from": "страница"
     },
     {
       "id": "chair-kuhnenski-stol-risskov-t",
@@ -715,7 +716,7 @@
       "model": "photo:chair-kuhnenski-stol-risskov-t",
       "natural_mm": [
         573.5,
-        476.7,
+        477.4,
         804.5
       ],
       "size_mm": [
@@ -732,13 +733,13 @@
         "url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-risskov-tmnozeleno-kadife-cherno",
         "price": 45.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/257420",
         "name": "Кухненски стол RISSKOV тъмнозелено кадифе/черно"
       },
       "note": "цвят „тъмнозелен“ от името",
-      "library_model": "kenney:chair"
+      "size_from": "страница"
     },
     {
       "id": "chair-kuhnenski-stol-jonstrup",
@@ -747,8 +748,8 @@
       "model": "photo:chair-kuhnenski-stol-jonstrup",
       "natural_mm": [
         480.7,
-        568.1,
-        918.5
+        568.5,
+        918.9
       ],
       "size_mm": [
         450.0,
@@ -764,13 +765,13 @@
         "url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-jonstrup-siv-tekstil-cvyat-naturalen-db",
         "price": 23.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/257346",
         "name": "Кухненски стол JONSTRUP сив текстил/цвят натурален дъб"
       },
       "note": "цвят „сив“ от името",
-      "library_model": "kenney:chair"
+      "size_from": "страница"
     },
     {
       "id": "chair-kuhnenski-stol-adslev-be",
@@ -779,7 +780,7 @@
       "model": "photo:chair-kuhnenski-stol-adslev-be",
       "natural_mm": [
         583.2,
-        466.1,
+        466.8,
         804.5
       ],
       "size_mm": [
@@ -796,13 +797,13 @@
         "url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-adslev-bezhov-tekstil-nat-db",
         "price": 50.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/257239",
         "name": "Кухненски стол ADSLEV бежов текстил/нат. дъб"
       },
       "note": "цвят „бежов“ от името",
-      "library_model": "kenney:chair"
+      "size_from": "страница"
     },
     {
       "id": "floor_lamp-lampion-kent-o30xv140sm",
@@ -828,13 +829,13 @@
         "url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/lampion-kent-o30xv140sm-bezhov",
         "price": 35.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/260588",
         "name": "Лампион KENT Ø30xВ140см бежов"
       },
       "note": "цвят „бежов“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "floor_lamp-lampion-kristof-o35-v145",
@@ -860,13 +861,13 @@
         "url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/lampion-kristof-o35v145sm-stomana",
         "price": 54.99,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/243693",
         "name": "Лампион KRISTOF Ø35×В145см стомана"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "ceiling_lamp-polilei-sigvard-o35xv26",
@@ -876,7 +877,7 @@
       "natural_mm": [
         350.0,
         350.0,
-        260.0
+        260.1
       ],
       "size_mm": [
         350.0,
@@ -892,13 +893,13 @@
         "url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/poliley-sigvard-o35xv26-sm-bambuk",
         "price": 18.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/109920",
         "name": "Полилей SIGVARD Ø35xВ26 см бамбук"
       },
       "note": "цвят „бамбук“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "ceiling_lamp-polilei-hjalte-35-sm-mat",
@@ -908,7 +909,7 @@
       "natural_mm": [
         350.0,
         350.0,
-        180.0
+        180.2
       ],
       "size_mm": [
         350.0,
@@ -925,13 +926,13 @@
         "url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/poliley-hjalte-o35-sm-matiran-khrom",
         "price": 36.99,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/288099",
         "name": "Полилей HJALTE Ø35 см, матиран хром"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "floor_lamp-lampion-dani-v54sm-natur",
@@ -957,13 +958,13 @@
         "url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/lampion-dani-v54sm-natural",
         "price": 44.99,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/243687",
         "name": "Лампион DANI В54см натурал"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-egense-3-mesten-ta",
@@ -973,7 +974,7 @@
       "natural_mm": [
         2000.0,
         740.0,
-        781.2
+        783.6
       ],
       "size_mm": [
         2000.0,
@@ -989,13 +990,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-egense-3-mesten-tmnosiv-tekstil",
         "price": 225.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/254254",
         "name": "Диван EGENSE 3-местен тъмносив текстил"
       },
       "note": "цвят „тъмносив“ от името",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-magleby-3-mesten-t",
@@ -1005,7 +1006,7 @@
       "natural_mm": [
         2100.0,
         820.0,
-        701.5
+        704.0
       ],
       "size_mm": [
         2100.0,
@@ -1021,13 +1022,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-magleby-3-mesten-tmnokafyav-tekstil",
         "price": 265.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/236957",
         "name": "Диван MAGLEBY 3-местен тъмнокафяв текстил"
       },
       "note": "",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-svelvik-2-mesten-s",
@@ -1037,7 +1038,7 @@
       "natural_mm": [
         1580.0,
         620.0,
-        880.8
+        883.2
       ],
       "size_mm": [
         1580.0,
@@ -1053,13 +1054,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-svelvik-2-mesten-svetlosiv-tekstil-natural",
         "price": 165.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/253843",
         "name": "Диван SVELVIK 2-местен светлосив текстил/натурал"
       },
       "note": "цвят „светлосив“ от името",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-bredal-2-5-mesten",
@@ -1069,7 +1070,7 @@
       "natural_mm": [
         1690.0,
         750.0,
-        751.3
+        753.8
       ],
       "size_mm": [
         1690.0,
@@ -1085,13 +1086,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-bredal-25-mesten-cvyat-maslina-db",
         "price": 285.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/256275",
         "name": "Диван BREDAL 2,5-местен цвят маслина/дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-glostrup-2-mesten",
@@ -1101,7 +1102,7 @@
       "natural_mm": [
         1370.0,
         700.0,
-        761.3
+        763.7
       ],
       "size_mm": [
         1370.0,
@@ -1117,13 +1118,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-glostrup-2-mesten-svetlokremav-plyush",
         "price": 249.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/283935",
         "name": "Диван GLOSTRUP 2-местен светлокремав плюш"
       },
       "note": "",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "sofa-divan-egense-2-mesten-cv",
@@ -1133,7 +1134,7 @@
       "natural_mm": [
         1420.0,
         740.0,
-        781.2
+        783.6
       ],
       "size_mm": [
         1420.0,
@@ -1149,13 +1150,13 @@
         "url": "https://jysk.bg/dnevna/divani/divan-egense-2-mesten-cvyat-pyask",
         "price": 269.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/236872",
         "name": "Диван EGENSE 2-местен цвят пясък"
       },
       "note": "цвят „пясък“ от името",
-      "library_model": "kenney:loungeSofa"
+      "size_from": "страница"
     },
     {
       "id": "wardrobe-garderob-korup-78x176-2",
@@ -1164,7 +1165,7 @@
       "model": "photo:wardrobe-garderob-korup-78x176-2",
       "natural_mm": [
         780.0,
-        516.0,
+        500.0,
         1760.0
       ],
       "size_mm": [
@@ -1181,13 +1182,13 @@
         "url": "https://jysk.bg/skhranenie/garderobi/garderob-korup-78x176-2-vrati-byal",
         "price": 80.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/263230",
         "name": "Гардероб KORUP 78x176 2 врати бял"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:cabinetBed"
+      "size_from": "страница"
     },
     {
       "id": "wardrobe-garderob-jenslev-96x176",
@@ -1196,7 +1197,7 @@
       "model": "photo:wardrobe-garderob-jenslev-96x176",
       "natural_mm": [
         960.0,
-        516.0,
+        500.0,
         1760.0
       ],
       "size_mm": [
@@ -1213,13 +1214,13 @@
         "url": "https://jysk.bg/skhranenie/garderobi/garderob-jenslev-96x176-2-vrati-3-chekmedzheta-byal",
         "price": 165.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/263220",
         "name": "Гардероб JENSLEV 96x176 2 врати 3 чекмеджета бял"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:cabinetBed"
+      "size_from": "страница"
     },
     {
       "id": "wardrobe-garderob-fandrup-97x176",
@@ -1228,7 +1229,7 @@
       "model": "photo:wardrobe-garderob-fandrup-97x176",
       "natural_mm": [
         970.0,
-        516.0,
+        500.0,
         1760.0
       ],
       "size_mm": [
@@ -1245,13 +1246,13 @@
         "url": "https://jysk.bg/skhranenie/garderobi/garderob-fandrup-97x176-2-vrati-3-chekmedzheta-cvyat-svetl-db",
         "price": 165.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/236186",
         "name": "Гардероб FANDRUP 97x176 2 врати 3 чекмеджета цвят светъл дъб"
       },
       "note": "цвят „светъл дъб“ от името",
-      "library_model": "kenney:cabinetBed"
+      "size_from": "страница"
     },
     {
       "id": "wardrobe-garderob-billund-80x193",
@@ -1260,7 +1261,7 @@
       "model": "photo:wardrobe-garderob-billund-80x193",
       "natural_mm": [
         800.0,
-        503.0,
+        500.0,
         1930.0
       ],
       "size_mm": [
@@ -1277,13 +1278,13 @@
         "url": "https://jysk.bg/skhranenie/garderobi/garderob-billund-80x193-2-vrati-2-chekmedzheta-travert-bezhov",
         "price": 145.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/263200",
         "name": "Гардероб BILLUND 80x193 2 врати 2 чекмеджета траверт./бежов"
       },
       "note": "цвят „бежов“ от името",
-      "library_model": "kenney:cabinetBed"
+      "size_from": "страница"
     },
     {
       "id": "wardrobe-garderob-odense-120x210",
@@ -1292,7 +1293,7 @@
       "model": "photo:wardrobe-garderob-odense-120x210",
       "natural_mm": [
         1200.0,
-        616.0,
+        600.0,
         2100.0
       ],
       "size_mm": [
@@ -1309,13 +1310,13 @@
         "url": "https://jysk.bg/skhranenie/garderobi/garderob-odense-120x210-3-vrati-3-chekmedzheta-cv-t-db",
         "price": 265.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/263240",
         "name": "Гардероб ODENSE 120x210 3 врати 3 чекмеджета цв. т. дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:cabinetBed"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-stelazh-za-obuvki-bornho",
@@ -1341,13 +1342,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/stelazh-za-obuvki-bornholm-4-rafta-cheren",
         "price": 6.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/246350",
         "name": "Стелаж за обувки BORNHOLM 4 рафта черен"
       },
       "note": "цвят „черен“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-shkaf-za-obuvki-bakhuse",
@@ -1373,13 +1374,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-bakhuse-2-otdeleniya-byal",
         "price": 45.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/256205",
         "name": "Шкаф за обувки BAKHUSE 2 отделения бял"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-shkaf-za-obuvki-damhus-4",
@@ -1405,13 +1406,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-damhus-4-rafta-tmnosiv",
         "price": 13.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/246435",
         "name": "Шкаф за обувки DAMHUS 4 рафта тъмносив"
       },
       "note": "цвят „тъмносив“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-shkaf-za-obuvki-limfjord",
@@ -1437,13 +1438,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-limfjorden-3-otdeleniya-byal",
         "price": 90.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/262998",
         "name": "Шкаф за обувки LIMFJORDEN 3 отделения бял"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "shoe_rack-shkaf-za-obuvki-bakhuse-2",
@@ -1469,13 +1470,13 @@
         "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-bakhuse-3-otdeleniya-cvyat-topl-db",
         "price": 65.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/256177",
         "name": "Шкаф за обувки BAKHUSE 3 отделения цвят топъл дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "nightstand-noshtno-shkafche-odense",
@@ -1501,13 +1502,13 @@
         "url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-odense-2-chekmedzheta-cvyat-topl-db-cherno",
         "price": 35.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/248036",
         "name": "Нощно шкафче ODENSE 2 чекмеджета цвят топъл дъб/черно"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "nightstand-noshtno-shkafche-tapdrup",
@@ -1533,13 +1534,13 @@
         "url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-tapdrup-1-chekmedzhe-cvyat-svetl-db",
         "price": 25.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/257624",
         "name": "Нощно шкафче TAPDRUP 1 чекмедже цвят светъл дъб"
       },
       "note": "цвят „светъл дъб“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "nightstand-noshtno-shkafche-limfjor",
@@ -1565,13 +1566,13 @@
         "url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-limfjorden-2-chekmedzh-byalo",
         "price": 40.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/255947",
         "name": "Нощно шкафче LIMFJORDEN 2 чекмедж. бяло"
       },
       "note": "цвят „бяло“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "nightstand-noshtno-shkafche-korup-1",
@@ -1597,13 +1598,13 @@
         "url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-korup-1-chekmedzhe-byalo",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/283727",
         "name": "Нощно шкафче KORUP 1 чекмедже бяло"
       },
       "note": "цвят „бяло“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "nightstand-noshtno-shkafche-hokksun",
@@ -1629,13 +1630,13 @@
         "url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-hokksund-1-chekmedzhe-cvyat-tmen-db",
         "price": 42.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/236364",
         "name": "Нощно шкафче HOKKSUND 1 чекмедже цвят тъмен дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:cabinetBedDrawer"
+      "size_from": "страница"
     },
     {
       "id": "coat_rack-stoi-ka-za-drehi-jerslev",
@@ -1661,13 +1662,13 @@
         "url": "https://jysk.bg/skhranenie/stoyki-za-drekhi/stoyka-za-drekhi-jerslev-cherno-khrom",
         "price": 8.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/5246",
         "name": "Стойка за дрехи JERSLEV черно/хром"
       },
       "note": "цвят „черно“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "coat_rack-stoi-ka-za-drehi-vandste",
@@ -1693,13 +1694,13 @@
         "url": "https://jysk.bg/skhranenie/stoyki-za-drekhi/stoyka-za-drekhi-vandsted-1-raft-bambuk",
         "price": 69.99,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/257034",
         "name": "Стойка за дрехи VANDSTED 1 рафт бамбук"
       },
       "note": "цвят „бамбук“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "coat_rack-stoi-ka-za-drehi-gudme-c",
@@ -1725,13 +1726,13 @@
         "url": "https://jysk.bg/skhranenie/stoyki-za-drekhi/stoyka-za-drekhi-gudme-cherno-khrom",
         "price": 26.99,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/246502",
         "name": "Стойка за дрехи GUDME черно/хром"
       },
       "note": "цвят „черно“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "mirror-ogledalo-nordborg-70x90",
@@ -1757,13 +1758,13 @@
         "url": "https://jysk.bg/domashni-potrebi/ogledala/ogledalo-nordborg-70x90-byalo",
         "price": 30.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/132916",
         "name": "Огледало NORDBORG 70x90 бяло"
       },
       "note": "цвят „бяло“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "mirror-ogledalo-studstrup-80x18",
@@ -1789,13 +1790,13 @@
         "url": "https://jysk.bg/domashni-potrebi/ogledala/ogledalo-studstrup-80x180-cherno",
         "price": 85.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/246204",
         "name": "Oгледало STUDSTRUP 80x180 черно"
       },
       "note": "цвят „черно“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "mirror-ogledalo-balslev-35x127",
@@ -1821,13 +1822,13 @@
         "url": "https://jysk.bg/domashni-potrebi/ogledala/ogledalo-balslev-35x127-cvyat-topl-db",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/284973",
         "name": "Огледало BALSLEV 35x127 цвят топъл дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "rug-kilim-mogop-80x200-sm-na",
@@ -1853,13 +1854,13 @@
         "url": "https://jysk.bg/domashni-potrebi/kilimi/malki-kilimi/kilim-mogop-80x200-sm-natural",
         "price": 27.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/245128",
         "name": "Килим MOGOP 80x200 см натурал"
       },
       "note": "дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "rug-kilim-bergaster-65x200-s",
@@ -1885,13 +1886,13 @@
         "url": "https://jysk.bg/domashni-potrebi/kilimi/malki-kilimi/kilim-bergaster-65x200-svetlosivo-bezhovo",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/270262",
         "name": "Килим BERGASTER 65x200 светлосиво/бежово"
       },
       "note": "цвят „светлосив“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "rug-kilim-fyr-80x200-sivo-be",
@@ -1917,13 +1918,13 @@
         "url": "https://jysk.bg/domashni-potrebi/kilimi/malki-kilimi/kilim-fyr-80x200-sivo-bezhovo",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/270256",
         "name": "Килим FYR 80x200 сиво/бежово"
       },
       "note": "цвят „сиво“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "rug-kilim-sandeltre-70x140-n",
@@ -1949,13 +1950,13 @@
         "url": "https://jysk.bg/domashni-potrebi/kilimi/malki-kilimi/kilim-sandeltre-70x140-natural",
         "price": 22.99,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/270263",
         "name": "Килим SANDELTRE 70x140 натурал"
       },
       "note": "дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "rug-kilim-hosta-65x140-chern",
@@ -1981,13 +1982,13 @@
         "url": "https://jysk.bg/domashni-potrebi/kilimi/malki-kilimi/kilim-hosta-65x140-cherno-bezhovo",
         "price": 11.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/270258",
         "name": "Килим HOSTA 65x140 черно/бежово"
       },
       "note": "цвят „черно“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "rug-kilim-tretorn-70x140-cvy",
@@ -2013,13 +2014,13 @@
         "url": "https://jysk.bg/domashni-potrebi/kilimi/malki-kilimi/kilim-tretorn-70x140-cvyat-krem",
         "price": 13.5,
         "currency": "EUR",
-        "checked_on": "2026-09-22",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/270257",
         "name": "Килим TRETORN 70x140 цвят крем"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "vase-vaza-frei-16xv26-sm-siva",
@@ -2045,13 +2046,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi/vaza-frei-o16xv26-sm-siva",
         "price": 10.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/235795",
         "name": "Ваза FREI Ø16xВ26 см сива"
       },
       "note": "цвят „сив“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "vase-vaza-emanuel-12xv25sm-by",
@@ -2077,13 +2078,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi/vaza-emanuel-o12xv25sm-byala",
         "price": 4.75,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/259734",
         "name": "Ваза EMANUEL Ø12xВ25см бяла"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "vase-vaza-yngvar-12xv21-sm-ka",
@@ -2109,13 +2110,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi/vaza-yngvar-o12xv21-sm-kafyava",
         "price": 3.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/235807",
         "name": "Ваза YNGVAR Ø12xВ21 см кафява"
       },
       "note": "цвят „кафяв“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "vase-vaza-roy-13xv20-sm-zelen",
@@ -2141,13 +2142,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi/vaza-roy-o13xv20-sm-zelena",
         "price": 3.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/235735",
         "name": "Ваза ROY Ø13xВ20 см зелена"
       },
       "note": "цвят „зелен“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "vase-vaza-visti-11xv22sm-stak",
@@ -2173,13 +2174,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi/vaza-visti-o11xv22sm-stklo",
         "price": 7.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/271740",
         "name": "Ваза VISTI Ø11xВ22см стъкло"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "plant-izkustveno-rastenie-erik",
@@ -2187,9 +2188,9 @@
       "category": "plant",
       "model": "photo:plant-izkustveno-rastenie-erik",
       "natural_mm": [
-        596.9,
-        632.0,
-        527.9
+        479.2,
+        478.9,
+        438.0
       ],
       "size_mm": [
         490.0,
@@ -2205,13 +2206,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-eriksen-o49xv44sm-zeleno",
         "price": 15.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/281589",
         "name": "Изкуствено растение ERIKSEN Ø49xВ44см зелено"
       },
       "note": "цвят „зелено“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "plant-izkustveno-rastenie-jako",
@@ -2219,9 +2220,9 @@
       "category": "plant",
       "model": "photo:plant-izkustveno-rastenie-jako",
       "natural_mm": [
-        570.9,
-        591.5,
-        795.6
+        572.6,
+        436.2,
+        728.0
       ],
       "size_mm": [
         600.0,
@@ -2237,13 +2238,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-jakob-v73-sm",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/249556",
         "name": "Изкуствено растение JAKOB В73 см"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "plant_small-izkustveno-rastenie-gill",
@@ -2251,9 +2252,9 @@
       "category": "plant_small",
       "model": "photo:plant_small-izkustveno-rastenie-gill",
       "natural_mm": [
-        234.2,
-        237.1,
-        250.7
+        190.0,
+        190.0,
+        218.0
       ],
       "size_mm": [
         200.0,
@@ -2269,13 +2270,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-gillian-o20xv22-sm-ss-saksiya",
         "price": 8.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/249568",
         "name": "Изкуствено растение GILLIAN Ø20xВ22 см със саксия"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "plant_small-izkustveno-rastenie-bert",
@@ -2283,9 +2284,9 @@
       "category": "plant_small",
       "model": "photo:plant_small-izkustveno-rastenie-bert",
       "natural_mm": [
-        104.3,
-        89.4,
-        180.5
+        76.0,
+        76.0,
+        178.0
       ],
       "size_mm": [
         80.0,
@@ -2301,13 +2302,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-bertram-o8xv18-sm-asorti",
         "price": 3.75,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/258397",
         "name": "Изкуствено растение BERTRAM Ø8xВ18 см асорти"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "plant_small-izkustveno-rastenie-bror",
@@ -2315,9 +2316,9 @@
       "category": "plant_small",
       "model": "photo:plant_small-izkustveno-rastenie-bror",
       "natural_mm": [
-        80.0,
-        88.9,
-        97.8
+        66.5,
+        66.5,
+        88.0
       ],
       "size_mm": [
         70.0,
@@ -2333,13 +2334,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-bror-o7xv9-sm-asorti",
         "price": 1.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/235619",
         "name": "Изкуствено растение BROR Ø7xВ9 см асорти"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "wall_art-ramka-za-snimka-karl-30x",
@@ -2365,13 +2366,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/ramki/ramka-za-snimka-karl-30x40-sm-cherna",
         "price": 2.75,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/280123",
         "name": "Рамка за снимка KARL 30x40 см черна"
       },
       "note": "цвят „черн“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "wall_art-ramka-za-snimka-tord-30x",
@@ -2397,13 +2398,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/ramki/ramka-za-snimka-tord-30x40sm-tmna-drvesina",
         "price": 4.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/260979",
         "name": "Рамка за снимка TORD 30x40см тъмна дървесина"
       },
       "note": "дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "wall_art-ramka-za-snimka-tord-21x",
@@ -2429,13 +2430,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/ramki/ramka-za-snimka-tord-21x30-cm-svetla-drvesina-razmer-a4",
         "price": 2.75,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/262512",
         "name": "Рамка за снимка TORD 21x30 cм светла дървесина размер A4"
       },
       "note": "дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "wall_art-ramka-za-snimka-valter-2",
@@ -2461,13 +2462,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/ramki/ramka-za-snimka-valter-21x30sm-cherna-razmer-a4",
         "price": 1.85,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/244844",
         "name": "Рамка за снимка VALTER 21x30см черна размер А4"
       },
       "note": "цвят „черн“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "wall_art-ramka-za-snimka-valter-1",
@@ -2493,13 +2494,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/ramki/ramka-za-snimka-valter-18x24-sm-byala",
         "price": 1.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/249351",
         "name": "Рамка за снимка VALTER 18x24 см бяла"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "side_table-masichka-nybo-40-cvyat-t",
@@ -2525,13 +2526,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masichka-nybo-o40-cvyat-topl-db-cherno",
         "price": 16.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/256521",
         "name": "Масичка NYBO Ø40 цвят топъл дъб/черно"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "side_table-masichka-taps-40x40-byal",
@@ -2541,7 +2542,7 @@
       "natural_mm": [
         400.0,
         400.0,
-        401.4
+        400.4
       ],
       "size_mm": [
         400.0,
@@ -2557,13 +2558,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masichka-taps-40x40-byalo-bambuk",
         "price": 15.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/256585",
         "name": "Масичка TAPS 40x40 бяло/бамбук"
       },
       "note": "цвят „бяло“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "side_table-masichka-agersted-40-cvy",
@@ -2573,7 +2574,7 @@
       "natural_mm": [
         400.0,
         400.0,
-        451.2
+        447.9
       ],
       "size_mm": [
         400.0,
@@ -2589,13 +2590,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masichka-agersted-o40-cvyat-topl-db",
         "price": 39.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/284180",
         "name": "Масичка AGERSTED Ø40 цвят топъл дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "side_table-masichka-gandrup-45x45-c",
@@ -2605,7 +2606,7 @@
       "natural_mm": [
         450.0,
         450.0,
-        421.3
+        420.3
       ],
       "size_mm": [
         450.0,
@@ -2621,13 +2622,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masichka-gandrup-45x45-cvyat-byal-mramor",
         "price": 25.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/256613",
         "name": "Масичка GANDRUP 45x45 цвят бял мрамор"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "side_table-konzolna-masa-virum-26x8",
@@ -2635,9 +2636,9 @@
       "category": "side_table",
       "model": "photo:side_table-konzolna-masa-virum-26x8",
       "natural_mm": [
-        820.5,
-        280.6,
-        809.4
+        806.0,
+        266.1,
+        808.4
       ],
       "size_mm": [
         800.0,
@@ -2653,13 +2654,13 @@
         "url": "https://jysk.bg/trapezariya/konzolni-masi/konzolna-masa-virum-26x80-s-raft-bezhova",
         "price": 32.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/236506",
         "name": "Конзолна маса VIRUM 26x80 с рафт бежова"
       },
       "note": "цвят „бежов“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "coffee_table-masa-za-kafe-nybo-70-cvy",
@@ -2668,8 +2669,8 @@
       "model": "photo:coffee_table-masa-za-kafe-nybo-70-cvy",
       "natural_mm": [
         760.0,
-        770.0,
-        430.0
+        760.0,
+        431.7
       ],
       "size_mm": [
         760.0,
@@ -2685,13 +2686,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-nybo-o70-cvyat-topl-db-cherno",
         "price": 39.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/237554",
         "name": "Маса за кафе NYBO Ø70 цвят топъл дъб/черно"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "coffee_table-masichka-raasted-40x55-1",
@@ -2717,13 +2718,13 @@
         "url": "https://jysk.bg/dnevna/masichki-za-kafe/masichka-raasted-40x55-1-raft-cvyat-topl-db",
         "price": 18.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/263855",
         "name": "Масичка RAASTED 40x55 1 рафт цвят топъл дъб"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:tableCoffee"
+      "size_from": "страница"
     },
     {
       "id": "cabinet-byufet-odense-3-vrati-3",
@@ -2732,7 +2733,7 @@
       "model": "photo:cabinet-byufet-odense-3-vrati-3",
       "natural_mm": [
         1500.0,
-        466.0,
+        449.9,
         850.0
       ],
       "size_mm": [
@@ -2749,13 +2750,13 @@
         "url": "https://jysk.bg/trapezariya/byufeti/byufet-odense-3-vrati-3-chekmedzheta-cvyat-topl-db-cheren",
         "price": 150.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/237268",
         "name": "Бюфет ODENSE 3 врати + 3 чекмеджета цвят топъл дъб/черен"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "cabinet-byufet-tapdrup-2-vrati-c",
@@ -2764,7 +2765,7 @@
       "model": "photo:cabinet-byufet-tapdrup-2-vrati-c",
       "natural_mm": [
         1180.0,
-        366.0,
+        349.9,
         880.0
       ],
       "size_mm": [
@@ -2781,13 +2782,13 @@
         "url": "https://jysk.bg/trapezariya/byufeti/byufet-tapdrup-2-vrati-cvyat-svetl-db",
         "price": 110.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/268185",
         "name": "Бюфет TAPDRUP 2 врати цвят светъл дъб"
       },
       "note": "цвят „светъл дъб“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "cabinet-byufet-alsted-3-vrati-cv",
@@ -2796,7 +2797,7 @@
       "model": "photo:cabinet-byufet-alsted-3-vrati-cv",
       "natural_mm": [
         1600.0,
-        416.0,
+        399.9,
         800.0
       ],
       "size_mm": [
@@ -2813,13 +2814,13 @@
         "url": "https://jysk.bg/trapezariya/byufeti/byufet-alsted-3-vrati-cvyat-naturalen-db",
         "price": 199.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/262761",
         "name": "Бюфет ALSTED 3 врати цвят натурален дъб"
       },
       "note": "цвят „натурален дъб“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "cabinet-byufet-jenslev-2-vrati-4",
@@ -2828,7 +2829,7 @@
       "model": "photo:cabinet-byufet-jenslev-2-vrati-4",
       "natural_mm": [
         1180.0,
-        376.0,
+        359.9,
         890.0
       ],
       "size_mm": [
@@ -2845,13 +2846,13 @@
         "url": "https://jysk.bg/trapezariya/byufeti/byufet-jenslev-2-vrati-4-chekmedzheta-byal",
         "price": 100.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/262766",
         "name": "Бюфет JENSLEV 2 врати 4 чекмеджета бял"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "desk-konzolna-masa-trappedal",
@@ -2859,9 +2860,9 @@
       "category": "desk",
       "model": "photo:desk-konzolna-masa-trappedal",
       "natural_mm": [
-        820.5,
-        320.6,
-        809.4
+        806.0,
+        306.1,
+        808.4
       ],
       "size_mm": [
         800.0,
@@ -2877,13 +2878,13 @@
         "url": "https://jysk.bg/trapezariya/konzolni-masi/konzolna-masa-trappedal-1-chekmedzhe-30x80-cv-topl-db-cherna",
         "price": 74.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/262229",
         "name": "Конзолна маса TRAPPEDAL 1 чекмедже 30x80 цв. топъл дъб/черна"
       },
       "note": "цвят „дъб“ от името",
-      "library_model": "kenney:desk"
+      "size_from": "страница"
     },
     {
       "id": "desk-toaletka-malling-s-ogled",
@@ -2909,13 +2910,13 @@
         "url": "https://jysk.bg/trapezariya/konzolni-masi/toaletka-malling-s-ogledalo-i-5-chekmedzheta-byala",
         "price": 100.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/246520",
         "name": "Тоалетка MALLING с огледало и 5 чекмеджета бяла"
       },
       "note": "цвят „бял“ от името",
-      "library_model": "kenney:desk"
+      "size_from": "страница"
     },
     {
       "id": "toilet-monoblok-verso-07240317",
@@ -2924,7 +2925,7 @@
       "model": "photo:toilet-monoblok-verso-07240317",
       "natural_mm": [
         360.0,
-        780.0,
+        643.5,
         795.0
       ],
       "size_mm": [
@@ -2943,13 +2944,13 @@
         "url": "https://www.home-max.bg/monoblok-verso/",
         "price": 99.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/fb5f44bf5b02ad19818337d547c924b57b5cf1ff.png",
         "name": "Моноблок VERSO"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "toilet-monoblok-siros-07240300",
@@ -2958,7 +2959,7 @@
       "model": "photo:toilet-monoblok-siros-07240300",
       "natural_mm": [
         360.0,
-        774.0,
+        638.6,
         785.0
       ],
       "size_mm": [
@@ -2975,13 +2976,13 @@
         "url": "https://www.home-max.bg/monoblok-siros/",
         "price": 137.54,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/58d1007f06f1ec74d35cc3460bc7dbb6fcdeb57c.png",
         "name": "Моноблок SIROS"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sink-porcelanov-umivalnik-vit",
@@ -2989,9 +2990,9 @@
       "category": "sink",
       "model": "photo:sink-porcelanov-umivalnik-vit",
       "natural_mm": [
-        449.6,
-        319.6,
-        134.7
+        449.8,
+        319.8,
+        134.9
       ],
       "size_mm": [
         450.0,
@@ -3007,13 +3008,13 @@
         "url": "https://www.home-max.bg/porcelanov-umivalnik-vitoria-siv/",
         "price": 71.07,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/003ef5268f504e06826044425e43f4e8dc1d9d0e.png",
         "name": "Порцеланов умивалник Vitoria, сив"
       },
       "note": "цвят „сив“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sink-porcelanov-umivalnik-vit-2",
@@ -3021,9 +3022,9 @@
       "category": "sink",
       "model": "photo:sink-porcelanov-umivalnik-vit-2",
       "natural_mm": [
-        449.6,
-        319.6,
-        134.7
+        449.8,
+        319.8,
+        134.9
       ],
       "size_mm": [
         450.0,
@@ -3039,13 +3040,13 @@
         "url": "https://www.home-max.bg/porcelanov-umivalnik-vitoria-kapuchino/",
         "price": 71.07,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/32c8f5834025d096748eda4e1180a2b28e56077f.png",
         "name": "Порцеланов умивалник Vitoria, капучино"
       },
       "note": "магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sink-porcelanov-umivalnik-lud",
@@ -3053,9 +3054,9 @@
       "category": "sink",
       "model": "photo:sink-porcelanov-umivalnik-lud",
       "natural_mm": [
-        429.6,
-        379.6,
-        144.7
+        429.8,
+        379.8,
+        144.9
       ],
       "size_mm": [
         430.0,
@@ -3071,13 +3072,13 @@
         "url": "https://www.home-max.bg/porcelanov-umivalnik-ludano/",
         "price": 157.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/0f0f02040fb0be52f82f7e5ecae5425846ef79eb.png",
         "name": "Порцеланов умивалник Ludano"
       },
       "note": "магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sink-porcelanov-umivalnik-569",
@@ -3085,9 +3086,9 @@
       "category": "sink",
       "model": "photo:sink-porcelanov-umivalnik-569",
       "natural_mm": [
-        499.6,
-        399.6,
-        134.7
+        499.8,
+        399.8,
+        134.9
       ],
       "size_mm": [
         500.0,
@@ -3103,13 +3104,13 @@
         "url": "https://www.home-max.bg/porcelanov-umivalnik-569/",
         "price": 106.86,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/c17f0e6491cea06e0c260c180a5338ee678c0166.jpg",
         "name": "Порцеланов умивалник 569"
       },
       "note": "магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "shower-dush-kabina-275-fc-07212",
@@ -3135,13 +3136,13 @@
         "url": "https://www.home-max.bg/dush-kabina-275-fc/",
         "price": 169.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/4ee72b3b9261e75930ad4df9486ae6aca6ceb103.jpg",
         "name": "Душ кабина 275 FC"
       },
       "note": "магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "shower-kvadratna-dush-kabina-ec",
@@ -3167,13 +3168,13 @@
         "url": "https://www.home-max.bg/kvadratna-dush-kabina-ec90/",
         "price": 204.01,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/1a841f4fda0a1b34ffd2d074456d492f474867df.jpg",
         "name": "Квадратна душ кабина ЕC90"
       },
       "note": "магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "shower-kvadratna-dush-kabina-ec-2",
@@ -3199,13 +3200,13 @@
         "url": "https://www.home-max.bg/kvadratna-dush-kabina-ec80/",
         "price": 198.89,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/788ec94e6c82f5b4d9ed0c3ce2aa73ae36e644df.jpg",
         "name": "Квадратна душ кабина ЕC80"
       },
       "note": "магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "kitchen_run-dolen-shkaf-total-60sm-b",
@@ -3214,7 +3215,7 @@
       "model": "photo:kitchen_run-dolen-shkaf-total-60sm-b",
       "natural_mm": [
         600.0,
-        490.0,
+        470.0,
         820.0
       ],
       "size_mm": [
@@ -3233,13 +3234,13 @@
         "url": "https://www.home-max.bg/dolen-shkaf-total-60sm-byalo-dub-puchini/",
         "price": 86.41,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/4d17cf7e87b1017660ceeb48ab4cf1f238e2e3e3.jpg",
         "name": "Долен шкаф TOTAL 60см бяло/дъб пучини"
       },
       "note": "цвят „бяло“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието; размерите са от таблицата на страницата (60×47×82 см) — описанието на Home Max дава 40×32×82, което не отговаря на името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "kitchen_run-dolen-shkaf-s-3-chekmedz",
@@ -3248,7 +3249,7 @@
       "model": "photo:kitchen_run-dolen-shkaf-s-3-chekmedz",
       "natural_mm": [
         600.0,
-        490.0,
+        470.0,
         820.0
       ],
       "size_mm": [
@@ -3267,13 +3268,13 @@
         "url": "https://www.home-max.bg/dolen-shkaf-s-3-chekmedjeta-total-byalo-dub-puchini/",
         "price": 157.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/ad8ddfe7d9ce06c207c72e899f85445d1fe0990a.jpg",
         "name": "Долен шкаф с 3 чекмеджета TOTAL бяло/дъб пучини"
       },
       "note": "цвят „бяло“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието; размерите са от таблицата на страницата (60×47×82 см) — описанието на Home Max дава 40×32×82, което не отговаря на името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "kitchen_run-dolen-shkaf-za-mivka-tot",
@@ -3282,7 +3283,7 @@
       "model": "photo:kitchen_run-dolen-shkaf-za-mivka-tot",
       "natural_mm": [
         600.0,
-        490.0,
+        470.0,
         820.0
       ],
       "size_mm": [
@@ -3301,13 +3302,13 @@
         "url": "https://www.home-max.bg/dolen-shkaf-za-mivka-total-60sm-byalo-dub-puchini/",
         "price": 76.18,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
-        "match": "exact",
+        "checked_on": "2026-09-25",
+        "match": "similar",
         "image": "https://www.home-max.bg/static/media/ups/cached/4c8eaa0626323976d7dace6cef92092f0c0a4c35.jpg",
         "name": "Долен шкаф за мивка TOTAL 60см бяло/дъб пучини"
       },
       "note": "цвят „бяло“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието; размерите са от таблицата на страницата (60×47×82 см) — описанието на Home Max дава 40×32×82, което не отговаря на името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "kitchen_run-goren-shkaf-total-60sm-b",
@@ -3335,13 +3336,13 @@
         "url": "https://www.home-max.bg/goren-shkaf-total-60sm-byalo-dub-puchini/",
         "price": 71.07,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/2f12389877d7620c00ca0fdd08fae4953a00c4e6.jpg",
         "name": "Горен шкаф TOTAL 60см бяло/дъб пучини"
       },
       "note": "цвят „бяло“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "throw-odeyalo-skogvikke-130x16",
@@ -3349,9 +3350,9 @@
       "category": "throw",
       "model": "photo:throw-odeyalo-skogvikke-130x16",
       "natural_mm": [
-        439.6,
-        413.6,
-        267.6
+        442.0,
+        416.0,
+        84.0
       ],
       "size_mm": [
         1300.0,
@@ -3367,13 +3368,13 @@
         "url": "https://jysk.bg/domashni-potrebi/odeyala/polareni-odeyala/odeyalo-skogvikke-130x160-polar-byalo",
         "price": 2.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/289350",
         "name": "Одеяло SKOGVIKKE 130x160 полар бяло"
       },
       "note": "цвят „бяло“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "cushion-dekorativna-vazglavnica",
@@ -3381,9 +3382,9 @@
       "category": "cushion",
       "model": "photo:cushion-dekorativna-vazglavnica",
       "natural_mm": [
-        496.5,
-        146.5,
-        496.5
+        500.0,
+        150.0,
+        500.0
       ],
       "size_mm": [
         500.0,
@@ -3399,13 +3400,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekorativni-vzglavnici-i-kalfki/deko-vzglavnici/dekorativna-vzglavnica-lotus-50x50",
         "price": 6.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/269926",
         "name": "Декоративна възглавница LOTUS 50x50 бяло/сиво"
       },
       "note": "цвят „бяло“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "cushion-dekorativna-vazglavnica-2",
@@ -3413,9 +3414,9 @@
       "category": "cushion",
       "model": "photo:cushion-dekorativna-vazglavnica-2",
       "natural_mm": [
-        396.5,
-        146.5,
-        396.5
+        400.0,
+        150.0,
+        400.0
       ],
       "size_mm": [
         400.0,
@@ -3431,13 +3432,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekorativni-vzglavnici-i-kalfki/deko-vzglavnici/dekorativna-vzglavnica-malva-40x40",
         "price": 2.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/268993",
         "name": "Декоративна възглавница MALVA 40x40 асорти"
       },
       "note": "дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "cushion-dekorativna-vazglavnica-3",
@@ -3445,9 +3446,9 @@
       "category": "cushion",
       "model": "photo:cushion-dekorativna-vazglavnica-3",
       "natural_mm": [
-        396.5,
-        146.5,
-        596.5
+        400.0,
+        150.0,
+        600.0
       ],
       "size_mm": [
         400.0,
@@ -3463,13 +3464,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekorativni-vzglavnici-i-kalfki/deko-vzglavnici/dekorativna-vzglavnica-lyng-40x60",
         "price": 14.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/247158",
         "name": "Декоративна възглавница LYNG 40x60 бежова/пясък"
       },
       "note": "цвят „бежов“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "cushion-vazglavnica-za-grab-mygg",
@@ -3477,9 +3478,9 @@
       "category": "cushion",
       "model": "photo:cushion-vazglavnica-za-grab-mygg",
       "natural_mm": [
-        496.5,
-        146.5,
-        696.5
+        500.0,
+        150.0,
+        700.0
       ],
       "size_mm": [
         500.0,
@@ -3495,13 +3496,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekorativni-vzglavnici-i-kalfki/vzglavnici-za-grb/vzglavnica-za-grb-myggblom-50x70",
         "price": 10.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/269992",
         "name": "Възглавница за гръб MYGGBLOM 50x70 бежова"
       },
       "note": "цвят „бежов“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "throw-odeyalo-daglilje-130x170",
@@ -3509,9 +3510,9 @@
       "category": "throw",
       "model": "photo:throw-odeyalo-daglilje-130x170",
       "natural_mm": [
-        439.4,
-        439.4,
-        267.4
+        442.0,
+        442.0,
+        84.0
       ],
       "size_mm": [
         1300.0,
@@ -3527,13 +3528,13 @@
         "url": "https://jysk.bg/domashni-potrebi/odeyala/polareni-odeyala/odeyalo-daglilje-130x170-polar-tmnosivo",
         "price": 4.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/289352",
         "name": "Одеяло DAGLILJE 130x170 полар тъмносиво"
       },
       "note": "цвят „тъмносив“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "throw-odeyalo-daglilje-130x170-2",
@@ -3541,9 +3542,9 @@
       "category": "throw",
       "model": "photo:throw-odeyalo-daglilje-130x170-2",
       "natural_mm": [
-        439.4,
-        439.4,
-        267.4
+        442.0,
+        442.0,
+        84.0
       ],
       "size_mm": [
         1300.0,
@@ -3559,13 +3560,13 @@
         "url": "https://jysk.bg/domashni-potrebi/odeyala/polareni-odeyala/odeyalo-daglilje-130x170-polar-cvyat-pyask",
         "price": 4.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/243666",
         "name": "Одеяло DAGLILJE 130x170 полар цвят пясък"
       },
       "note": "цвят „пясък“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "tray-dekorativen-podnos-niels",
@@ -3591,13 +3592,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/aksesoari-za-dekor/dekorativen-podnos-nielsen-sh17xd30-sm-cvyat-mesing",
         "price": 5.5,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/236053",
         "name": "Декоративен поднос NIELSEN Ш17xД30 см цвят месинг"
       },
       "note": "цвят „месинг“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "tray-dekorativen-podnos-filli",
@@ -3623,13 +3624,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/aksesoari-za-dekor/dekorativen-podnos-fillip-d13xsh30-sm-drvesina",
         "price": 4.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/236018",
         "name": "Декоративен поднос FILLIP Д13xШ30 см дървесина"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "bowl-dekorativna-kupa-bjork-2",
@@ -3655,13 +3656,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/aksesoari-za-dekor/dekorativna-kupa-bjork-o23xv15sm-zelena",
         "price": 15.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn1.jysk.com/getimage/wd3.large/271623",
         "name": "Декоративна купа BJORK Ø23xВ15см зелена"
       },
       "note": "цвят „зелен“ от името",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "bowl-dekorativna-kupa-dane-sh",
@@ -3687,13 +3688,13 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/aksesoari-za-dekor/dekorativna-kupa-dane-sh23-x-d17-x-v8-sm",
         "price": 15.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/281706",
         "name": "Декоративна купа DANE Ш23 x Д17 x В8 см"
       },
       "note": "",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
     },
     {
       "id": "blind-dvoi-na-roletna-shtora-t",
@@ -3703,7 +3704,7 @@
       "natural_mm": [
         450.0,
         49.5,
-        1237.1
+        1777.6
       ],
       "size_mm": [
         450.0,
@@ -3719,13 +3720,13 @@
         "url": "https://jysk.bg/za-prozoreca/roletni-shchori/dvoyni-shchori/dvoyna-roletna-shchora-toke-45x180-byala",
         "price": 10.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/245615",
         "name": "Двойна ролетна щора TOKE 45x180 бяла"
       },
       "note": "цвят „бял“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "curtain-zavesa-zatamnyavashta-st",
@@ -3733,9 +3734,9 @@
       "category": "curtain",
       "model": "photo:curtain-zavesa-zatamnyavashta-st",
       "natural_mm": [
-        1404.8,
-        106.8,
-        2245.8
+        1404.3,
+        96.5,
+        2458.5
       ],
       "size_mm": [
         1400.0,
@@ -3751,13 +3752,13 @@
         "url": "https://jysk.bg/za-prozoreca/gotovi-zavesi/zatmnyavashchi-zavesi/zavesa-zatmnyavashcha-stadsholmen-1x140x245-siva",
         "price": 10.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn4.jysk.com/getimage/wd3.large/232840",
         "name": "Завеса затъмняваща STADSHOLMEN 1x140x245 сива"
       },
       "note": "цвят „сив“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "curtain-zatamnyavashta-zavesa-se",
@@ -3765,9 +3766,9 @@
       "category": "curtain",
       "model": "photo:curtain-zatamnyavashta-zavesa-se",
       "natural_mm": [
-        1353.0,
-        107.2,
-        2245.8
+        1354.3,
+        96.4,
+        2458.5
       ],
       "size_mm": [
         1350.0,
@@ -3783,13 +3784,13 @@
         "url": "https://jysk.bg/za-prozoreca/gotovi-zavesi/zatmnyavashchi-zavesi/zatmnyavashcha-zavesa-seiland-1x135x245-bezhova",
         "price": 20.0,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn3.jysk.com/getimage/wd3.large/286368",
         "name": "Затъмняваща завеса SEILAND 1x135x245 бежова"
       },
       "note": "цвят „бежов“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "curtain-zatamnyavashta-zavesa-li",
@@ -3797,9 +3798,9 @@
       "category": "curtain",
       "model": "photo:curtain-zatamnyavashta-zavesa-li",
       "natural_mm": [
-        1404.8,
-        106.8,
-        2245.8
+        1404.3,
+        96.5,
+        2458.5
       ],
       "size_mm": [
         1400.0,
@@ -3815,13 +3816,13 @@
         "url": "https://jysk.bg/za-prozoreca/gotovi-zavesi/zatmnyavashchi-zavesi/zatmnyavashcha-zavesa-litlesotra-1x140x245-pyask",
         "price": 39.99,
         "currency": "EUR",
-        "checked_on": "2026-09-23",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/280185",
         "name": "Затъмняваща завеса LITLESOTRA 1x140x245 пясък"
       },
       "note": "цвят „пясък“ от името; дебелината не е обявена от магазина",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "име"
     },
     {
       "id": "downlight-led-panel-za-vgrazhdane",
@@ -3852,13 +3853,13 @@
         "url": "https://www.home-max.bg/led-panel-za-vgrajdane-vivalux-este-12w-850-lm-cheren/",
         "price": 5.62,
         "currency": "EUR",
-        "checked_on": "2026-09-24",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/39b4140ec94fc06c4bd47768ec4b38fc13613523.jpg",
         "name": "LED панел за вграждане Vivalux Este 12W 850 lm черен"
       },
       "note": "цвят „черен“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sconce-led-aplik-zen-9w-3000k-c",
@@ -3867,7 +3868,7 @@
       "model": "photo:sconce-led-aplik-zen-9w-3000k-c",
       "natural_mm": [
         140.0,
-        140.0,
+        72.1,
         420.0
       ],
       "size_mm": [
@@ -3886,13 +3887,13 @@
         "url": "https://www.home-max.bg/led-aplik-zen-9w-3000k-cheren/",
         "price": 49.99,
         "currency": "EUR",
-        "checked_on": "2026-09-24",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/679600b8992357ab56a3ba72327970db1bf1f494.png",
         "name": "LED аплик Zen 9W 3000K черен"
       },
       "note": "цвят „черен“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sconce-led-aplik-zen-9w-3000k-b",
@@ -3901,7 +3902,7 @@
       "model": "photo:sconce-led-aplik-zen-9w-3000k-b",
       "natural_mm": [
         70.0,
-        70.0,
+        31.4,
         410.0
       ],
       "size_mm": [
@@ -3920,13 +3921,13 @@
         "url": "https://www.home-max.bg/led-aplik-zen-9w-3000k-byal/",
         "price": 49.99,
         "currency": "EUR",
-        "checked_on": "2026-09-24",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/309e17dafc73b288c85534f512eabdfa13f09d61.png",
         "name": "LED аплик Zen 9W 3000K бял"
       },
       "note": "цвят „бял“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "sconce-aplik-layla-1xg9-10w-mes",
@@ -3935,7 +3936,7 @@
       "model": "photo:sconce-aplik-layla-1xg9-10w-mes",
       "natural_mm": [
         220.0,
-        220.0,
+        136.4,
         220.0
       ],
       "size_mm": [
@@ -3954,13 +3955,13 @@
         "url": "https://www.home-max.bg/aplik-layla-1xg9-10w-mesing-cheren/",
         "price": 29.99,
         "currency": "EUR",
-        "checked_on": "2026-09-24",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/967e04a3433b7e81b2c27faf6121b235d17c374a.png",
         "name": "Аплик Layla 1xG9 10W месинг/черен"
       },
       "note": "цвят „месинг“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "описание"
     },
     {
       "id": "kitchen_upper-goren-shkaf-total-40sm-b",
@@ -3988,13 +3989,245 @@
         "url": "https://www.home-max.bg/goren-shkaf-total-40sm-byalo-dub-puchini/",
         "price": 60.84,
         "currency": "EUR",
-        "checked_on": "2026-09-24",
+        "checked_on": "2026-09-25",
         "match": "exact",
         "image": "https://www.home-max.bg/static/media/ups/cached/07401a7779cdea8fd4c76722accaacbe9a866e18.jpg",
         "name": "Горен шкаф TOTAL 40см бяло/дъб пучини"
       },
       "note": "цвят „бяло“ от името; магазинът дава трите мерки, без да казва коя ос коя е — подредени са по вида на изделието",
-      "library_model": "kenney:bookcaseOpen"
+      "size_from": "страница"
+    },
+    {
+      "id": "rug-kilim-villapal-160x230-b",
+      "name": "Килим VILLAPAL 160x230 бежов/сив",
+      "category": "rug",
+      "model": "photo:rug-kilim-villapal-160x230-b",
+      "natural_mm": [
+        1600.0,
+        2300.0,
+        14.0
+      ],
+      "size_mm": [
+        1600.0,
+        2300.0,
+        14.0
+      ],
+      "size_from": "име",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi/kilim-villapal-160x230-bezhov-siv",
+        "price": 129.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-26",
+        "match": "exact",
+        "image": "https://cdn1.jysk.com/getimage/wd3.large/281304",
+        "name": "Килим VILLAPAL 160x230 бежов/сив"
+      },
+      "note": "цвят „бежов“ от името; дебелината не е обявена от магазина"
+    },
+    {
+      "id": "rug-kilim-lingon-160x230-nat",
+      "name": "Килим LINGON 160x230 натурал",
+      "category": "rug",
+      "model": "photo:rug-kilim-lingon-160x230-nat",
+      "natural_mm": [
+        1600.0,
+        2300.0,
+        14.0
+      ],
+      "size_mm": [
+        1600.0,
+        2300.0,
+        14.0
+      ],
+      "size_from": "име",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi/kilim-lingon-160x230-natural",
+        "price": 27.5,
+        "currency": "EUR",
+        "checked_on": "2026-09-26",
+        "match": "exact",
+        "image": "https://cdn3.jysk.com/getimage/wd3.large/268985",
+        "name": "Килим LINGON 160x230 натурал"
+      },
+      "note": "цвят „натурал“ от името; дебелината не е обявена от магазина"
+    },
+    {
+      "id": "rug-kilim-lucerne-160x230-be",
+      "name": "Килим LUCERNE 160x230 бежов",
+      "category": "rug",
+      "model": "photo:rug-kilim-lucerne-160x230-be",
+      "natural_mm": [
+        1600.0,
+        2300.0,
+        14.0
+      ],
+      "size_mm": [
+        1600.0,
+        2300.0,
+        14.0
+      ],
+      "size_from": "име",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/domashni-potrebi/kilimi/golemi-kilimi/kilim-lucerne-160x230-bezhov",
+        "price": 149.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-26",
+        "match": "exact",
+        "image": "https://cdn1.jysk.com/getimage/wd3.large/262162",
+        "name": "Килим LUCERNE 160x230 бежов"
+      },
+      "note": "цвят „бежов“ от името; дебелината не е обявена от магазина"
+    },
+    {
+      "id": "kitchen_sink-kuhnenska-mivka-alpaka-e",
+      "name": "Кухненска мивка алпака, единична 600х450х200",
+      "category": "kitchen_sink",
+      "model": "photo:kitchen_sink-kuhnenska-mivka-alpaka-e",
+      "natural_mm": [
+        600.0,
+        450.0,
+        200.0
+      ],
+      "size_mm": [
+        600.0,
+        450.0,
+        200.0
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/kuhnenska-mivka-alpaka-edinichna-600h450h200/",
+        "price": 55.73,
+        "currency": "EUR",
+        "checked_on": "2026-09-27",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/2a4dfe77f87e17eb11b405e62483c638e17bcc7a.png",
+        "name": "Кухненска мивка алпака, единична 600х450х200"
+      },
+      "note": ""
+    },
+    {
+      "id": "faucet-smesitel-za-kuhnya-ksant",
+      "name": "Смесител за кухня Ksanti Inox, инокс/бял",
+      "category": "faucet",
+      "model": "photo:faucet-smesitel-za-kuhnya-ksant",
+      "natural_mm": [
+        50.0,
+        250.5,
+        347.0
+      ],
+      "size_mm": [
+        50.0,
+        250.0,
+        350.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/smesitel-za-kuhnya-ksanti-inox-inoks-byal/",
+        "price": 40.9,
+        "currency": "EUR",
+        "checked_on": "2026-09-27",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/494f887a1ef7c5ae73358a5dc4d2ee3eac76fcdf.png",
+        "name": "Смесител за кухня Ksanti Inox, инокс/бял"
+      },
+      "note": "цвят „бял“ от името"
+    },
+    {
+      "id": "fridge-hladilnik-s-frizer-ariel",
+      "name": "Хладилник с фризер Arielli ARD-265HIX NF",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-frizer-ariel",
+      "natural_mm": [
+        545.0,
+        602.0,
+        1810.0
+      ],
+      "size_mm": [
+        545.0,
+        610.0,
+        1810.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/hladilnik-s-frizer-arielli-ard-265hix-nf/",
+        "price": 349.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-27",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1e42cfb98ad27e265b7d43bf1a31c0d4f35a9860.jpg",
+        "name": "Хладилник с фризер Arielli ARD-265HIX NF"
+      },
+      "note": "цвят „сив“ от описанието"
+    },
+    {
+      "id": "stove-gotvarska-pechka-elite-e",
+      "name": "Готварска печка ELITE EFC-5060",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-elite-e",
+      "natural_mm": [
+        500.0,
+        595.0,
+        850.5
+      ],
+      "size_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/gotvarska-pechka-elite-efc-5060/",
+        "price": 239.8,
+        "currency": "EUR",
+        "checked_on": "2026-09-27",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/5f6198c86ebba974af9995acae3f8302cca4336a.jpeg",
+        "name": "Готварска печка ELITE EFC-5060"
+      },
+      "note": "цвят „бял“ от описанието"
     }
   ]
 }

@@ -29,6 +29,46 @@ def wall_rectangle(wall: Wall) -> Polygon:
     )
 
 
+def _край(project: Project, wall: Wall, точка) -> float:
+    """Колко да се продължи стената отвъд точката, в която свършва.
+
+    Правоъгълникът на стената спира на оста на съседната. В ъгъл (две
+    стени под ъгъл, без продължение) така отвън остава незапълнено
+    квадратче — дебелината на съседната наполовина. Продължава се с толкова;
+    при продължение по същата линия или стена, която само опира (Т), не."""
+    x, y = точка
+    dx, dy = wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]
+    съседи = []
+    for друга in project.walls:
+        if друга is wall:
+            continue
+        if not any(abs(x - px) < 1.0 and abs(y - py) < 1.0 for px, py in (друга.start, друга.end)):
+            continue
+        ox, oy = друга.end[0] - друга.start[0], друга.end[1] - друга.start[1]
+        if abs(dx * oy - dy * ox) < 1e-6 * (abs(dx) + abs(dy)) * (abs(ox) + abs(oy)):
+            return 0.0          # продължава по същата линия
+        съседи.append(друга.thickness_mm / 2.0)
+    return min(съседи) if съседи else 0.0
+
+
+def wall_joined(project: Project, wall: Wall) -> Polygon:
+    """Правоъгълникът на стената, продължен в ъглите — за чертежа и 3D.
+
+    Сляти, стените нямат дупка в ъгъла отвън. Площите на стаите се смятат
+    от ``wall_rectangle`` (продължението пада извън стаите или в стена)."""
+    line = LineString([wall.start, wall.end])
+    дълж = line.length
+    if дълж <= 0:
+        return wall_rectangle(wall)
+    ux, uy = (wall.end[0] - wall.start[0]) / дълж, (wall.end[1] - wall.start[1]) / дълж
+    a, b = _край(project, wall, wall.start), _край(project, wall, wall.end)
+    начало = (wall.start[0] - ux * a, wall.start[1] - uy * a)
+    край = (wall.end[0] + ux * b, wall.end[1] + uy * b)
+    return LineString([начало, край]).buffer(
+        wall.thickness_mm / 2.0, cap_style="flat", join_style="mitre"
+    )
+
+
 def wall_solid(project: Project) -> Polygon:
     """Обединение на всички стени — плътната част на плана."""
     return unary_union([wall_rectangle(w) for w in project.walls])
@@ -104,8 +144,9 @@ def detect_rooms(project: Project) -> list[RoomGeometry]:
 
 
 def outer_boundary(project: Project) -> Polygon:
-    """Външният контур на апартамента (по външния ръб на стените)."""
-    solid = wall_solid(project)
+    """Външният контур на апартамента (по външния ръб на стените, с
+    плътните ъгли — без квадратчето, което правоъгълниците оставят)."""
+    solid = unary_union([wall_joined(project, w) for w in project.walls])
     faces = centerline_faces(project)
     if not faces:
         raise ValueError("планът няма затворени контури — стените не се свързват")

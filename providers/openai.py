@@ -24,6 +24,9 @@ class OpenAIProvider(PlanVisionProvider):
 
     def _call(self, images: list[bytes], prompt: str) -> str:
         raise ProviderError(
-            "доставчикът OpenAI още не е реализиран — ползвай --provider google. "
-            "Безплатният слой на Gemini покрива нуждите на проекта."
+            "доставчикът OpenAI още не е реализиран — ползвай --provider google.",
+            kind="config",
         )
+
+    def check(self) -> str:
+        raise ProviderError("доставчикът OpenAI още не е реализиран", kind="config")

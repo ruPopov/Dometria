@@ -168,3 +168,83 @@ def test_вариантите_стигат_до_огледа(project):
     варианти = {в["id"]: в for в in за_огледа(project)}
     assert set(варианти) == {"plain", "cove"}
     assert варианти["cove"]["rooms"] == ["R1", "R3"]
+
+
+# --- вътрешна последователност на модела --------------------------------------
+
+def test_двойно_повече_лумена_двойно_повече_лукса(project):
+    """Моделът е линеен по потока — иначе някъде има скрита константа."""
+    from core.geometry import detect_rooms
+    from core.lighting import осветеност
+
+    стая = detect_rooms(project)[0]
+    един = [Източник(2500, 2000, 2680, 850, "надолу")]
+    два = [Източник(2500, 2000, 2680, 1700, "надолу")]
+    E1, *_ = осветеност(стая, един, project.ceiling_mm)
+    E2, *_ = осветеност(стая, два, project.ceiling_mm)
+    assert np.nanmax(np.abs(E2 - 2 * E1)) < 1e-6
+
+
+def test_лентата_в_нишата_стига_само_отразена(project):
+    """Лентата свети нагоре: добавя едно и също число навсякъде по пода."""
+    from core.geometry import detect_rooms
+    from core.lighting import осветеност
+
+    стая = detect_rooms(project)[0]
+    луна = [Източник(2500, 2000, 2680, 850, "надолу")]
+    с_лента = луна + [Източник(2500, 2000, 2580, 3000, "нагоре")]
+    E1, *_ = осветеност(стая, луна, project.ceiling_mm)
+    E2, *_ = осветеност(стая, с_лента, project.ceiling_mm)
+    разлика = (E2 - E1)[~np.isnan(E1)]
+    assert np.ptp(разлика) < 1e-6 and разлика.min() > 0
+
+
+def test_потокът_на_лентата_е_по_метрите(project):
+    from core.lighting import данни, лента_в_ниша
+    from core.geometry import detect_rooms
+
+    настройки = данни()
+    дневна = next(r for r in detect_rooms(project) if r.room_id == "R1")
+    лента = лента_в_ниша(project, дневна, настройки)
+    метри = ниши(project, "cove")["R1"].лента_m
+    assert лента.поток == pytest.approx(настройки["cove_strip"]["lumens_per_m"] * метри)
+
+
+@pytest.mark.parametrize("style", СТИЛОВЕ)
+def test_лентата_е_под_предния_ръб(project, catalogue, подредби, style):
+    """Под горния шкаф лентата е отпред — към стаята, не към стената.
+
+    Посоката беше обърната: лентата се смяташе до задния ръб. Стената,
+    на която виси шкафът, се намира по геометрията — страната на стаята,
+    успоредна на шкафа и най-близо до него; така проверката не зависи от
+    това на коя стена е кухнята."""
+    import math
+
+    from shapely.geometry import LineString, Point
+
+    from core.geometry import detect_rooms
+    from core.lighting import _предният_ръб
+
+    стаи = {r.room_id: r for r in detect_rooms(project)}
+    проверени = 0
+    for p in подредби[style]:
+        item = catalogue.get(p.item_id)
+        if item.category != "kitchen_upper":
+            continue
+        x, y = _предният_ръб(p, item)
+        c = p.footprint.centroid
+        ос = math.radians(p.rotation_deg)
+        по_шкафа = (math.cos(ос), math.sin(ос))           # по широчината му
+        контур = list(стаи[p.room_id].polygon.exterior.coords)
+        успоредни = []
+        for a, b in zip(контур, контур[1:]):
+            дължина = math.dist(a, b)
+            if дължина < 1.0:
+                continue
+            посока = ((b[0] - a[0]) / дължина, (b[1] - a[1]) / дължина)
+            if abs(посока[0] * по_шкафа[0] + посока[1] * по_шкафа[1]) > 0.99:
+                успоредни.append(LineString([a, b]))
+        стена = min(успоредни, key=lambda л: л.distance(c))
+        assert стена.distance(Point(x, y)) > стена.distance(c) + 50.0, "лентата е към стената"
+        проверени += 1
+    assert проверени, "в демото има горни шкафове"

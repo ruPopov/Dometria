@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from core.catalogue import load, patch_item        # noqa: E402
+from core.shops import чисто_име                   # noqa: E402
 from tools.verify import check                     # noqa: E402
 
 MARK = {"exact": "точен", "similar": "подобен", "dead": "мъртъв",
@@ -56,14 +57,23 @@ def changes_for(item, result) -> dict:
             product["price"] = result.price
             product["currency"] = result.currency or product.get("currency", "BGN")
         if result.title:
-            product["name"] = result.title.split("|")[0].strip()[:90]
+            product["name"] = чисто_име(result.title)[:90]
         if result.image:
             product["image"] = result.image
 
     changes: dict = {"product": product}
     if result.grade == "exact" and result.size_mm:
         changes["size_mm"] = list(result.size_mm)
+    if result.size_from:
+        changes["size_from"] = result.size_from
     return changes
+
+
+def размерът_се_мени(item, result) -> bool:
+    """Страницата обявява друг размер от записания — моделът трябва наново."""
+    if not (result.grade == "exact" and result.size_mm and item.size_mm):
+        return False
+    return any(abs(a - b) > max(3.0, 0.015 * b) for a, b in zip(result.size_mm, item.size_mm))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -103,13 +113,23 @@ def main(argv: list[str] | None = None) -> int:
         tally[state] += 1
         size = f"{result.size_mm[0]:.0f}×{result.size_mm[1]:.0f}×{result.size_mm[2]:.0f}" \
             if result.size_mm else ""
-        print(f"  {item.id:34s} {MARK[state]:11s} {size:>16s}  {result.reason[:44]}")
+        промяна = "  ← размерът се мени, строй модела наново" if размерът_се_мени(item, result) else ""
+        if промяна:
+            tally["size_changed"] += 1
+        print(f"  {item.id:34s} {MARK[state]:11s} {size:>16s}  {result.size_from or '':9s}"
+              f"{result.reason[:44]}{промяна}")
+        tally["от:" + (result.size_from or "—")] += 1
         # непрочетеният ред остава какъвто е бил — не знаем нищо ново за него
         if args.write and result.reachable:
             patch_item(item.id, changes_for(item, result))
 
     print(f"\nТочни: {tally['exact']}   подобни: {tally['similar']}   "
           f"мъртви: {tally['dead']}   непрочетени: {tally['unread']}")
+    print("Размерите са от: " + ", ".join(
+        f"{ключ[3:]} {брой}" for ключ, брой in sorted(tally.items()) if ключ.startswith("от:")))
+    if tally["size_changed"]:
+        print(f"При {tally['size_changed']} реда страницата обявява друг размер — след --write "
+              "пусни `python -m tools.make_furniture --write` за тях.")
     if tally["dead"]:
         print("Мъртвите не влизат в апартамента; потърси им заместител с "
               "`python -m tools.fill_products`.")

@@ -16,7 +16,15 @@ from pathlib import Path
 from core.geometry import detect_rooms
 from core.plan_reader import read_plan
 from core.schema import Project
-from providers.base import ProviderError, get_provider
+from providers.base import PROVIDERS, СЪВЕТ, ProviderError, get_provider
+
+
+def report(error: ProviderError) -> int:
+    """Грешката и какво да се направи — вместо traceback. Връща кода за изход."""
+    print(f"Грешка: {error}", file=sys.stderr)
+    if съвет := СЪВЕТ.get(error.kind):
+        print(f"  → {съвет}", file=sys.stderr)
+    return 2
 
 
 def print_table(rows: list[dict]) -> None:
@@ -64,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Разчита чертеж на планировка в plan.json")
     parser.add_argument("images", type=Path, nargs="*", help="изображения на чертежа")
     parser.add_argument("-o", "--out", type=Path, default=Path("out/read"))
-    parser.add_argument("--provider", default="google", choices=["google", "openai"])
+    parser.add_argument("--provider", default="google", choices=sorted(PROVIDERS))
     parser.add_argument("--model", default=None, help="име на модела, ако е различно от подразбиращото се")
     parser.add_argument("--hint", default="", help="подсказка към модела за този чертеж")
     parser.add_argument("--area", type=float, default=None,
@@ -78,15 +86,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         provider = get_provider(args.provider, model=args.model, use_cache=not args.no_cache)
     except ProviderError as error:
-        print(f"Грешка: {error}", file=sys.stderr)
-        return 2
+        return report(error)
 
     if args.check:
         try:
             print(provider.check())
-        except (ProviderError, AttributeError) as error:
-            print(f"Проверката не мина: {error}", file=sys.stderr)
-            return 2
+        except ProviderError as error:
+            return report(error)
         return 0
 
     if not args.images:
@@ -100,10 +106,19 @@ def main(argv: list[str] | None = None) -> int:
     try:
         raw = provider.read_plan(args.images, hint=args.hint)
     except ProviderError as error:
-        print(f"Грешка: {error}", file=sys.stderr)
-        return 2
+        return report(error)
 
-    result = read_plan(raw, known_area_m2=args.area)
+    args.out.mkdir(parents=True, exist_ok=True)
+    # суровият отговор се пази винаги — и когато от него не става план,
+    # за да се види какво е прочел моделът
+    (args.out / "raw-plan.json").write_text(raw.model_dump_json(indent=2), encoding="utf-8")
+    try:
+        result = read_plan(raw, known_area_m2=args.area)
+    except ValueError as error:
+        print(f"От прочетеното не става план: {error}", file=sys.stderr)
+        print(f"  суровият отговор е в {args.out / 'raw-plan.json'}", file=sys.stderr)
+        print("  → Опитай с --area (известна площ за мащаба) или с --hint.", file=sys.stderr)
+        return 1
 
     calibration = result.calibration
     print(f"\nМащаб: {calibration.mm_per_px:.4f} mm/px  (метод: {calibration.method})")
@@ -119,13 +134,9 @@ def main(argv: list[str] | None = None) -> int:
         for warning in result.warnings:
             print(f"  · {warning}")
 
-    args.out.mkdir(parents=True, exist_ok=True)
     plan_path = args.out / "plan.json"
     plan_path.write_text(
         result.project.model_dump_json(indent=2, exclude_none=True), encoding="utf-8"
-    )
-    (args.out / "raw-plan.json").write_text(
-        raw.model_dump_json(indent=2), encoding="utf-8"
     )
     print(f"\n  план     : {plan_path}")
     print(f"  суров вид: {args.out / 'raw-plan.json'}")
