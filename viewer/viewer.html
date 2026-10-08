@@ -293,6 +293,87 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important}
   }
+
+  /* ---------- каталогът в прозорец ----------
+     По „Interactive Checkout“ на Kokonut UI (21st.dev): вляво продуктите с
+     „+ Добави“, вдясно „количката“ — какво има в апартамента, с брояча
+     − 1 + и × за махане, отдолу сумата. Тук в светлите тонове на огледа. */
+  .shop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px}
+  .shop-backdrop{position:absolute;inset:0;background:rgba(28,27,25,.38);backdrop-filter:blur(3px);animation:shop-fade .18s ease both}
+  .shop-box{position:relative;width:min(1120px,100%);height:min(760px,100%);display:flex;flex-direction:column;
+    background:var(--solid);border-radius:22px;box-shadow:0 30px 80px rgba(28,27,25,.28);overflow:hidden;
+    animation:shop-in .22s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes shop-fade{from{opacity:0}}
+  @keyframes shop-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
+  .shop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+  .shop-head b{display:block;font-size:19px;letter-spacing:-.01em}
+  .shop-head small{color:var(--muted);font-size:12.5px}
+  .shop-x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--chip);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+  .shop-x:hover{background:rgba(28,27,25,.1)}
+  .shop-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+  .shop-products{display:flex;flex-direction:column;min-height:0;padding:16px 18px 0 22px}
+  .shop-filters{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
+  .shop-filters input,.shop-filters select{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:#fbfaf8;
+    padding:0 11px;font:inherit;font-size:13.5px;color:var(--ink);outline:0}
+  .shop-filters input:focus,.shop-filters select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,58,49,.12)}
+  .shop-filters label{display:block}
+  .shop-filters label span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:-14px 0 2px}
+  .shop-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:2px 4px 18px 0}
+  .p-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--solid);
+    transition:border-color .15s,box-shadow .15s,transform .15s}
+  .p-row:hover{border-color:rgba(28,27,25,.2);box-shadow:0 6px 18px rgba(28,27,25,.07)}
+  .p-img{width:58px;height:58px;flex:none;border-radius:10px;background:#f4f2ee center/contain no-repeat;border:1px solid var(--line)}
+  .p-main{flex:1;min-width:0;display:grid;gap:3px}
+  .p-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .p-top b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p-tag{flex:none;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);font-size:11px;font-style:normal}
+  .p-main small{color:var(--muted);font-size:12px}
+  .p-main small b{color:var(--ink);font-weight:600}
+  .p-add{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:10px;
+    background:var(--solid);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+  .p-add:hover{border-color:var(--accent);background:#f7f6f3}
+  .p-add:active{transform:scale(.96)}
+  .p-add[disabled]{opacity:.5;cursor:progress}
+  .p-add.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .shop-empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:13px}
+  .shop-cart{display:flex;flex-direction:column;min-height:0;margin:16px 18px 18px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:#fbfaf8}
+  .cart-head{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
+  .cart-head svg{width:17px;height:17px}
+  .cart-head b span{color:var(--muted);font-weight:500}
+  .cart-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding-right:2px}
+  .c-line{padding:10px 11px;border-radius:12px;background:var(--solid);border:1px solid var(--line);animation:c-in .2s ease both}
+  @keyframes c-in{from{opacity:0;transform:translateY(-4px)}}
+  .c-top{display:flex;align-items:flex-start;gap:8px;min-width:0}
+  .c-top button.c-name{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;cursor:pointer;font-size:13px;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .c-top button.c-name:hover{text-decoration:underline;text-underline-offset:2px}
+  .c-x{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+  .c-x:hover{background:rgba(160,60,40,.1);color:#a03c28}
+  .c-bottom{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .c-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .c-step button{width:26px;height:24px;border:0;background:transparent;cursor:pointer;font-size:14px;color:var(--ink)}
+  .c-step button:hover{background:var(--chip)}
+  .c-step span{min-width:22px;text-align:center;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .c-bottom small{flex:1;min-width:0;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-bottom b{font-size:12.5px;font-variant-numeric:tabular-nums}
+  .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 10px;margin-top:8px;border-top:1px solid var(--line);font-size:14px}
+  .cart-total b{font-size:18px;font-variant-numeric:tabular-nums}
+  .cart-note{min-height:1.2em;margin:-4px 2px 8px;color:var(--accent);font-size:12px}
+  .cart-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+  .cart-actions button{height:42px;border-radius:12px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .cart-reset{border:1px solid var(--line);background:var(--solid);color:var(--ink)}
+  .cart-reset:hover{border-color:#a03c28;color:#a03c28}
+  .cart-done{border:0;background:var(--accent);color:var(--accent-ink)}
+  .cart-done:hover{filter:brightness(1.12)}
+  @media (max-width:820px){
+    .shop{padding:0}
+    .shop-box{height:100%;border-radius:0}
+    .shop-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,.9fr)}
+    .shop-cart{margin:0 12px 12px}
+    .shop-products{padding:12px 12px 0}
+    .shop-filters{grid-template-columns:1fr 1fr}
+    .shop-filters input{grid-column:1 / -1}
+  }
 </style>
 <script type="importmap">
 {"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}
@@ -358,6 +439,38 @@
     <span class="group-label">Мебели</span>
     <label class="toggle"><input type="checkbox" id="t-move"> Мести</label>
     <button class="ghost" id="resetAll" disabled>Върни по местата</button>
+  </div>
+</div>
+
+<div class="shop" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="shop-backdrop" data-close></div>
+  <div class="shop-box">
+    <div class="shop-head">
+      <div><b id="shopTitle">Каталог</b>
+        <small>Добавяйте, махайте и сменяйте мебелите — промените се пазят в този браузър.</small></div>
+      <button class="shop-x" data-close aria-label="Затвори">×</button>
+    </div>
+    <div class="shop-body">
+      <section class="shop-products" aria-label="Продукти от магазините">
+        <div class="shop-filters">
+          <input type="search" id="shopQ" placeholder="Търси: диван, лампа, JYSK…" aria-label="Търсене в каталога">
+          <select id="shopKind" aria-label="Вид"><option value="">Всички видове</option></select>
+          <label><span>Добави в</span><select id="shopRoom" aria-label="Стая, в която да се добави"></select></label>
+        </div>
+        <div class="shop-list" id="shopList"></div>
+      </section>
+      <aside class="shop-cart" aria-label="Обзавеждането в апартамента">
+        <div class="cart-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
+          <b>В апартамента <span id="cartCount"></span></b></div>
+        <div class="cart-list" id="cartList"></div>
+        <div class="cart-total"><span>Общо</span><b id="cartTotal">—</b></div>
+        <p class="cart-note" id="cartNote" role="status"></p>
+        <div class="cart-actions">
+          <button class="cart-reset" id="cartReset">Ресет</button>
+          <button class="cart-done" data-close>Към огледа</button>
+        </div>
+      </aside>
+    </div>
   </div>
 </div>
 
@@ -472,7 +585,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
-import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail} from './furniture.js';
+import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece} from './furniture.js';
 import {loadLibrary, dressWalls, floorMaps, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
 import {World} from './world.js';
@@ -1495,6 +1608,7 @@ async function switchStyle(name){
   scene.remove(furnitureGroup);
   disposeGroup(furnitureGroup);
   furnitureGroup = next;
+  await applyEdits(name);                 // добавеното и махнатото от каталога
   // стените и подът в тона на стила — докато човек не избере свои
   if(!wallChosen) paintWalls(STYLE_WALL[name] || WALL_COLOURS[0], false);
   if(el('floorSelect').value) setFloor(el('floorSelect').value);
@@ -1527,12 +1641,7 @@ async function switchStyle(name){
   // кадрите за сайта и проверката са с пълните модели, огледът — по разстоянието
   setDetail(furnitureGroup, captureDetail ? 0 : 'auto');
 
-  const total = style.total || {};
-  el('factPrice').textContent = total.total_eur ? money(total.total_eur) + ' €' : '—';
-  el('factPrice').title = total.total_eur
-    ? tr('{лева} лв. · {брой} предмета, {без} без цена', {лева: money(total.total_bgn), брой: total.total_items, без: total.unpriced_items})
-    : '';
-  buildCatalogue(style);
+  const total = showTotals(style);
   buildDecorList(style);
   applyDecorLevel();
   updateResetButton();
@@ -1544,6 +1653,274 @@ async function switchStyle(name){
   reveal();
   tellParent({type: 'archistudio:style', style: name, total: total.total_eur ?? null});
 }
+
+/* ---------- каталогът в прозорец: какво има, добави, махни, ресет ----------
+   Промените на гледащия — добавени предмети, махнати, преместени — се пазят
+   в този браузър, за този оглед и стил (localStorage). „Ресет“ ги трие и
+   връща обзавеждането, както го е генерирал планът. */
+const EUR_TO_BGN = 1.95583;
+let applyingEdits = false;
+const editsKey = style => 'archistudio-edits:' + location.pathname + ':' + style;
+function readEdits(style){
+  try{ return JSON.parse(localStorage.getItem(editsKey(style))) || null; }catch{ return null; }
+}
+const furniturePieces = () => furnitureGroup.children.filter(p => p.userData.entry && !p.userData.entry.decor);
+
+/* Записът: махнатите по име, преместените — с колко, добавените — целият ред
+   с новото място (стъпва там, където е оставен). */
+function saveEdits(){
+  if(applyingEdits || !currentStyle || !meta?.styles?.[currentStyle]) return;
+  const original = new Set(meta.styles[currentStyle].items.map(e => e.node));
+  const present = new Set(furniturePieces().map(p => p.name));
+  const edits = {v: 1, removed: [...original].filter(n => !present.has(n)), moved: {}, added: []};
+  furniturePieces().forEach(piece => {
+    const home = piece.userData.home;
+    const dx = piece.position.x - home.position.x, dz = piece.position.z - home.position.z;
+    const dr = piece.rotation.y - home.rotationY;
+    if(piece.userData.added){
+      const e = piece.userData.entry;
+      edits.added.push({...e, position: [e.position[0] + dx, e.position[1], e.position[2] + dz],
+                        yaw_deg: e.yaw_deg + THREE.MathUtils.radToDeg(dr)});
+    }else if(Math.abs(dx) > 0.001 || Math.abs(dz) > 0.001 || Math.abs(dr) > 0.001){
+      edits.moved[piece.name] = [dx, dz, dr];
+    }
+  });
+  const empty = !edits.removed.length && !edits.added.length && !Object.keys(edits.moved).length;
+  try{
+    if(empty) localStorage.removeItem(editsKey(currentStyle));
+    else localStorage.setItem(editsKey(currentStyle), JSON.stringify(edits));
+  }catch{ /* частен прозорец — промените важат до затварянето */ }
+}
+
+async function applyEdits(style){
+  const edits = readEdits(style);
+  if(!edits) return;
+  applyingEdits = true;
+  try{
+    edits.removed?.forEach(node => {
+      const piece = furnitureGroup.getObjectByName(node);
+      if(piece) furnitureGroup.remove(piece);
+    });
+    Object.entries(edits.moved || {}).forEach(([node, [dx, dz, dr]]) => {
+      const piece = furnitureGroup.getObjectByName(node);
+      if(!piece) return;
+      piece.position.x += dx; piece.position.z += dz; piece.rotation.y += dr;
+    });
+    for(const entry of edits.added || []){
+      const piece = await makePiece(entry, style).catch(() => null);
+      if(piece){ piece.userData.added = true; furnitureGroup.add(piece); }
+    }
+  }finally{
+    applyingEdits = false;
+  }
+}
+
+/* Сумата и списъците — по това, което е в апартамента сега. */
+function showTotals(style = meta.styles[currentStyle]){
+  const items = furniturePieces().map(p => p.userData.entry);
+  const priced = items.filter(e => e.product?.price != null);
+  const eur = Math.round(priced.reduce((sum, e) => sum + e.product.price, 0) * 100) / 100;
+  const total = {total_eur: eur, total_bgn: Math.round(eur * EUR_TO_BGN * 100) / 100,
+                 total_items: items.length, unpriced_items: items.length - priced.length};
+  el('factPrice').textContent = eur ? money(eur) + ' €' : '—';
+  el('factPrice').title = eur
+    ? tr('{лева} лв. · {брой} предмета, {без} без цена', {лева: money(total.total_bgn), брой: total.total_items, без: total.unpriced_items})
+    : '';
+  buildCatalogue({...style, items, total});
+  return total;
+}
+
+/* След всяка промяна: светлината на лампите, сблъсъците при разходка, сенките. */
+function furnishingChanged(){
+  colliders = [parts.walls, parts.glass, ...furnitureGroup.children].filter(Boolean);
+  collectGlowing();
+  lightTheLamps();
+  applyDecorLevel();
+  applyTime();
+  refreshWindowShadows();
+  renderer.shadowMap.needsUpdate = true;
+  const total = showTotals();
+  buildDecorList(meta.styles[currentStyle]);
+  applyDecorLevel();
+  updateResetButton();
+  renderCart();
+  tellParent({type: 'archistudio:style', style: currentStyle, total: total.total_eur || null});
+}
+
+let shopProducts = null, shopKinds = {};
+const entryCache = new Map();
+const shop = el('shop');
+
+async function openShop(){
+  shop.hidden = false;
+  el('cartNote').textContent = '';
+  fillRooms();
+  renderCart();
+  if(!shopProducts){
+    el('shopList').innerHTML = `<p class="shop-empty">${tr('Зареждане…')}</p>`;
+    try{
+      const data = await (await fetch('/api/catalogue')).json();
+      shopProducts = data.products || [];
+      shopKinds = data.categories || {};
+      const used = [...new Set(shopProducts.map(p => p.category))]
+        .sort((a, b) => String(shopKinds[a] || a).localeCompare(String(shopKinds[b] || b)));
+      el('shopKind').insertAdjacentHTML('beforeend',
+        used.map(k => `<option value="${esc(k)}">${esc(shopKinds[k] || k)}</option>`).join(''));
+    }catch{
+      el('shopList').innerHTML = `<p class="shop-empty">${tr('Каталогът не се зареди.')}</p>`;
+      return;
+    }
+  }
+  renderProducts();
+  setTimeout(() => el('shopQ').focus(), 50);
+}
+function closeShop(){
+  shop.hidden = true;
+  const last = furnitureGroup.children.find(p => p.name === lastAdded);
+  if(last){ select(last); lastAdded = null; }          // току-що добавеното — избрано, за да се премести
+}
+shop.addEventListener('click', event => { if(event.target.closest('[data-close]')) closeShop(); });
+addEventListener('keydown', event => { if(event.key === 'Escape' && !shop.hidden){ event.stopPropagation(); closeShop(); } }, true);
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+
+function fillRooms(){
+  const select = el('shopRoom');
+  const keep = select.value || picked?.userData.entry?.room;
+  const rooms = [...(meta.rooms || [])].sort((a, b) => b.area_m2 - a.area_m2);
+  select.innerHTML = rooms.map(room => `<option value="${esc(room.id)}">${esc(tr(room.name))}</option>`).join('');
+  const match = rooms.find(room => room.id === keep || room.name === keep);
+  if(match) select.value = match.id;
+}
+
+function renderProducts(){
+  if(!shopProducts) return;
+  const q = el('shopQ').value.trim().toLowerCase();
+  const kind = el('shopKind').value;
+  const list = shopProducts
+    .filter(p => (!kind || p.category === kind) &&
+                 (!q || [p.name, p.shop, shopKinds[p.category], p.category_name].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => ((b.styles || []).includes(currentStyle) - (a.styles || []).includes(currentStyle)) ||
+                    String(a.category_name).localeCompare(String(b.category_name)));
+  el('shopList').innerHTML = list.length ? list.map(p => `
+    <div class="p-row">
+      <span class="p-img"${p.image ? ` style="background-image:url(&quot;${esc(p.image)}&quot;)"` : ''}></span>
+      <span class="p-main">
+        <span class="p-top"><b title="${esc(p.name)}">${esc(p.name)}</b><em class="p-tag">${esc(p.category_name || shopKinds[p.category] || p.category)}</em></span>
+        <small><b>${p.price != null ? money(p.price) + ' €' : tr('без цена')}</b> • ${esc(p.shop || '')}</small>
+      </span>
+      <button class="p-add" type="button" data-add="${esc(p.id)}">+ ${tr('Добави')}</button>
+    </div>`).join('') : `<p class="shop-empty">${tr('Нищо не отговаря на търсенето.')}</p>`;
+}
+el('shopQ').addEventListener('input', renderProducts);
+el('shopKind').addEventListener('change', renderProducts);
+
+/* Количката: продуктите в апартамента, събрани по вид продукт, с броя им. */
+function renderCart(){
+  const groups = new Map();
+  furniturePieces().forEach(piece => {
+    const e = piece.userData.entry;
+    const key = e.item_id || e.node;
+    if(!groups.has(key)) groups.set(key, {entry: e, pieces: []});
+    groups.get(key).pieces.push(piece);
+  });
+  const lines = [...groups.values()].sort((a, b) => String(tr(a.entry.room || '')).localeCompare(String(tr(b.entry.room || ''))));
+  el('cartCount').textContent = `(${furniturePieces().length})`;
+  el('cartList').innerHTML = lines.map(({entry, pieces}) => {
+    const rooms = [...new Set(pieces.map(p => tr(p.userData.entry.room || '')))].filter(Boolean).join(', ');
+    const price = entry.product?.price;
+    return `<div class="c-line" data-item="${esc(entry.item_id || entry.node)}">
+      <div class="c-top"><button class="c-name" type="button" data-show title="${esc(tr('Покажи в 3D'))}">${esc(entry.product?.name || tr(entry.name))}</button>
+        <button class="c-x" type="button" data-remove-all title="${esc(tr('Махни всички'))}" aria-label="${esc(tr('Махни всички'))}">×</button></div>
+      <div class="c-bottom"><span class="c-step"><button type="button" data-less aria-label="${esc(tr('Махни един'))}">−</button><span>${pieces.length}</span><button type="button" data-more aria-label="${esc(tr('Добави още един'))}">+</button></span>
+        <small>${esc(rooms)}</small><b>${price != null ? money(price * pieces.length) + ' €' : '—'}</b></div></div>`;
+  }).join('') || `<p class="shop-empty">${tr('Апартаментът е празен — добавете нещо от каталога.')}</p>`;
+  const total = furniturePieces().reduce((sum, p) => sum + (p.userData.entry.product?.price || 0), 0);
+  el('cartTotal').textContent = total ? money(total) + ' €' : '—';
+}
+
+const piecesOf = itemId => furniturePieces().filter(p => (p.userData.entry.item_id || p.name) === itemId);
+let lastAdded = null, addCounter = 0;
+
+/* Нов предмет в стаята: в средата ѝ, малко встрани, ако там вече има
+   добавени; окаченото — на височината си. Мести се после с „Мести“. */
+async function addPiece(entry, room, near){
+  const n = furniturePieces().filter(p => p.userData.added && p.userData.entry.room === room.name).length;
+  const [w, , h] = entry.size_mm || [500, 500, 500];
+  const y = entry.mount === 'ceiling' ? meta.ceiling_m - h / 1000 : (typeof entry.mount === 'number' ? entry.mount : entry.position?.[1] || 0);
+  const base = near ? [near.x + 0.35 + w / 2000, near.z] : [room.label[0] + (n % 3) * 0.45 - 0.45, room.label[2] + Math.floor(n / 3) * 0.45];
+  const placed = {...entry, node: `Добавен__${Date.now().toString(36)}${addCounter++}__${entry.item_id}`, room: room.name,
+                  position: [base[0], y, base[1]]};
+  const piece = await makePiece(placed, currentStyle);
+  piece.userData.added = true;
+  furnitureGroup.add(piece);
+  lastAdded = piece.name;
+  furnishingChanged();
+  return piece;
+}
+
+el('shopList').addEventListener('click', async event => {
+  const button = event.target.closest('[data-add]');
+  if(!button) return;
+  const id = button.dataset.add;
+  const room = (meta.rooms || []).find(r => r.id === el('shopRoom').value) || meta.rooms[0];
+  button.disabled = true;
+  try{
+    if(!entryCache.has(id)){
+      const reply = await fetch('/api/catalogue/entry/' + encodeURIComponent(id));
+      if(!reply.ok) throw new Error(reply.status);
+      entryCache.set(id, await reply.json());
+    }
+    await addPiece(entryCache.get(id), room);
+    button.classList.add('done');
+    button.textContent = '✓ ' + tr('Добавено');
+    el('cartNote').textContent = tr('Добавено в „{стая}“ — затворете и го преместете с „Мести“.', {стая: tr(room.name)});
+    setTimeout(() => { button.classList.remove('done'); button.textContent = '+ ' + tr('Добави'); }, 1400);
+  }catch{
+    el('cartNote').textContent = tr('Предметът не се зареди — опитайте пак.');
+  }finally{
+    button.disabled = false;
+  }
+});
+
+el('cartList').addEventListener('click', async event => {
+  const line = event.target.closest('.c-line');
+  if(!line) return;
+  const pieces = piecesOf(line.dataset.item);
+  if(!pieces.length) return;
+  const drop = list => {
+    list.forEach(piece => {
+      if(picked === piece) deselect();
+      furnitureGroup.remove(piece);
+    });
+    furnishingChanged();
+  };
+  if(event.target.closest('[data-show]')){
+    shop.hidden = true;
+    select(pieces[0]);
+  }else if(event.target.closest('[data-remove-all]')){
+    drop(pieces);
+  }else if(event.target.closest('[data-less]')){
+    // първо махаме добавените, после генерираните
+    drop([pieces.filter(p => p.userData.added).pop() || pieces[pieces.length - 1]]);
+  }else if(event.target.closest('[data-more]')){
+    const last = pieces[pieces.length - 1];
+    const room = (meta.rooms || []).find(r => r.name === last.userData.entry.room) || meta.rooms[0];
+    const box = new THREE.Box3().setFromObject(last);
+    const entry = {...last.userData.entry, mount: last.userData.entry.position[1]};
+    await addPiece(entry, room, {x: box.max.x, z: (box.min.z + box.max.z) / 2});
+  }
+});
+
+el('cartReset').addEventListener('click', async () => {
+  if(!confirm(tr('Да върна ли обзавеждането, както го е генерирал планът? Добавеното и махнатото се губят.'))) return;
+  try{ localStorage.removeItem(editsKey(currentStyle)); }catch{ /* няма */ }
+  const name = currentStyle;
+  currentStyle = null;
+  await switchStyle(name);
+  renderCart();
+  el('cartNote').textContent = tr('Обзавеждането е върнато.');
+});
 
 /* ---------- вграден в сайта ----------
    Страницата около огледа сменя стила и времето със съобщения, а огледът
@@ -1581,6 +1958,7 @@ el('tabs').addEventListener('click', event => {
   const button = event.target.closest('button[data-tab]');
   if(!button) return;
   const wanted = button.dataset.tab;
+  if(wanted === 'catalogue'){ openShop(); return; }   // каталогът е в прозорец в средата
   document.querySelectorAll('#tabs button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === wanted)));
   el('tab-materials').hidden = wanted !== 'materials';
@@ -1937,7 +2315,7 @@ canvas.addEventListener('pointerup', event => {
 
 /* Завъртане на избрания предмет: по-лесно от влачене за ъгъл. */
 addEventListener('keydown', event => {
-  if(!picked || mode !== 'orbit') return;
+  if(!picked || mode !== 'orbit' || event.target.closest?.('input, select, textarea')) return;
   const step = THREE.MathUtils.degToRad(15);
   if(event.code === 'KeyQ') picked.rotation.y -= step;
   else if(event.code === 'KeyE') picked.rotation.y += step;
@@ -1951,6 +2329,7 @@ function updateResetButton(){
   const button = el('resetAll');
   button.disabled = moved === 0;
   button.textContent = moved ? tr('Върни по местата ({брой})', {брой: moved}) : tr('Върни по местата');
+  saveEdits();
 }
 
 el('resetAll').addEventListener('click', () => {

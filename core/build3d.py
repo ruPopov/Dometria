@@ -1051,6 +1051,29 @@ def credit_for(item) -> str:
     return "3D модел без записани мерки"
 
 
+# Добавен от гледащия предмет (каталогът в огледа): на каква височина стъпва
+# по подразбиране — окачените на стената не стоят на пода. „ceiling“ — под
+# тавана; огледът знае колко е висок.
+ВИСОЧИНА_НА_ДОБАВЕН_M = {"wall_art": 1.25, "mirror": 1.1, "sconce": 1.6, "kitchen_upper": 1.42, "hood": 1.5,
+                         "towel_rail": 0.5, "shower_set": 0.95, "sink": 0.65, "tv": 0.5,
+                         "ceiling_lamp": "ceiling", "downlight": "ceiling"}
+
+
+def added_entry(item) -> dict:
+    """Предмет от каталога за добавяне в огледа: същият ред като от
+    обзавеждането, но без място — огледът го слага в избраната стая.
+    Моделите са в `assets/` на проекта (`/models/…`), не в папката на плана."""
+    from types import SimpleNamespace
+
+    място = SimpleNamespace(centre_mm=(0.0, 0.0), rotation_deg=0.0, elevation_mm=0.0, scale_z=1.0)
+    entry = placement_entry(0, място, item, "")
+    for key in ("model_url", "lod1_url"):
+        if entry.get(key):
+            entry[key] = "/models/" + entry[key].removeprefix("assets/")
+    entry["mount"] = ВИСОЧИНА_НА_ДОБАВЕН_M.get(item.category, 0.0)
+    return entry
+
+
 def node_name(index: int, item_id: str) -> str:
     return f"{FURNITURE_PREFIX}{index:02d}{FURNITURE_SEPARATOR}{item_id}"
 

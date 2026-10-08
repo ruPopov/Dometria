@@ -364,5 +364,14 @@
  "таван<b id=\"factCeiling\">—</b>": "ceiling<b id=\"factCeiling\">—</b>",
  "Моделите са завъртени както ги слага апартаментът. <b>Стрелката трябва да излиза от лицевата им страна.</b>": "The models are rotated the way the apartment places them. <b>The arrow should come out of their front.</b>",
  "Проверка на моделите": "Model check",
- "зарежда…": "loading…"
+ "зарежда…": "loading…",
+ "В апартамента <span id=\"cartCount\"></span>": "In the apartment <span id=\"cartCount\"></span>",
+ "Добави в": "Add to",
+ "Добавяйте, махайте и сменяйте мебелите — промените се пазят в този браузър.": "Add, remove and swap furniture — your changes are saved in this browser.",
+ "Обзавеждането в апартамента": "The furnishing in the apartment",
+ "Общо": "Total",
+ "Продукти от магазините": "Products from the shops",
+ "Ресет": "Reset",
+ "Стая, в която да се добави": "Room to add to",
+ "Към огледа": "Back to the 3D view"
 }

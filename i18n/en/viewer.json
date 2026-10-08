@@ -189,5 +189,19 @@
  "План: Демо апартамент — двустаен с балкон": "Plan: Demo apartment — one-bedroom with balcony",
  "построен по размерите на магазина (Blender)": "built to the shop's dimensions (Blender)",
  "3D модел без записани мерки": "3D model without recorded dimensions",
- "Окачен таван от гипсокартон, материали и труд": "Plasterboard suspended ceiling, materials and labour"
+ "Окачен таван от гипсокартон, материали и труд": "Plasterboard suspended ceiling, materials and labour",
+ "Апартаментът е празен — добавете нещо от каталога.": "The apartment is empty — add something from the catalogue.",
+ "Да върна ли обзавеждането, както го е генерирал планът? Добавеното и махнатото се губят.": "Restore the furnishing as the plan generated it? Everything added and removed will be lost.",
+ "Добавено": "Added",
+ "Добави": "Add",
+ "Добави още един": "Add one more",
+ "Зареждане…": "Loading…",
+ "Добавено в „{стая}“ — затворете и го преместете с „Мести“.": "Added to “{стая}” — close this and move it with “Move”.",
+ "Махни всички": "Remove all",
+ "Махни един": "Remove one",
+ "Нищо не отговаря на търсенето.": "Nothing matches your search.",
+ "Обзавеждането е върнато.": "The furnishing has been restored.",
+ "Покажи в 3D": "Show in 3D",
+ "Предметът не се зареди — опитайте пак.": "The item didn't load — please try again.",
+ "Каталогът не се зареди.": "The catalogue didn't load."
 }
