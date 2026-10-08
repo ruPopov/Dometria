@@ -189,6 +189,15 @@
     150.0
    ]
   },
+  "hand-towel": {
+   "faces": 1848,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    80.0,
+    440.0
+   ]
+  },
   "herbs": {
    "faces": 3484,
    "lod1": true,
@@ -214,6 +223,15 @@
     400.0,
     400.0,
     550.0
+   ]
+  },
+  "linear-drain": {
+   "faces": 692,
+   "lod1": false,
+   "natural_mm": [
+    800.0,
+    70.0,
+    8.4
    ]
   },
   "mirror-round": {
@@ -250,6 +268,15 @@
     900.0,
     1500.0,
     10.0
+   ]
+  },
+  "paper-holder": {
+   "faces": 372,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    110.0,
+    130.0
    ]
   },
   "pillow-accent": {
@@ -333,6 +360,15 @@
     850.0
    ]
   },
+  "plant-trailing": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    240.0,
+    240.0,
+    330.0
+   ]
+  },
   "runner": {
    "faces": 2352,
    "lod1": false,
@@ -358,6 +394,15 @@
     160.0,
     70.0,
     210.0
+   ]
+  },
+  "shower-shelf": {
+   "faces": 1140,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    130.0,
+    260.0
    ]
   },
   "storage-basket": {
@@ -423,6 +468,15 @@
     70.0
    ]
   },
+  "toothbrush-cup": {
+   "faces": 672,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    190.0
+   ]
+  },
   "towel-basket": {
    "faces": 2340,
    "lod1": false,
@@ -430,6 +484,24 @@
     340.0,
     340.0,
     380.0
+   ]
+  },
+  "towel-draped": {
+   "faces": 3532,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    70.0,
+    480.0
+   ]
+  },
+  "towel-hooks": {
+   "faces": 1968,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    90.0,
+    620.0
    ]
   },
   "towel-ladder": {
@@ -695,6 +767,15 @@
     150.0
    ]
   },
+  "hand-towel": {
+   "faces": 1848,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    80.0,
+    440.0
+   ]
+  },
   "herbs": {
    "faces": 3484,
    "lod1": true,
@@ -720,6 +801,15 @@
     400.0,
     400.0,
     550.0
+   ]
+  },
+  "linear-drain": {
+   "faces": 692,
+   "lod1": false,
+   "natural_mm": [
+    800.0,
+    70.0,
+    8.4
    ]
   },
   "mirror-round": {
@@ -756,6 +846,15 @@
     900.0,
     1500.0,
     10.0
+   ]
+  },
+  "paper-holder": {
+   "faces": 372,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    110.0,
+    130.0
    ]
   },
   "pillow-accent": {
@@ -839,6 +938,15 @@
     850.0
    ]
   },
+  "plant-trailing": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    240.0,
+    240.0,
+    330.0
+   ]
+  },
   "runner": {
    "faces": 2352,
    "lod1": false,
@@ -864,6 +972,15 @@
     140.0,
     100.0,
     200.0
+   ]
+  },
+  "shower-shelf": {
+   "faces": 1140,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    130.0,
+    260.0
    ]
   },
   "storage-basket": {
@@ -938,6 +1055,15 @@
     70.0
    ]
   },
+  "toothbrush-cup": {
+   "faces": 672,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    190.0
+   ]
+  },
   "towel-basket": {
    "faces": 2340,
    "lod1": false,
@@ -945,6 +1071,24 @@
     340.0,
     340.0,
     380.0
+   ]
+  },
+  "towel-draped": {
+   "faces": 3532,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    70.0,
+    480.0
+   ]
+  },
+  "towel-hooks": {
+   "faces": 1968,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    90.0,
+    620.0
    ]
   },
   "towel-ladder": {
@@ -1210,6 +1354,15 @@
     150.0
    ]
   },
+  "hand-towel": {
+   "faces": 1848,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    80.0,
+    440.0
+   ]
+  },
   "herbs": {
    "faces": 3484,
    "lod1": true,
@@ -1235,6 +1388,15 @@
     400.0,
     400.0,
     550.0
+   ]
+  },
+  "linear-drain": {
+   "faces": 692,
+   "lod1": false,
+   "natural_mm": [
+    800.0,
+    70.0,
+    8.4
    ]
   },
   "mirror-round": {
@@ -1271,6 +1433,15 @@
     900.0,
     1500.0,
     10.0
+   ]
+  },
+  "paper-holder": {
+   "faces": 372,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    110.0,
+    130.0
    ]
   },
   "pillow-accent": {
@@ -1354,6 +1525,15 @@
     850.0
    ]
   },
+  "plant-trailing": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    240.0,
+    240.0,
+    330.0
+   ]
+  },
   "runner": {
    "faces": 2352,
    "lod1": false,
@@ -1370,6 +1550,15 @@
     140.0,
     100.0,
     200.0
+   ]
+  },
+  "shower-shelf": {
+   "faces": 1140,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    130.0,
+    260.0
    ]
   },
   "storage-basket": {
@@ -1435,6 +1624,15 @@
     70.0
    ]
   },
+  "toothbrush-cup": {
+   "faces": 672,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    190.0
+   ]
+  },
   "towel-basket": {
    "faces": 2340,
    "lod1": false,
@@ -1442,6 +1640,24 @@
     340.0,
     340.0,
     380.0
+   ]
+  },
+  "towel-draped": {
+   "faces": 3532,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    70.0,
+    480.0
+   ]
+  },
+  "towel-hooks": {
+   "faces": 1968,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    90.0,
+    620.0
    ]
   },
   "towel-ladder": {

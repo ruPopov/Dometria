@@ -198,6 +198,10 @@
       "q": "готварска печка",
       "group": "appliance"
     },
+    "hood": {
+      "q": "абсорбатор 60 см",
+      "group": "appliance"
+    },
     "toilet": {
       "q": "тоалетна чиния моноблок",
       "group": "sanitary"
@@ -297,6 +301,30 @@
     "faucet": {
       "q": "смесител за кухня",
       "group": "kitchen"
+    },
+    "vanity": {
+      "q": "шкаф за баня с умивалник",
+      "group": "sanitary"
+    },
+    "bath_cabinet": {
+      "q": "колонен шкаф за баня",
+      "group": "sanitary"
+    },
+    "shower_screen": {
+      "q": "параван за баня walk-in",
+      "group": "sanitary"
+    },
+    "shower_set": {
+      "q": "душ система",
+      "group": "sanitary"
+    },
+    "towel_rail": {
+      "q": "лира за баня",
+      "group": "sanitary"
+    },
+    "basin_faucet": {
+      "q": "смесител за умивалник",
+      "group": "sanitary"
     }
   }
 }

@@ -74,6 +74,9 @@ def build_output(project, out_dir: Path, furnish: bool = True,
 
     Извадено от `main`, за да го ползва и уеб сървърът (`server.py`) за
     качените чертежи — един и същ код, един и същ резултат."""
+    from core.furnish import kitchen_sills
+
+    project = kitchen_sills(project)        # прозорецът на кухнята е над плота
     print(f"Проект: {project.name}")
     print(f"  {len(project.walls)} стени, {len(project.openings)} отвора, "
           f"{len(project.rooms)} помещения\n")

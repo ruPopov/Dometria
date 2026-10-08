@@ -1,0 +1,234 @@
+"""Нормализира външен 3D модел за АрхиСтудио — пуска се в Blender без екран.
+
+    blender --background --python blender/normalize.py -- \\
+        --in model.glb --out product.glb --lod1 product.lod1.glb --lod2 product.lod2.glb \\
+        --width 2200 --depth 950 --height 820 --category sofa
+
+Стъпките (в този ред):
+
+ 1. внос (glb/gltf/obj/fbx/stl) в празна сцена;
+ 2. всички трансформации се прилагат, парчетата се сливат в едно тяло;
+ 3. оста нагоре: glTF идва с Y нагоре и вносът го обръща в Z; за OBJ/STL
+    без обявена ос се пита ``--up``;
+ 4. ориентация: по-дългата хоризонтална страна е ширината (X) — освен при
+    легло, където е дълбочината; при разминаване се завърта на 90°;
+ 5. висящите парчета се махат: несвързани острови под 0.5 % от върховете
+    и под 5 % от диагонала — шум от реконструкцията;
+ 6. сливане на съвпадащи върхове и нормали навън;
+ 7. мащаб по трите оси до **истинските** размери (те са източникът на
+    истина, геометрията — не);
+ 8. началото — в центъра на отпечатъка, на пода (Z = 0);
+ 9. материали: повторенията се сливат, текстурите — до 1024 px;
+10. LOD1 (35 %) и LOD2 (12 %) с опростяване, ако моделът е тежък;
+11. износ в GLB.
+
+Накрая се печата ред ``NORMALIZE_REPORT {...}`` — габаритът преди и след,
+множителите, махнатото — за доклада на вноса.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+
+import bpy
+
+М = 0.001
+
+
+def _args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    p = argparse.ArgumentParser()
+    p.add_argument("--in", dest="src", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--lod1", default="")
+    p.add_argument("--lod2", default="")
+    p.add_argument("--width", type=float, required=True)
+    p.add_argument("--depth", type=float, required=True)
+    p.add_argument("--height", type=float, required=True)
+    p.add_argument("--category", default="")
+    p.add_argument("--up", default="", choices=["", "Y", "Z"])
+    p.add_argument("--max-texture", type=int, default=1024)
+    p.add_argument("--lod-from", type=int, default=3000)
+    return p.parse_args(argv)
+
+
+def _внос(path: str, up: str) -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    low = path.lower()
+    if low.endswith((".glb", ".gltf")):
+        bpy.ops.import_scene.gltf(filepath=path)
+    elif low.endswith(".obj"):
+        bpy.ops.wm.obj_import(filepath=path, up_axis="Y" if up == "Y" else "Z",
+                              forward_axis="NEGATIVE_Z" if up == "Y" else "Y")
+    elif low.endswith(".fbx"):
+        bpy.ops.import_scene.fbx(filepath=path)
+    elif low.endswith(".stl"):
+        bpy.ops.wm.stl_import(filepath=path)
+    else:
+        raise SystemExit(f"непознат формат: {path}")
+
+
+def _едно_тяло():
+    мрежи = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    if not мрежи:
+        raise SystemExit("във файла няма мрежа")
+    for o in bpy.context.scene.objects:
+        o.select_set(o.type == "MESH")
+    bpy.context.view_layer.objects.active = мрежи[0]
+    # родителите (празни възли от glTF) носят мащаб — първо се откачват
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if len(мрежи) > 1:
+        bpy.ops.object.join()
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    return bpy.context.view_layer.objects.active
+
+
+def _габарит(обект):
+    xs = [v.co.x for v in обект.data.vertices]
+    ys = [v.co.y for v in обект.data.vertices]
+    zs = [v.co.z for v in обект.data.vertices]
+    return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
+
+
+def _размер(обект):
+    lo, hi = _габарит(обект)
+    return [(hi[i] - lo[i]) / М for i in range(3)]
+
+
+def _махни_висящите(обект) -> int:
+    import bmesh
+
+    bm = bmesh.new()
+    bm.from_mesh(обект.data)
+    bm.verts.ensure_lookup_table()
+    видени, острови = set(), []
+    for v in bm.verts:
+        if v.index in видени:
+            continue
+        стек, остров = [v], []
+        видени.add(v.index)
+        while стек:
+            x = стек.pop()
+            остров.append(x)
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if y.index not in видени:
+                    видени.add(y.index)
+                    стек.append(y)
+        острови.append(остров)
+    lo, hi = _габарит(обект)
+    диагонал = math.dist(lo, hi) or 1.0
+    всички = len(bm.verts)
+    махнати = 0
+    за_махане = []
+    for остров in острови:
+        if len(острови) == 1:
+            break
+        xs = [v.co for v in остров]
+        d = math.dist((min(c.x for c in xs), min(c.y for c in xs), min(c.z for c in xs)),
+                      (max(c.x for c in xs), max(c.y for c in xs), max(c.z for c in xs)))
+        if len(остров) < 0.005 * всички and d < 0.05 * диагонал:
+            за_махане += остров
+            махнати += 1
+    if за_махане:
+        bmesh.ops.delete(bm, geom=list(set(за_махане)), context="VERTS")
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.1 * М)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(обект.data)
+    bm.free()
+    return махнати
+
+
+def _материали(обект, max_px: int) -> int:
+    по_име = {}
+    for i, slot in enumerate(обект.material_slots):
+        m = slot.material
+        if m is None:
+            continue
+        ключ = m.name.split(".")[0]
+        if ключ in по_име:
+            slot.material = по_име[ключ]
+        else:
+            по_име[ключ] = m
+    for img in bpy.data.images:
+        if img.size[0] > max_px or img.size[1] > max_px:
+            k = max_px / max(img.size)
+            img.scale(max(1, int(img.size[0] * k)), max(1, int(img.size[1] * k)))
+    return len(по_име)
+
+
+def _изнеси(path: str) -> None:
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=False,
+                              export_apply=True, export_yup=True, export_extras=True)
+
+
+def main() -> None:
+    a = _args()
+    _внос(a.src, a.up)
+    обект = _едно_тяло()
+    преди = _размер(обект)
+    бележки = []
+
+    # ориентация: дългата хоризонтална страна е ширината (при легло — дълбочината)
+    ширина_е_по_дълга = a.width >= a.depth
+    x_е_по_дълга = преди[0] >= преди[1]
+    различни = abs(a.width - a.depth) > 0.15 * max(a.width, a.depth) and \
+        abs(преди[0] - преди[1]) > 0.15 * max(преди[0], преди[1])
+    завъртян = False
+    if различни and ширина_е_по_дълга != x_е_по_дълга:
+        обект.rotation_euler[2] = math.radians(90)
+        bpy.ops.object.transform_apply(rotation=True)
+        завъртян = True
+        бележки.append("завъртян на 90° — дългата страна към ширината")
+
+    махнати = _махни_висящите(обект)
+    if махнати:
+        бележки.append(f"махнати {махнати} висящи парчета")
+    сред = _размер(обект)
+
+    # мащаб по трите оси до истинските размери
+    множители = [a.width / сред[0], a.depth / сред[1], a.height / сред[2]]
+    обект.scale = множители
+    bpy.ops.object.transform_apply(scale=True)
+    # началото — в центъра на отпечатъка, на пода
+    lo, hi = _габарит(обект)
+    обект.location = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
+    bpy.ops.object.transform_apply(location=True)
+    материали = _материали(обект, a.max_texture)
+    лица = len(обект.data.polygons)
+    _изнеси(a.out)
+
+    lods = {}
+    for път, дял in ((a.lod1, 0.35), (a.lod2, 0.12)):
+        if not път or лица < a.lod_from:
+            continue
+        копие = обект.copy()
+        копие.data = обект.data.copy()
+        bpy.context.collection.objects.link(копие)
+        mod = копие.modifiers.new("lod", "DECIMATE")
+        mod.ratio = дял
+        for o in bpy.context.scene.objects:
+            o.select_set(o is копие)
+        bpy.context.view_layer.objects.active = копие
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        обект.hide_set(True)
+        bpy.ops.export_scene.gltf(filepath=път, export_format="GLB", use_selection=True, export_yup=True,
+                                  export_extras=True)
+        lods[път] = len(копие.data.polygons)
+        bpy.data.objects.remove(копие, do_unlink=True)
+        обект.hide_set(False)
+
+    отчет = {"generated_mm": [round(v, 1) for v in преди], "before_scale_mm": [round(v, 1) for v in сред],
+             "final_mm": [round(v, 1) for v in _размер(обект)], "scale": [round(k, 4) for k in множители],
+             "rotated": завъртян, "removed_parts": махнати, "faces": лица, "materials": материали,
+             "lods": lods, "notes": бележки}
+    print("NORMALIZE_REPORT " + json.dumps(отчет, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

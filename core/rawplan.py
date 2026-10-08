@@ -79,6 +79,10 @@ class RawRoom(BaseModel):
     stated_area_m2: float | None = Field(
         default=None, description="Площта, изписана в помещението, в квадратни метри"
     )
+    stated_size_m: list[float] = Field(
+        default_factory=list,
+        description="Ако в помещението са изписани размери като '6,5 × 4,5 м' — двете числа в метри; иначе празно",
+    )
 
 
 class RawPlan(BaseModel):

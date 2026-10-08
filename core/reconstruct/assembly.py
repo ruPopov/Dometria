@@ -1,0 +1,632 @@
+"""Модел без вид: Gemini описва предмета като сглобка от части, Blender го
+сглобява, Gemini-съдия сравнява снимката с модела и поправя описанието.
+
+Видът („диван", „шкаф") не участва никъде в строежа — нито в описанието,
+нито в строителя. Той е нужен само на подреждането в стаята и го избира
+човекът при одобрението (`core.ingest.pipeline.approve`).
+
+Описанието (`AssemblySpec`) се вписва в обявения габарит преди строежа:
+обхватът на частите се мащабира по всяка ос до истинските размери. Колко е
+трябвало да се мащабира, се пише в доказателствата; над 10 % по някоя ос
+описанието не пасва на размерите и проверката го показва.
+
+Без Gemini остава само габаритът — една кутия — и моделът винаги е „нужен
+преглед“: не се представя за този предмет.
+"""
+from __future__ import annotations
+
+import math
+
+from pathlib import Path
+
+import numpy as np
+
+from core.reconstruct.assembly_spec import AssemblyJudgement, AssemblySpec
+from core.reconstruct.case import GOOD_ENOUGH, MAX_BUILDS, CaseReconstructor
+from core.reconstruct.reconstructor import (REVIEW_BELOW, TOLERANCE_MM, Check, ReconstructionResult,
+                                            _json_ready)
+
+FIT_LIMIT = 0.10
+SILHOUETTE_OK = 0.8
+
+DESCRIBE = """Ти си 3D моделиер на мебели и предмети за дома. Опиши ТОЗИ предмет — не
+типичен представител на някакъв вид — като сглобка от части, така че от тях да се
+построи 3D модел, който човек веднага да познае. Снимките са подредени: първо отпред,
+после отстрани, под ъгъл, отзад (каквито има), после другите. Не избирай вид или шаблон:
+описвай формата, която виждаш — особено профила отстрани.
+
+Координати в мм: x — отляво надясно, гледано отпред (0 … ширината); y — отзад напред
+(0 = гърбът, дълбочината = лицето); z — от пода. x_mm и y_mm са центърът на частта,
+z_mm — долният ѝ край. w_mm/d_mm/h_mm — кутията на частта. Целият предмет трябва да е в
+обявените размери (те са верни).
+
+Форми: box — плоча, плот, правоъгълен крак; rounded_box — тяло със заоблени ръбове;
+soft_box — натъпкана възглавница (седалка, облегалка, матрак); cylinder — кръгъл крак,
+кръгъл плот; cone — абажур, конусовиден крак (taper = горе/долу); sphere — кълбо;
+case — корпус с лица отпред (шкаф, скрин, бюфет, гардероб): rows ОТГОРЕ НАДОЛУ
+(height_frac, сбор 1), във всеки ред cells ОТЛЯВО НАДЯСНО (width_frac, сбор 1): door,
+glass_door, mirror_door, drawer, open, panel — с дръжка, панти, стъкла, рафтове, стил;
+band — ИЗВИТА ПЛОЧА: средната ѝ линия, гледана отстрани, като points [y, z] (дялове
+0..1 от кутията на частта: y 0 = гръб → 1 = лице, z 0 = долу → 1 = горе), thickness_mm —
+дебелината; изтегля се по цялата ширина w_mm. С нея се правят извити кресла и столове
+от едно парче (S- или Z-профил), конзолни столове, извити облегалки, шезлонги;
+profile — затворен контур отстрани [y, z], изтеглен по ширината (странична табла с
+изрязана форма); tube — тръба по път points [x, y, z] (дялове 0..1), thickness_mm —
+диаметърът (метална рамка, извит крак).
+Наклон: tilt_deg — наклон назад; rotate_deg — около отвесната ос. Всеки крак е отделна
+част; наклонен или разкрачен крак — tube с две точки (горе при седалката, долу на пода). Ако предметът е едно извито парче — опиши го с band, не с кутии. Бъди точен в броя
+крака, възглавници, врати, чекмеджета и рафтове и в пропорциите. Цветът #rrggbb е както
+изглежда на снимката; materials: wood, painted, fabric, velvet, boucle, linen, leather,
+metal, glass, mirror, ceramic, stone, plastic, rattan.
+
+summary — с няколко думи какво е предметът. suggested_category — по желание, само за
+справка; формата не зависи от него."""
+
+JUDGE = """Сравни истинския продукт с 3D модела му. Дадени са снимките на продукта и
+изгледите на модела от СЪЩИТЕ ъгли, в същия ред (опростено засенчване, без текстури —
+сравнявай формата, частите, пропорциите и цветовете, не фотореализма).
+Първо опиши формата на продукта по снимките (photo_shape) — особено профила отстрани,
+извивките, дупките и откъде стъпва на пода; после формата на модела (model_shape).
+После score 0..1 — колко моделът е СЪЩИЯТ продукт. Бъди строг: над 0,85 — само ако човек,
+който гледа снимката отстрани и отпред, би казал „това е той“; ако профилът отстрани е
+друг (напр. извито S-парче срещу две кутии) — под 0,4. Изброй разликите (major — по тях
+човек не би познал продукта). Ако има описание и големи разлики — върни `corrected`:
+цялото описание, поправено (същите координати: x отляво, y от гърба, z от пода, мм)."""
+
+
+def _обхват(p) -> tuple[float, float, float, float, float, float]:
+    """Габаритът на частта с наклона и завъртането — по ъглите на кутията."""
+    w, d, h = p.w_mm, p.d_mm, p.h_mm
+    t, r = math.radians(p.tilt_deg or 0.0), math.radians(p.rotate_deg or 0.0)
+    xs, ys, zs = [], [], []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                x, y, z = sx * w / 2, sy * d / 2, sz * h / 2
+                y, z = y * math.cos(t) - z * math.sin(t), y * math.sin(t) + z * math.cos(t)
+                x, y = x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r)
+                xs.append(p.x_mm + x)
+                ys.append(p.y_mm + y)
+                zs.append(p.z_mm + h / 2 + z)
+    return min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)
+
+
+def normalize(spec: AssemblySpec, size_mm) -> AssemblySpec:
+    """Обхватът на частите — точно в обявения габарит, по всяка ос; дяловете
+    в корпусите — сбор 1. Мащабът се записва в `spec._fit`."""
+    W, D, H = size_mm
+    s = spec.model_copy(deep=True)
+    if not s.parts:
+        s = default_spec(size_mm)[0]
+    for p in s.parts:
+        if p.shape == "case":
+            rs = sum(r.height_frac for r in p.rows) or 1.0
+            for r in p.rows:
+                r.height_frac /= rs
+                cs = sum(c.width_frac for c in r.cells) or 1.0
+                for c in r.cells:
+                    c.width_frac /= cs
+    обх = [_обхват(p) for p in s.parts]
+    x0, x1 = min(o[0] for o in обх), max(o[1] for o in обх)
+    y0, y1 = min(o[2] for o in обх), max(o[3] for o in обх)
+    z0, z1 = min(o[4] for o in обх), max(o[5] for o in обх)
+    описано = [x1 - x0, y1 - y0, z1 - z0]
+    мащаб = [W / max(описано[0], 1.0), D / max(описано[1], 1.0), H / max(описано[2], 1.0)]
+    for p in s.parts:
+        p.x_mm, p.w_mm = (p.x_mm - x0) * мащаб[0], p.w_mm * мащаб[0]
+        p.y_mm, p.d_mm = (p.y_mm - y0) * мащаб[1], p.d_mm * мащаб[1]
+        p.z_mm = (p.z_mm - z0) * мащаб[2]
+        p.h_mm = p.h_mm * мащаб[2]
+    s._fit = {"described_mm": [round(v, 1) for v in описано], "scale": [round(v, 3) for v in мащаб],
+              "ok": all(abs(k - 1) <= FIT_LIMIT for k in мащаб)}
+    return s
+
+
+def default_spec(size_mm) -> tuple[AssemblySpec, str]:
+    """Без Gemini: само габаритът — за да има какво да се види, нищо повече."""
+    W, D, H = size_mm
+    return AssemblySpec.model_validate({
+        "summary": "само габаритът — без описание", "parts": [
+            {"name": "габарит", "shape": "box", "x_mm": W / 2, "y_mm": D / 2, "z_mm": 0, "w_mm": W, "d_mm": D,
+             "h_mm": H, "colour": "#d9d4cc", "material": "painted"}],
+        "reasoning": "без описание от Gemini", "confidence": 0.1}), "само габаритът, без описание"
+
+
+class AssemblyReconstructor(CaseReconstructor):
+    """Два кандидата, сравнени със снимките по всеки изглед:
+
+    * **сглобка** — Gemini описва предмета от части, съдията поправя;
+    * **силуети** — обвивката по снимките отпред и отстрани (`hull`) —
+      само ако има снимка точно отстрани на равен фон.
+
+    Всеки кандидат се рендира от ъглите на снимките; мерят се силуетите
+    (IoU на формата отпред и отстрани) и съдията гледа всички снимки до
+    изгледите от същите ъгли. Печели по-високото от ½ съдия + ½ силуети.
+    `only` — само единия кандидат (избор на човека)."""
+
+    kind = "assembly"
+    builder = "assembly"
+    spec_cls, judgement_cls = AssemblySpec, AssemblyJudgement
+    describe_prompt, judge_prompt = DESCRIBE, JUDGE
+    cache_tag = "assembly"
+
+    def __init__(self, provider=None, cache_dir=None, only: str | None = None):
+        super().__init__(provider, cache_dir)
+        self.only = only
+
+    def payload(self, record) -> dict:
+        return {}                     # без вид — Gemini описва каквото вижда
+
+    def fallback(self, record, size):
+        return default_spec(size)
+
+    def fit(self, spec, size, parts):
+        return normalize(spec, size)
+
+    # --- изгледите ---------------------------------------------------------------------
+    def views(self, record, notes: list[str]):
+        from core.reconstruct.view_labels import label_views
+        from core.reconstruct.views import classify_all
+
+        paths = [i["path"] for i in record.images if i.get("path")]
+        views = classify_all(paths, record.dimensions.size) if paths else []
+        if views:
+            try:
+                views = label_views(record.name, views, self.provider, self.cache_dir)
+            except Exception as error:
+                notes.append(f"изгледите — само по пропорциите (Gemini: {type(error).__name__})")
+        return views
+
+    @staticmethod
+    def photos(views) -> dict:
+        """По една снимка от изглед: отпред, отстрани, под ъгъл, отзад —
+        само такава, чийто силует става за мерене (не чертеж от контури)."""
+        from core.reconstruct.views import load_rgb, mask_with_holes, outline_only
+
+        out = {}
+        for v in views:
+            if v.kind in ("front", "side", "three_quarter", "back") and v.kind not in out:
+                if outline_only(mask_with_holes(load_rgb(v.path, 500))):
+                    v.reasons.append("силуетът е само от контури — чертеж, не се мери")
+                    v.kind = "drawing"
+                    continue
+                out[v.kind] = v
+        return out
+
+    @staticmethod
+    def snap_colours(spec: AssemblySpec, photo: str | None) -> AssemblySpec:
+        """Цветовете — премерени от снимката, не налучкани: всеки цвят от
+        описанието отива към най-близкия от палитрата на снимката (ΔE < 30);
+        по-далечен остава — частта може да не се вижда на снимката."""
+        if not photo:
+            return spec
+        from core.reconstruct.views import lab, load_rgb, mask_with_holes, palette
+
+        a = load_rgb(photo, 500)
+        цветове = [c for c, дял in palette(a, mask_with_holes(a)) if дял >= 0.04]
+        if not цветове:
+            return spec
+        L = lab(np.array(цветове)[None])[0]
+        s = spec.model_copy(deep=True)
+        s._fit = dict(spec._fit)
+        for p in s.parts:
+            try:
+                rgb = np.array([int(p.colour.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+            except ValueError:
+                continue
+            d = np.linalg.norm(L - lab(rgb[None, None])[0, 0], axis=1)
+            if d.min() < 30:
+                p.colour = "#" + "".join(f"{int(round(v * 255)):02x}" for v in цветове[int(d.argmin())])
+        return s
+
+    # --- изгледи на модела от ъглите на снимките --------------------------------------------
+    def renders(self, glb: Path, folder: Path, photos: dict | None = None) -> dict[str, Path]:
+        import trimesh
+
+        from tools.render_views import render
+
+        from tools.render_views import load_mesh
+
+        mesh = load_mesh(glb)
+        folder.mkdir(parents=True, exist_ok=True)
+        photos = photos or {}
+        ъгли = {"compare_front": (180.0, 0.0), "compare_34": (148.0, 14.0)}
+        if "side" in photos:
+            # лицето вдясно на снимката ↔ изглед от 90°; вляво ↔ от 270°
+            ъгли["compare_side"] = (270.0 if photos["side"].facing == "left" else 90.0, 0.0)
+        if "back" in photos:
+            ъгли["compare_back"] = (0.0, 0.0)
+        for стар in ("compare_side", "compare_back"):       # от предишен строеж с други снимки
+            if стар not in ъгли:
+                (folder / f"{стар}.png").unlink(missing_ok=True)
+        out = {}
+        for name, (az, el) in ъгли.items():
+            path = folder / f"{name}.png"
+            render(mesh, az, size=700, elevation_deg=el, разсеяна=0.75, контури_mm=8.0).save(path)
+            out[name] = path
+        return out
+
+    def view_ious(self, photos: dict, renders: dict, glb: Path | None = None) -> dict[str, float]:
+        """IoU на формата по изгледите: снимката (с дупките) срещу силуета на
+        модела от същия ъгъл — от геометрията му, не от цвета."""
+        from core.reconstruct.hull import three_quarter_iou
+        from core.reconstruct.views import load_rgb, mask_with_holes, shape_iou
+        from tools.render_views import load_mesh, render
+
+        if glb is None:
+            return {}
+        mesh = load_mesh(glb)
+        out = {}
+        if "three_quarter" in photos:
+            out["three_quarter"] = three_quarter_iou(mesh, mask_with_holes(load_rgb(photos["three_quarter"].path, 420)))
+        for kind in ("front", "side", "back"):
+            if kind not in photos:
+                continue
+            снимка = mask_with_holes(load_rgb(photos[kind].path, 700), holes=kind == "side")
+            az = {"front": 180.0, "back": 0.0}.get(kind) or (270.0 if photos[kind].facing == "left" else 90.0)
+            модел = render(mesh, az, size=600, elevation_deg=0.0, маска=True)
+            стойност = shape_iou(снимка, модел)
+            if kind == "side" and not photos[kind].facing:
+                стойност = max(стойност, shape_iou(снимка[:, ::-1], модел))    # не се знае накъде гледа
+            out[kind] = стойност
+        return out
+
+    def judge_all(self, photos: dict, renders: dict, spec=None, spare=None):
+        двойки = [(k, n) for k, n in (("front", "compare_front"), ("side", "compare_side"),
+                                     ("three_quarter", "compare_34"), ("back", "compare_back"))
+                  if k in photos and n in renders]
+        if двойки:
+            parts = [self.judge_prompt, "СНИМКИТЕ на продукта (" + ", ".join(k for k, _ in двойки) + "):",
+                     *(Path(photos[k].path).read_bytes() for k, _ in двойки),
+                     "ИЗГЛЕДИТЕ на модела от същите ъгли, в същия ред:",
+                     *(Path(renders[n]).read_bytes() for _, n in двойки)]
+        else:
+            # няма студийна снимка (вана в баня, чертеж) — съдията гледа каквото
+            # има; числено сравнение тогава няма и оценката е само неговата
+            други = [v for v in (spare or []) if v.kind in ("context", "drawing", "top", "detail")][:3]
+            if not други:
+                return None
+            parts = [self.judge_prompt, "СНИМКИТЕ на продукта (в стая, чертеж или отблизо — ъглите не съвпадат):",
+                     *(Path(v.path).read_bytes() for v in други),
+                     "ИЗГЛЕДИТЕ на модела (отпред и под ъгъл):",
+                     *(Path(renders[n]).read_bytes() for n in ("compare_front", "compare_34") if n in renders)]
+        parts.append("Текущото описание: " + spec.model_dump_json() if spec is not None
+                     else "Моделът е изваден от силуетите на снимките — без описание; не връщай corrected.")
+        answer = _ask_judge(parts, self)
+        return AssemblyJudgement.model_validate(answer)
+
+    # --- кандидатите ------------------------------------------------------------------------
+    def _оценка(self, judgement, ious: dict, built_from: tuple = ()) -> float:
+        # силуетите, от които моделът е построен, съвпадат по построение — не се броят
+        честни = {k: v for k, v in ious.items() if k not in built_from}
+        силует = sum(честни.values()) / len(честни) if честни else None
+        if judgement and силует is not None:
+            return 0.5 * judgement.score + 0.5 * силует
+        if judgement:
+            return judgement.score
+        return 0.8 * силует if силует is not None else 0.0
+
+    def build_hull(self, record, photos: dict, out_dir: Path, colour: str, material: str,
+                   reference: bytes | None = None):
+        import io
+
+        from PIL import Image
+
+        from core.reconstruct.hull import choose_facing, silhouette, to_gltf, visual_hull, write_for_blender
+        from core.reconstruct.views import crop, load_rgb, mask_with_holes
+        from tools.render_views import load_mesh, render
+
+        size = record.dimensions.size
+        маски = {k: silhouette(photos[k].path, k) for k in ("front", "back") if k in photos}
+        отпред_от = "снимката" if маски else ""
+        сглобка = None
+        if reference is not None:
+            import tempfile
+
+            with tempfile.NamedTemporaryFile(suffix=".glb") as f:
+                f.write(reference)
+                f.flush()
+                сглобка = load_mesh(f.name)
+        # Липсващият изглед се попълва от сглобката: тя е груба, но знае
+        # къде са краката и облегалката; наличният изглед е точен от снимката.
+        if not маски and сглобка is not None:
+            маски["front"] = crop(render(сглобка, 180.0, size=600, elevation_deg=0.0, маска=True))
+            отпред_от = "сглобката"
+        if "side" not in photos:
+            отстрани = crop(render(сглобка, 90.0, size=600, elevation_deg=0.0, маска=True))   # лицето надясно
+            като, по_ъгъл = "right", {}
+            mesh = visual_hull(size, маски.get("front"), отстрани, маски.get("back"))
+            ply = write_for_blender(mesh, size, out_dir / "hull.ply")
+            params = {"mesh": str(ply), "colour": colour, "material": material,
+                      "from_views": sorted(маски), "side_from": "сглобката", "front_from": отпред_от}
+            return self._blender("silhouette", params, size, out_dir), params
+        отстрани = silhouette(photos["side"].path, "side")          # както е на снимката
+        # Накъде гледа предната част на снимката отстрани, по ред: снимката под
+        # ъгъл (двете посоки се строят и сравняват по силует), ако разликата е
+        # ясна; иначе двете посоки, показани на Gemini до снимка; накрая —
+        # профилът на сглобката. Абстрактното „накъде гледа“ на Gemini греши.
+        посоки = {"right": отстрани, "left": отстрани[:, ::-1]}
+        като = photos["side"].facing or "right"
+        по_ъгъл = {}
+        от = "Gemini"
+        if "three_quarter" in photos:
+            посока, оценки = choose_facing(size, отстрани, mask_with_holes(load_rgb(photos["three_quarter"].path, 420)),
+                                           маски.get("front"), маски.get("back"))
+            if abs(оценки["right"] - оценки["left"]) >= 0.03:      # иначе снимката под ъгъл не решава
+                като, по_ъгъл, от = посока, оценки, "снимката под ъгъл"
+        if от == "Gemini":
+            # снимката под ъгъл не решава (стол отпред и отзад под ъгъл си
+            # приличат): двете посоки се показват до снимка — Gemini избира
+            # по картина, не по абстрактното „накъде гледа“
+            снимка = next((photos[k].path for k in ("three_quarter", "front", "back") if k in photos), None)
+            if снимка is not None and self.provider is not False:
+                try:
+                    from core.reconstruct.view_labels import ask_facing
+
+                    картини = []
+                    for маска in (отстрани, отстрани[:, ::-1]):
+                        груба = to_gltf(visual_hull(size, маски.get("front"), маска, маски.get("back"), cells=90), size)
+                        ъгли = (148.0, 212.0) if "three_quarter" in photos else ((0.0,) if "back" in photos and "front" not in photos else (180.0,))
+                        кадри = [render(груба, az, size=360, elevation_deg=14.0 if len(ъгли) > 1 else 0.0, разсеяна=0.6)
+                                 for az in ъгли]
+                        платно = Image.new("RGB", (360 * len(кадри), 360), (245, 245, 245))
+                        for i, k in enumerate(кадри):
+                            платно.paste(k, (360 * i, 0))
+                        buf = io.BytesIO()
+                        платно.save(buf, "PNG")
+                        картини.append(buf.getvalue())
+                    избор = ask_facing(Path(снимка), картини[0], картини[1], self.provider, self.cache_dir)
+                    като, от = ("right" if избор == "A" else "left"), "Gemini по картина"
+                except Exception as error:
+                    по_ъгъл["грешка"] = f"{type(error).__name__}"
+        if от == "Gemini" and reference is not None:
+            # без снимка под ъгъл: сглобката, колкото и груба, знае къде е
+            # гърбът и къде лицето — профилът ѝ отстрани се сравнява със
+            # снимката и с обърнатата снимка
+            from core.reconstruct.views import shape_iou
+
+            профил = render(сглобка, 90.0, size=500, elevation_deg=0.0, маска=True)  # лицето надясно
+            по_ъгъл = {"right": shape_iou(отстрани, профил), "left": shape_iou(отстрани[:, ::-1], профил)}
+            if abs(по_ъгъл["right"] - по_ъгъл["left"]) >= 0.03:
+                като, от = max(по_ъгъл, key=по_ъгъл.get), "профила на сглобката"
+        photos["side"].facing = като
+        mesh = visual_hull(size, маски.get("front"), посоки[като], маски.get("back"))
+        ply = write_for_blender(mesh, size, out_dir / "hull.ply")
+        params = {"mesh": str(ply), "colour": colour, "material": material,
+                  "from_views": sorted([*(маски if отпред_от == "снимката" else []), "side"]),
+                  "front_from": отпред_от, "facing": като,
+                  "facing_by": ({k: round(v, 3) for k, v in по_ъгъл.items()} if по_ъгъл else "Gemini / по подразбиране"),
+                  "facing_from": от}
+        return self._blender("silhouette", params, size, out_dir), params
+
+    def _blender(self, builder: str, params: dict, size, out_dir: Path):
+        import json as _json
+        import subprocess
+        import time
+
+        from tools.make_furniture import BLENDER, СЦЕНАРИЙ
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        glb, lod1 = out_dir / "product.glb", out_dir / "product.lod1.glb"
+        lod1.unlink(missing_ok=True)
+        файл = out_dir / f"{builder}.params.json"
+        файл.write_text(_json.dumps(params, ensure_ascii=False), encoding="utf-8")
+        W, D, H = size
+        cmd = [str(BLENDER), "--background", "--python", str(СЦЕНАРИЙ), "--", "--kind", builder,
+               "--width", f"{W:.1f}", "--depth", f"{D:.1f}", "--height", f"{H:.1f}",
+               "--params", str(файл), "--out", str(glb), "--lod1", str(lod1)]
+        started = time.time()
+        run = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        if run.returncode or not glb.exists() or glb.stat().st_mtime < started:
+            raise RuntimeError("Blender не построи модела: " + (run.stderr or run.stdout).strip()[-500:])
+        return glb, (lod1 if lod1.exists() else None)
+
+    def build(self, spec, size_mm, out_dir: Path):
+        return self._blender("assembly", spec.model_dump(), size_mm, out_dir)
+
+    def reconstruct(self, record, out_dir: Path, overrides: dict | None = None) -> ReconstructionResult:
+        from core.reconstruct.views import body_colour, load_rgb, mask_with_holes
+
+        size = record.dimensions.size
+        notes: list[str] = []
+        views = self.views(record, notes)
+        photos = self.photos(views)
+        ov = overrides or {}
+        # поправеното от човека описание се строи такова, каквото е
+        only = ov.get("candidate") or self.only or ("assembly" if isinstance(ov.get("spec"), dict) else None)
+        previews = out_dir.parent / "previews"
+        candidates = []                       # (оценка, име, glb bytes, lod bytes, judgement, ious, spec, params, строежи)
+        gemini_ok = True
+        spec = None
+
+        # 1) сглобка по описание
+        if only != "hull":
+            if isinstance(ov.get("spec"), dict):
+                spec, meta = AssemblySpec.model_validate(ov["spec"]), {"source": "човек"}
+                notes.append("описанието е поправено от човек")
+            else:
+                ред = [photos[k].path for k in ("front", "side", "three_quarter", "back") if k in photos]
+                ред += [v.path for v in views if v.path not in ред and v.kind not in ("accessory",)]
+                try:
+                    spec, meta = self.describe(record, ред or [i["path"] for i in record.images if i.get("path")])
+                    notes.append(f"описано от Gemini ({meta.get('model', '')}{', кеш' if meta.get('cached') else ''})")
+                except Exception as error:
+                    gemini_ok = False
+                    spec, как = self.fallback(record, size)
+                    meta = {"source": как}
+                    notes.append(f"Gemini не описа продукта ({type(error).__name__}: {str(error)[:100]}) — {как}")
+            цветна = next((photos[k].path for k in ("front", "three_quarter", "side") if k in photos), None)
+            if not isinstance(ov.get("spec"), dict):          # цветовете на човека не се пипат
+                spec = self.snap_colours(spec, цветна)
+            spec = self.fit(spec, size, [])
+            for строеж in range(1, MAX_BUILDS + 1):
+                glb, lod1 = self.build(spec, size, out_dir)
+                renders = self.renders(glb, previews, photos)
+                ious = self.view_ious(photos, renders, glb)
+                judgement = None
+                if gemini_ok:
+                    try:
+                        judgement = self.judge_all(photos, renders, spec, views)
+                    except Exception as error:
+                        gemini_ok = False
+                        notes.append(f"съдията не отговори ({type(error).__name__}) — сравнение само по силуетите")
+                оценка = self._оценка(judgement, ious)
+                candidates.append((оценка, "сглобка", glb.read_bytes(), lod1.read_bytes() if lod1 else None,
+                                   judgement, ious, spec, spec.model_dump(), строеж))
+                if not judgement or judgement.score >= GOOD_ENOUGH or not judgement.corrected or строеж == MAX_BUILDS:
+                    break
+                notes.append(f"сглобка, строеж {строеж}: съдия {judgement.score:.0%} — поправка")
+                spec = self.fit(self.snap_colours(judgement.corrected, цветна), size, [])
+
+        # 2) обвивка по силуетите: изгледите отпред и отстрани — от снимките,
+        # а липсващият — от сглобката; поне един трябва да е снимка
+        снимки = [k for k in ("front", "back", "side") if k in photos]
+        сглобки = [c for c in candidates if c[1] == "сглобка"]
+        може = bool(снимки) and (("side" in photos and len(снимки) > 1) or bool(сглобки))
+        if only != "assembly" and може:
+            # цветът — от най-светлата гледна точка: отпред или под ъгъл (профилът
+            # отстрани обикновено е в сянка), не от самия силует
+            a = load_rgb(next(photos[k].path for k in ("front", "three_quarter", "back", "side") if k in photos), 500)
+            цвят = "#" + "".join(f"{int(round(c * 255)):02x}" for c in body_colour(a, mask_with_holes(a)))
+            материал = "fabric"
+            if spec is not None and spec.parts:
+                най = max(spec.parts, key=lambda p: p.w_mm * p.d_mm * p.h_mm)
+                материал = най.material
+            try:
+                (glb, lod1), params = self.build_hull(record, photos, out_dir, цвят, материал,
+                                                      max(сглобки, key=lambda c: c[0])[2] if сглобки else None)
+                renders = self.renders(glb, previews, photos)
+                ious = self.view_ious(photos, renders, glb)
+                judgement = None
+                if gemini_ok:
+                    try:
+                        judgement = self.judge_all(photos, renders, None, views)
+                    except Exception as error:
+                        notes.append(f"съдията не отговори за силуетите ({type(error).__name__})")
+                if judgement:
+                    judgement.corrected = None
+                candidates.append((self._оценка(judgement, ious, tuple(params["from_views"])), "силуети", glb.read_bytes(),
+                                   lod1.read_bytes() if lod1 else None, judgement, ious, None, params, 1))
+            except Exception as error:
+                notes.append(f"обвивката по силуетите не стана ({type(error).__name__}: {str(error)[:120]})")
+        elif only == "hull":
+            raise ValueError("трябват снимки точно отпред и точно отстрани на равен фон (или сглобка за липсващия) — "
+                             "обвивка по силуетите не става")
+
+        if not candidates:
+            raise RuntimeError("нито един кандидат не се построи")
+        best = max(candidates, key=lambda c: c[0])
+        оценка, име, glb_bytes, lod_bytes, judgement, ious, spec_b, params, строежи = best
+        glb = out_dir / "product.glb"
+        glb.write_bytes(glb_bytes)
+        (out_dir / "product.lod1.glb").unlink(missing_ok=True)
+        if lod_bytes:
+            (out_dir / "product.lod1.glb").write_bytes(lod_bytes)
+        renders = self.renders(glb, previews, photos)
+        for други in candidates:
+            if други is not best:
+                notes.append(f"кандидат „{други[1]}“: {други[0]:.0%}"
+                             + (f" (съдия {други[4].score:.0%})" if други[4] else ""))
+        notes.insert(0, f"избран: {име} — {оценка:.0%}")
+        if spec_b is not None:
+            notes += self.extra_notes(spec_b)
+            (out_dir / "spec.json").write_text(spec_b.model_dump_json(indent=1), encoding="utf-8")
+
+        checks = self.checks_for(glb, size, ious, judgement, spec_b, име, оценка, candidates)
+        conf = self.confidences_for(record, judgement, ious, checks, gemini_ok, spec_b)
+        evidence = {"chosen": {"value": име, "confidence": round(оценка, 3),
+                               "source": "½ съдия + ½ силуети по изгледите"},
+                    "views": {"value": {k: v.path.rsplit("/", 1)[-1] for k, v in photos.items()},
+                              "confidence": 0.9 if gemini_ok else 0.5, "source": "Gemini + пропорциите"}}
+        if spec_b is not None:
+            evidence |= self.extra_evidence(spec_b)
+        if judgement:
+            evidence["judge"] = {"value": judgement.score, "confidence": judgement.score,
+                                 "source": f"{len(judgement.differences)} разлики; {judgement.photo_shape[:200]}"}
+        params = _json_ready(params) | {"width": size[0], "depth": size[1], "height": size[2], "candidate": име}
+        self.builder = "assembly" if име == "сглобка" else "silhouette"
+        return ReconstructionResult(glb, (out_dir / "product.lod1.glb") if lod_bytes else None, params, evidence,
+                                    [v.as_dict() for v in views], checks, conf, строежи, notes)
+
+    def checks_for(self, glb, size, ious, judgement, spec, име, оценка, candidates) -> list[Check]:
+        import trimesh
+
+        mesh = trimesh.load(glb, process=False).to_geometry()
+        lo, hi = mesh.bounds
+        ext = (hi - lo) * 1000
+        got = [round(float(ext[0]), 1), round(float(ext[2]), 1), round(float(ext[1]), 1)]
+        out = [Check("габарит, мм", list(size), got, all(abs(a - b) <= TOLERANCE_MM for a, b in zip(size, got)),
+                     f"допуск ±{TOLERANCE_MM:.0f} мм"),
+               Check("начало на пода", 0.0, round(float(lo[1]) * 1000, 1), abs(lo[1]) * 1000 <= TOLERANCE_MM)]
+        построен_от = (candidates and next((c[7].get("from_views", []) for c in candidates if c[1] == име), [])) or []
+        for kind, име_изглед in (("front", "отпред"), ("side", "отстрани"), ("back", "отзад"),
+                                 ("three_quarter", "под ъгъл")):
+            if kind in ious:
+                праг = SILHOUETTE_OK if kind != "three_quarter" else 0.7      # перспектива и неизвестен ъгъл
+                out.append(Check(f"силует {име_изглед} (IoU)", "снимката", ious[kind], ious[kind] >= праг,
+                                 "моделът е построен от тази снимка — съвпада по построение" if kind in построен_от
+                                 else "формата на снимката срещу модела от същия ъгъл"))
+        if judgement:
+            out.append(Check("съдия: същият продукт", "≥ 0,85", round(judgement.score, 2),
+                             judgement.score >= GOOD_ENOUGH, "Gemini по всички снимки и изгледите от същите ъгли"))
+            for d in judgement.differences:
+                out.append(Check(d.aspect, d.reference, d.generated, d.severity == "minor",
+                                 "малка разлика" if d.severity == "minor" else "голяма разлика"))
+        if not ious and not judgement:
+            out.append(Check("сравнение със снимка", "поне едно", "няма", False,
+                             "няма снимка на равен фон и съдията не отговори — моделът не е проверен"))
+        out.append(Check("избран кандидат", " / ".join(f"{c[1]} {c[0]:.0%}" for c in candidates), име, True,
+                         "по-добрият от сглобката и обвивката по силуетите"))
+        if spec is not None:
+            out += self.extra_checks(spec)
+        return out
+
+    def confidences_for(self, record, judgement, ious, checks, gemini_ok, spec) -> dict:
+        d = record.dimensions
+        дим = max(0.95, d.confidence) if d.verified else min(d.confidence, 0.7)
+        силует = sum(ious.values()) / len(ious) if ious else None
+        if judgement:
+            структура = judgement.score
+        elif силует is not None:
+            структура = 0.8 * силует
+        else:
+            # нищо не е сравнено със снимка — самооценката на Gemini не е доказателство
+            структура = min(0.5, (spec.confidence if spec else 0.3)) * (1.0 if gemini_ok else 0.5)
+        геом = [c for c in checks if c.what in ("габарит, мм", "начало на пода") or c.what.startswith("силует")]
+        геометрия = sum(c.ok for c in геом) / max(1, len(геом))
+        материал = 0.9 if gemini_ok else 0.4
+        out = {"dimension": round(дим, 3), "structure": round(структура, 3), "geometry": round(геометрия, 3),
+               "material": round(материал, 3)}
+        out["overall"] = round(0.25 * out["dimension"] + 0.35 * out["structure"] + 0.25 * out["geometry"]
+                               + 0.15 * out["material"], 3)
+        if not gemini_ok or not d.verified or (judgement is None and not ious):
+            out["overall"] = min(out["overall"], REVIEW_BELOW - 0.01)
+        return out
+
+    def extra_evidence(self, spec) -> dict:
+        f = spec._fit
+        return {"fit": {"value": f, "confidence": 0.9 if f.get("ok") else 0.5,
+                        "source": "описанието, вписано в обявения габарит"}} if f else {}
+
+    def extra_notes(self, spec) -> list[str]:
+        out = [f"предметът: {spec.summary}"] if spec.summary else []
+        if spec.suggested_category:
+            out.append(f"Gemini предлага вид „{spec.suggested_category}“ — само справка, видът се избира при одобрението")
+        return out
+
+    def extra_checks(self, spec) -> list[Check]:
+        f = spec._fit
+        if not f:
+            return []
+        return [Check("описанието пасва на размерите", "мащаб 1 ± 10 %",
+                      " × ".join(f"{k:.2f}" for k in f["scale"]), bool(f["ok"]),
+                      f"описано {f['described_mm'][0]:.0f}×{f['described_mm'][1]:.0f}×{f['described_mm'][2]:.0f} мм")]
+
+
+def _ask_judge(parts: list, rec: AssemblyReconstructor) -> dict:
+    from core.reconstruct.case import _ask
+
+    answer = _ask(parts, AssemblyJudgement, ["assembly-judge-v2", *parts], rec.provider, rec.cache_dir)
+    answer.pop("model", None)
+    answer.pop("cached", None)
+    return answer

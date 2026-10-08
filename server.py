@@ -3,6 +3,7 @@
 
     python server.py                 # http://127.0.0.1:8000
     python server.py --port 8080 --no-open
+    python server.py --host 0.0.0.0 --port 8090 --no-open --dev   # домашният сървър
 
 Сайтът (`web/`) и огледът (`viewer/`) са статични страници; тук е онова,
 което те не могат сами: данните от каталога и модела, качването на
@@ -10,13 +11,16 @@
 същия код като `read.py` и `build.py`.
 
 Само стандартната библиотека, както и досега: `http.server` е достатъчен
-за приложение с един потребител на собствения си компютър. Затова и
-слуша само на 127.0.0.1 — навън не се вижда.
+за приложение с един потребител на собствения си компютър. Затова по
+подразбиране слуша само на 127.0.0.1 — навън не се вижда; на домашния
+сървър се пуска с `--host 0.0.0.0` и се вижда в домашната мрежа.
 
 Адреси:
 
     /                   началната страница
-    /upload             „Започни с план"
+    /upload             „Започни с план" (иска профил — иначе към /login)
+    /login              вход и регистрация: имейл или Google
+    /privacy            политиката за поверителност (нужна за входа с Google)
     /catalog            каталогът
     /viewer             огледът на демо апартамента
     /materials, /lighting — огледът, отворен на съответния раздел
@@ -24,8 +28,13 @@
     /plans/<id>/…       построено от качен чертеж (out/web/<id>)
     /api/site           числата и стиловете за началната страница
     /api/catalogue      всички потвърдени продукти
-    /api/plans          POST: качване на чертеж
+    /api/pricing        плановете (data/pricing.json) — за цените на началната страница
+    /api/billing/…      плащането през Creem: checkout, portal (POST), webhook (от Creem), status
+    /api/plans          POST: качване на чертеж (с профил)
+    /api/auth/…         профилът: me, providers, check, register, login, logout
+    /auth/google        входът през Google и връщането оттам
     /api/plans/<id>     състоянието на обработката
+    /api/my/plans       таблото: плановете на влезлия профил; POST …/<id>/delete, retry, cancel
 """
 from __future__ import annotations
 
@@ -65,7 +74,9 @@ mimetypes.add_type("model/gltf+json", ".gltf")
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/webp", ".webp")
 
-СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html"}
+СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
+            "/privacy": "privacy.html"}
+САМО_С_ПРОФИЛ = {"/upload"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
     "/styles": "/#stilove",
@@ -76,6 +87,41 @@ mimetypes.add_type("image/webp", ".webp")
 
 # --- обработката на чертеж -----------------------------------------------------
 
+# Разчитането при претоварен Gemini (503, лимит в минута): (модел, пауза преди
+# опита в секунди). None — основният модел (ARCHISTUDIO_MODEL, иначе
+# gemini-3.5-flash); после резервните — други Flash версии, които този ключ
+# вижда. Модел, който Google вече не дава (404), се прескача до края.
+# Проверено на 07.10.2026: 2.5-flash е спрян за нови ключове (404), а 3.5 и
+# 3.8 бяха претоварени, докато 3.6 и 3.7 отговаряха.
+СТИЛОВЕ = ("modern", "nordic", "classic")
+ПЛАТЕН_КЛЮЧ = "GEMINI_API_KEY_PAID"     # в .env; докато го няма — и платените ползват безплатния
+
+
+def auth_plan(номер: int | None) -> str | None:
+    from core import auth
+
+    return auth.usage(номер)["plan"] if номер is not None else None
+
+
+def ключ_за(платен: bool) -> str | None:
+    """Платените планове — с платения ключ на Gemini; безплатният — с този от .env."""
+    import os
+
+    from providers.base import load_dotenv
+
+    load_dotenv()
+    return (os.environ.get(ПЛАТЕН_КЛЮЧ) or None) if платен else None
+
+
+РЕЗЕРВНИ_МОДЕЛИ = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.8-flash"]
+ОПИТИ_GEMINI = [(None, 0), (None, 10), *((м, 0) for м in РЕЗЕРВНИ_МОДЕЛИ), (None, 30), (РЕЗЕРВНИ_МОДЕЛИ[0], 30)]
+
+# Платените планове (платения ключ): Gemini 3.8 Flash с мислене „medium“ —
+# по-внимателно разчитане на стените и размерите; при претоварване — 3.7 и 3.6.
+ПЛАТЕН_МОДЕЛ, ПЛАТЕНО_МИСЛЕНЕ = "gemini-3.8-flash", "medium"
+ОПИТИ_ПЛАТЕН = [(ПЛАТЕН_МОДЕЛ, 0), (ПЛАТЕН_МОДЕЛ, 10), ("gemini-3.7-flash", 0), ("gemini-3.6-flash", 0),
+                (ПЛАТЕН_МОДЕЛ, 30), ("gemini-3.7-flash", 30)]
+
 ЕТАПИ = {
     "чака": "Чака своя ред",
     "разчитане": "Gemini разчита чертежа",
@@ -83,7 +129,13 @@ mimetypes.add_type("image/webp", ".webp")
     "строеж": "Строи 3D модела и го обзавежда",
     "готово": "Готово",
     "грешка": "Не стана",
+    "спряно": "Спряно",
 }
+КРАЙНИ = ("готово", "грешка", "спряно")
+
+
+class _Спряно(Exception):
+    """Потребителят спря обработката — работникът я изоставя на следващата проверка."""
 
 
 @dataclass
@@ -104,23 +156,34 @@ class Работа:
         return {
             "id": self.id, "name": self.име, "stage": self.етап,
             "stage_text": ЕТАПИ.get(self.етап, self.етап),
-            "done": self.етап in ("готово", "грешка"),
+            "done": self.етап in КРАЙНИ,
             "error": self.грешка, "error_kind": self.вид_грешка, "advice": self.съвет,
             "result": self.резултат, "created": данни["създадена"], "failed_at": self.спряла,
             "image": f"/plans/{self.id}/{self.вход_име}" if self.вход_име else None,
+            "note": self.бележка,
+            "input": {"area_m2": self.площ, "ceiling_mm": self.таван_mm, "hint": self.подсказка,
+                      "styles": self.стилове},
         }
 
     вход_име: str | None = None
     спряла: str | None = None           # на кой етап е спряла, ако е с грешка
+    собственик: int | None = None       # номерът на профила, който го е качил (не излиза навън)
+    бележка: str | None = None          # „Gemini е претоварен — нов опит след 30 с"
+    таван_mm: float | None = None       # височината на тавана, ако е въведена при качването
+    стилове: list | None = None         # кои стилове се строят; None — и трите (платените планове)
+    платен: bool = False                # платен план — платеният ключ за Gemini (GEMINI_API_KEY_PAID)
+    спряна: bool = False                # потребителят я спря
 
     @property
     def папка(self) -> Path:
         return PLANS_DIR / self.id
 
     def запиши(self) -> None:
+        # през временен файл: таблото чете състоянието, докато работникът пише
         self.папка.mkdir(parents=True, exist_ok=True)
-        (self.папка / "status.json").write_text(
-            json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+        временен = self.папка / f"status.{threading.get_ident()}.tmp"
+        временен.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+        временен.replace(self.папка / "status.json")
 
     @classmethod
     def прочети(cls, ид: str) -> "Работа | None":
@@ -140,29 +203,105 @@ def обработи(работа: Работа) -> None:
 
     вход = работа.папка / работа.вход_име
 
+    def провери() -> None:
+        if работа.спряна:
+            raise _Спряно
+
     def смени(етап: str) -> None:
+        провери()                       # спряна — нищо повече не се записва
         работа.етап = етап
         работа.запиши()
 
+    def изчакай(секунди: float) -> None:
+        край = time.monotonic() + секунди
+        while time.monotonic() < край:
+            провери()
+            time.sleep(0.25)
+
+    def докато_върви(задача):
+        """Заявката към Gemini — в отделна нишка, за да може да се спре веднага;
+        отговорът ѝ след спирането просто не се ползва."""
+        резултат: dict = {}
+
+        def върви():
+            try:
+                резултат["стойност"] = задача()
+            except BaseException as error:
+                резултат["грешка"] = error
+
+        нишка = threading.Thread(target=върви, daemon=True)
+        нишка.start()
+        while нишка.is_alive():
+            провери()
+            нишка.join(0.25)
+        провери()
+        if "грешка" in резултат:
+            raise резултат["грешка"]
+        return резултат["стойност"]
+
     def неуспех(текст: str, вид: str, съвет: str | None) -> None:
+        if работа.спряна:
+            return
         работа.грешка, работа.вид_грешка, работа.съвет = текст, вид, съвет
         работа.спряла = работа.етап
         смени("грешка")
 
     try:
         смени("разчитане")
-        try:
-            доставчик = get_provider("google")
-            raw = доставчик.read_plan([вход], hint=работа.подсказка)
-        except ProviderError as error:
-            неуспех(str(error), error.kind, СЪВЕТ.get(error.kind))
-            return
+        raw = None
+        спрени: set = set()                             # модели, които Google вече не дава (404)
+        опити = ОПИТИ_ПЛАТЕН if работа.платен else ОПИТИ_GEMINI
+        for номер, (модел, пауза) in enumerate(опити):
+            if модел in спрени:
+                continue
+            if пауза:
+                работа.бележка = f"Gemini е претоварен — нов опит след {пауза} с"
+                провери()
+                работа.запиши()
+                изчакай(пауза)
+            try:
+                ключ = ключ_за(работа.платен)
+                доставчик = get_provider("google", **({"model": модел} if модел else {}),
+                                         **({"api_key": ключ} if ключ else {}),
+                                         **({"thinking": ПЛАТЕНО_МИСЛЕНЕ} if работа.платен else {}))
+                доставчик.retry_delays = ()             # паузите са тук, с бележка за таблото
+                raw = докато_върви(lambda: доставчик.read_plan([вход], hint=работа.подсказка))
+                break
+            except ProviderError as error:
+                if error.kind == "model":
+                    спрени.add(модел)
+                следващ = next((о for о in опити[номер + 1:] if о[0] not in спрени), None)
+                if (error.temporary or error.kind == "model") and следващ:
+                    if следващ[0] != модел and not следващ[1]:
+                        работа.бележка = "Gemini е претоварен — пробваме с друг модел"
+                        провери()
+                        работа.запиши()
+                    continue
+                работа.бележка = None
+                неуспех(str(error), error.kind, СЪВЕТ.get(error.kind))
+                return
+        работа.бележка = None
         (работа.папка / "raw-plan.json").write_text(raw.model_dump_json(indent=2),
                                                      encoding="utf-8")
 
         смени("план")
+        бележки_стени: list[str] = []
+        try:
+            from core.wall_trace import trace_walls
+
+            raw, бележки_стени = trace_walls(raw, вход)
+            (работа.папка / "traced-plan.json").write_text(raw.model_dump_json(indent=2), encoding="utf-8")
+        except Exception as error:          # уточняването е помощ, не условие
+            бележки_стени = [f"стените не са уточнени по картинката ({type(error).__name__})"]
+        if работа.таван_mm and raw.ceiling_mm is None:
+            raw = raw.model_copy(update={"ceiling_mm": работа.таван_mm})
         try:
             прочетено = read_plan(raw, known_area_m2=работа.площ)
+            прочетено.warnings[:0] = бележки_стени
+            from core.geometry import shared_faces
+            for група in shared_faces(прочетено.project):
+                прочетено.warnings.append("стените между " + ", ".join(група) +
+                                          " не се затварят — площта им е разделена приблизително")
             project = прочетено.project.model_copy(update={"name": работа.име})
             стаи = detect_rooms(project)
         except ValueError as error:
@@ -175,8 +314,9 @@ def обработи(работа: Работа) -> None:
         смени("строеж")
         дневник = io.StringIO()
         with contextlib.redirect_stdout(дневник):
-            build_output(project, работа.папка, furnish=True)
+            build_output(project, работа.папка, furnish=True, wanted_styles=работа.стилове)
         (работа.папка / "build.log").write_text(дневник.getvalue(), encoding="utf-8")
+        провери()
 
         модел = json.loads((работа.папка / "model.json").read_text(encoding="utf-8"))
         калибриране = прочетено.calibration
@@ -194,6 +334,8 @@ def обработи(работа: Работа) -> None:
             "viewer": f"/plans/{работа.id}/viewer.html",
         }
         смени("готово")
+    except _Спряно:
+        return                          # състоянието „спряно" вече е записано
     except Exception as error:          # последната защита: съобщение, не мълчание
         (работа.папка / "error.log").write_text(repr(error), encoding="utf-8")
         неуспех(f"Неочаквана грешка при обработката: {type(error).__name__}: {error}",
@@ -216,10 +358,14 @@ class Опашка:
     def вземи(self, ид: str) -> Работа | None:
         return self.работи.get(ид) or Работа.прочети(ид)
 
+    def забрави(self, ид: str) -> None:
+        self.работи.pop(ид, None)
+
     def _работи(self) -> None:
         while True:
             работа = self._опашка.get()
-            обработи(работа)
+            if not работа.спряна:
+                обработи(работа)
 
 
 # --- данните --------------------------------------------------------------------
@@ -295,7 +441,17 @@ def направи_обработчик(данни: Данни, опашка: О
                 sys.stderr.write(f"  {self.command} {self.path} → {args[1]}\n")
 
         # --- отговори
+        def _език(self) -> str:
+            """en (по подразбиране) или bg — от ?lang=…, после от бисквитката."""
+            from core import i18n
+
+            заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
+            return i18n.pick(self.headers.get("Cookie"), заявен)
+
         def _json(self, данни_, код: int = 200) -> None:
+            from core import i18n
+
+            данни_ = i18n.translate_json(данни_, self._език())   # текстът — на езика на гледащия
             тяло = json.dumps(данни_, ensure_ascii=False).encode("utf-8")
             self.send_response(код)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -307,10 +463,335 @@ def направи_обработчик(данни: Данни, опашка: О
         def _грешка(self, код: int, текст: str) -> None:
             self._json({"error": текст}, код)
 
-        def _пренасочи(self, къде: str) -> None:
-            self.send_response(302)
+        def _пренасочи(self, къде: str, бисквитка: str | None = None, код: int = 302) -> None:
+            self.send_response(код)
             self.send_header("Location", къде)
+            if бисквитка:
+                self.send_header("Set-Cookie", бисквитка)
+            self.send_header("Content-Length", "0")
             self.end_headers()
+
+        def _вътрешен(self) -> bool:
+            """Инструментите за --dev (вносът в каталога, кадрите) — само отвътре:
+            заявка направо от домашната мрежа, не през публичния HTTPS адрес
+            (Apache отпред добавя X-Forwarded-For)."""
+            import ipaddress
+
+            if not dev or self.headers.get("X-Forwarded-For") or self.headers.get("X-Forwarded-Proto"):
+                return False
+            try:
+                адрес_ = ipaddress.ip_address(self.client_address[0])
+            except ValueError:
+                return False
+            return адрес_.is_private or адрес_.is_loopback
+
+        # --- профилът
+        def _профил(self) -> dict | None:
+            from core import auth
+
+            return auth.user_for(auth.token_from_cookie(self.headers.get("Cookie")))
+
+        def _номер(self) -> int | None:
+            from core import auth
+
+            return auth.user_id_for(auth.token_from_cookie(self.headers.get("Cookie")))
+
+        def _плащане(self, път: str) -> None:
+            """Creem: начало на плащане, страницата за абонамента и известията."""
+            from core import auth, billing
+
+            if път == "/api/billing/webhook":            # от Creem — без сесия, с подпис
+                тяло = self._тяло(256 * 1024)
+                if тяло is None:
+                    return None
+                try:
+                    какво = billing.handle_webhook(тяло, self.headers.get("creem-signature"))
+                except billing.BillingError as error:
+                    return self._грешка(error.code, str(error))
+                except ValueError:
+                    return self._грешка(400, "лошо известие")
+                sys.stderr.write(f"  Creem: {какво}\n")
+                return self._json({"ok": True})
+            if not self._същият_сайт():
+                return self._грешка(403, "заявката не е от този сайт")
+            номер, профил = self._номер(), self._профил()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            тяло = self._тяло(4 * 1024) if int(self.headers.get("Content-Length") or 0) else b"{}"
+            if тяло is None:
+                return None
+            try:
+                данни_ = json.loads(тяло or b"{}")
+                if път == "/api/billing/promo":          # промо код: проверка или вземане на плана без плащане
+                    from core import promo
+
+                    try:
+                        if данни_.get("apply"):
+                            return self._json(promo.redeem(номер, str(данни_.get("code", "")), str(данни_.get("plan", "")),
+                                                           str(данни_.get("cycle", "month"))))
+                        return self._json(promo.check(str(данни_.get("code", "")), str(данни_.get("plan", "")),
+                                                      str(данни_.get("cycle", "month")), номер))
+                    except promo.PromoError as error:
+                        return self._грешка(error.code, str(error))
+                if път == "/api/billing/checkout":
+                    return self._json({"url": billing.checkout_url(номер, профил["email"], str(данни_.get("plan", "")),
+                                                                   str(данни_.get("cycle", "month")),
+                                                                   str(данни_.get("code") or "") or None)})
+                if път == "/api/billing/portal":
+                    return self._json({"url": billing.portal_url(номер)})
+            except billing.BillingError as error:
+                return self._грешка(error.code, str(error))
+            except ValueError:
+                return self._грешка(400, "лоша заявка")
+            return self._грешка(404, "няма такъв адрес")
+
+        def _моите(self) -> None:
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            планове = []
+            for папка in PLANS_DIR.glob("*/status.json") if PLANS_DIR.exists() else []:
+                работа = опашка.вземи(папка.parent.name)
+                if работа is not None and работа.собственик == номер:
+                    планове.append(работа.като_речник())
+            планове.sort(key=lambda p: p["created"], reverse=True)
+            return self._json({"plans": планове})
+
+        def _спри(self, ид: str) -> None:
+            """Спира обработка — веднага за таблото; работникът я изоставя."""
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            работа = опашка.вземи(ид) if ИД.match(ид) else None
+            if работа is None or работа.собственик != номер:
+                return self._грешка(404, "няма такъв план")
+            if работа.етап in КРАЙНИ:
+                return self._грешка(409, "обработката вече е приключила")
+            работа.спряна = True
+            работа.спряла, работа.етап, работа.бележка = работа.етап, "спряно", None
+            работа.запиши()
+            return self._json(работа.като_речник())
+
+        def _наново(self, ид: str) -> None:
+            """Същият чертеж — наново в опашката (след грешка, напр. претоварен Gemini)."""
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            работа = опашка.вземи(ид) if ИД.match(ид) else None
+            if работа is None or работа.собственик != номер:
+                return self._грешка(404, "няма такъв план")
+            if работа.етап not in ("грешка", "спряно"):
+                return self._грешка(409, "наново може само план, който не е станал или е спрян")
+            работа = Работа(**{**asdict(работа), "етап": "чака", "грешка": None, "вид_грешка": None, "съвет": None,
+                               "спряла": None, "бележка": None, "резултат": None, "спряна": False})
+            опашка.добави(работа)
+            return self._json(работа.като_речник(), 202)
+
+        def _изтрий(self, ид: str) -> None:
+            import shutil
+
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            работа = опашка.вземи(ид) if ИД.match(ид) else None
+            if работа is None or работа.собственик != номер:
+                return self._грешка(404, "няма такъв план")
+            if работа.етап not in КРАЙНИ:
+                return self._грешка(409, "планът още се обработва — спрете го или изчакайте")
+            shutil.rmtree(работа.папка, ignore_errors=True)
+            опашка.забрави(ид)
+            return self._json({"deleted": ид})
+
+        def _защитена(self) -> bool:
+            """Дошла ли е заявката по HTTPS (през Apache отпред). Бисквитката е
+            Secure само тогава — иначе по http://192.168.100.74:8090 браузърът
+            я изхвърля и входът не държи."""
+            return self.headers.get("X-Forwarded-Proto") == "https"
+
+        def _същият_сайт(self) -> bool:
+            """POST към /api/auth/* само от нашите страници: Origin (ако го има)
+            трябва да е същият хост, а тялото — JSON (обикновена форма от чужд
+            сайт не може да прати такова без разрешение)."""
+            произход = self.headers.get("Origin")
+            if произход and urlparse(произход).netloc != self.headers.get("Host", ""):
+                return False
+            return self.headers.get("Content-Type", "").split(";")[0].strip() == "application/json"
+
+        def _вход_json(self, профил: dict, знак: str, код: int = 200) -> None:
+            from core import auth
+
+            тяло = json.dumps({"user": профил}, ensure_ascii=False).encode("utf-8")
+            self.send_response(код)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(тяло)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Set-Cookie", auth.cookie(знак, self._защитена()))
+            self.end_headers()
+            self.wfile.write(тяло)
+
+        def _към_входа(self, текст: str) -> None:
+            from urllib.parse import quote
+
+            from core import i18n
+
+            self._пренасочи("/login?error=" + quote(i18n.tr(текст, self._език())))
+
+        def _auth_get(self, път: str, параметри: dict) -> None:
+            from core import auth
+
+            if път == "/api/auth/me":
+                профил = self._профил()
+                if профил:
+                    сега = auth.usage(self._номер())
+                    профил = {**профил, "plan": сега["plan"], "plan_name": сега["plan_name"],
+                              "limit": сега["limit"], "used": сега["used"], "plan_until": сега["until"],
+                              "resets": сега["resets"]}
+                return self._json({"user": профил})
+            if път == "/api/auth/providers":
+                return self._json(auth.providers())
+            if път == "/api/auth/avatar":                  # само своята снимка
+                номер = self._номер()
+                if номер is None or not auth.avatar_path(номер).exists():
+                    return self._грешка(404, "няма снимка")
+                тяло = auth.avatar_path(номер).read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/webp")
+                self.send_header("Content-Length", str(len(тяло)))
+                self.send_header("Cache-Control", "private, max-age=31536000")   # адресът се сменя с ?v=
+                self.end_headers()
+                self.wfile.write(тяло)
+                return None
+            if път == "/api/auth/usage":                   # настройките → „План и използване“
+                from core import billing
+
+                номер = self._номер()
+                if номер is None:
+                    return self._грешка(401, "влезте в профила си")
+                абонамент = billing.subscription(номер)
+                return self._json({**auth.usage(номер), "history": auth.usage_history(номер),
+                                   "subscription": {k: абонамент[k] for k in ("plan", "status", "period_end")}
+                                   if абонамент else None})
+            if път not in ("/auth/google", "/auth/google/callback"):
+                return self._страница_404()
+            try:
+                if път.endswith("/callback"):
+                    _, знак, напред = auth.finish(параметри)
+                    return self._пренасочи(напред, auth.cookie(знак, self._защитена()))
+                return self._пренасочи(auth.start_url(параметри.get("next")))
+            except auth.AuthError as error:
+                return self._към_входа(str(error))
+            except Exception as error:                      # мрежа, отговор от Google
+                sys.stderr.write(f"  вход през Google: {error!r}\n")
+                return self._към_входа("Входът не успя — опитайте отново.")
+
+        def _auth_post(self, път: str) -> None:
+            from core import auth
+
+            if not self._същият_сайт():
+                return self._грешка(403, "заявката не е от този сайт")
+            if път == "/api/auth/logout":
+                auth.logout(auth.token_from_cookie(self.headers.get("Cookie")))
+                тяло = b"{}"
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", "2")
+                self.send_header("Set-Cookie", auth.clear_cookie(self._защитена()))
+                self.end_headers()
+                self.wfile.write(тяло)
+                return None
+            if път in ("/api/auth/profile", "/api/auth/avatar", "/api/auth/logout-all", "/api/auth/delete"):
+                return self._настройки(път)
+            тяло = self._тяло(16 * 1024)
+            if тяло is None:
+                return None
+            try:
+                данни_ = json.loads(тяло)
+                if not isinstance(данни_, dict):
+                    raise ValueError
+            except ValueError:
+                return self._грешка(400, "лоша заявка")
+            ip = self.client_address[0]
+            try:
+                if път == "/api/auth/check":
+                    auth._throttle(ip)
+                    return self._json(auth.email_status(str(данни_.get("email", ""))))
+                if път == "/api/auth/register":
+                    профил, знак = auth.register(str(данни_.get("email", "")), str(данни_.get("password", "")),
+                                                 str(данни_.get("name", "")))
+                    return self._вход_json(профил, знак, 201)
+                if път == "/api/auth/login":
+                    профил, знак = auth.login(str(данни_.get("email", "")), str(данни_.get("password", "")), ip)
+                    return self._вход_json(профил, знак)
+            except auth.AuthError as error:
+                return self._грешка(error.code, str(error))
+            return self._грешка(404, "няма такъв адрес")
+
+        def _настройки(self, път: str) -> None:
+            """Настройките на профила: име и предпочитания, снимка, изход от
+            всички устройства, изтриване на профила."""
+            import base64
+            import shutil
+
+            from core import auth, billing
+
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            предел = 6 * 1024 * 1024 if път == "/api/auth/avatar" else 16 * 1024
+            тяло = self._тяло(предел) if int(self.headers.get("Content-Length") or 0) else b"{}"
+            if тяло is None:
+                return None
+            try:
+                данни_ = json.loads(тяло)
+                if not isinstance(данни_, dict):
+                    raise ValueError
+            except ValueError:
+                return self._грешка(400, "лоша заявка")
+            try:
+                if път == "/api/auth/profile":
+                    return self._json({"user": auth.update_profile(
+                        номер, name=данни_.get("name"), prefs=данни_.get("prefs"))})
+                if път == "/api/auth/avatar":
+                    if данни_.get("remove"):
+                        return self._json({"user": auth.remove_avatar(номер)})
+                    снимка = str(данни_.get("image", ""))
+                    try:
+                        байтове = base64.b64decode(снимка.split(",", 1)[-1], validate=True)
+                    except ValueError:
+                        return self._грешка(400, "снимката не се прочете")
+                    return self._json({"user": auth.set_avatar(номер, байтове)})
+                if път == "/api/auth/logout-all":
+                    auth.logout_all(номер)
+                    return self._изход_json()
+                # изтриване: с имейла за потвърждение; не и при платен абонамент или работещ план
+                профил = self._профил()
+                if str(данни_.get("confirm", "")).strip().lower() != профил["email"].lower():
+                    return self._грешка(400, "Напишете имейла си, за да потвърдите.")
+                абонамент = billing.subscription(номер)
+                if абонамент and абонамент.get("status") not in ("expired", "unpaid", "canceled"):
+                    return self._грешка(409, "Първо прекратете абонамента от „Абонамент и плащания“.")
+                мои = [р for р in (опашка.вземи(п.parent.name) for п in PLANS_DIR.glob("*/status.json"))
+                       if р is not None and р.собственик == номер] if PLANS_DIR.exists() else []
+                if any(р.етап not in КРАЙНИ for р in мои):
+                    return self._грешка(409, "Един от плановете още се генерира — спрете го и опитайте пак.")
+                for р in мои:
+                    shutil.rmtree(р.папка, ignore_errors=True)
+                    опашка.забрави(р.id)
+                auth.delete_account(номер)
+                sys.stderr.write(f"  изтрит профил {номер} ({len(мои)} плана)\n")
+                return self._изход_json()
+            except auth.AuthError as error:
+                return self._грешка(error.code, str(error))
+
+        def _изход_json(self) -> None:
+            from core import auth
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "2")
+            self.send_header("Set-Cookie", auth.clear_cookie(self._защитена()))
+            self.end_headers()
+            self.wfile.write(b"{}")
 
         def _файл(self, път: Path | None) -> None:
             if път is None:
@@ -323,26 +804,43 @@ def направи_обработчик(данни: Данни, опашка: О
             # Без него `no-cache` не стигаше: браузърът взимаше стария CSS.
             сведения = път.stat()
             отпечатък = f'"{сведения.st_mtime_ns:x}-{сведения.st_size:x}"'
-            if self.headers.get("If-None-Match") == отпечатък:
+            # страниците — на езика на гледащия (core/i18n.py); отпечатъкът е и по езика
+            страница = път.suffix == ".html" or (път.suffix == ".svg" and път.parent == WEB / "assets"
+                                                 and път.name.startswith("demo-plan"))
+            if страница:
+                from core import i18n
+
+                език = self._език()
+                отпечатък = i18n.page_stamp(път, език)
+                заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
+            if self.headers.get("If-None-Match") == отпечатък and not (страница and заявен):
                 self.send_response(304)
                 self.send_header("ETag", отпечатък)
                 self.send_header("Cache-Control", "no-cache")
+                if страница:
+                    self.send_header("Vary", "Cookie")
                 self.end_headers()
                 return
-            тяло = път.read_bytes()
+            тяло = i18n.page(път, език) if страница else път.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", вид)
             self.send_header("Content-Length", str(len(тяло)))
             self.send_header("Cache-Control", "no-cache")
             self.send_header("ETag", отпечатък)
             self.send_header("X-Content-Type-Options", "nosniff")
+            if страница:
+                self.send_header("Vary", "Cookie")
+                if заявен in i18n.LANGS:          # ?lang=bg — и за следващите страници
+                    self.send_header("Set-Cookie", f"{i18n.COOKIE}={заявен}; Path=/; Max-Age=31536000; SameSite=Lax")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(тяло)
 
         def _страница_404(self) -> None:
+            from core import i18n
+
             страница = WEB / "404.html"
-            тяло = страница.read_bytes() if страница.exists() else b"404"
+            тяло = i18n.page(страница, self._език()) if страница.exists() else b"404"
             self.send_response(404)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(тяло)))
@@ -358,8 +856,43 @@ def направи_обработчик(данни: Данни, опашка: О
             адрес = urlparse(self.path)
             път = адрес.path.rstrip("/") or "/"
 
+            if път in САМО_С_ПРОФИЛ and not self._профил():
+                return self._пренасочи("/login?next=" + път)
+            if път == "/login" and self._профил():
+                from core.auth import safe_next
+
+                return self._пренасочи(safe_next(parse_qs(адрес.query).get("next", [""])[0]))
             if път in СТРАНИЦИ:
                 return self._файл(WEB / СТРАНИЦИ[път])
+            if път == "/i18n/en.json":                        # речникът на JS (assets/i18n.js)
+                from core import i18n
+
+                отпечатък = f'"{i18n.client_stamp()}"'
+                if self.headers.get("If-None-Match") == отпечатък:
+                    self.send_response(304)
+                    self.send_header("ETag", отпечатък)
+                    self.end_headers()
+                    return
+                тяло = json.dumps(i18n.client_dict(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(тяло)))
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("ETag", отпечатък)
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(тяло)
+                return
+            if път.startswith("/api/auth/") or път.startswith("/auth/"):
+                return self._auth_get(път, {k: v[0] for k, v in parse_qs(адрес.query).items()})
+            # вътрешният инструмент „Добави продукт" пише в каталога — само с --dev
+            if self._вътрешен() and път == "/add-product":
+                return self._файл(WEB / "add-product.html")
+            if self._вътрешен() and път.startswith("/api/ingest"):
+                from core.ingest import web as внос
+
+                код, отговор = внос.get(път)
+                return self._файл(отговор) if isinstance(отговор, Path) else self._json(отговор, код)
             if път in ПРЕНАСОЧВАНИЯ:
                 return self._пренасочи(ПРЕНАСОЧВАНИЯ[път])
             if път.startswith("/assets/"):
@@ -380,10 +913,28 @@ def направи_обработчик(данни: Данни, опашка: О
                 отговор["stats"]["tests"] = данни.тестове
                 отговор["renders"] = sorted(p.stem for p in RENDERS.glob("*.webp"))
                 return self._json(отговор)
+            if път == "/api/billing/status":
+                from core import billing
+
+                номер = self._номер()
+                абонамент = billing.subscription(номер) if номер else None
+                return self._json({"configured": billing.configured(),
+                                   "plan": auth_plan(номер),
+                                   "subscription": {k: абонамент[k] for k in ("plan", "status", "period_end")} if абонамент else None})
+            if път == "/api/pricing":
+                from core.auth import pricing
+
+                цени = pricing()
+                цени.pop("_за_какво", None)
+                return self._json(цени)
             if път == "/api/catalogue":
+                from core.catalogue import custom_categories
                 from core.site import ВИДОВЕ, каталог
 
-                return self._json({"products": каталог(данни.каталог()), "categories": ВИДОВЕ})
+                видове = ВИДОВЕ | {k: v.get("name", k) for k, v in custom_categories().items()}
+                return self._json({"products": каталог(данни.каталог()), "categories": видове})
+            if път == "/api/my/plans":
+                return self._моите()
             if път.startswith("/api/plans/"):
                 ид = път.rsplit("/", 1)[-1]
                 работа = опашка.вземи(ид) if ИД.match(ид) else None
@@ -399,9 +950,29 @@ def направи_обработчик(данни: Данни, опашка: О
             адрес = urlparse(self.path)
             параметри = {k: v[0] for k, v in parse_qs(адрес.query).items()}
             if адрес.path == "/api/plans":
-                return self._качи(параметри)
-            if адрес.path == "/api/dev/render" and dev:
+                номер = self._номер()
+                if номер is None:
+                    return self._грешка(401, "влезте в профила си, за да качите чертеж")
+                return self._качи(параметри, номер)
+            части = адрес.path.split("/")
+            if len(части) == 6 and части[1:4] == ["api", "my", "plans"] and части[5] in ("delete", "retry", "cancel"):
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return {"delete": self._изтрий, "retry": self._наново, "cancel": self._спри}[части[5]](части[4])
+            if адрес.path.startswith("/api/auth/"):
+                return self._auth_post(адрес.path)
+            if адрес.path.startswith("/api/billing/"):
+                return self._плащане(адрес.path)
+            if адрес.path == "/api/dev/render" and self._вътрешен():
                 return self._кадър(параметри)
+            if self._вътрешен() and адрес.path.startswith("/api/ingest/"):
+                from core.ingest import web as внос
+
+                тяло = self._тяло(64 * 1024)
+                if тяло is None:
+                    return None
+                код, отговор = внос.post(адрес.path, тяло)
+                return self._json(отговор, код)
             return self._грешка(404, "няма такъв адрес")
 
         def _тяло(self, предел: int) -> bytes | None:
@@ -417,7 +988,7 @@ def направи_обработчик(данни: Данни, опашка: О
                 return None
             return self.rfile.read(дължина)
 
-        def _качи(self, параметри: dict) -> None:
+        def _качи(self, параметри: dict, собственик: int | None = None) -> None:
             from providers.base import ProviderError, mime_of
 
             тяло = self._тяло(МАКС_ЧЕРТЕЖ)
@@ -435,9 +1006,35 @@ def направи_обработчик(данни: Данни, опашка: О
                         raise ValueError
                 except ValueError:
                     return self._грешка(400, "площта трябва да е число между 5 и 2000 m²")
+            таван = None
+            if параметри.get("ceiling"):
+                try:
+                    таван = float(параметри["ceiling"].replace(",", "."))
+                    if not 2000 <= таван <= 6000:
+                        raise ValueError
+                except ValueError:
+                    return self._грешка(400, "височината на тавана трябва да е между 2000 и 6000 mm")
             име = (параметри.get("name") or "Качен чертеж").strip()[:80] or "Качен чертеж"
-            работа = Работа(id=uuid.uuid4().hex[:12], име=име, площ=площ,
-                            подсказка=(параметри.get("hint") or "").strip()[:300])
+            платен, стилове = False, None
+            if собственик is not None:
+                from core import auth
+
+                платен = auth.usage(собственик)["plan"] != "free"
+            if not платен:                      # безплатният план — един стил, по избор
+                стил = параметри.get("style") or "modern"
+                if стил not in СТИЛОВЕ:
+                    return self._грешка(400, "непознат стил")
+                стилове = [стил]
+            работа = Работа(id=uuid.uuid4().hex[:12], име=име, площ=площ, таван_mm=таван, стилове=стилове,
+                            платен=платен, подсказка=(параметри.get("hint") or "").strip()[:300],
+                            собственик=собственик)
+            if собственик is not None:          # месечният лимит на плана; „Пусни наново" не се брои
+                from core import auth
+
+                try:
+                    auth.record_generation(собственик, работа.id)
+                except auth.AuthError as error:
+                    return self._грешка(error.code, str(error))
             работа.вход_име = f"input.{РАЗШИРЕНИЕ[вид]}"
             работа.папка.mkdir(parents=True, exist_ok=True)
             (работа.папка / работа.вход_име).write_bytes(тяло)
@@ -448,7 +1045,8 @@ def направи_обработчик(данни: Данни, опашка: О
             """Само с --dev: огледът праща кадър от истинския модел за сайта.
 
             С ``set=before|after`` кадърът е за визуалната проверка и отива в
-            docs/visual-qa/<set>/ — същите камери преди и след промяната."""
+            docs/visual-qa/<set>/ — същите камери преди и след промяната;
+            ``set=scrub`` / ``set=tour`` — поредиците за началния екран (renders/<set>/)."""
             име = параметри.get("name", "")
             if not re.fullmatch(r"[a-z0-9-]{1,40}", име):
                 return self._грешка(400, "лошо име на кадъра")
@@ -460,7 +1058,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 return
             if not (тяло[:4] == b"RIFF" and тяло[8:12] == b"WEBP"):
                 return self._грешка(415, "кадърът трябва да е WebP")
-            папка = QA / набор if набор else RENDERS
+            # set=scrub — поредицата за началния екран, при другите кадри на сайта
+            папка = RENDERS / набор if набор in ("scrub", "tour", "tour-en") else (QA / набор if набор else RENDERS)
             папка.mkdir(parents=True, exist_ok=True)
             (папка / f"{име}.webp").write_bytes(тяло)
             self._json({"saved": str((папка / f"{име}.webp").relative_to(ROOT)), "bytes": len(тяло)})
@@ -468,7 +1067,7 @@ def направи_обработчик(данни: Данни, опашка: О
     return Обработчик
 
 
-def пусни(port: int = 8000, отвори: bool = True, dev: bool = False) -> None:
+def пусни(port: int = 8000, отвори: bool = True, dev: bool = False, host: str = "127.0.0.1") -> None:
     print("  Демо апартаментът…", flush=True)
     осигури_демото()
     данни = Данни()
@@ -476,13 +1075,13 @@ def пусни(port: int = 8000, отвори: bool = True, dev: bool = False) -
     обработчик = направи_обработчик(данни, опашка, dev)
     for кандидат in range(port, port + 20):
         try:
-            сървър = http.server.ThreadingHTTPServer(("127.0.0.1", кандидат), обработчик)
+            сървър = http.server.ThreadingHTTPServer((host, кандидат), обработчик)
             break
         except OSError:
             continue
     else:
         raise SystemExit(f"няма свободен порт между {port} и {port + 19}")
-    адрес = f"http://127.0.0.1:{сървър.server_port}/"
+    адрес = f"http://{'127.0.0.1' if host in ('0.0.0.0', '') else host}:{сървър.server_port}/"
     print(f"  АрхиСтудио: {адрес}" + ("   (режим за кадри: --dev)" if dev else ""), flush=True)
     if отвори:
         import webbrowser
@@ -496,12 +1095,14 @@ def пусни(port: int = 8000, отвори: bool = True, dev: bool = False) -
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="АрхиСтудио — уеб приложението")
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="на кой адрес да слуша; 0.0.0.0 — и от домашната мрежа")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-open", action="store_true", help="без отваряне на браузъра")
     parser.add_argument("--dev", action="store_true",
                         help="приема кадри от огледа за сайта (/api/dev/render)")
     args = parser.parse_args(argv)
-    пусни(args.port, not args.no_open, args.dev)
+    пусни(args.port, not args.no_open, args.dev, args.host)
     return 0
 
 

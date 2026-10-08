@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика за поверителност — ArchiStudio</title>
+<meta name="description" content="Как ArchiStudio обработва и защитава личните данни на потребителите, включително при вход с Google (Google Sign-In / OAuth 2.0).">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://archistudio.rpcrest.eu/privacy">
+<style>
+  :root{
+    --bg:#faf8f5; --paper:#ffffff; --ink:#1d1a17; --ink-2:#4a443d; --muted:#7a7268;
+    --line:#ebe5dc; --accent:#a8773f; --accent-soft:#f6eee3;
+    --radius:16px; --wrap:1120px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#15110e; --paper:#1c1714; --ink:#f4efe8; --ink-2:#cfc6bb; --muted:#9a9086;
+          --line:#2d2621; --accent:#e2c39d; --accent-soft:#2a2119}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-underline-offset:3px}
+  a:hover{text-decoration-thickness:2px}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+  /* горе */
+  .top{border-bottom:1px solid var(--line);background:var(--paper)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .brand svg{width:28px;height:28px;color:var(--accent)}
+  .top nav a{color:var(--ink-2);text-decoration:none;font-size:15px}
+  .top nav a:hover{color:var(--ink)}
+
+  .hero{padding-top:clamp(40px,7vw,80px);padding-bottom:clamp(28px,4vw,44px)}
+  .eyebrow{display:inline-block;margin-bottom:14px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);
+           color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  h1{margin:0 0 14px;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;letter-spacing:-.03em}
+  .lead{max-width:720px;margin:0;color:var(--ink-2);font-size:clamp(1rem,1.6vw,1.12rem)}
+  .updated{margin-top:18px;color:var(--muted);font-size:14px}
+
+  /* съдържание */
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;align-items:start;padding-bottom:72px}
+  .toc{position:sticky;top:24px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+  .toc b{display:block;margin-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+  .toc li{counter-increment:t}
+  .toc a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14.5px;line-height:1.4}
+  .toc a::before{content:counter(t) ".";color:var(--muted);min-width:20px}
+  .toc a:hover{background:var(--accent-soft);color:var(--ink)}
+
+  article{min-width:0}
+  section{padding:28px clamp(20px,3vw,36px);margin-bottom:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+  h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:clamp(1.25rem,2.2vw,1.5rem);line-height:1.3;letter-spacing:-.015em}
+  h2 span{color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{margin:20px 0 6px;font-size:1.02rem}
+  p{margin:0 0 12px;color:var(--ink-2)}
+  p:last-child,ul:last-child{margin-bottom:0}
+  ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2)}
+  li{margin:4px 0}
+  li::marker{color:var(--accent)}
+  strong{color:var(--ink)}
+  .note{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--accent-soft);color:var(--ink-2);font-size:15px}
+  .table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:15px}
+  .table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .table th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .table td{color:var(--ink-2)}
+  .table td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  .mail{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 16px;border-radius:10px;
+        background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600}
+  .mail:hover{opacity:.9}
+  code{font-size:.92em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+  footer a{color:var(--muted)}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:20px}
+    .toc{position:static}
+    .table td:first-child{white-space:normal}
+  }
+  @media (max-width:560px){
+    .table thead{display:none}
+    .table tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+    .table td{display:block;padding:2px 0;border:0}
+  }
+  @media print{
+    .top nav,.toc{display:none}
+    .layout{display:block}
+    section{border:0;padding:0 0 12px}
+  }
+</style>
+<style>
+  .lang-link{margin-right:18px;font-weight:600;letter-spacing:.06em}
+  html[lang="en"] .lang-link[data-lang="en"],html[lang="bg"] .lang-link[data-lang="bg"]{display:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://archistudio.rpcrest.eu/">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 19 20 7l14 12"/><path d="M10 16v15h20V16"/><path d="M4 34h32"/><path d="M16 31v-7h8v7"/>
+      </svg>
+      ArchiStudio
+    </a>
+    <nav><a class="lang-link" href="?lang=bg" lang="bg" data-lang="bg">БГ</a><a class="lang-link" href="?lang=en" lang="en" data-lang="en">EN</a><a href="https://archistudio.rpcrest.eu/">← Към сайта</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">Правна информация</span>
+    <h1>Политика за поверителност</h1>
+    <p class="lead">Тази политика обяснява какви лични данни обработва ArchiStudio, когато използвате
+      уеб приложението на адрес <a href="https://archistudio.rpcrest.eu/">archistudio.rpcrest.eu</a>,
+      включително при вход с профил в Google, защо ги обработваме и какви права имате.</p>
+    <p class="updated">Последна актуализация: <time datetime="2026-10-08">8 октомври 2026 г.</time></p>
+  </div>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Съдържание">
+      <b>Съдържание</b>
+      <ol>
+        <li><a href="#administrator">Администратор и контакт</a></li>
+        <li><a href="#danni">Какви данни обработваме</a></li>
+        <li><a href="#cel">За какво използваме данните</a></li>
+        <li><a href="#google">Google Sign-In / Google OAuth</a></li>
+        <li><a href="#zashtita">Съхранение и защита</a></li>
+        <li><a href="#spodelyane">Споделяне на данни</a></li>
+        <li><a href="#prava">Права на потребителите</a></li>
+        <li><a href="#iztrivane">Изтриване на профил и данни</a></li>
+        <li><a href="#biskvitki">Бисквитки и технически данни</a></li>
+        <li><a href="#promeni">Промени в политиката</a></li>
+        <li><a href="#kontakt">Контакт</a></li>
+      </ol>
+    </nav>
+
+    <article>
+      <section id="administrator">
+        <h2><span>1.</span> Администратор и контакт</h2>
+        <p>Администратор на личните данни, обработвани чрез уеб приложението ArchiStudio
+          (<a href="https://archistudio.rpcrest.eu/">https://archistudio.rpcrest.eu/</a>), е екипът на ArchiStudio.</p>
+        <p>За всички въпроси, свързани с поверителността и личните данни, можете да се свържете с нас на
+          <a href="mailto:bobi.popov@gmail.com">bobi.popov@gmail.com</a>.</p>
+      </section>
+
+      <section id="danni">
+        <h2><span>2.</span> Какви данни обработваме</h2>
+        <p>Обработваме само данните, които са необходими, за да имате профил и да използвате приложението.</p>
+        <h3>При вход с Google</h3>
+        <p>При удостоверяване Google може да ни предостави следните данни от вашия профил в Google, когато са налични:</p>
+        <ul>
+          <li>име;</li>
+          <li>имейл адрес и информация дали той е потвърден от Google;</li>
+          <li>идентификатор на профила в Google (Google account ID);</li>
+          <li>профилна снимка.</li>
+        </ul>
+        <p>От тях <strong>съхраняваме само имейл адреса, името и идентификатора на профила в Google</strong>.
+          Профилна снимка не съхраняваме. Нямаме достъп до паролата ви в Google.</p>
+        <h3>При регистрация с имейл и парола</h3>
+        <ul>
+          <li>имейл адрес;</li>
+          <li>име, ако решите да го въведете;</li>
+          <li>паролата — само като криптографски отпечатък (scrypt със случайна „сол“), никога като текст.</li>
+        </ul>
+        <h3>При използване на приложението</h3>
+        <ul>
+          <li>файловете с планове на жилища, които качвате, името и бележките към тях, както и резултатът от обработката им (3D модел и обзавеждане);</li>
+          <li>профилна снимка — само ако сами качите такава в настройките; пазим я смалена (256×256), без данните за мястото
+            и апарата, и я вижда само вие;</li>
+          <li>предпочитанията от настройките (стил и мерни единици по подразбиране) и колко генерирания сте използвали през месеца;</li>
+          <li>технически данни, описани в <a href="#biskvitki">раздел 9</a>.</li>
+        </ul>
+        <p>Не изискваме и не обработваме специални категории лични данни. Молим да не качвате файлове, които съдържат лична информация, ненужна за плана на жилището.</p>
+      </section>
+
+      <section id="cel">
+        <h2><span>3.</span> За какво използваме данните</h2>
+        <table class="table">
+          <thead><tr><th>Данни</th><th>Цел</th></tr></thead>
+          <tbody>
+            <tr><td>Имейл, име, Google account ID</td><td>Създаване на профил, вход в него и разпознаването ви при следващо влизане.</td></tr>
+            <tr><td>Отпечатък на паролата</td><td>Проверка на паролата при вход с имейл.</td></tr>
+            <tr><td>Профилна снимка, предпочитания</td><td>Да ви покажем профила и да тръгва всеки нов план с вашите настройки.</td></tr>
+            <tr><td>Качени планове</td><td>Разчитане на плана и създаване на 3D модел на жилището с обзавеждане — основната услуга на ArchiStudio.</td></tr>
+            <tr><td>Бисквитка за сесия</td><td>Да останете вписани, докато използвате приложението.</td></tr>
+            <tr><td>Технически данни</td><td>Сигурност, защита от злоупотреби (напр. ограничаване на повторни неуспешни опити за вход) и отстраняване на грешки.</td></tr>
+          </tbody>
+        </table>
+        <p>Правното основание е изпълнението на услугата, която сте поискали, като използвате приложението, а за техническите данни
+          и мерките за сигурност — легитимният интерес да поддържаме услугата защитена и работеща.</p>
+        <p>Не използваме данните ви за реклама, не ги продаваме и не правим профилиране или автоматизирани решения със
+          правни последици за вас.</p>
+      </section>
+
+      <section id="google">
+        <h2><span>4.</span> Google Sign-In / Google OAuth</h2>
+        <p>ArchiStudio предлага вход с профил в Google чрез протокола OAuth 2.0 / OpenID Connect. Когато изберете
+          „Продължи с Google“, се пренасочвате към страница на Google, където сами избирате профила си и потвърждавате
+          достъпа. Google ни връща само основните данни за удостоверяване, описани в <a href="#danni">раздел 2</a>.</p>
+        <ul>
+          <li>Използваме данните от Google единствено за вход и за поддържане на профила ви в ArchiStudio.</li>
+          <li>Не получаваме достъп до вашия Gmail, Google Drive, контакти, календар или други услуги на Google.</li>
+          <li>Не публикуваме нищо от ваше име.</li>
+          <li>Не прехвърляме данните, получени от Google, на трети страни, освен ако това не се изисква по закон.</li>
+        </ul>
+        <p>Използването и прехвърлянето на информация, получена от Google API, от ArchiStudio отговаря на
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>,
+          включително на изискванията за ограничена употреба (Limited Use).</p>
+        <p class="note">Можете по всяко време да оттеглите достъпа на ArchiStudio до профила си в Google от
+          <a href="https://myaccount.google.com/permissions" rel="noopener">настройките за сигурност на профила в Google</a>.
+          Това не изтрива автоматично профила ви в ArchiStudio — за изтриване вижте <a href="#iztrivane">раздел 8</a>.</p>
+      </section>
+
+      <section id="zashtita">
+        <h2><span>5.</span> Съхранение и защита</h2>
+        <ul>
+          <li>Данните се съхраняват на сървъра, на който работи ArchiStudio.</li>
+          <li>Връзката с приложението е защитена с HTTPS (TLS).</li>
+          <li>Паролите се пазят само като отпечатък (scrypt); в базата данни ключът за сесията също се пази само като отпечатък (SHA-256).</li>
+          <li>Бисквитката за сесия е недостъпна за скриптове в страницата (HttpOnly) и се изпраща само по защитена връзка.</li>
+          <li>Повторни неуспешни опити за вход от един адрес се ограничават временно.</li>
+          <li>Достъп до сървъра има само администраторът на ArchiStudio.</li>
+        </ul>
+        <h3>Срок на съхранение</h3>
+        <ul>
+          <li>Данните за профила — докато профилът съществува или докато не поискате изтриването му.</li>
+          <li>Сесията за вход — до 30 дни или до излизане от профила.</li>
+          <li>Качените планове и резултатите от тях — докато са нужни за услугата или докато не поискате изтриването им.</li>
+          <li>Техническите записи — за ограничен период, необходим за сигурност и отстраняване на грешки.</li>
+        </ul>
+        <p>Никоя система не е напълно защитена, но прилагаме разумни технически и организационни мерки, за да пазим данните ви.</p>
+      </section>
+
+      <section id="spodelyane">
+        <h2><span>6.</span> Споделяне на данни</h2>
+        <p>Не продаваме и не отдаваме под наем личните ви данни. Данни се предоставят само в следните случаи:</p>
+        <ul>
+          <li><strong>Google (вход)</strong> — при вход с Google удостоверяването се извършва от Google съгласно
+            <a href="https://policies.google.com/privacy" rel="noopener">Политиката за поверителност на Google</a>.</li>
+          <li><strong>Google (разчитане на плана)</strong> — изображението на качения план се изпраща към услугата Gemini API на Google,
+            за да бъде разчетен чертежът (стени, стаи, размери). Изпраща се само файлът на плана и бележката към него, без имейл адреса,
+            името или идентификатора на профила ви.</li>
+          <li><strong>По закон</strong> — когато това се изисква от приложимото законодателство или от компетентен орган.</li>
+        </ul>
+        <p>Връзките към продукти от онлайн магазини в приложението водят към сайтовете на тези магазини. Не им предаваме вашите
+          данни; когато отворите техен сайт, важат техните политики за поверителност.</p>
+      </section>
+
+      <section id="prava">
+        <h2><span>7.</span> Права на потребителите</h2>
+        <p>В съответствие с Общия регламент относно защитата на данните (GDPR) и приложимото законодателство, при условията, предвидени в тях,
+          имате право:</p>
+        <ul>
+          <li>да получите информация и достъп до личните си данни;</li>
+          <li>да поискате коригиране на неточни данни;</li>
+          <li>да поискате изтриване на данните си;</li>
+          <li>да поискате ограничаване на обработването;</li>
+          <li>да получите данните си в структуриран, машинно четим формат (преносимост);</li>
+          <li>да възразите срещу обработване, основано на легитимен интерес;</li>
+          <li>да подадете жалба до надзорен орган по защита на данните — в България това е Комисията за защита на личните данни (КЗЛД).</li>
+        </ul>
+        <p>За да упражните правата си, пишете ни на <a href="mailto:bobi.popov@gmail.com">bobi.popov@gmail.com</a>. Може да поискаме
+          да потвърдите, че имейлът е изпратен от адреса, свързан с профила, за да не предоставим данни на друг човек.
+          Отговаряме без неоправдано забавяне и в сроковете, предвидени от GDPR.</p>
+      </section>
+
+      <section id="iztrivane">
+        <h2><span>8.</span> Изтриване на профил и данни</h2>
+        <p>Можете сами да изтриете профила си по всяко време: <strong>Настройки → Акаунт → Изтрий профила</strong> в таблото.
+          Изтриват се веднага профилът, сесиите за вход, профилната снимка, качените планове с резултатите им и историята
+          на използването. Ако имате платен абонамент, първо го прекратете от „Абонамент и плащания“.</p>
+        <p>Можете и да поискате изтриването по имейл:</p>
+        <ul>
+          <li>изпратете имейл до <a href="mailto:bobi.popov@gmail.com?subject=%D0%98%D0%B7%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%20%D0%B2%20ArchiStudio">bobi.popov@gmail.com</a>
+            с тема „Изтриване на профил в ArchiStudio“;</li>
+          <li>пишете от имейл адреса, с който е регистриран профилът (или посочете този адрес, ако пишете от друг);</li>
+          <li>ще изтрием профила и сесиите за вход и ще ви потвърдим с имейл;</li>
+          <li>ако искате да изтрием и качен план, посочете номера му — той е в адреса на страницата с резултата
+            (<code>…/upload?id=<em>номер</em></code>).</li>
+        </ul>
+        <p>Изтриването се извършва без неоправдано забавяне, обичайно до 30 дни. Данни могат да бъдат запазени по-дълго само ако
+          това се изисква по закон.</p>
+        <a class="mail" href="mailto:bobi.popov@gmail.com?subject=%D0%98%D0%B7%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%20%D0%B2%20ArchiStudio">Поискай изтриване</a>
+      </section>
+
+      <section id="biskvitki">
+        <h2><span>9.</span> Бисквитки и технически данни</h2>
+        <p>ArchiStudio използва само необходимото за работата си. Не използваме рекламни бисквитки и бисквитки за проследяване
+          от трети страни, нито инструменти за анализ на посещенията.</p>
+        <table class="table">
+          <thead><tr><th>Име / вид</th><th>За какво</th><th>Срок</th></tr></thead>
+          <tbody>
+            <tr><td>as_session (бисквитка)</td><td>Поддържа ви вписани в профила.</td><td>до 30 дни или до изход</td></tr>
+            <tr><td>lang (бисквитка)</td><td>Помни избрания език на сайта — английски или български.</td><td>1 година</td></tr>
+            <tr><td>Локално хранилище на браузъра</td><td>Помни избраната светла или тъмна тема, дали менюто в таблото е свито, и последните ви качени планове — само във вашия браузър.</td><td>докато не го изчистите</td></tr>
+          </tbody>
+        </table>
+        <p>При всяка заявка уеб сървърът записва стандартни технически данни: IP адрес, дата и час, поискан адрес, код на отговора
+          и информация за браузъра (user agent). Те се използват за сигурност, защита от злоупотреби и отстраняване на грешки.</p>
+      </section>
+
+      <section id="promeni">
+        <h2><span>10.</span> Промени в политиката</h2>
+        <p>Можем да актуализираме тази политика, когато променим приложението или начина, по който обработваме данни.
+          Актуалната версия е винаги на тази страница, а датата на последната промяна е посочена в началото ѝ.
+          При съществени промени ще ви уведомим в приложението или по имейл.</p>
+      </section>
+
+      <section id="kontakt">
+        <h2><span>11.</span> Контакт</h2>
+        <p>Въпроси, искания и жалби, свързани с личните данни и тази политика, изпращайте на:</p>
+        <p><a href="mailto:bobi.popov@gmail.com">bobi.popov@gmail.com</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 ArchiStudio. Всички права запазени.</span>
+    <span><a href="https://archistudio.rpcrest.eu/">archistudio.rpcrest.eu</a> · <a href="https://archistudio.rpcrest.eu/privacy">Политика за поверителност</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

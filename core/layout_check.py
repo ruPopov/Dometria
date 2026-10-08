@@ -16,23 +16,27 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from shapely.geometry import Point, Polygon
+from shapely.geometry import MultiLineString, Point, Polygon
 
 from core.build3d import CUT_MARGIN_MM, opening_footprint
 from core.catalogue import Catalogue
 from core.furnish import Placement
-from core.geometry import detect_rooms
+from core.geometry import detect_rooms, wall_lines
 from core.schema import Project
 
 # Окачени по стената — за тях отворите и облицовката са пречка.
-ПО_СТЕНАТА = {"wall_art", "mirror", "sconce", "kitchen_upper"}
+ПО_СТЕНАТА = {"wall_art", "mirror", "sconce", "kitchen_upper", "hood",
+              "vanity", "bath_cabinet", "towel_rail", "shower_set"}
+# Окачени, но на височината на човек: шкафът с умивалник и колоната се
+# заобикалят като мебел на пода.
+ОКАЧЕНИ_ПРЕЧАТ = {"vanity", "bath_cabinet"}
 # Висят, но на своето място: умивалникът е на стената, но стои и над пода
 # на банята; завесата и щората висят над прозореца, не върху него.
 ОКАЧЕНИ = ПО_СТЕНАТА | {"sink", "curtain", "blind"}
 # Висят от тавана — горният им ръб е таванът.
 ОТ_ТАВАНА = {"ceiling_lamp", "downlight"}
 # Под тях трябва свободен под: окачен умивалник над казанче не става.
-ПОД_НЕГО_ПРАЗНО = {"sink"}
+ПОД_НЕГО_ПРАЗНО = {"sink", "vanity"}
 # Пред прозорец могат само ниските — под перваза — и самите завеси.
 ПРЕД_ПРОЗОРЕЦА_МОЖЕ = {"curtain", "blind", "rug"}
 
@@ -47,7 +51,7 @@ from core.schema import Project
 ПОД_ВСИЧКО = {"rug"}
 
 # Поставени върху друг предмет: допирът отгоре е нарочен.
-ОТГОРЕ = {"vase", "tray", "bowl", "plant_small", "tv", "books", "faucet"}
+ОТГОРЕ = {"vase", "tray", "bowl", "plant_small", "tv", "books", "faucet", "basin_faucet"}
 
 ПЛАН_ТЪРПИМОСТ = 0.02      # дял от по-малкия отпечатък
 ВИСОЧИНА_ТЪРПИМОСТ = 15.0  # мм — допир отгоре не е застъпване
@@ -209,7 +213,8 @@ def check(project: Project, catalogue: Catalogue,
 
         # 3. окачено, но не на стена — виси във въздуха
         if item.category in ОКАЧЕНИ and p.room_id in стаи:
-            граница = стаи[p.room_id].polygon.exterior
+            стени = wall_lines(стаи[p.room_id])           # делителната линия не държи нищо
+            граница = MultiLineString(стени) if стени else стаи[p.room_id].polygon.exterior
             до_стената = следа.distance(граница)
             if облицовка is not None:
                 до_стената = min(до_стената, следа.distance(облицовка))
@@ -274,7 +279,8 @@ def check(project: Project, catalogue: Catalogue,
 # Без тях стаята не е това, за което е: кухня без мивка, баня без тоалетна.
 ИЗИСКВА = {
     "kitchen": {"kitchen_run", "kitchen_sink", "stove", "fridge"},
-    "bath": {"toilet", "sink"},
+    # умивалник или шкаф с умивалник; душ, walk-in или вана
+    "bath": {"toilet", ("sink", "vanity"), ("shower", "shower_screen", "bathtub")},
     "toilet": {"toilet"},
     "bedroom": {"bed"},
     "living": {"sofa"},
@@ -284,13 +290,14 @@ def check(project: Project, catalogue: Catalogue,
 
 # Пред тези човек трябва да може да застане — там се ползват.
 ПОЛЗВАТ_СЕ_ОТПРЕД = {"bed", "sofa", "toilet", "sink", "shower", "kitchen_run", "stove", "fridge",
-                     "wardrobe", "desk", "shoe_rack", "cabinet", "tv_stand"}
+                     "wardrobe", "desk", "shoe_rack", "cabinet", "tv_stand",
+                     "vanity", "bath_cabinet", "bathtub"}
 ЛЕКО_ПРОХОД_MM = 600.0       # до мястото за ползване — поне толкова
 # До дивана, телевизора и бюфета се стига между тях и масичката — там 45 см
 # са нормата (разстоянието от дивана до холната маса), не 60.
 ТЕСЕН_ПОДХОД_MM = 440.0
 ТЕСЕН_ПОДХОД = {"sofa", "tv_stand", "cabinet", "desk"}
-НЕ_ПРЕЧИ = ОКАЧЕНИ | ОТ_ТАВАНА | ОТГОРЕ | set(ВЪТРЕ_В) | ПОД_ВСИЧКО | {"ceiling_lamp"}
+НЕ_ПРЕЧИ = (ОКАЧЕНИ - ОКАЧЕНИ_ПРЕЧАТ) | ОТ_ТАВАНА | ОТГОРЕ | set(ВЪТРЕ_В) | ПОД_ВСИЧКО | {"ceiling_lamp"}
 
 
 def _пречки(catalogue: Catalogue, placements: list[Placement]):
@@ -379,6 +386,21 @@ def проходи(project: Project, catalogue: Catalogue, placements: list[Plac
         if номер != от_входа or части[номер].distance(Point(т)) > ширина / 2 + 60.0:
             стая_ = next((с.name for с in стаи if с.room_id == p.room_id), p.room_id)
             out.append(Проблем("без_проход", стая_, item.name[:38], "до нея не се стига от входа"))
+    # walk-in душът: влиза се през отвора до стъклото, не през стъклото
+    части, от_входа = по_ширина[ЛЕКО_ПРОХОД_MM]
+    for p in placements:
+        зона = getattr(p, "зона", None)
+        if зона is None or not части:
+            continue
+        стая_ = next((с for с in стаи if с.room_id == p.room_id), None)
+        пръстен = зона.buffer(ЛЕКО_ПРОХОД_MM / 2 + 30.0, join_style=2).exterior
+        точки = [пръстен.interpolate(d) for d in range(0, int(пръстен.length), 100)]
+        точки = [т for т in точки if стая_ is not None and стая_.polygon.contains(т)
+                 and т.distance(p.footprint) > ЛЕКО_ПРОХОД_MM / 2]
+        if not any(_компонента(части, (т.x, т.y)) == от_входа
+                   and части[от_входа].distance(т) <= ЛЕКО_ПРОХОД_MM / 2 + 60.0 for т in точки):
+            out.append(Проблем("без_проход", стая_.name if стая_ else p.room_id,
+                               catalogue.get(p.item_id).name[:38], "до входа на душа не се стига"))
     return out
 
 
@@ -389,23 +411,50 @@ def липсващи(project: Project, catalogue: Catalogue, placements: list[Pl
     for стая_ in detect_rooms(project):
         нужни = ИЗИСКВА.get(room_kind(стая_.name), set())
         има = {catalogue.get(p.item_id).category for p in placements if p.room_id == стая_.room_id}
-        for вид in sorted(нужни - има):
-            out.append(Проблем("липсва", стая_.name, вид, "без него стаята не върши работата си"))
+        for вид in sorted(нужни, key=str):
+            варианти = вид if isinstance(вид, tuple) else (вид,)
+            if not има & set(варианти):
+                out.append(Проблем("липсва", стая_.name, "/".join(варианти),
+                                   "без него стаята не върши работата си"))
     return out
 
 
 def санитарни(project: Project, catalogue: Catalogue, placements: list[Placement]) -> list[Проблем]:
-    """Тоалетната, мивката и душът — на поне 20 см един от друг."""
+    """Тоалетната, умивалникът, душът и ваната — на поне 20 см един от
+    друг. За walk-in душа се мери зоната зад стъклото, не самото стъкло; в
+    нея не стои нищо друго."""
     from core.furnish import САНИТАРЕН_ЛУФТ_MM, САНИТАРИЯ
 
     out = []
-    тела = [p for p in placements if catalogue.get(p.item_id).category in САНИТАРИЯ]
+    видове = САНИТАРИЯ | {"vanity", "bathtub", "shower_screen"}
+    тела = [p for p in placements if catalogue.get(p.item_id).category in видове]
+
+    def следа(p):
+        return p.зона if getattr(p, "зона", None) is not None else p.footprint
+
     for i, a in enumerate(тела):
         for b in тела[i + 1:]:
-            if a.room_id == b.room_id and a.footprint.distance(b.footprint) < САНИТАРЕН_ЛУФТ_MM - 1:
+            if a.room_id != b.room_id:
+                continue
+            if catalogue.get(a.item_id).category == catalogue.get(b.item_id).category == "vanity":
+                continue            # двойният умивалник е една мебел от два модула
+            d = следа(a).distance(следа(b))
+            if d < САНИТАРЕН_ЛУФТ_MM - 1:
                 out.append(Проблем("санитарен_луфт", a.room_id,
                                    f"{catalogue.get(a.item_id).name[:30]} × {catalogue.get(b.item_id).name[:30]}",
-                                   f"{a.footprint.distance(b.footprint) / 10:.0f} см един от друг"))
+                                   f"{d / 10:.0f} см един от друг"))
+    for p in placements:
+        зона = getattr(p, "зона", None)
+        if зона is None:
+            continue
+        for q in placements:
+            кат = catalogue.get(q.item_id).category
+            if (q is p or q.room_id != p.room_id or q.elevation_mm > 1200.0
+                    or кат in ПОД_ВСИЧКО | {"shower_set", "downlight"}):
+                continue
+            if q.footprint.intersection(зона).area > 100.0:
+                out.append(Проблем("в_душа", p.room_id, catalogue.get(q.item_id).name[:38],
+                                   "стои в душа"))
     return out
 
 

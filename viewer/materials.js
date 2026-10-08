@@ -112,6 +112,7 @@ uniform vec3 archiOffset;
 uniform float archiAmp;
 uniform float archiRoughAmp;
 uniform float archiBump;
+uniform float archiSwap;
 varying vec3 vArchiPos;
 varying vec3 vArchiNrm;
 vec3 archiSample(){
@@ -123,9 +124,12 @@ vec3 archiSample(){
   n = pow(n, vec3(4.0));
   n /= (n.x + n.y + n.z);
   vec3 p = vArchiPos / archiScale + archiOffset;
-  vec3 tx = texture2D(archiMap, p.zy).rgb;
-  vec3 ty = texture2D(archiMap, p.xz).rgb;
-  vec3 tz = texture2D(archiMap, p.xy).rgb;
+  // жилката на дървото в текстурата е по u; archiSwap = 1 я изправя —
+  // вратите и страниците на гардероба са с отвесна жилка
+  bool sw = archiSwap > 0.5;
+  vec3 tx = texture2D(archiMap, sw ? p.yz : p.zy).rgb;
+  vec3 ty = texture2D(archiMap, sw ? p.zx : p.xz).rgb;
+  vec3 tz = texture2D(archiMap, sw ? p.yx : p.xy).rgb;
   return tx * n.x + ty * n.y + tz * n.z;
 }
 vec3 archiPerturb(vec3 surfPos, vec3 surfNorm, vec2 dHdxy, float faceDir){
@@ -140,6 +144,7 @@ vec3 archiPerturb(vec3 surfPos, vec3 surfNorm, vec2 dHdxy, float faceDir){
 `;
 
 function triplanar(material, uniforms){
+  uniforms.archiSwap ??= {value: 0};
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -302,6 +307,8 @@ function dress(source, seed, style){
       archiAmp: {value: spec.amp ?? 1.0},
       archiRoughAmp: {value: spec.roughAmp ?? 0.5},
       archiBump: {value: spec.bump ?? 0.3},
+      // посоката на жилката — от модела (`archi_grain` в glTF extras)
+      archiSwap: {value: source.userData.archi_grain === 'vertical' ? 1 : 0},
     });
   }
   return m;

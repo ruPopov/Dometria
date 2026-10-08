@@ -12,7 +12,7 @@
 <meta property="og:description" content="ArchiStudio превръща 2D планове в точни 3D апартаменти, обзавежда ги с реални продукти и показва цени, материали и осветеност.">
 <meta property="og:image" content="/assets/renders/hero-modern.webp">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/renders/hero-modern.webp" as="image" type="image/webp">
+
 <link rel="stylesheet" href="/assets/site.css">
 <script>
   /* темата преди първото рисуване — без мигане */
@@ -41,7 +41,6 @@
         <svg class="moon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>
         <svg class="sun" aria-hidden="true"><use href="/assets/icons.svg#sun"/></svg>
       </button>
-      <a class="btn btn-primary btn-sm" href="/upload">Започни с план</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
         <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
       </button>
@@ -56,260 +55,307 @@
       <li><a href="/#ceni">Цени</a></li>
       <li><a href="/#za-proekta">За проекта</a></li>
     </ul>
-    <a class="btn btn-primary" href="/upload">Започни с план</a>
   </div>
 </header>
 
 <main id="main">
-  <!-- ============ първа секция ============ -->
-  <section class="hero" id="nachalo" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">От план до дом</p>
-        <h1 id="hero-title">Превърнете своя план<br> в 3D апартамент</h1>
-        <p class="hero-lead">ArchiStudio превръща 2D чертеж в детайлен 3D модел, обзавежда го
-          с реални продукти, показва цените и ви дава възможност да разгледате всичко в браузъра.</p>
-        <ul class="hero-features">
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#cube"/></svg><span>Реални продукти<br>с цени и връзки</span></li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#view3d"/></svg><span>3D оглед<br>в браузъра</span></li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg><span>Проверки за<br>сблъсъци и осветеност</span></li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#palette"/></svg><span><span data-bind="styles-count">3</span> стила<br>на обзавеждане</span></li>
-        </ul>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/upload">Започни с план
-            <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
-          <a class="btn btn-ghost" href="/demo/viewer.html?present=1" id="demo-link">
-            <svg aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>Виж демо</a>
-        </div>
-      </div>
-
-      <div class="hero-visual">
-        <!-- Чертежът и моделът са от един и същ plan.json: чертежът е нарисуван
-             от него (tools/plan_svg), моделът е построен от него. Докато живият
-             оглед се зареди, на мястото му е кадър от самия оглед. -->
-        <div class="hero-stage">
-          <figure class="hero-plan">
-            <img src="/assets/demo-plan.svg" width="1580" height="1130"
-                 alt="Чертежът на демо апартамента: спалня, дневна с балкон, кухня, баня, антре и килер, с размерите">
-            <figcaption>2D план</figcaption>
-          </figure>
-          <p class="hero-arrow" aria-hidden="true"><span>2D план</span>
-            <svg><use href="/assets/icons.svg#arrow"/></svg><span>3D дом</span></p>
-          <div class="hero-3d">
-            <img class="hero-render" id="hero-poster" src="/assets/renders/hero-modern.webp"
-                 width="1600" height="1100" fetchpriority="high"
-                 alt="Същият апартамент в 3D, построен от чертежа — кадър от огледа">
-            <iframe id="hero-live" title="3D моделът на демо апартамента — може да се върти" hidden
-                    data-src="/demo/viewer.html?embed=1&amp;view=hero&amp;cut=1.2&amp;time=dusk"></iframe>
+  <!-- ============ начало: история при скрол (web/assets/tour.js) ============
+       По идеята на AR Trail: сцената стои, скролът я движи, отляво се сменят
+       стъпките. Фонът е историята, заснета от 3D модела (renders/tour/). -->
+  <section class="tour" id="nachalo" aria-labelledby="hero-title" data-frames="180" data-version="2"
+           data-src="/assets/renders/tour/f-{n}.webp" data-src-en="/assets/renders/tour-en/f-{n}.webp" data-pins="/assets/renders/tour/pins.json">
+    <div class="tour-stage">
+      <div class="tour-bg" aria-hidden="true"></div>
+      <canvas class="tour-frames" aria-hidden="true"></canvas>
+      <div class="tour-shade" aria-hidden="true"></div>
+      <div class="tour-pins" aria-hidden="true"></div>
+      <div class="wrap tour-copy">
+        <div class="tour-copy-col">
+          <div class="tour-hero on">
+            <p class="tour-pill"><span class="tour-dot"></span>Жив 3D модел · мини с мишката над плана</p>
+            <h1 id="hero-title">Вашият план<br>става дом.</h1>
+            <p class="tour-lead">Качвате снимка на чертежа. ArchiStudio го превръща в 3D апартамент в истинските
+              размери, обзавежда го с реални продукти от магазините и показва цените им.</p>
+            <div class="tour-actions">
+              <a class="btn btn-primary" href="/upload">Започни с план
+                <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+              <a class="btn btn-ghost" href="#kak-raboti">Виж как работи</a>
+            </div>
           </div>
+          <ol class="tour-beats">
+            <li class="tour-beat" data-from="0.03" data-to="0.17">
+              <p class="tour-step"><span>01</span>Чертежът</p>
+              <h2>Чертежът<br>става 3D.</h2>
+              <p>Стените, вратите и прозорците се разчитат от снимката и израстват в истинските размери — до сантиметър по плана.</p>
+            </li>
+            <li class="tour-beat" data-from="0.17" data-to="0.30">
+              <p class="tour-step"><span>02</span>Обзавеждане</p>
+              <h2>Истински<br>продукти.</h2>
+              <p>Всяка мебел е от магазин — с размерите, цената и връзка към продукта.</p>
+              <div class="tour-products"></div>
+            </li>
+            <li class="tour-beat" data-from="0.30" data-to="0.78">
+              <p class="tour-step"><span>03</span>Оглед</p>
+              <h2>Влезте във<br>всяка стая.</h2>
+              <p>Разходете се из дома още преди да е готов — от вратата на всяко помещение.</p>
+              <p class="tour-room" aria-live="polite"></p>
+            </li>
+            <li class="tour-beat" data-from="0.78" data-to="1.01">
+              <p class="tour-step"><span>04</span>Светлина</p>
+              <h2>Денем<br>и нощем.</h2>
+              <p>Осветлението е изчислено за всяка стая — вижте дома и след залез.</p>
+              <a class="btn btn-primary" href="/upload">Започни с план
+                <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+            </li>
+          </ol>
         </div>
-
-        <aside class="hero-panel" aria-label="Стил на обзавеждането">
-          <a class="panel-style" id="panel-style" href="/demo/viewer.html?style=modern">
-            <span id="panel-style-name">Модерен стил</span>
-            <svg aria-hidden="true"><use href="/assets/icons.svg#chevron"/></svg>
-          </a>
-          <div class="thumbs" role="group" aria-label="Стил на обзавеждането" id="thumbs">
-            <button class="thumb" type="button" data-style="modern" aria-pressed="true" aria-label="Модерен стил">
-              <img src="/assets/renders/style-modern.webp" alt="" width="160" height="120"></button>
-            <button class="thumb" type="button" data-style="nordic" aria-pressed="false" aria-label="Скандинавски стил">
-              <img src="/assets/renders/style-nordic.webp" alt="" width="160" height="120"></button>
-            <button class="thumb" type="button" data-style="classic" aria-pressed="false" aria-label="Класически стил">
-              <img src="/assets/renders/style-classic.webp" alt="" width="160" height="120"></button>
-          </div>
-          <ul class="panel-rooms" aria-label="Помещения">
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#room-living"/></svg>Дневна</li>
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#room-kitchen"/></svg>Кухня</li>
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#room-bedroom"/></svg>Спалня</li>
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#room-bath"/></svg>Баня</li>
-            <li><svg aria-hidden="true"><use href="/assets/icons.svg#room-hall"/></svg>Антре</li>
-          </ul>
-        </aside>
       </div>
+      <p class="tour-scroll" aria-hidden="true"><span></span>Превърти и влез в дома</p>
     </div>
   </section>
 
-  <!-- ============ числата ============ -->
-  <section class="stats" aria-label="Проектът в числа">
-    <div class="wrap stats-grid">
-      <div class="stat"><svg aria-hidden="true"><use href="/assets/icons.svg#cube"/></svg>
-        <div><b data-count="products">—</b><small>продукта</small></div></div>
-      <div class="stat"><svg aria-hidden="true"><use href="/assets/icons.svg#store"/></svg>
-        <div><b data-count="shops">—</b><small>магазина</small></div></div>
-      <div class="stat"><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg>
-        <div><b data-count="categories">—</b><small>категории</small></div></div>
-      <div class="stat"><svg aria-hidden="true"><use href="/assets/icons.svg#palette"/></svg>
-        <div><b data-count="styles">—</b><small>стила</small></div></div>
-      <div class="stat"><svg aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>
-        <div><b data-count="tests">—</b><small>теста</small></div></div>
-      <div class="stat stat-noit"><div><b>Проект за НОИТ</b><small>Направление „Софтуерни приложения“</small></div></div>
-    </div>
-  </section>
+  <!-- ============ под началото: една история (по идеята на AR Trail) ============
+       Тъмен фон с чертожна мрежа, линия отляво, по която всяка глава има
+       светеща точка и малък надпис; заглавия в Unbounded. -->
+  <div class="story">
 
-  <!-- ============ как работи ============ -->
-  <section class="section" id="kak-raboti" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="kicker">Как работи</p>
-          <h2 id="how-title">От чертежа до 3D апартамент<br> за няколко лесни стъпки</h2>
+    <!-- числата -->
+    <section class="chapter chapter-stats" aria-label="ArchiStudio в числа">
+      <div class="wrap">
+        <p class="eyebrow-mono"><span>00</span>В числа</p>
+        <dl class="numbers">
+          <div><dt>продукта</dt><dd data-count="products">—</dd></div>
+          <div><dt>магазина</dt><dd data-count="shops">—</dd></div>
+          <div><dt>категории</dt><dd data-count="categories">—</dd></div>
+          <div><dt>стила</dt><dd data-count="styles">—</dd></div>
+          <div><dt>теста</dt><dd data-count="tests">—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- как работи -->
+    <section class="chapter" id="kak-raboti" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="eyebrow-mono"><span>01</span>Как работи</p>
+        <h2 id="how-title">От чертежа до дома<br>в шест стъпки.</h2>
+        <p class="chapter-lead">Качвате снимка на плана, а всичко след това става само — до готовия
+          апартамент, който се разглежда в браузъра.</p>
+        <ol class="steps-ar">
+          <li class="reveal"><span class="n">1</span><span class="tag">Gemini</span>
+            <img src="/assets/demo-plan.svg" alt="" width="1580" height="1130" loading="lazy">
+            <h3>Чертежът</h3><p>Стените, отворите и размерите се разчитат от снимката на плана.</p></li>
+          <li class="reveal"><span class="n">2</span>
+            <img src="/assets/demo-plan-dims.svg" alt="" width="1580" height="1130" loading="lazy">
+            <h3>Мащабът</h3><p>Точният мащаб се смята от всички размери — по най-малките квадрати.</p></li>
+          <li class="reveal"><span class="n">3</span>
+            <img src="/assets/renders/step-walls.webp" alt="" width="900" height="620" loading="lazy">
+            <h3>Стените</h3><p>Стените израстват, отворите се изрязват, стаите се разпознават.</p></li>
+          <li class="reveal"><span class="n">4</span>
+            <img src="/assets/renders/step-furnished.webp" alt="" width="900" height="620" loading="lazy">
+            <h3>Обзавеждането</h3><p>Реални продукти се подреждат по правилата за всяка стая.</p></li>
+          <li class="reveal"><span class="n">5</span><span class="tag">EN 12464-1</span>
+            <img src="/assets/renders/step-checks.webp" alt="" width="900" height="620" loading="lazy">
+            <h3>Проверките</h3><p>Сблъсъци, място за минаване и осветеност — сметнати, не на око.</p></li>
+          <li class="reveal"><span class="n">6</span>
+            <img src="/assets/renders/step-final.webp" alt="" width="900" height="620" loading="lazy">
+            <h3>Домът</h3><p>Разглеждате го в 3D — денем и нощем, отвън и отвътре.</p></li>
+        </ol>
+        <div class="chapter-cta">
+          <a class="btn btn-primary" href="/upload">Започни с план <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+          <span>Работи в браузъра — на компютър и на телефон.</span>
         </div>
-        <a class="link-arrow" href="/#za-proekta">Виж всички стъпки <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
       </div>
-      <ol class="steps">
-        <li class="step reveal"><span class="step-num">1</span>
-          <img class="step-img" src="/assets/demo-plan.svg" alt="Чертежът на демо апартамента" width="1580" height="1130" loading="lazy">
-          <h3>Разчитане на чертеж</h3>
-          <p>AI (Gemini) разпознава стените, отворите и размерите от снимка на плана.</p></li>
-        <li class="step reveal"><span class="step-num">2</span>
-          <img class="step-img" src="/assets/demo-plan-dims.svg" alt="Същият чертеж с размерните вериги, по които се смята мащабът" width="1580" height="1130" loading="lazy">
-          <h3>Мащаб</h3>
-          <p>Изчислява се точният мащаб по наличните размери — по метода на най-малките квадрати.</p></li>
-        <li class="step reveal"><span class="step-num">3</span>
-          <img class="step-img" src="/assets/renders/step-walls.webp" alt="Стените и помещенията в 3D, без мебели" width="900" height="620" loading="lazy">
-          <h3>Стени в 3D</h3>
-          <p>Стените се издигат, отворите се изрязват, помещенията се разпознават.</p></li>
-        <li class="step reveal"><span class="step-num">4</span>
-          <img class="step-img" src="/assets/renders/step-furnished.webp" alt="Същият апартамент, обзаведен с продукти от каталога" width="900" height="620" loading="lazy">
-          <h3>Обзавеждане</h3>
-          <p>Автоматично се поставят реални продукти според правилата за всяка стая.</p></li>
-        <li class="step reveal"><span class="step-num">5</span>
-          <img class="step-img" src="/assets/renders/step-checks.webp" alt="Картата на осветеността по пода на всяка стая" width="900" height="620" loading="lazy">
-          <h3>Проверки</h3>
-          <p>Проверяват се сблъсъците и осветеността — по метода на EN 12464-1.</p></li>
-        <li class="step reveal"><span class="step-num">6</span>
-          <img class="step-img" src="/assets/renders/step-final.webp" alt="Готовият апартамент вечер, с лампите" width="900" height="620" loading="lazy">
-          <h3>Готовият дом</h3>
-          <p>Разгледайте го в браузъра — денем и нощем, отвън и отвътре.</p></li>
-      </ol>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ стилове · каталог · материали ============ -->
-  <div class="section-alt">
-    <div class="wrap tri">
-      <section id="stilove" aria-labelledby="styles-title" class="reveal">
-        <p class="kicker">Стилове</p>
-        <h2 id="styles-title">Изберете своя стил</h2>
+    <!-- стилове -->
+    <section class="chapter" id="stilove" aria-labelledby="styles-title">
+      <div class="wrap">
+        <p class="eyebrow-mono"><span>02</span>Стилове</p>
+        <h2 id="styles-title">Един план.<br>Три стила.</h2>
+        <p class="chapter-lead">Всеки стил обзавежда същия апартамент с други реални продукти. Изберете и го отворете в 3D.</p>
         <div class="style-cards" id="style-cards" role="group" aria-label="Стил на обзавеждането"></div>
-        <p class="note">Всеки стил обзавежда апартамента с други реални продукти.</p>
-        <a class="btn btn-outline btn-sm" id="all-styles" href="/demo/viewer.html">Разгледай всички стилове
+        <a class="link-arrow" id="all-styles" href="/demo/viewer.html">Разгледай всички стилове в 3D
           <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
-      </section>
+      </div>
+    </section>
 
-      <section aria-labelledby="catalog-title" class="reveal">
-        <p class="kicker">Реални продукти</p>
-        <h2 id="catalog-title">Каталог с <span data-bind="products">124</span> продукта</h2>
+    <!-- продукти -->
+    <section class="chapter" id="produkti" aria-labelledby="catalog-title">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow-mono"><span>03</span>Реални продукти</p>
+          <h2 id="catalog-title">Каталог с <span data-bind="products">150</span><br>продукта.</h2>
+          <p class="chapter-lead">Всичко в модела е истински продукт от <span data-bind="shops">JYSK и Home Max</span> —
+            с размерите, цената и връзка към магазина.</p>
+          <a class="btn btn-outline-dark" href="/catalog">Към каталога <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+        </div>
         <div class="product-grid" id="showcase"></div>
-        <p class="note">Включва продукти от <span data-bind="shops">JYSK и Home Max</span></p>
-        <a class="link-arrow" href="/catalog">Към каталога <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
-      </section>
+      </div>
+    </section>
 
-      <section aria-labelledby="custom-title" class="reveal">
-        <p class="kicker">Персонализиране</p>
-        <h2 id="custom-title">Материали и осветление</h2>
-        <ul class="feature-list">
-          <li><a class="feature" href="/materials">
-            <span class="img"><img src="/assets/renders/card-materials.webp" alt="" loading="lazy" width="720" height="440"></span>
-            <span><b>Материали</b><small>Стени, настилки, акцентна стена</small></span>
-            <svg aria-hidden="true"><use href="/assets/icons.svg#chevron"/></svg></a></li>
-          <li><a class="feature" href="/lighting">
-            <span class="img"><img src="/assets/renders/card-light.webp" alt="" loading="lazy" width="720" height="440"></span>
-            <span><b>Осветление</b><small>Луни, полилеи, лампи и LED лента</small></span>
-            <svg aria-hidden="true"><use href="/assets/icons.svg#chevron"/></svg></a></li>
-          <li><a class="feature" href="/demo/viewer.html?time=night">
-            <span class="img"><img src="/assets/renders/card-daynight.webp" alt="" loading="lazy" width="720" height="440"></span>
-            <span><b>Ден / Нощ</b><small>Вижте как изглежда апартаментът при различно осветление</small></span>
-            <svg aria-hidden="true"><use href="/assets/icons.svg#chevron"/></svg></a></li>
+    <!-- материали и светлина -->
+    <section class="chapter" aria-labelledby="custom-title">
+      <div class="wrap">
+        <p class="eyebrow-mono"><span>04</span>Материали и светлина</p>
+        <h2 id="custom-title">Сменете всичко.<br>Вижте го веднага.</h2>
+        <ul class="cards-ar">
+          <li><a class="card-ar" href="/materials">
+            <img src="/assets/renders/card-materials.webp" alt="" loading="lazy" width="720" height="440">
+            <b>Материали</b><small>Стени, настилки, акцентна стена — с цените на квадратен метър.</small></a></li>
+          <li><a class="card-ar" href="/lighting">
+            <img src="/assets/renders/card-light.webp" alt="" loading="lazy" width="720" height="440">
+            <b>Осветление</b><small>Луни, полилеи, лампи и LED лента — с изчислена осветеност.</small></a></li>
+          <li><a class="card-ar" href="/demo/viewer.html?time=night">
+            <img src="/assets/renders/card-daynight.webp" alt="" loading="lazy" width="720" height="440">
+            <b>Ден и нощ</b><small>Същият апартамент по обяд и след залез — с една смяна.</small></a></li>
         </ul>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- цени -->
+    <!-- цените: по „Pricing Cards" на lyanchouss (21st.dev) — линии, които се
+         дочертават, прах, който се издига, три плана, средният изпъкнал -->
+    <section class="chapter pr" id="ceni" aria-labelledby="prices-title">
+      <div class="pr-vignette" aria-hidden="true"></div>
+      <div class="pr-lines" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="h"></i><i class="v"></i><i class="v"></i><i class="v"></i></div>
+      <canvas class="pr-dust" aria-hidden="true"></canvas>
+      <div class="wrap pr-inner">
+        <div class="pr-head">
+          <p class="eyebrow-mono"><span>05</span>Цени</p>
+          <h2 id="prices-title">Плащате за плана, не за мебелите.</h2>
+          <p class="chapter-lead">Започнете безплатно. Всеки план включва 3D огледа, трите стила и сметката с истински
+            продукти — разликата е колко плана генерирате на месец.</p>
+          <div class="pr-toggle" role="group" aria-label="Плащане">
+            <button type="button" data-cycle="month" aria-pressed="true">Месечно</button>
+            <button type="button" data-cycle="year" aria-pressed="false">Годишно <em>−20 %</em></button>
+          </div>
+        </div>
+        <div class="pr-cards" id="pr-cards"></div>
+        <dialog class="pr-checkout" id="pr-checkout" aria-labelledby="co-title">
+          <form method="dialog" class="co-body" id="co-form">
+            <header class="co-head">
+              <h3 id="co-title">Поръчка</h3>
+              <button type="button" class="co-x" data-co-close aria-label="Затвори">×</button>
+            </header>
+            <div class="co-step" data-co-step="order">
+              <div class="co-plan"><b id="co-plan-name"></b><span id="co-plan-cycle"></span><em id="co-plan-limit"></em></div>
+              <label class="co-label" for="co-code">Промо код</label>
+              <div class="co-code">
+                <input id="co-code" autocomplete="off" spellcheck="false" placeholder="например ARCHI100">
+                <button type="button" class="pr-btn" id="co-apply">Приложи</button>
+              </div>
+              <p class="co-msg" id="co-msg" role="status"></p>
+              <dl class="co-sum">
+                <div><dt>Цена</dt><dd id="co-price"></dd></div>
+                <div id="co-discount-row" hidden><dt>Промо код <span id="co-code-name"></span></dt><dd id="co-discount"></dd></div>
+                <div class="co-total"><dt>Общо днес</dt><dd id="co-total"></dd></div>
+              </dl>
+              <button type="button" class="pr-btn primary co-go" id="co-go"></button>
+              <p class="co-secure"><span aria-hidden="true">🔒</span> Име, карта и адрес се въвеждат на защитената страница за плащане на
+                Creem — ArchiStudio не вижда данните на картата. Спирате абонамента по всяко време.</p>
+            </div>
+            <div class="co-step co-done" data-co-step="done" hidden>
+              <svg class="co-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+              <h3 id="co-done-title"></h3>
+              <p id="co-done-text"></p>
+              <a class="pr-btn primary" href="/upload#nov">Към таблото — нов план</a>
+            </div>
+          </form>
+        </dialog>
+        <p class="pr-note" id="pr-note" role="status">Платените планове се включват скоро — дотогава всеки профил е на „Безплатен“.</p>
+      </div>
+    </section>
+
+    <!-- проверено по замисъл -->
+    <section class="chapter" id="za-proekta" aria-labelledby="about-title">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow-mono"><span>06</span>Проверено по замисъл</p>
+          <h2 id="about-title">Точност, която<br>се проверява.</h2>
+          <p class="chapter-lead">Изкуственият интелект е само там, където трябва. Всичко останало е сметнато —
+            един и същ план дава един и същ апартамент.</p>
+        </div>
+        <ul class="facts-ar">
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#image"/></svg>
+            <b>ИИ само за чертежа</b><p>Gemini разчита стените, отворите и размерите. Мащаб, геометрия, обзавеждане и цени са без ИИ.</p></li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#store"/></svg>
+            <b>Истински продукти</b><p>Всеки предмет е от магазин, построен в Blender по обявените размери. Откъде е всеки размер — пише до него.</p></li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>
+            <b>Проверено, не на око</b><p>Подредбата се проверява в 3D за сблъсъци и място за минаване, осветеността — по EN 12464-1.</p></li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg>
+            <b>Покрито с тестове</b><p data-bind="tests-sentence">Всичко е покрито с автоматични тестове.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- въпроси -->
+    <section class="chapter" id="vaprosi" aria-labelledby="faq-title">
+      <div class="wrap faq-wrap">
+        <p class="eyebrow-mono"><span>07</span>Въпроси</p>
+        <h2 id="faq-title">Преди да започнете.</h2>
+        <div class="faq-ar">
+          <details><summary>Колко струва?</summary>
+            <p>Безплатният план дава 2 генерирания на месец, Про — 30, Макс — 100. Демото, огледът и каталогът са отворени за всички.
+              „Пусни наново“ след грешка не се брои.</p></details>
+          <details><summary>Трябва ли ми регистрация?</summary>
+            <p>За собствен план — да: профил с имейл и парола или с Google. Демото, огледът и каталогът са отворени без профил.</p></details>
+          <details><summary>Какъв чертеж става?</summary>
+            <p>Снимка или скан на плана — PNG, JPEG или WebP, до 15 MB. Най-добре е с надписани размери: по тях се смята мащабът.
+              PDF не се приема направо — запишете страницата с плана като картинка.</p></details>
+          <details><summary>Истински ли са цените?</summary>
+            <p>Да — взети са от страниците на магазините, а всяка води към продукта. Цена, която не е проверена, не се показва като число.</p></details>
+          <details><summary>Мога ли да сменя мебелите и материалите?</summary>
+            <p>Да. В 3D огледа сменяте стила, материалите на стените и пода, тавана и осветлението, а всеки предмет води към продукта в магазина.</p></details>
+          <details><summary>Какво става с моя чертеж?</summary>
+            <p>Снимката се разчита с Gemini на Google, за да се намерят стените и размерите; всичко след това се прави на сървъра на ArchiStudio.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- покана -->
+    <section class="chapter chapter-last" id="cta" aria-labelledby="cta-title">
+      <div class="wrap">
+        <div class="final-card">
+          <h2 id="cta-title">Вашият дом<br>ви чака.</h2>
+          <p>Качете плана още сега и разгледайте апартамента си в 3D — с реалните мебели и цените им.</p>
+          <div class="final-actions">
+            <a class="btn btn-primary" href="/upload">Започни с план <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+            <a class="btn btn-outline-dark" href="/demo/viewer.html?present=1">Виж демото в 3D</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
-
-  <!-- ============ цени ============ -->
-  <section class="section" id="ceni" aria-labelledby="prices-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="kicker">Цени</p>
-          <h2 id="prices-title">Цени от магазините</h2>
-          <p class="section-lead">Цените са от проверени страници на магазините. Сумата за вашия
-            апартамент се смята за неговата площ, след като качите плана.</p>
-        </div>
-      </div>
-      <div class="price-grid reveal">
-        <div style="overflow-x:auto">
-          <h3 class="price-title" id="price-furniture-title">Мебели и осветление — по вид</h3>
-          <table class="price-table" aria-labelledby="price-furniture-title">
-            <thead><tr><th scope="col">Вид</th><th scope="col" class="num">Продукта</th><th scope="col" class="num">Цена</th></tr></thead>
-            <tbody id="price-furniture"><tr><td colspan="3">Зареждане…</td></tr></tbody>
-          </table>
-        </div>
-        <div style="overflow-x:auto">
-          <h3 class="price-title" id="price-surfaces-title">Подове, стени и таван — на единица</h3>
-          <table class="price-table" aria-labelledby="price-surfaces-title">
-            <thead><tr><th scope="col">Материал</th><th scope="col">Магазин</th><th scope="col" class="num">Цена</th></tr></thead>
-            <tbody id="price-surfaces"><tr><td colspan="3">Зареждане…</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-      <p class="price-note">Цена, която не е проверена, не се показва като число.</p>
-    </div>
-  </section>
-
-  <!-- ============ за проекта ============ -->
-  <section class="section section-alt" id="za-proekta" aria-labelledby="about-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="kicker">За проекта</p>
-          <h2 id="about-title">Точност, която се проверява</h2>
-          <p class="section-lead">ArchiStudio е проект за Националната олимпиада по информационни технологии,
-            направление „Софтуерни приложения“.</p>
-        </div>
-      </div>
-      <ul class="facts">
-        <li class="fact reveal"><h3>ИИ само за чертежа</h3>
-          <p>Gemini разчита стените, отворите и размерите. Всичко след това — мащаб, геометрия,
-            обзавеждане, проверки, цени — е детерминистично: един и същ план дава един и същ апартамент.</p></li>
-        <li class="fact reveal"><h3>Реални продукти</h3>
-          <p>Всеки предмет е истински продукт с цена и връзка към магазина, построен в Blender по обявените
-            от магазина размери. Откъде е всеки размер, се казва до него.</p></li>
-        <li class="fact reveal"><h3>Проверено, не на око</h3>
-          <p>Подредбата се проверява в 3D за сблъсъци, отвори и място за минаване, а осветеността се смята
-            по метода на EN 12464-1. <span data-bind="tests-sentence">Всичко е покрито с автоматични тестове.</span></p></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============ покана ============ -->
-  <section class="cta-band" id="cta" aria-labelledby="cta-title">
-    <h2 id="cta-title">Готови ли сте да създадете своя мечтан дом?</h2>
-    <p>Качете план, изберете стил и разгледайте своя 3D апартамент.</p>
-    <a class="btn btn-primary" href="/upload">Започни с план <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
-  </section>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer footer-ar">
   <div class="wrap">
-    <div class="footer-grid">
+    <div class="footer-ar-grid">
       <div>
         <a class="logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
-        <p style="margin-top:10px">От план до 3D дом.</p>
+        <p>От план до 3D дом — с реални продукти и цени.</p>
       </div>
-      <nav aria-label="Долно меню">
-        <ul class="footer-links">
-          <li><a href="/">Начало</a></li>
+      <nav aria-label="Продукт">
+        <p class="eyebrow-mono">Продукт</p>
+        <ul>
           <li><a href="/#kak-raboti">Как работи</a></li>
           <li><a href="/#stilove">Стилове</a></li>
           <li><a href="/catalog">Каталог</a></li>
           <li><a href="/#ceni">Цени</a></li>
-          <li><a href="/#za-proekta">За проекта</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Демо">
+        <p class="eyebrow-mono">Демо</p>
+        <ul>
+          <li><a href="/demo/viewer.html">3D оглед</a></li>
+          <li><a href="/materials">Материали</a></li>
+          <li><a href="/lighting">Осветление</a></li>
+          <li><a href="/upload">Започни с план</a></li>
+          <li><a href="/privacy">Поверителност</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer-bottom">
-      <span>Проект за НОИТ — „Софтуерни приложения“</span>
       <span>© <span data-year>2026</span> ArchiStudio</span>
     </div>
   </div>

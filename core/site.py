@@ -18,7 +18,7 @@ from core.catalogue import Catalogue, Item
 # Имената на видовете, както ги показва сайтът.
 ВИДОВЕ = {
     "sofa": "Диван", "armchair": "Кресло", "ottoman": "Табуретка",
-    "coffee_table": "Холна маса", "side_table": "Масичка", "tv": "Телевизор",
+    "coffee_table": "Холна маса", "side_table": "Масичка", "tv": "Телевизор", "hood": "Абсорбатор",
     "tv_stand": "ТВ шкаф", "cabinet": "Шкаф", "rug": "Килим",
     "floor_lamp": "Лампион", "plant": "Растение", "plant_small": "Саксия",
     "vase": "Ваза", "books": "Книги", "wall_art": "Картина",
@@ -33,7 +33,19 @@ from core.catalogue import Catalogue, Item
     "cushion": "Възглавница", "throw": "Одеяло", "tray": "Поднос",
     "bowl": "Купа", "sconce": "Аплик", "curtain": "Завеса", "blind": "Щора",
     "downlight": "Луна за вграждане",
+    "vanity": "Шкаф с умивалник", "bath_cabinet": "Колонен шкаф за баня",
+    "shower_screen": "Параван за душ", "shower_set": "Душ система", "towel_rail": "Лира за баня",
+    "basin_faucet": "Смесител за умивалник",
 }
+
+def category_name(slug: str) -> str:
+    """Името на вида — вграден или създаден от човека при внос."""
+    if slug in ВИДОВЕ:
+        return ВИДОВЕ[slug]
+    from core.catalogue import custom_categories
+
+    return custom_categories().get(slug, {}).get("name", slug)
+
 
 СТИЛОВЕ = {"modern": "Модерен", "nordic": "Скандинавски", "classic": "Класически"}
 
@@ -49,7 +61,7 @@ def продукт(item: Item) -> dict:
         "id": item.id,
         "name": (p.name if p and p.name else item.name),
         "category": item.category,
-        "category_name": ВИДОВЕ.get(item.category, item.category),
+        "category_name": category_name(item.category),
         "price": p.price if p else None,
         "currency": p.currency if p else None,
         "shop": p.shop if p else None,
@@ -104,7 +116,7 @@ def цени_по_вид(catalogue: Catalogue) -> list[dict]:
         цени = sorted(i.product.price for i in catalogue.by_category(вид)
                       if i.confirmed and i.built)
         if цени:
-            out.append({"category": вид, "name": ВИДОВЕ.get(вид, вид),
+            out.append({"category": вид, "name": category_name(вид),
                         "min": цени[0], "max": цени[-1], "count": len(цени)})
     return out
 

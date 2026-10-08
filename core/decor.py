@@ -38,6 +38,8 @@ from pathlib import Path
 
 from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, Point, Polygon, box
+
+from core.geometry import wall_lines
 from shapely.ops import unary_union
 
 from core.catalogue import Catalogue
@@ -137,6 +139,9 @@ class Повърхност:
         for i in range(nx):
             for j in range(ny):
                 кандидати.append((x0 + i * стъпка, y0 + j * стъпка))
+                # и огледално: решетката от левия ръб не е симетрична и
+                # лявата ивица до коритото оставаше без място
+                кандидати.append((x1 - i * стъпка, y0 + j * стъпка))
         кандидати.sort(key=lambda p: (p[0] - цел[0]) ** 2 + (p[1] - цел[1]) ** 2)
         препятствия = unary_union(self.заети).buffer(МЕЖДУ_MM) if self.заети else None
         for x, y in кандидати:
@@ -165,9 +170,13 @@ def _повърхност(placement: Placement, item, всички: list[Placeme
         # задният ръб на мивката — между стената и коритото
         зона = (-w / 2, -d / 2, w / 2, -d / 2 + 120)
     elif cat not in ("coffee_table", "side_table", "dining_table", "nightstand", "desk",
-                     "tv_stand", "shoe_rack", "sideboard", "drawers", "kitchen_run", "cabinet"):
+                     "tv_stand", "shoe_rack", "sideboard", "drawers", "kitchen_run", "cabinet",
+                     "vanity", "bath_cabinet"):
         return None
     повърхност = Повърхност(placement, item, зона, горе)
+    if cat == "vanity":
+        # коритото е вградено в плота (виж строителя): свободни са ивиците встрани
+        повърхност.заети.append(box(-0.31 * w, -0.25 * d, 0.31 * w, 0.33 * d))
     отпечатък = placement.footprint.buffer(5)
     for друг in всички:
         if друг is placement or друг.room_id != placement.room_id:
@@ -281,6 +290,11 @@ def _избери(роля: str, стил: str, assets: dict) -> str | None:
     "toilet": [("candle-glass", 3, (-0.35, 0.0), 0.0, None),
                ("vase-bud", 4, (0.35, 0.0), 0.0, None)],
     "sink": [("dispenser", 2, (0.6, 0.0), 0.0, None)],
+    # на плота — встрани от коритото: сапунът отдясно, четките отляво
+    "vanity": [("dispenser", 2, (0.9, 0.2), 0.0, None),
+               ("toothbrush-cup", 3, (-0.9, 0.2), 0.0, None)],
+    # колоната е висока — отгоре едно висящо растение
+    "bath_cabinet": [("plant-trailing", 4, (0.0, 0.0), 0.0, None)],
 }
 
 
@@ -532,6 +546,8 @@ class Декоратор:
                 пречки.append(p.footprint.buffer(40))
                 continue
             пречки.append(p.footprint.buffer(100 if item.category not in FLAT else 20))
+            if p.зона is not None:                 # подът на душа
+                пречки.append(p.зона.buffer(100))
             зона = простор(item, p.centre_mm, p.rotation_deg)
             if зона is not None:
                 пречки.append(зона)
@@ -566,8 +582,7 @@ class Декоратор:
                  if o.kind != "window" and LineString([w_.start, w_.end]).distance(room.polygon) < 300]
 
         def оценка(т: Point) -> float:
-            стени = sorted(LineString(list(room.polygon.exterior.coords)[i:i + 2]).distance(т)
-                           for i in range(len(room.polygon.exterior.coords) - 1))
+            стени = sorted(LineString(л).distance(т) for л in wall_lines(room)) + [1e9, 1e9]
             с = стени[0] + стени[1]                    # в ъгъла — малко до две стени
             if до_прозорец and прозорци:
                 с += 0.5 * min(т.distance(p) for p in прозорци)
@@ -616,8 +631,8 @@ class Декоратор:
         заето += [d.footprint.buffer(200) for d in self.out if d.room_id == room_id and d.host == "wall"]
         заето_u = unary_union(заето) if заето else None
         най = None
-        for i in range(len(точки) - 1):
-            a, b = Point(точки[i]), Point(точки[i + 1])
+        for начало, край in wall_lines(room):              # само истинските стени
+            a, b = Point(начало), Point(край)
             стена = LineString([a, b])
             if стена.length < обща_ш + 300:
                 continue
@@ -774,8 +789,8 @@ class Декоратор:
                        and self.catalogue.get(p.item_id).category not in FLAT)]
         точки = list(room.polygon.exterior.coords)
         най = None
-        for i in range(len(точки) - 1):
-            a, b = Point(точки[i]), Point(точки[i + 1])
+        for начало, край in wall_lines(room):              # само истинските стени
+            a, b = Point(начало), Point(край)
             стена = LineString([a, b])
             if стена.length < w + 200:
                 continue
@@ -818,6 +833,141 @@ class Декоратор:
             return None
         return self._сложи(ид, room_id, centre, ъгъл, 0.0, ниво, "floor")
 
+    # --- банята ----------------------------------------------------------------------
+    def _на_стена_до(self, ид: str, room_id: str, точка, долу: float, ниво: int,
+                     макс_mm: float = 1500.0, пази: list[Polygon] | None = None) -> Decor | None:
+        """Нещо на стената (кука, държач) — възможно най-близо до точката:
+        извън отворите, окаченото и високите мебели на тази височина и извън
+        `пази` (душа)."""
+        if ид not in self.assets or self.style not in self.assets[ид]["styles"]:
+            return None
+        from core.build3d import opening_footprint
+        from core.furnish import wall_segments
+
+        w, d, h = self.размер(ид)
+        room = self.rooms[room_id]
+        отвори = unary_union([opening_footprint(w_, o, 200.0).buffer(120)
+                              for w_ in self.project.walls for o in self.project.openings_of(w_.id)])
+        тела = [(p.footprint, p.elevation_mm, p.elevation_mm + self.catalogue.get(p.item_id).height_mm)
+                for p in self.placements if p.room_id == room_id and p.footprint is not None
+                and self.catalogue.get(p.item_id).category not in FLAT]
+        тела += [(д.footprint, д.elevation_mm, д.top_mm) for д in self.out if д.room_id == room_id]
+        най = None
+        for s in wall_segments(room.polygon, room.open_edges):
+            k = w / 2 + 60.0
+            while k <= s.length - w / 2 - 60.0:
+                c = s.at(k, d / 2 + 3.0)
+                k += 50.0
+                отпечатък = _правоъгълник(w, d, *c, s.rotation_deg)
+                if отпечатък.intersects(отвори) or any(отпечатък.intersects(з) for з in (пази or [])):
+                    continue
+                if any(отпечатък.buffer(30).intersects(f) and min(г, долу + h) - max(д_, долу) > -30
+                       for f, д_, г in тела):
+                    continue
+                разстояние = отпечатък.distance(Point(точка))
+                if разстояние <= макс_mm and (най is None or разстояние < най[0]):
+                    най = (разстояние, c, s.rotation_deg)
+        if най is None:
+            return None
+        return self._сложи(ид, room_id, най[1], най[2], долу, ниво, "wall")
+
+    def баня(self, room_id: str):
+        """Банята по функция: сифонът и рафтът — в душа, постелката — пред
+        входа му, куките с хавлията — до него; хавлия на лирата; хартията —
+        до тоалетната; кърпа до умивалника, сапун и четки на плота; столче с
+        хавлии до ваната; едно растение. Нищо случайно."""
+        екран = next((p for p in self._мебели(room_id, "shower_screen") if p.зона is not None), None)
+        if екран is None:
+            # малка баня с кабина: постелка пред нея, столче с хавлии, растение
+            self.пред("bath-mat", room_id, "shower", 1)
+            столче = self.на_пода("bath-stool", room_id, 2, до="shower")
+            if столче is not None:
+                self._сложи("towels-stack", room_id, столче.centre_mm, столче.rotation_deg,
+                            столче.top_mm, 2, "bath-stool")
+            self.на_пода("plant-snake", room_id, 3)
+            return
+        стъкло = self.catalogue.get(екран.item_id)
+        зона = екран.зона
+        # в координатите на стъклото: x по него, y навън от душа
+        локални = [_към_мебелта(екран.centre_mm, екран.rotation_deg, c) for c in зона.exterior.coords]
+        x0, x1 = min(c[0] for c in локални), max(c[0] for c in локални)
+        y0 = min(c[1] for c in локални)                    # гърбът на душа
+        край = x0 if abs(x0 + стъкло.width_mm / 2) < abs(x1 - стъкло.width_mm / 2) else x1
+        посока = 1.0 if край == x0 else -1.0               # от крайната стена към входа
+        вход_x = (стъкло.width_mm / 2 * посока + (x1 if посока > 0 else x0)) / 2
+        в_план = lambda x, y: _в_план(екран.centre_mm, екран.rotation_deg, x, y)
+
+        # сифонът — по крайната стена, където водата се събира
+        if "linear-drain" in self.assets:
+            dw, dd, _ = self.размер("linear-drain")
+            if dw < -y0 - 80:
+                self._сложи("linear-drain", room_id, в_план(край + посока * (dd / 2 + 50.0), y0 / 2),
+                            екран.rotation_deg + 90.0, 0.0, 1, "floor")
+        # рафтът — на гърба, между крайната стена и душ колоната
+        if "shower-shelf" in self.assets:
+            sw, sd, _ = self.размер("shower-shelf")
+            колона = next(self._мебели(room_id, "shower_set"), None)
+            x = край + посока * (sw / 2 + 80.0)
+            if колона is not None:
+                cx, _ = _към_мебелта(екран.centre_mm, екран.rotation_deg, колона.centre_mm)
+                cw = self.catalogue.get(колона.item_id).width_mm
+                if abs(x - cx) < (sw + cw) / 2 + 40.0:
+                    x = cx - посока * ((sw + cw) / 2 + 60.0)
+            self._сложи("shower-shelf", room_id, в_план(x, y0 + sd / 2 + 3.0), екран.rotation_deg,
+                        1150.0, 2, "wall")
+        # постелката — пред входа на душа, дългата страна по него
+        вход = в_план(вход_x, стъкло.depth_mm / 2 + 330.0)
+        if "bath-mat" in self.assets:
+            mw, md, _ = self.размер("bath-mat")
+            c = в_план(вход_x, стъкло.depth_mm / 2 + 60.0 + mw / 2)
+            отпечатък = _правоъгълник(mw, md, *c, екран.rotation_deg + 90.0)
+            if self.rooms[room_id].polygon.buffer(-20).contains(отпечатък) and not any(
+                    отпечатък.intersects(p.footprint) for p in self.placements
+                    if p.room_id == room_id and p.footprint is not None and p.elevation_mm < 700
+                    and self.catalogue.get(p.item_id).category not in FLAT):
+                self._сложи("bath-mat", room_id, c, екран.rotation_deg + 90.0, 0.0, 1, "floor")
+        # хавлията — метната през горната тръба на лирата: тръбите са
+        # отпред (гърбът е скобите към стената), горната — на 0,9 от височината
+        for лира in self._мебели(room_id, "towel_rail"):
+            item = self.catalogue.get(лира.item_id)
+            if "towel-draped" in self.assets:
+                _, _, h = self.размер("towel-draped")
+                centre = _в_план(лира.centre_mm, лира.rotation_deg, 0.0, item.depth_mm / 2 - 12.0)
+                self._сложи("towel-draped", room_id, centre, лира.rotation_deg,
+                            лира.elevation_mm + 0.905 * item.height_mm + 12.0 - h, 1, "wall")
+        # куките с хавлия — до входа на душа
+        self._на_стена_до("towel-hooks", room_id, вход, 1130.0, 2, пази=[зона.buffer(50)])
+        # хартията — до тоалетната, на 70 см
+        тоалетна = next(self._мебели(room_id, "toilet"), None)
+        if тоалетна is not None:
+            item = self.catalogue.get(тоалетна.item_id)
+            for страна in (1.0, -1.0):
+                точка = _в_план(тоалетна.centre_mm, тоалетна.rotation_deg, страна * (item.width_mm / 2 + 250.0),
+                                0.0)
+                if self._на_стена_до("paper-holder", room_id, точка, 700.0, 1, макс_mm=450.0,
+                                     пази=[зона]) is not None:
+                    break
+        # кърпа за ръце — до умивалника, на стената
+        умивалници = list(self._мебели(room_id, "vanity"))
+        if умивалници:
+            item = self.catalogue.get(умивалници[0].item_id)
+            for страна in (-1.0, 1.0):
+                крайни = sorted(умивалници, key=lambda p: _към_мебелта(умивалници[0].centre_mm,
+                                                                       умивалници[0].rotation_deg,
+                                                                       p.centre_mm)[0] * страна)
+                точка = _в_план(крайни[-1].centre_mm, крайни[-1].rotation_deg,
+                                страна * (item.width_mm / 2 + 200.0), 0.0)
+                if self._на_стена_до("hand-towel", room_id, точка, 1000.0, 2, макс_mm=500.0,
+                                     пази=[зона]) is not None:
+                    break
+        # столче с хавлии — до ваната, иначе до входа на душа
+        до = "bathtub" if next(self._мебели(room_id, "bathtub"), None) is not None else "shower_screen"
+        столче = self.на_пода("bath-stool", room_id, 2, до=до)
+        if столче is not None:
+            self._сложи("towels-stack", room_id, столче.centre_mm, столче.rotation_deg,
+                        столче.top_mm, 2, "bath-stool")
+        self.на_пода("plant-snake", room_id, 3)
+
     # --- всичко --------------------------------------------------------------------
     def подреди(self) -> list[Decor]:
         self.възглавниците()
@@ -840,14 +990,7 @@ class Декоратор:
                                 отстояние=50.0)
                 self.на_пода("plant-snake", room_id, 4)
             elif вид in ("bath", "toilet"):
-                self.пред("bath-mat", room_id, "shower", 2)
-                столче = self.на_пода("bath-stool", room_id, 1, до="shower")
-                if столче is not None:
-                    self._сложи("towels-stack", room_id, столче.centre_mm, столче.rotation_deg,
-                                столче.top_mm, 1, "bath-stool")
-                self.на_пода("towel-ladder", room_id, 3, до="shower")
-                self.на_пода("laundry-basket", room_id, 3, до="sink")
-                self.на_пода("plant-snake", room_id, 4)
+                self.баня(room_id)
             elif вид == "storage":
                 # зоната за почистване — в ъгъла, далеч от вратата
                 self.на_пода("vacuum", room_id, 2)

@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-odder-179x201-s",
+  "category": "wardrobe",
+  "builder": "wardrobe_photo",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderob-odder-179x201-s-ogledalo-cvyat-div-naturalen-db",
+  "size_mm": [
+    1790.0,
+    620.0,
+    2010.0
+  ],
+  "size_from": "страница",
+  "parts": 3,
+  "faces": 5212,
+  "built_on": "2026-09-28",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "photo_reconstruction",
+  "method": "multi_view_parametric",
+  "model_confidence": 0.929,
+  "why": "внесен от JYSK: multi_view_parametric, одобрен от човек"
+}

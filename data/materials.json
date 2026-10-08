@@ -122,5 +122,123 @@
         "checked_on": "2026-09-23"
       }
     }
+  ],
+  "bath": [
+    {
+      "id": "bath-wall-titan-greige",
+      "name": "Фаянс Titan Greige, 30×90",
+      "kind": "tile_wall",
+      "styles": [
+        "modern"
+      ],
+      "tile_mm": [
+        900,
+        300
+      ],
+      "look": "stone",
+      "colour": "#cdc6bc",
+      "spec": "мат, за стени",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/fayans-keros-titan-greige/p/174017",
+        "name": "Фаянс Keros Titan Greige, 30х90 см, мат",
+        "price_per_m2": 26.93,
+        "currency": "EUR",
+        "checked_on": "2026-09-28"
+      }
+    },
+    {
+      "id": "bath-wall-calacatta",
+      "name": "Гранитогрес Calacatta Monet, 60×120",
+      "kind": "tile_wall",
+      "styles": [
+        "nordic",
+        "classic"
+      ],
+      "tile_mm": [
+        1198,
+        598
+      ],
+      "look": "marble",
+      "colour": "#ece8e1",
+      "spec": "сатен, за стени и подове",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/granitogres-cersanit-calacatta-monet/p/130393",
+        "name": "Гранитогрес Cersanit Calacatta Monet, 119,8x59,8 см, бял, сатен",
+        "price_per_m2": 32.1,
+        "currency": "EUR",
+        "checked_on": "2026-09-28"
+      }
+    },
+    {
+      "id": "bath-floor-calacatta-grey",
+      "name": "Гранитогрес Calacatta Grey, 60×120",
+      "kind": "tile_floor",
+      "styles": [
+        "modern"
+      ],
+      "tile_mm": [
+        1200,
+        600
+      ],
+      "look": "marble",
+      "colour": "#8f8e8b",
+      "spec": "за подове",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/granitogres-hatz-calacatta-grey/p/132099",
+        "name": "Гранитогрес Hatz Calacatta Grey, 60х120 см, сив",
+        "price_per_m2": 25.85,
+        "currency": "EUR",
+        "checked_on": "2026-09-28"
+      }
+    },
+    {
+      "id": "bath-floor-fiore",
+      "name": "Гранитогрес Fiore, 60×60",
+      "kind": "tile_floor",
+      "styles": [
+        "nordic"
+      ],
+      "tile_mm": [
+        600,
+        600
+      ],
+      "look": "stone",
+      "colour": "#a9a7a2",
+      "spec": "мат, за подове",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/granitogres-fiore-ij/p/118902",
+        "name": "Гранитогрес Fiore IJ, 60х60 см, сив, мат",
+        "price_per_m2": 13.99,
+        "currency": "EUR",
+        "checked_on": "2026-09-28"
+      }
+    },
+    {
+      "id": "bath-floor-calacatta",
+      "name": "Гранитогрес Calacatta Monet, 60×120",
+      "kind": "tile_floor",
+      "styles": [
+        "classic"
+      ],
+      "tile_mm": [
+        1198,
+        598
+      ],
+      "look": "marble",
+      "colour": "#ece8e1",
+      "spec": "сатен, за стени и подове",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/granitogres-cersanit-calacatta-monet/p/130393",
+        "name": "Гранитогрес Cersanit Calacatta Monet, 119,8x59,8 см, бял, сатен",
+        "price_per_m2": 32.1,
+        "currency": "EUR",
+        "checked_on": "2026-09-28"
+      }
+    }
   ]
 }

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Добави продукт — ArchiStudio</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script>
+  try{ const t = localStorage.getItem('archistudio-theme');
+       document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
+</script>
+<script type="importmap">
+{"imports":{"three":"/demo/lib/three.module.js","three/addons/":"/demo/lib/jsm/"}}
+</script>
+<style>
+  main{padding:32px 0 80px}
+  h1{font-size:clamp(26px,3vw,34px);margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 24px;max-width:720px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px}
+  .card h2{font-size:18px;margin:0 0 14px}
+  .urlrow{display:flex;gap:10px;flex-wrap:wrap}
+  .urlrow input{flex:1 1 360px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;
+                background:var(--bg);color:var(--ink);font:inherit}
+  .status{margin-top:10px;font-size:14px;color:var(--muted);min-height:1.4em}
+  .status.error{color:#c0392b}
+  .facts{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:15px;align-items:center}
+  .facts dt{color:var(--muted)}
+  .facts dd{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .facts input,.facts select{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;
+                             background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+  .facts input.num{width:92px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--bg-2);
+         border:1px solid var(--line);color:var(--ink-2)}
+  .badge.ok{background:#e7f6ec;border-color:#b7e2c4;color:#1e7a3c}
+  .badge.warn{background:#fff4e0;border-color:#f2d399;color:#8a5a00}
+  .badge.bad{background:#fdecea;border-color:#f3b9b2;color:#a8322a}
+  :root[data-theme="dark"] .badge.ok{background:#15301f;border-color:#245a36;color:#8fdcaa}
+  :root[data-theme="dark"] .badge.warn{background:#352812;border-color:#5a4520;color:#f0c874}
+  :root[data-theme="dark"] .badge.bad{background:#3a1715;border-color:#672a26;color:#f2a39b}
+  .swatch{width:18px;height:18px;border-radius:5px;border:1px solid var(--line);display:inline-block}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .thumbs figure{margin:0;width:96px;font-size:11px;color:var(--muted);text-align:center}
+  .thumbs img{width:96px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .warnings{margin:12px 0 0;padding-left:18px;color:#8a5a00;font-size:14px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .compare figure{margin:0}
+  .compare figcaption{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .compare .pane{aspect-ratio:4/3;background:#f4f4f4;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+                 display:grid;place-items:center}
+  .compare .pane img{max-width:100%;max-height:100%;object-fit:contain}
+  #viewer3d canvas{width:100%;height:100%;display:block}
+  .previews{display:flex;gap:8px;margin-top:10px}
+  .previews img{width:120px;height:120px;object-fit:contain;background:#f4f4f4;border:1px solid var(--line);border-radius:8px}
+  table.report{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+  table.report td,table.report th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  table.report th{color:var(--muted);font-weight:500}
+  .styles label{margin-right:12px;font-size:14px}
+  table.history{width:100%;border-collapse:collapse;font-size:14px}
+  table.history td,table.history th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  table.history th{color:var(--muted);font-weight:500}
+  table.history tr[data-id]{cursor:pointer}
+  table.history tr[data-id]:hover{background:var(--bg-2)}
+  .note{font-size:13px;color:var(--muted)}
+  [hidden]{display:none!important}
+  @media (max-width:720px){ .compare{grid-template-columns:1fr} .facts{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="site-header on-light">
+  <nav class="wrap nav" aria-label="Основно меню">
+    <a class="logo" href="/" aria-label="ArchiStudio — начало">
+      <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/catalog">Каталог</a></li>
+      <li><a href="/add-product" aria-current="page">Добави продукт</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <h1>Добави продукт</h1>
+  <p class="lead">Постави адреса на продукт от онлайн магазин. ArchiStudio чете страницата — име, цена,
+    размери, снимки, материал, цвят и вид — строи 3D модел в истинските размери и след твоето
+    одобрение го добавя в каталога. Нищо не се измисля: каквото страницата не казва, остава празно.</p>
+
+  <section class="card" aria-labelledby="h-url">
+    <h2 id="h-url">Адрес на продукта</h2>
+    <form class="urlrow" id="urlForm">
+      <input id="url" type="url" required placeholder="https://магазин.bg/продукт/…" aria-label="Адрес на продукта">
+      <button class="btn btn-primary" type="submit" id="analyzeBtn">Анализирай</button>
+    </form>
+    <div class="status" id="status" role="status"></div>
+    <p class="note" id="caps"></p>
+  </section>
+
+  <section class="card" id="productCard" hidden aria-labelledby="h-product">
+    <h2 id="h-product">Продукт</h2>
+    <p class="status error" id="failed" hidden></p>
+    <dl class="facts">
+      <dt>Продукт</dt><dd><input id="f-name" style="flex:1 1 320px" aria-label="Име"></dd>
+      <dt>Магазин</dt><dd><span id="f-store"></span> <a id="f-link" target="_blank" rel="noopener noreferrer">страницата ↗</a></dd>
+      <dt>Вид</dt><dd><select id="f-category" aria-label="Вид"></select> <span id="b-category" class="badge"></span>
+        <button class="btn btn-outline btn-sm" type="button" id="retypeBtn">Попитай Gemini</button>
+        <span class="note" style="flex-basis:100%">Само предложение — моделът не зависи от вида. Окончателно го избираш при одобрението.</span>
+        <span class="note" id="typeVotes" style="flex-basis:100%"></span></dd>
+      <dt>Цена</dt><dd><input id="f-price" class="num" inputmode="decimal" aria-label="Цена">
+        <select id="f-currency" aria-label="Валута"><option>EUR</option><option>BGN</option></select>
+        <span id="b-price" class="badge"></span></dd>
+      <dt>Размери (см)</dt><dd>
+        <input id="f-w" class="num" inputmode="decimal" aria-label="Ширина"> ×
+        <input id="f-d" class="num" inputmode="decimal" aria-label="Дълбочина"> ×
+        <input id="f-h" class="num" inputmode="decimal" aria-label="Височина">
+        <span class="note">Ш × Д × В</span> <span id="b-dims" class="badge"></span>
+        <button class="btn btn-outline btn-sm" type="button" id="confirmBtn">Размерите са верни</button></dd>
+      <dt>Материал</dt><dd><input id="f-material" aria-label="Материал"></dd>
+      <dt>Цвят</dt><dd><span class="swatch" id="f-swatch"></span><input id="f-color" aria-label="Цвят"></dd>
+      <dt>Снимки</dt><dd id="f-images"></dd>
+      <dt>3D модел</dt><dd id="f-model">не е генериран</dd>
+    </dl>
+    <ul class="warnings" id="warnings"></ul>
+    <div class="actions">
+      <button class="btn btn-outline" type="button" id="saveBtn">Запази поправките</button>
+      <label class="note">Как се строи <select id="f-method" aria-label="Как се строи"></select></label>
+      <button class="btn btn-primary" type="button" id="generateBtn">Генерирай 3D модел</button>
+      <span class="note" id="genNote"></span>
+    </div>
+  </section>
+
+  <section class="card" id="modelCard" hidden aria-labelledby="h-model">
+    <h2 id="h-model">Снимка и модел</h2>
+    <div class="compare">
+      <figure><figcaption>Снимка от магазина</figcaption><div class="pane"><img id="srcImg" alt="Снимка на продукта"></div></figure>
+      <figure><figcaption>3D модел — върти с мишката</figcaption><div class="pane" id="viewer3d"></div></figure>
+    </div>
+    <div class="previews" id="previews"></div>
+    <p id="review" hidden><span class="badge warn">Нужен преглед</span>
+      <span class="note">Моделът не е готов продукт — провери разликите и поправи параметрите.</span></p>
+    <table class="report"><tbody id="report"></tbody></table>
+    <table class="report" id="checksTable" hidden><thead><tr><th>Проверка</th><th>Снимка (еталон)</th>
+      <th>Модел</th><th></th></tr></thead><tbody id="checks"></tbody></table>
+    <details id="fixPanel" hidden style="margin-top:16px">
+      <summary style="cursor:pointer;font-weight:600">Поправи прочетеното от снимките</summary>
+      <p class="note">Ако анализът е сбъркал, кажи вярното — моделът се строи наново със същите мерки.</p>
+      <dl class="facts" id="fixFields"></dl>
+      <textarea id="specEdit" hidden spellcheck="false" aria-label="Описание на мебелта"
+        style="width:100%;min-height:320px;font:12px/1.45 ui-monospace,monospace;border:1px solid var(--line);
+               border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea>
+      <div class="actions"><button class="btn btn-outline" type="button" id="fixBtn">Генерирай с поправките</button></div>
+    </details>
+    <ul class="warnings" id="geoWarnings"></ul>
+    <div class="actions">
+      <label>Вид в каталога <select id="a-category" aria-label="Вид в каталога"></select></label>
+      <span id="a-new" hidden>
+        <input id="a-slug" placeholder="кратко име: buffet_hutch" aria-label="Кратко латинско име на новия вид">
+        <input id="a-name" placeholder="име: Бюфет с надстройка" aria-label="Име на новия вид">
+      </span>
+      <span class="note" id="a-note"></span>
+    </div>
+    <div class="actions">
+      <span class="styles" id="styles"></span>
+    </div>
+    <div class="actions">
+      <label class="note" id="lowWrap" hidden><input type="checkbox" id="lowOk"> одобрявам въпреки ниската увереност</label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="approveBtn">Одобри</button>
+      <button class="btn btn-outline" type="button" id="regenBtn">Генерирай пак</button>
+      <button class="btn btn-outline" type="button" id="editBtn">Поправи</button>
+      <button class="btn btn-outline" type="button" id="rejectBtn">Откажи</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-history">
+    <h2 id="h-history">Внесени продукти</h2>
+    <table class="history"><thead><tr><th>Продукт</th><th>Дата</th><th>Статус</th><th>Модел</th><th>Увереност</th></tr></thead>
+      <tbody id="history"></tbody></table>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+let current = null, info = null, poll = null;
+const STATUS = {DISCOVERED: 'открит', EXTRACTED: 'прочетен', GENERATING: 'генерира се', GENERATED: 'генериран',
+                VALIDATED: 'проверен', APPROVED: 'в каталога', FAILED: 'неуспех', REJECTED: 'отказан'};
+const pct = v => v == null ? '—' : Math.round(v * 100) + ' %';
+const cm = mm => mm == null ? '' : +(mm / 10).toFixed(1);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+function setStatus(text, error = false){ $('status').textContent = text; $('status').classList.toggle('error', error); }
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                                          body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({error: 'сървърът не отговори с JSON'}));
+  if(!r.ok) throw new Error(data.error || ('грешка ' + r.status));
+  return data;
+}
+
+async function loadInfo(){
+  info = await api('/api/ingest');
+  // видовете се четат всеки път — новосъздаденият при одобрение се появява веднага
+  const names = info.category_names || {};
+  const opts = info.categories.map(c => `<option value="${c}">${esc(names[c] || c)} · ${c}</option>`).join('');
+  const was = [$('f-category').value, $('a-category').value, $('f-method').value];
+  $('f-category').innerHTML = '<option value="">— не е избран —</option>' + opts;
+  $('a-category').innerHTML = '<option value="">— избери —</option>' + opts + '<option value="__new">+ нов вид…</option>';
+  $('f-method').innerHTML = '<option value="">автоматично</option>' +
+    Object.entries(info.methods || {}).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  [$('f-category').value, $('a-category').value, $('f-method').value] = was;
+  if($('styles').children.length) return renderHistory();
+  $('styles').innerHTML = 'Стилове: ' + info.styles.map(s =>
+    `<label><input type="checkbox" name="style" value="${s}" checked> ${{modern: 'модерен', nordic: 'скандинавски', classic: 'класически'}[s] || s}</label>`).join('');
+  $('caps').textContent = (info.browser ? 'Браузърът (Playwright) е наличен за сайтове с JavaScript. '
+                                         : 'Браузър (Playwright) не е инсталиран — чете се само суровата страница. ')
+    + (info.image_to_3d.available ? 'Снимка→3D е настроено.' : 'Снимка→3D: ' + info.image_to_3d.why + '.');
+  renderHistory();
+}
+
+function renderHistory(){
+  $('history').innerHTML = info.history.map(h => `<tr data-id="${esc(h.id)}"><td>${esc(h.name || h.url)}<br><span class="note">${esc(h.store)} · ${esc(h.category || '?')}</span></td>
+    <td>${esc(h.date.slice(0, 16).replace('T', ' '))}</td><td>${esc(STATUS[h.status] || h.status)}</td>
+    <td>${esc(h.model_status)}</td><td>${pct(h.confidence)}</td></tr>`).join('') || '<tr><td colspan="5" class="note">Още няма.</td></tr>';
+}
+
+function badge(el, text, kind){ el.textContent = text; el.className = 'badge ' + (kind || ''); }
+
+function show(rec){
+  current = rec;
+  $('productCard').hidden = false;
+  $('failed').hidden = rec.status !== 'FAILED' || !rec.error;
+  $('failed').textContent = rec.error ? (rec.status === 'FAILED' && !rec.name
+      ? 'Продуктът не може да се извлече автоматично. Попълни полетата ръчно. ' : '') + rec.error : '';
+  $('f-name').value = rec.name || '';
+  $('f-store').textContent = rec.store || '';
+  $('f-link').href = rec.source_url;
+  $('f-category').value = rec.category || '';
+  badge($('b-category'), rec.category ? (rec.category_source === 'user' ? 'ръчно'
+        : 'от ' + rec.category_source.split('+').map(s => ({name: 'име', json_ld: 'магазина', breadcrumbs: 'раздела', gemini: 'Gemini'}[s] || s)).join(' + ')
+          + ' · ' + pct(rec.category_confidence)) : 'не е разпознат',
+        rec.category ? (rec.category_confidence >= 0.8 ? 'ok' : 'warn') : 'bad');
+  const td = rec.type_decision || {};
+  const SRC = {name: 'име', json_ld: 'категория на магазина', breadcrumbs: 'раздел', gemini: 'Gemini', user: 'човек'};
+  $('typeVotes').innerHTML = (td.votes || []).map(v =>
+      `${SRC[v.source] || v.source}: <b>${esc(v.category || '—')}</b> ${pct(v.confidence)}`).join(' · ')
+    + (td.gemini ? `<br>Gemini (${esc(td.gemini.model || '')}): ${esc(td.gemini.reasoning)}` : '')
+    + ((td.notes || []).length ? `<br>${(td.notes || []).map(esc).join('<br>')}` : '');
+  $('f-price').value = rec.price ?? '';
+  $('f-currency').value = rec.currency === 'BGN' ? 'BGN' : 'EUR';
+  badge($('b-price'), rec.price == null ? 'няма цена' : 'от ' + (rec.price_source || '?'), rec.price == null ? 'bad' : 'ok');
+  const d = rec.dimensions;
+  $('f-w').value = cm(d.width_mm); $('f-d').value = cm(d.depth_mm); $('f-h').value = cm(d.height_mm);
+  badge($('b-dims'), rec.dimensions_verified ? `потвърдени · ${d.source} · ${pct(d.confidence)}`
+                     : (d.missing.length ? 'липсват: ' + d.missing.join(', ') : `непотвърдени · ${d.source} · ${pct(d.confidence)}`),
+        rec.dimensions_verified ? 'ok' : (d.missing.length ? 'bad' : 'warn'));
+  $('confirmBtn').hidden = rec.dimensions_verified || d.missing.length > 0;
+  $('f-material').value = $('f-material').dataset.shown =
+    rec.materials.map(m => m.material_name + (m.finish ? ' (' + m.finish + ')' : '')).join(', ');
+  $('f-color').value = rec.color?.name || '';
+  $('f-swatch').style.background = rec.color?.hex || 'transparent';
+  const VIEW = {front: 'отпред ✓', front_open: 'отворен', three_quarter: '3/4', side: 'отстрани',
+                detail: 'отблизо', accessory: 'друг предмет ✗', context: 'не се мери'};
+  const kinds = Object.fromEntries((rec.model?.views || []).map(v => [v.path, v.kind]));
+  $('f-images').innerHTML = `${rec.images.length} намерени` +
+    (rec.model?.views?.length ? ` · ${rec.model.views.filter(v => v.kind === 'front').length} изгледа отпред се мерят` : '') +
+    `<div class="thumbs">${rec.images.map(i => `<figure><img loading="lazy" src="${esc(i.url || i.image_url)}" alt="">` +
+      (kinds[i.path] ? VIEW[kinds[i.path]] || kinds[i.path]
+       : `${i.view === 'primary' ? 'основна · ' : ''}${i.type === 'product' ? 'равен фон' : i.type === 'lifestyle' ? 'в стая' : ''}`) +
+      `</figure>`).join('')}</div>`;
+  $('f-model').textContent = rec.model?.path ? `${rec.model.provider} · ${rec.model.method} · увереност ${pct(rec.model.model_confidence)}`
+                           : rec.status === 'GENERATING' ? 'генерира се…' : 'не е генериран';
+  $('warnings').innerHTML = (rec.warnings || []).map(w => `<li>${esc(w)}</li>`).join('');
+  const busy = rec.busy || rec.status === 'GENERATING';
+  $('generateBtn').disabled = busy || !d.width_mm || !d.depth_mm || !d.height_mm;
+  $('f-method').value = rec.overrides?.method || '';
+  if(!$('a-category').dataset.for || $('a-category').dataset.for !== rec.id){
+    $('a-category').value = rec.category || '';
+    $('a-category').dataset.for = rec.id;
+    newCategory();
+  }
+  $('genNote').textContent = busy ? 'Blender строи модела…' : '';
+  showModel(rec);
+  if(busy && !poll) poll = setInterval(refresh, 1500);
+  if(!busy && poll){ clearInterval(poll); poll = null; loadInfo(); }
+}
+
+let renderer, scene3, camera3, controls, modelRoot;
+function ensureViewer(){
+  if(renderer) return;
+  const host = $('viewer3d');
+  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  host.appendChild(renderer.domElement);
+  scene3 = new THREE.Scene();
+  scene3.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(2, 4, 3); scene3.add(sun);
+  camera3 = new THREE.PerspectiveCamera(35, 4 / 3, 0.01, 100);
+  controls = new OrbitControls(camera3, renderer.domElement);
+  controls.enableDamping = true;
+  const grid = new THREE.GridHelper(4, 16, 0xbbbbbb, 0xdddddd); scene3.add(grid);
+  const resize = () => { const r = host.getBoundingClientRect(); renderer.setSize(r.width, r.height, false);
+                         camera3.aspect = r.width / r.height; camera3.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(host); resize();
+  renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene3, camera3); });
+}
+
+async function showModel(rec){
+  const has = !!rec.model?.url;
+  $('modelCard').hidden = !has;
+  if(!has) return;
+  const primary = rec.images.find(i => i.view === 'primary') || rec.images[0];
+  $('srcImg').src = primary ? (primary.url || primary.image_url) : '';
+  ensureViewer();
+  if(modelRoot?.userData.url !== rec.model.url){
+    if(modelRoot) scene3.remove(modelRoot);
+    const gltf = await new GLTFLoader().loadAsync(rec.model.url + '?t=' + Date.now());
+    modelRoot = gltf.scene; modelRoot.userData.url = rec.model.url;
+    scene3.add(modelRoot);
+    const box = new THREE.Box3().setFromObject(modelRoot), size = box.getSize(new THREE.Vector3());
+    const r = Math.max(size.x, size.y, size.z);
+    controls.target.set(0, size.y / 2, 0);
+    camera3.position.set(r * 1.2, size.y * 0.9 + r * 0.5, -r * 1.6);    // лицето на модела гледа към −Z
+  }
+  const v = rec.validation || {};
+  $('previews').innerHTML = Object.entries(v.preview_urls || {}).map(([k, u]) =>
+    `<figure style="margin:0"><img src="${esc(u)}" alt="${esc(k)}"><figcaption class="note">${{front: 'отпред', side: 'отстрани', three_quarter: '3/4'}[k] || k}</figcaption></figure>`).join('');
+  const m = rec.model, d = rec.dimensions;
+  const row = (k, val) => `<tr><th>${k}</th><td>${val}</td></tr>`;
+  const low = m.model_confidence < rec.low_confidence_limit;
+  $('report').innerHTML =
+    row('Истински размери', `${cm(d.width_mm)} × ${cm(d.depth_mm)} × ${cm(d.height_mm)} см (${esc(d.source)})`) +
+    row('Генериран габарит', m.generated_mm.length ? m.generated_mm.map(cm).join(' × ') + ' см' : '—') +
+    row('Мащабиране', m.scale_correction.map(k => k.toFixed(3)).join(' × ')) +
+    row('Готов модел', m.final_mm.map(cm).join(' × ') + ` см · ${m.faces} стени`) +
+    row('Точност на габарита', pct(v.dimension_accuracy)) +
+    row('Силует', v.silhouette_score == null ? 'няма снимка на равен фон' : `${pct(v.silhouette_score)} (${esc(v.best_view)})`) +
+    row('Цвят', pct(v.colour_match)) +
+    row('Вид на модела', m.kind === 'procedural_representation'
+        ? 'представяне по вид (Blender) — не е копие на продукта'
+        : m.provider === 'photo_reconstruction'
+          ? (m.builder === 'case_spec'
+             ? 'описан от Gemini по снимките (нива, врати, чекмеджета, стъкла, дръжки), построен по описанието, сравнен от Gemini'
+             : `възстановен по снимките — ${m.views.filter(x => x.kind === 'front').length} изгледа отпред, параметричен модел в Blender`)
+          : 'реконструкция от снимки') +
+    (v.confidences && Object.keys(v.confidences).length
+      ? row('Увереност по части', ['dimension', 'structure', 'geometry', 'material'].map(k =>
+          `${{dimension: 'размери', structure: 'структура', geometry: 'геометрия', material: 'материали'}[k]} ${pct(v.confidences[k])}`).join(' · '))
+      : '') +
+    row('Увереност', `<span class="badge ${low || v.review_required ? 'warn' : 'ok'}">${pct(m.model_confidence)}</span>`) +
+    row('Бележки', esc((m.notes || []).join(' · ')));
+  $('geoWarnings').innerHTML = (v.geometry_warnings || []).map(w => `<li>${esc(w)}</li>`).join('');
+  $('review').hidden = !v.review_required;
+  $('lowWrap').hidden = !(low || v.review_required);
+  const fmt = x => Array.isArray(x) ? x.map(fmt).join(', ') : (typeof x === 'number' ? +x.toFixed(1) : x === true ? 'да' : x === false ? 'не' : esc(x));
+  $('checksTable').hidden = !(v.checks || []).length;
+  $('checks').innerHTML = (v.checks || []).map(c => `<tr><td>${esc(c.what)}</td><td>${fmt(c.reference)}</td>
+    <td>${fmt(c.generated)}</td><td><span class="badge ${c.ok ? 'ok' : 'bad'}">${c.ok ? 'ГОДНО' : 'ГРЕШКА'}</span></td></tr>`).join('');
+  showFixes(rec);
+  const done = rec.status === 'APPROVED' || rec.status === 'REJECTED';
+  ['approveBtn', 'regenBtn', 'rejectBtn', 'editBtn'].forEach(id => $(id).disabled = done);
+  if(rec.status === 'APPROVED') setStatus(`В каталога е като „${rec.catalogue_id}“ — вече е наличен за обзавеждането.`);
+}
+
+/* Поправките на човека: параметрите на възстановяването с откъде е всеки */
+const FIX = [
+  ['doors', 'Брой врати', 'number'], ['door_type', 'Вид врати', ['sliding', 'hinged']],
+  ['mirror', 'Огледало', ['да', 'не']], ['mirror_door', 'Врата с огледало (от 1)', 'number'],
+  ['mirror_panes', 'Стъкла в огледалото', 'number'], ['handles', 'Дръжки', 'number'],
+  ['side_mm', 'Странична плоскост, мм', 'number'], ['top_mm', 'Горна рамка, мм', 'number'],
+  ['plinth_mm', 'Цокъл, мм', 'number'],
+];
+function showFixes(rec){
+  const params = rec.model?.params || {};
+  const ev = rec.model?.evidence || {};
+  // обвивката по силуетите няма какво да се поправя на ръка — само друг начин
+  $('fixPanel').hidden = rec.model?.provider !== 'photo_reconstruction' || rec.model?.builder === 'silhouette';
+  if($('fixPanel').hidden) return;
+  // по описание (сглобка или корпус): самото описание — части, нива, клетки, цветове
+  const описание = rec.model.builder === 'case_spec' || rec.model.builder === 'assembly';
+  $('specEdit').hidden = !описание;
+  $('fixFields').hidden = описание;
+  if(описание){
+    const {width, depth, height, ...spec} = params;
+    $('specEdit').value = JSON.stringify(spec, null, 1);
+    return;
+  }
+  const now = {...params, handles: params.handle_count, mirror: params.mirror ? 'да' : 'не',
+               mirror_door: params.mirror_door == null ? '' : params.mirror_door + 1, ...rec.overrides};
+  if(rec.overrides?.mirror_door != null) now.mirror_door = rec.overrides.mirror_door + 1;
+  if(rec.overrides?.mirror != null) now.mirror = rec.overrides.mirror ? 'да' : 'не';
+  $('fixFields').innerHTML = FIX.map(([k, label, type]) => {
+    const e = ev[k === 'handles' ? 'handle_count' : k];
+    const src = e ? `<span class="note">${esc(e.source)} · ${pct(e.confidence)}</span>` : '';
+    const input = Array.isArray(type)
+      ? `<select data-fix="${k}">${type.map(o => `<option ${String(now[k]) === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+      : `<input class="num" data-fix="${k}" inputmode="decimal" value="${now[k] ?? ''}">`;
+    return `<dt>${label}</dt><dd>${input} ${src}</dd>`;
+  }).join('');
+}
+$('fixBtn').addEventListener('click', () => {
+  const builder = current.model?.builder;
+  if(builder === 'case_spec' || builder === 'assembly'){
+    let spec;
+    try{ spec = JSON.parse($('specEdit').value); }catch(e){ setStatus('Описанието не е валиден JSON: ' + e.message, true); return; }
+    const method = builder === 'assembly' ? 'assembly' : 'case';
+    act(() => api(`/api/ingest/${current.id}/generate`, {overrides: {method, spec}}), 'Строя по поправеното описание…');
+    return;
+  }
+  const params = current.model?.params || {};
+  const base = {doors: params.doors, door_type: params.door_type, mirror: params.mirror ? 'да' : 'не',
+                mirror_door: params.mirror_door == null ? '' : params.mirror_door + 1, mirror_panes: params.mirror_panes,
+                handles: params.handle_count, side_mm: params.side_mm, top_mm: params.top_mm, plinth_mm: params.plinth_mm};
+  const overrides = {...(current.overrides || {})};
+  document.querySelectorAll('[data-fix]').forEach(el => {
+    const k = el.dataset.fix, v = el.value.trim();
+    if(v === '' || String(v) === String(base[k] ?? '')) return;
+    overrides[k] = k === 'door_type' ? v : k === 'mirror' ? v === 'да' : k === 'mirror_door' ? parseInt(v) - 1 : parseFloat(v);
+  });
+  act(() => api(`/api/ingest/${current.id}/generate`, {overrides}), 'Строя наново с поправките…');
+});
+
+async function refresh(){ if(current) show(await api('/api/ingest/' + current.id)); }
+
+async function act(fn, msg){
+  try{ setStatus(msg); const rec = await fn(); show(rec); setStatus(''); await loadInfo(); }
+  catch(e){ setStatus(e.message, true); }
+}
+
+$('urlForm').addEventListener('submit', e => {
+  e.preventDefault();
+  act(() => api('/api/ingest/analyze', {url: $('url').value.trim()}), 'Чета страницата… (с пауза към магазина, до половин минута)');
+});
+function fields(){
+  // само промененото: непипнатата цена остава „от страницата", не „ръчно"
+  const r = current, f = {};
+  const text = (id, key, old) => { const v = $(id).value.trim(); if(v && v !== (old ?? '')) f[key] = v; };
+  text('f-name', 'name', r.name);
+  if($('f-category').value && $('f-category').value !== (r.category || '')) f.category = $('f-category').value;
+  const price = parseFloat($('f-price').value.replace(',', '.'));
+  if(!isNaN(price) && price !== r.price) f.price = price;
+  if($('f-currency').value !== (r.currency === 'BGN' ? 'BGN' : 'EUR') || (f.price && !r.currency)) f.currency = $('f-currency').value;
+  text('f-material', 'material', $('f-material').dataset.shown);
+  text('f-color', 'color', r.color?.name);
+  const d = r.dimensions;
+  [['f-w', 'width_mm', d.width_mm], ['f-d', 'depth_mm', d.depth_mm], ['f-h', 'height_mm', d.height_mm]].forEach(([id, k, old]) => {
+    const v = parseFloat($(id).value.replace(',', '.'));
+    if(!isNaN(v) && Math.abs(v * 10 - (old || 0)) > 0.5) f[k] = v * 10;
+  });
+  return f;
+}
+const edit = async () => { const f = fields();
+  return Object.keys(f).length ? api(`/api/ingest/${current.id}/edit`, {fields: f}) : current; };
+$('saveBtn').addEventListener('click', () => act(edit, 'Записвам…'));
+$('retypeBtn').addEventListener('click', () => act(() => api(`/api/ingest/${current.id}/retype`, {}),
+  'Питам Gemini за вида (при претоварване — по-лек модел)…'));
+$('confirmBtn').addEventListener('click', () => act(() => api(`/api/ingest/${current.id}/confirm`, {}), 'Потвърждавам…'));
+const generate = () => act(async () => { await edit();
+  const method = $('f-method').value;
+  return api(`/api/ingest/${current.id}/generate`, method ? {method} : {}); }, 'Пускам Blender…');
+function newCategory(){
+  const нов = $('a-category').value === '__new';
+  $('a-new').hidden = !нов;
+  $('a-note').textContent = нов ? 'Новият вид няма рецепта за стаята — предметът е в каталога, но не се слага сам.'
+                                 : $('a-category').value ? '' : 'Видът казва къде отива предметът в стаята — избери го.';
+}
+$('a-category').addEventListener('change', newCategory);
+$('generateBtn').addEventListener('click', generate);
+$('regenBtn').addEventListener('click', generate);
+$('editBtn').addEventListener('click', () => $('productCard').scrollIntoView({behavior: 'smooth'}));
+$('rejectBtn').addEventListener('click', () => act(() => api(`/api/ingest/${current.id}/reject`, {}), 'Отказвам…'));
+$('approveBtn').addEventListener('click', () => {
+  const нов = $('a-category').value === '__new';
+  const category = нов ? $('a-slug').value.trim().toLowerCase() : $('a-category').value;
+  if(!category){ setStatus('Избери вида — или създай нов.', true); return; }
+  act(() => api(`/api/ingest/${current.id}/approve`, {
+    styles: [...document.querySelectorAll('input[name=style]:checked')].map(i => i.value),
+    category, category_name: нов ? $('a-name').value.trim() : '',
+    accept_low_confidence: $('lowOk').checked}), 'Добавям в каталога…');
+});
+$('history').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if(tr) act(() => api('/api/ingest/' + tr.dataset.id), 'Зареждам…');
+});
+loadInfo().catch(e => setStatus('Инструментът иска сървъра с --dev: ' + e.message, true));
+</script>
+</body>
+</html>

@@ -1754,6 +1754,196 @@
    "source": "archistudio",
    "price": null,
    "url": null
+  },
+  {
+   "id": "linear-drain",
+   "name": "Линеен сифон",
+   "category": "shower",
+   "placement": "floor",
+   "builder": "drain",
+   "size_mm": [
+    800,
+    70,
+    6
+   ],
+   "colour": "metal",
+   "material": "метал",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 0,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "shower-shelf",
+   "name": "Рафт в душа с шишета",
+   "category": "shower",
+   "placement": "wall",
+   "builder": "shower_shelf",
+   "size_mm": [
+    300,
+    130,
+    260
+   ],
+   "colour": "metal",
+   "accent": "ceramic_light",
+   "material": "метал",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 0,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "paper-holder",
+   "name": "Държач за тоалетна хартия",
+   "category": "bath",
+   "placement": "wall",
+   "builder": "paper_holder",
+   "size_mm": [
+    160,
+    110,
+    130
+   ],
+   "colour": "metal",
+   "material": "метал",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 0,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "towel-hooks",
+   "name": "Куки с хавлия",
+   "category": "towels",
+   "placement": "wall",
+   "builder": "towel_hooks",
+   "size_mm": [
+    360,
+    90,
+    620
+   ],
+   "colour": "towel",
+   "accent": "metal",
+   "material": "плюш",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 2,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "hand-towel",
+   "name": "Кърпа за ръце на кука",
+   "category": "towels",
+   "placement": "wall",
+   "builder": "towel_hooks",
+   "size_mm": [
+    260,
+    80,
+    440
+   ],
+   "colour": "towel",
+   "accent": "metal",
+   "material": "плюш",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 1,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "towel-draped",
+   "name": "Хавлия на лирата",
+   "category": "towels",
+   "placement": "wall",
+   "builder": "towel_draped",
+   "size_mm": [
+    440,
+    70,
+    480
+   ],
+   "colour": "textile_mid",
+   "material": "плюш",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 0,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "toothbrush-cup",
+   "name": "Чаша с четки за зъби",
+   "category": "bath",
+   "placement": "table",
+   "builder": "toothbrush_cup",
+   "size_mm": [
+    70,
+    70,
+    190
+   ],
+   "colour": "ceramic_light",
+   "accent": "textile_mid",
+   "material": "керамика",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 0,
+   "source": "archistudio",
+   "price": null,
+   "url": null
+  },
+  {
+   "id": "plant-trailing",
+   "name": "Висящо растение в малка саксия",
+   "category": "plant",
+   "placement": "table",
+   "builder": "plant_species",
+   "size_mm": [
+    240,
+    240,
+    330
+   ],
+   "colour": "",
+   "material": "листо",
+   "styles": [
+    "modern",
+    "nordic",
+    "classic"
+   ],
+   "parts": 0,
+   "variant": "pothos:4",
+   "accent": "ceramic_light",
+   "source": "archistudio",
+   "price": null,
+   "url": null
   }
  ]
 }

@@ -22,7 +22,7 @@ import numpy as np
 import trimesh
 from shapely.geometry import LineString, Point, Polygon
 
-from core.geometry import detect_rooms, outer_boundary, wall_joined
+from core.geometry import detect_rooms, outer_boundary, wall_joined, wall_lines
 from core.schema import Opening, Project, Wall
 
 def _material(name: str, rgba: tuple[float, float, float, float], roughness: float = 0.9):
@@ -333,7 +333,8 @@ def build_skirting(project: Project) -> trimesh.Trimesh | None:
     сянка = unary_union(врати) if врати else None
     части = []
     for стая in detect_rooms(project):
-        if room_kind(стая.name) == "balcony":
+        # балконът е без перваз; банята е облицована с плочки до тавана
+        if room_kind(стая.name) in ("balcony",) + ОБЛИЦОВАНИ:
             continue
         пръстен = стая.polygon.difference(стая.polygon.buffer(-ПЕРВАЗ_Д_MM, join_style="mitre"))
         if сянка is not None:
@@ -347,6 +348,93 @@ def build_skirting(project: Project) -> trimesh.Trimesh | None:
     первази = trimesh.util.concatenate(части)
     первази.visual = trimesh.visual.TextureVisuals(material=MAT_JOINERY())
     return первази
+
+
+# --- плочки в банята ----------------------------------------------------------
+#
+# Банята е облицована до тавана: плочките са слой върху лицето на стената,
+# 6 мм навътре, без вратите и прозорците. UV е в метри — u по стената, v
+# нагоре — за да лежи фугата хоризонтално и плочата да е в истински размер.
+# Коя плочка е, решава огледът по стила (`data/materials.json` → bath).
+
+ОБЛИЦОВАНИ = ("bath",)
+ПЛОЧКИ_MM = 6.0
+
+
+def _лице_на_стената(начало, край, навътре, височина: float, дупки) -> trimesh.Trimesh | None:
+    """Плоскост по една стена на стаята: (u, v) правоъгълник без дупките,
+    вдигнат в 3D, лицето навътре, UV в метри."""
+    from shapely.geometry import box
+
+    дължина = math.dist(начало, край)
+    лист = box(0.0, 0.0, дължина, височина)
+    for u0, u1, v0, v1 in дупки:
+        лист = лист.difference(box(u0, v0, u1, v1))
+    if лист.is_empty or лист.area < 1.0:
+        return None
+    ux, uy = (край[0] - начало[0]) / дължина, (край[1] - начало[1]) / дължина
+    части = []
+    for парче in getattr(лист, "geoms", [лист]):
+        върхове, лица = trimesh.creation.triangulate_polygon(парче)
+        xyz = np.column_stack([
+            начало[0] + ux * върхове[:, 0] + навътре[0] * ПЛОЧКИ_MM,
+            начало[1] + uy * върхове[:, 0] + навътре[1] * ПЛОЧКИ_MM,
+            върхове[:, 1]])
+        mesh = trimesh.Trimesh(xyz, лица, process=False)
+        # лицето — към стаята
+        if len(mesh.faces) and np.dot(mesh.face_normals[0][:2], навътре) < 0:
+            mesh.faces = mesh.faces[:, ::-1]
+        mesh.visual = trimesh.visual.TextureVisuals(uv=върхове / 1000.0)
+        части.append(mesh)
+    return trimesh.util.concatenate(части) if части else None
+
+
+def build_bath_tiles(project: Project) -> dict[str, trimesh.Trimesh]:
+    """Плочките по стените на всяка баня: „Плочки__<стая>"."""
+    from core.furnish import _openings_of, room_kind, wall_segments
+
+    out = {}
+    for стая in detect_rooms(project):
+        if room_kind(стая.name) not in ОБЛИЦОВАНИ:
+            continue
+        отвори = _openings_of(project, стая)
+        части = []
+        for начало, край in wall_lines(стая):              # плочки — само по истински стени
+            дължина = math.dist(начало, край)
+            if дължина < 1.0:
+                continue
+            ux, uy = (край[0] - начало[0]) / дължина, (край[1] - начало[1]) / дължина
+            навътре = next((n for n in ((-uy, ux), (uy, -ux))
+                            if стая.polygon.contains(Point((начало[0] + край[0]) / 2 + n[0] * 50,
+                                                           (начало[1] + край[1]) / 2 + n[1] * 50))), None)
+            if навътре is None:
+                continue
+            стена = LineString([начало, край])
+            дупки = []
+            for о in отвори:
+                if стена.distance(Point(о.център)) > о.лице + 30.0:
+                    continue
+                c = (о.център[0] - начало[0]) * ux + (о.център[1] - начало[1]) * uy
+                дупки.append((c - о.широчина / 2, c + о.широчина / 2, о.долу, о.горе))
+            лице = _лице_на_стената(начало, край, навътре, project.ceiling_mm, дупки)
+            if лице is not None:
+                части.append(лице)
+        if части:
+            mesh = trimesh.util.concatenate(части)
+            mesh.visual = trimesh.visual.TextureVisuals(
+                uv=np.vstack([ч.visual.uv for ч in части]),
+                material=_material("Плочки", (0.9, 0.89, 0.87, 1.0), roughness=0.35))
+            out[f"Плочки__{стая.room_id}"] = mesh
+    return out
+
+
+def bath_tile_area_m2(project: Project) -> dict[str, dict[str, float]]:
+    """Площта за плочки на всяка баня: стени (без отворите) и под."""
+    out = {}
+    for име, mesh in build_bath_tiles(project).items():
+        стая = next(r for r in detect_rooms(project) if r.room_id == име.split("__")[1])
+        out[стая.room_id] = {"walls": round(float(mesh.area) / 1e6, 2), "floor": round(стая.area_m2, 2)}
+    return out
 
 
 # --- облицовка на акцентната стена ---------------------------------------
@@ -405,7 +493,7 @@ def проектен_участък(project: Project, room):
     отвори = _отвори_в_план(project)
     сянка = unary_union(отвори) if отвори else None
     най_добро = None
-    for segment in wall_segments(room.polygon):
+    for segment in wall_segments(room.polygon, room.open_edges):
         линия = LineString([segment.start, segment.end])
         останало = линия.difference(сянка) if сянка is not None else линия
         парчета = ([останало] if останало.geom_type == "LineString"
@@ -605,6 +693,8 @@ def build_scene(project: Project) -> trimesh.Scene:
     for име, mesh in build_ceiling(project).items():
         scene.add_geometry(mesh, geom_name=име, node_name=име)
     for име, mesh in build_room_floors(project).items():
+        scene.add_geometry(mesh, geom_name=име, node_name=име)
+    for име, mesh in build_bath_tiles(project).items():
         scene.add_geometry(mesh, geom_name=име, node_name=име)
 
     scene.apply_transform(_to_gltf_frame())
@@ -900,6 +990,12 @@ def export(project: Project, out_dir: Path, styles: dict | None = None,
     from core.ceiling import за_огледа
 
     metadata["ceilings"] = за_огледа(project)
+    площи = bath_tile_area_m2(project)
+    if площи:
+        from core.materials import bath_for_viewer, load as load_materials
+
+        metadata["bath"] = bath_for_viewer(load_materials(), площи,
+                                           list(styles) if styles else ["modern", "nordic", "classic"])
 
     meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"glb": glb_path, "meta": meta_path}

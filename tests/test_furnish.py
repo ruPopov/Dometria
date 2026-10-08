@@ -1,3 +1,4 @@
+import math
 """Тестове за каталога, обзавеждането и вкарването на мебелите в модела."""
 
 import json
@@ -293,7 +294,7 @@ def test_обвивката_не_съдържа_мебели(project, tmp_path, 
     length = struct.unpack("<I", data[12:16])[0]
     gltf = json.loads(data[20:20 + length])
     node_names = {n.get("name") for n in gltf["nodes"]}
-    assert {n for n in node_names if not n.startswith("Настилка__")} == {
+    assert {n for n in node_names if not n.startswith(("Настилка__", "Плочки__"))} == {
         "Стени", "Под", "Остъкляване", "Облицовка", "Ламели", "Дограма", "Первази",
         "Ключове", "Таван", "Окачен таван", "LED лента", "Ореол"}
     assert not any(n.startswith(FURNITURE_PREFIX) for n in node_names)
@@ -442,6 +443,8 @@ def test_обзавеждането_може_да_се_ограничи_до_е�
     иска(catalogue, "sofa", "tv", "rug")
     from core.furnish import furnish, pick
 
+    if len({item.source for item in catalogue.items}) < 2:
+        pytest.skip("всички модели са от един източник — няма какво да се ограничи")
     only_photo = furnish(project, catalogue, "modern", sources={"photo"})
     if not only_photo:
         pytest.skip("моделите от снимки още не обзавеждат апартамента")
@@ -606,3 +609,75 @@ def test_масичката_отива_от_свободната_страна(pr
         масички = [p for p in furnish(project, catalogue, стил)
                    if catalogue.get(p.item_id).category == "side_table"]
         assert масички, стил
+
+
+
+def test_кухня_и_дневна_получава_и_кухня():
+    """„Дневна и кухня" — шкафове, мивка и уреди, освен дивана и телевизора."""
+    from collections import Counter
+
+    from core.catalogue import load
+    from core.furnish import furnish, кухня_в_дневната
+    from core.schema import Project
+
+    assert кухня_в_дневната("ДНЕВНА И КУХНЯ") and кухня_в_дневната("Кухня-дневна")
+    assert not кухня_в_дневната("Дневна") and not кухня_в_дневната("Кухня")
+    проект = Project.model_validate({"name": "кухня-дневна", "walls": [
+        {"id": "A", "start": [0, 0], "end": [7000, 0], "thickness_mm": 250, "exterior": True},
+        {"id": "B", "start": [7000, 0], "end": [7000, 4500], "thickness_mm": 250, "exterior": True},
+        {"id": "C", "start": [7000, 4500], "end": [0, 4500], "thickness_mm": 250, "exterior": True},
+        {"id": "D", "start": [0, 4500], "end": [0, 0], "thickness_mm": 250, "exterior": True}],
+        "openings": [{"id": "V", "kind": "door", "wall_id": "A", "offset_mm": 6200, "width_mm": 900, "height_mm": 2100, "sill_mm": 0}],
+        "rooms": [{"id": "R1", "name": "Дневна и кухня", "marker": [3500, 2250]}]})
+    видове = Counter(load().get(p.item_id).category for p in furnish(проект, load(), "modern"))
+    for нужно in ("kitchen_run", "kitchen_sink", "stove", "fridge", "sofa", "tv_stand"):
+        assert видове[нужно] >= 1, (нужно, видове)
+
+
+def test_кухненски_первази_и_абсорбатор_над_печката():
+    """Нисък прозорец в кухнята се вдига над плота; абсорбаторът е над печката."""
+    from core.catalogue import load
+    from core.furnish import КУХНЕНСКИ_ПЕРВАЗ_MM, furnish, kitchen_sills
+    from core.schema import Project
+
+    проект = Project.model_validate({"name": "кухня", "walls": [
+        {"id": "A", "start": [0, 0], "end": [3600, 0], "thickness_mm": 250, "exterior": True},
+        {"id": "B", "start": [3600, 0], "end": [3600, 3000], "thickness_mm": 250, "exterior": True},
+        {"id": "C", "start": [3600, 3000], "end": [0, 3000], "thickness_mm": 250, "exterior": True},
+        {"id": "D", "start": [0, 3000], "end": [0, 0], "thickness_mm": 250, "exterior": True}],
+        "openings": [
+            {"id": "W", "kind": "window", "wall_id": "C", "offset_mm": 1800, "width_mm": 1200, "height_mm": 1400, "sill_mm": 800},
+            {"id": "V", "kind": "door", "wall_id": "A", "offset_mm": 3000, "width_mm": 800, "height_mm": 2100, "sill_mm": 0}],
+        "rooms": [{"id": "R1", "name": "Кухня", "marker": [1800, 1500]}]})
+    вдигнат = kitchen_sills(проект)
+    прозорец = next(o for o in вдигнат.openings if o.id == "W")
+    assert прозорец.sill_mm >= КУХНЕНСКИ_ПЕРВАЗ_MM
+    assert прозорец.sill_mm + прозорец.height_mm == 800 + 1400      # горният ръб остава
+    cat = load()
+    по_вид = {}
+    for p in furnish(вдигнат, cat, "modern"):
+        по_вид.setdefault(cat.get(p.item_id).category, []).append(p)
+    assert по_вид.get("kitchen_sink") and по_вид.get("stove") and по_вид.get("hood")
+    печка, абсорбатор = по_вид["stove"][0], по_вид["hood"][0]
+    assert math.dist(печка.centre_mm, абсорбатор.centre_mm) < 250
+
+
+def test_телевизорът_стои_на_шкафа():
+    from core.catalogue import load
+    from core.furnish import furnish
+    from core.schema import Project
+
+    проект = Project.model_validate({"name": "дневна", "walls": [
+        {"id": "A", "start": [0, 0], "end": [5000, 0], "thickness_mm": 250, "exterior": True},
+        {"id": "B", "start": [5000, 0], "end": [5000, 4000], "thickness_mm": 250, "exterior": True},
+        {"id": "C", "start": [5000, 4000], "end": [0, 4000], "thickness_mm": 250, "exterior": True},
+        {"id": "D", "start": [0, 4000], "end": [0, 0], "thickness_mm": 250, "exterior": True}],
+        "openings": [{"id": "V", "kind": "door", "wall_id": "A", "offset_mm": 4300, "width_mm": 900, "height_mm": 2100, "sill_mm": 0}],
+        "rooms": [{"id": "R1", "name": "Дневна", "marker": [2500, 2000]}]})
+    cat = load()
+    по_вид = {}
+    for p in furnish(проект, cat, "modern"):
+        по_вид.setdefault(cat.get(p.item_id).category, []).append(p)
+    assert по_вид.get("tv") and по_вид.get("tv_stand")
+    тв, шкаф = по_вид["tv"][0], по_вид["tv_stand"][0]
+    assert тв.elevation_mm >= 300 and abs(тв.centre_mm[0] - шкаф.centre_mm[0]) < 50

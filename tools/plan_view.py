@@ -35,7 +35,9 @@ from core.schema import Project
     "coat_rack": "закачалка", "mirror": "огледало", "toilet": "WC",
     "sink": "мивка", "shower": "душ", "bed": "легло",
     "nightstand": "нощно", "wardrobe": "гардероб", "desk": "бюро",
-    "downlight": "луна",
+    "downlight": "луна", "vanity": "умивалник", "bath_cabinet": "колона",
+    "shower_screen": "стъкло", "shower_set": "душ", "towel_rail": "лира",
+    "basin_faucet": "", "bathtub": "вана",
 }
 
 ЦВЕТ = {
@@ -54,6 +56,9 @@ from core.schema import Project
     "sconce": "светлина", "downlight": "светлина", "rug": "текстил", "curtain": "текстил", "blind": "текстил",
     "cushion": "текстил", "throw": "текстил", "wall_art": "стена", "mirror": "стена",
     "toilet": "санитария", "sink": "санитария", "shower": "санитария",
+    "vanity": "санитария", "bathtub": "санитария", "shower_screen": "санитария",
+    "shower_set": "санитария", "basin_faucet": "санитария",
+    "bath_cabinet": "съхранение", "towel_rail": "стена",
 }
 
 
@@ -97,6 +102,10 @@ def нарисувай(project: Project, style: str, мащаб: float = 0.085):
         catalogue.get(p.item_id).category != "rug",
         catalogue.get(p.item_id).category in ПО_СТЕНАТА | {"curtain", "blind"},
         p.elevation_mm))
+    # подът на walk-in душа — зад стъклото
+    for p in placements:
+        if getattr(p, "зона", None) is not None:
+            многоъгълник(p.зона, fill=(150, 200, 225, 110), outline=(90, 140, 170))
     for p in ред:
         item = catalogue.get(p.item_id)
         цвят = ЦВЕТ[ГРУПА.get(item.category, "друго")]

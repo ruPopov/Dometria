@@ -28,7 +28,7 @@ from core.catalogue import CATALOGUE_PATH, load            # noqa: E402
 from core.colours import colour_from_name                  # noqa: E402
 from core.dims import dims_from_name, обем_от_името
 from core.osi import ПО_ВИД, по_вида
-from core.specs import (dims_from_page, from_free_text, labelled,  # noqa: E402
+from core.specs import (_plain, dims_from_page, from_free_text, labelled,  # noqa: E402
                         size_source, противоречие)
 from tools.find_pages import declared_price, looks_specific, single_product  # noqa: E402
 from tools.find_products import is_product_page, page_image
@@ -91,7 +91,10 @@ def магазин(url: str) -> str:
           "cushion": (150.0, "depth"), "throw": (60.0, "height"),
           # завесата виси: обявени са ширина и дължина, липсва дебелината
           # на плата, сгънат на дипли
-          "curtain": (110.0, "depth"), "blind": (55.0, "depth")}
+          "curtain": (110.0, "depth"), "blind": (55.0, "depth"),
+          # параванът за душ: стъкло 8 мм в профил — обявени са ширина и
+          # височина; лирата — ширина и височина, 10 см от стената
+          "shower_screen": (40.0, "depth"), "towel_rail": (100.0, "depth")}
 
 # Магазинът пише колко платна има в пакета пред размера: „завеса AMUNGEN
 # **1x**140x300". Водещото число е брой, не мярка — остане ли, завесата
@@ -107,7 +110,13 @@ def магазин(url: str) -> str:
     "wall_art": ("width", "height"), "art": ("width", "height"),
     "mirror": ("width", "height"), "curtain": ("width", "height"),
     "blind": ("width", "height"), "cushion": ("width", "height"),
+    "shower_screen": ("width", "height"), "towel_rail": ("width", "height"),
 }
+
+# Видове, при които магазинът обявява само височината: другите две са по
+# вида (основа Ø5 см, чучур ~12 см) и се бележат като приети.
+ДВЕ_ПРИЕТИ = {"basin_faucet": {"width": 55.0, "depth": 160.0}}
+ЧУЧУР = re.compile(r"Чучур\s*(\d{1,2}(?:[.,]\d)?)\s*см", re.I)
 
 # Продукти, които се продават легнали, а се поставят изправени.
 ИЗПРАВЕНИ = {"cushion"}
@@ -211,6 +220,17 @@ def прочети(url: str, category: str = "") -> dict | None:
             дебелина_приета = True
         if all(ос in оси for ос in ("width", "depth", "height")):
             размери = (оси["width"], оси["depth"], оси["height"])
+    if размери is None and category in ДВЕ_ПРИЕТИ:
+        # Смесителят обявява само височината (и дължината на чучура):
+        # основата и изнасянето — по вида, отбелязано като оценка.
+        оси = dict(labelled(html))
+        if "height" in оси:
+            приети = dict(ДВЕ_ПРИЕТИ[category])
+            чучур = ЧУЧУР.search(_plain(html))
+            if чучур:
+                приети["depth"] = float(чучур.group(1).replace(",", ".")) * 10.0 + 40.0
+            размери = (приети["width"], приети["depth"], оси["height"])
+            дебелина_приета = True
     оси_по_вида = False
     if размери is None and category in ПО_ВИД:
         числа = from_free_text(html)
@@ -218,6 +238,13 @@ def прочети(url: str, category: str = "") -> dict | None:
         if подредено:
             размери = подредено
             оси_по_вида = True
+    от_диагонала = False
+    if размери is None and category == "tv":
+        # Телевизорът обявява само диагонала. Екранът е 16:9 — ширината и
+        # височината му се смятат точно; рамката (по 12 мм) и крачетата
+        # (6 см височина, 20 см дълбочина) са приети и се отбелязват.
+        размери = tv_от_диагонала(_plain(html) + " " + за_размери)
+        от_диагонала = размери is not None
     if размери is None:
         print(f"  {име[:44]} — без обявени размери, не се добавя")
         return None
@@ -227,9 +254,27 @@ def прочети(url: str, category: str = "") -> dict | None:
             "произход": size_source(html, за_размери, размери),
             "дебелина_приета": дебелина_приета,
             "светлина": светлина(html, име),
-            "оси_по_вида": оси_по_вида,
+            "оси_по_вида": оси_по_вида, "от_диагонала": от_диагонала,
             "снимка": page_image(html, url), "url": url,
             "цвят": цвят_от_описанието(html)}
+
+
+ДИАГОНАЛ = re.compile(r"(\d{2,3})\s*(?:\"|”|″|''|inch|инча|in\b)")
+
+
+def tv_от_диагонала(текст: str):
+    """(ширина, дълбочина, височина) на телевизор по диагонала в инчове."""
+    import math
+
+    намерено = ДИАГОНАЛ.search(текст)
+    if not намерено:
+        return None
+    диагонал = float(намерено.group(1)) * 25.4
+    if not 400 <= диагонал <= 2600:
+        return None
+    ширина = диагонал * 16 / math.hypot(16, 9) + 24.0
+    височина = диагонал * 9 / math.hypot(16, 9) + 24.0 + 60.0
+    return (round(ширина, 1), 200.0, round(височина, 1))
 
 
 ЦВЯТ_В_ОПИСАНИЕТО = re.compile(r"Цвят\s*:\s*([а-яА-Я][а-яА-Я /-]{1,40})")
@@ -273,7 +318,9 @@ def ред_за(данни: dict, category: str, styles: list[str]) -> dict:
             else "",
             "магазинът дава трите мерки, без да казва коя ос коя е — "
             "подредени са по вида на изделието"
-            if данни.get("оси_по_вида") else "") if бележка),
+            if данни.get("оси_по_вида") else "",
+            "размерът е сметнат от обявения диагонал (екран 16:9); рамката и крачетата са приети"
+            if данни.get("от_диагонала") else "") if бележка),
     }
 
 

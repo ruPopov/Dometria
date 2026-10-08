@@ -85,6 +85,18 @@ from core.dims import dims_from_name                         # noqa: E402
     "faucet": ("faucet", 0),
     "fridge": ("fridge", 2),
     "stove": ("stove", 4),
+    "hood": ("hood", 0),
+    # телевизорът — категорията „tv"; генераторът „tv" е ТВ шкафът
+    "tv": ("television", 0),
+    # банята като стая: шкаф с умивалник, колона, walk-in параван, душ
+    # колона, лира, вана, смесител
+    "vanity": ("vanity", 2),
+    "bath_cabinet": ("column", 2),
+    "shower_screen": ("screen", 0),
+    "shower_set": ("shower_column", 0),
+    "towel_rail": ("towel_rail", 0),
+    "bathtub": ("bathtub", 0),
+    "basin_faucet": ("basin_faucet", 0),
 }
 
 
@@ -180,7 +192,10 @@ def отворена_конструкция(item, име: str, избор) -> tu
 ПО_МОДЕЛ = {"falslev": ("sofa_slim", 3), "egedal": ("sofa_shell", 1),
             "billund": ("wardrobe_drawers", 2),
             "kent": ("lamp_dome", 0),
-            "risskov": ("chair_shell", 0), "adslev": ("chair_shell_ribs", 0)}
+            "risskov": ("chair_shell", 0), "adslev": ("chair_shell_ribs", 0),
+            # SIMON е конзола с метална рамка, не корпус с чекмеджета
+            "симон": ("vanity_console", 1), "torino cube": ("bathtub_cube", 0),
+            "огледало с led": ("mirror_led", 0)}
 
 
 # Масите, обявени с диаметър, са кръгли — стига габаритът да е кръгъл.
@@ -194,6 +209,12 @@ def кръгла(item) -> bool:
         return False
     размер, _ = размери(item)
     return bool(размер) and abs(размер[0] - размер[1]) <= 0.05 * max(размер[0], размер[1])
+
+
+# Строители, които без обявен цвят знаят по-добре от общата догадка:
+# смесителят е хром, ваната — бял акрил, колоната — бял лак.
+СВОЙ_ЦВЯТ = {"vanity", "vanity_console", "column", "screen", "shower_column", "towel_rail",
+             "bathtub", "bathtub_cube", "basin_faucet", "mirror_led"}
 
 
 def строител_за(item) -> tuple[str, int] | None:
@@ -256,11 +277,16 @@ def размери(item) -> tuple[tuple[float, float, float] | None, str]:
           "rack_metal": "none", "rack_tube": "none", "rack_slat": "none",
           "lamp_floor": "none", "lamp_dome": "none", "lamp_pendant": "none",
           "mirror": "none", "rug": "none", "coat_rack": "none",
+          # банята: окачено или на собственото си дъно
+          "vanity": "none", "vanity_console": "none", "column": "none", "screen": "none",
+          "shower_column": "none", "towel_rail": "none", "bathtub": "none", "bathtub_cube": "none",
+          "basin_faucet": "none", "mirror_led": "none",
           "vase": "none", "plant": "none", "wall_art": "none",
           "toilet": "none", "sink": "none", "shower": "none",
           "kitchen_run": "plinth", "kitchen_drawers": "plinth", "kitchen_upper": "none", "cushion": "none", "throw": "none",
           "kitchen_sink_base": "plinth", "table_round": "wood",
           "kitchen_sink": "none", "faucet": "none", "fridge": "none", "stove": "none",
+          "hood": "none", "television": "none",
           "tray": "none", "bowl": "none", "sconce": "none",
           "curtain": "none", "blind": "none", "downlight": "none"}
 
@@ -303,10 +329,13 @@ def вариант_за(item, видове) -> str | None:
 
 def построй(item, size, builder: str, parts: int,
             цвят=None, детайл=None, legs: str | None = None,
-            видове: tuple[str, str] | None = None, вариант: str | None = None) -> Path:
-    """Пуска Blender без екран и връща готовия модел."""
-    цел = MODELS / f"{item.id}.glb"
-    отдалеч = MODELS / f"{item.id}.lod1.glb"
+            видове: tuple[str, str] | None = None, вариант: str | None = None,
+            папка: Path = MODELS) -> Path:
+    """Пуска Blender без екран и връща готовия модел. ``папка`` — къде:
+    каталогът (`MODELS`) или работната папка на внос (`products/<id>/model`)."""
+    папка.mkdir(parents=True, exist_ok=True)
+    цел = папка / f"{item.id}.glb"
+    отдалеч = папка / f"{item.id}.lod1.glb"
     отдалеч.unlink(missing_ok=True)      # старият не бива да остане, ако вече не трябва
     команда = [str(BLENDER), "--background", "--python", str(СЦЕНАРИЙ), "--",
                "--kind", builder,
@@ -342,6 +371,23 @@ def построй(item, size, builder: str, parts: int,
     return цел
 
 
+def параметри(item) -> dict | None:
+    """Всичко, с което Blender строи реда: строител, части, цветове, крака,
+    материали, вариант. Общо за каталога и за вноса на нов продукт."""
+    избор = строител_за(item)
+    if избор is None:
+        return None
+    builder, parts = избор
+    цвят, детайл, откъде_цвят = тяло_и_детайл(item.name, item.note)
+    обявен_детайл = детайл if "/" in откъде_цвят else None
+    if not откъде_цвят and builder in СВОЙ_ЦВЯТ:
+        цвят = None
+    видове = материали_от_името(item.name, item.category)
+    return {"builder": builder, "parts": parts, "цвят": цвят, "детайл": обявен_детайл,
+            "откъде_цвят": откъде_цвят, "legs": крака_за(item, builder, откъде_цвят),
+            "видове": видове, "вариант": вариант_за(item, видове)}
+
+
 def one_item(item, write: bool) -> Доклад | None:
     избор = строител_за(item)
     if избор is None:
@@ -366,6 +412,8 @@ def one_item(item, write: bool) -> Доклад | None:
     # се подаваше по подразбиране тъмно дърво, изцяло белият скрин TANGE
     # излизаше с кафяв цокъл, какъвто продуктът няма.
     обявен_детайл = детайл if "/" in откъде_цвят else None
+    if not откъде_цвят and builder in СВОЙ_ЦВЯТ:
+        цвят = None                 # хромът и бялата керамика не са „бежово"
     стъпва = крака_за(item, builder, откъде_цвят)
     видове = материали_от_името(item.name, item.category)
     цел = построй(item, size, builder, parts, цвят, обявен_детайл, стъпва, видове,
