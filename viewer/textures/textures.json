@@ -83,6 +83,16 @@
    "file": "под-tiles.webp",
    "rh": "под-tiles-рх.webp",
    "meters": 1.8
+  },
+  "marble-120x60": {
+   "file": "под-marble-120x60.webp",
+   "rh": "под-marble-120x60-рх.webp",
+   "meters": 2.4
+  },
+  "stone-90x30": {
+   "file": "под-stone-90x30.webp",
+   "rh": "под-stone-90x30-рх.webp",
+   "meters": 2.7
   }
  }
 }

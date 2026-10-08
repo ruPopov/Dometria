@@ -1,0 +1,17 @@
+{"summary": "триместен диван на дървени крака", "suggested_category": "диван",
+ "parts": [
+  {"name": "рамка", "shape": "rounded_box", "x_mm": 1000, "y_mm": 450, "z_mm": 150, "w_mm": 2000, "d_mm": 900, "h_mm": 250, "colour": "#8a8f96", "material": "fabric"},
+  {"name": "облегалка", "shape": "rounded_box", "x_mm": 1000, "y_mm": 100, "z_mm": 400, "w_mm": 1760, "d_mm": 200, "h_mm": 450, "tilt_deg": 8, "colour": "#8a8f96", "material": "fabric"},
+  {"name": "ляв подлакътник", "shape": "rounded_box", "x_mm": 60, "y_mm": 450, "z_mm": 400, "w_mm": 120, "d_mm": 900, "h_mm": 250, "colour": "#8a8f96", "material": "fabric"},
+  {"name": "десен подлакътник", "shape": "rounded_box", "x_mm": 1940, "y_mm": 450, "z_mm": 400, "w_mm": 120, "d_mm": 900, "h_mm": 250, "colour": "#8a8f96", "material": "fabric"},
+  {"name": "седалка 1", "shape": "soft_box", "x_mm": 420, "y_mm": 540, "z_mm": 400, "w_mm": 590, "d_mm": 680, "h_mm": 140, "colour": "#9097a0", "material": "fabric"},
+  {"name": "седалка 2", "shape": "soft_box", "x_mm": 1000, "y_mm": 540, "z_mm": 400, "w_mm": 590, "d_mm": 680, "h_mm": 140, "colour": "#9097a0", "material": "fabric"},
+  {"name": "седалка 3", "shape": "soft_box", "x_mm": 1580, "y_mm": 540, "z_mm": 400, "w_mm": 590, "d_mm": 680, "h_mm": 140, "colour": "#9097a0", "material": "fabric"},
+  {"name": "крак отпред вляво", "shape": "cone", "taper": 0.6, "x_mm": 60, "y_mm": 840, "z_mm": 0, "w_mm": 45, "d_mm": 45, "h_mm": 150, "colour": "#7a5534", "material": "wood"},
+  {"name": "крак отпред вдясно", "shape": "cone", "taper": 0.6, "x_mm": 1940, "y_mm": 840, "z_mm": 0, "w_mm": 45, "d_mm": 45, "h_mm": 150, "colour": "#7a5534", "material": "wood"},
+  {"name": "крак отзад вляво", "shape": "cone", "taper": 0.6, "x_mm": 60, "y_mm": 60, "z_mm": 0, "w_mm": 45, "d_mm": 45, "h_mm": 150, "colour": "#7a5534", "material": "wood"},
+  {"name": "крак отзад вдясно", "shape": "cone", "taper": 0.6, "x_mm": 1940, "y_mm": 60, "z_mm": 0, "w_mm": 45, "d_mm": 45, "h_mm": 150, "colour": "#7a5534", "material": "wood"},
+  {"name": "нощно шкафче отстрани", "shape": "case", "x_mm": 1000, "y_mm": 820, "z_mm": 160, "w_mm": 400, "d_mm": 100, "h_mm": 200, "colour": "#d9d4cc", "material": "painted",
+   "rows": [{"height_frac": 1, "cells": [{"width_frac": 0.5, "kind": "drawer", "handle": "knob"}, {"width_frac": 0.5, "kind": "drawer", "handle": "knob"}]}]}
+ ],
+ "reasoning": "ръчно за теста", "confidence": 0.8}

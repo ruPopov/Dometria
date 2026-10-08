@@ -1,0 +1,19 @@
+{
+  "item_id": "vanity-shkaf-za-banya-s-umivaln",
+  "category": "vanity",
+  "builder": "vanity_console",
+  "product_url": "https://bauhaus.bg/shkaf-za-banya-s-umivalnik-inter-ceramic-simon-icp-6050-039/p/162815",
+  "photo_used": "",
+  "size_mm": [
+    610.0,
+    465.0,
+    520.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 1,
+  "faces": 1416,
+  "built_on": "2026-09-28",
+  "verdict": "годен",
+  "why": "610×465×520 мм от реда в каталога, построен в Blender, направо на пода",
+  "faces_minus_z": true
+}

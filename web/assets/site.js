@@ -1,16 +1,18 @@
 /* АрхиСтудио — общото за всички страници на сайта:
    тема, меню за телефон, лентата при превъртане, появата на секциите
    и помощниците за данните. Без библиотеки — както и огледът. */
+import {t, lang, locale, langButton} from './i18n.js';
+export {t, lang, locale};
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Сума в евро, по български: 2 248,88 € → „2 249 €" в заглавия. */
+/* Сума в евро: по български „2 249 €“, по английски „€2,249“. */
 export function euro(value, digits = 0){
   if(value == null) return '—';
-  return number(value, digits) + ' €';
+  return lang === 'bg' ? number(value, digits) + ' €' : '€' + number(value, digits);
 }
 
 /* Число по български: хилядите с тесен интервал, десетичните със запетая.
@@ -18,8 +20,9 @@ export function euro(value, digits = 0){
    по българския правопис се групират и те („2 249"). */
 export function number(value, digits = 0){
   const [whole, fraction] = Math.abs(value).toFixed(digits).split('.');
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return (value < 0 ? '−' : '') + grouped + (fraction ? ',' + fraction : '');
+  const bg = lang === 'bg';                       // по английски: 2,249.5
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, bg ? ' ' : ',');
+  return (value < 0 ? '−' : '') + grouped + (fraction ? (bg ? ',' : '.') + fraction : '');
 }
 
 export async function api(path, options){
@@ -27,7 +30,7 @@ export async function api(path, options){
   let data = null;
   try{ data = await reply.json(); }catch{ /* тяло без JSON */ }
   if(!reply.ok){
-    const error = new Error((data && data.error) || `Сървърът отговори с ${reply.status}`);
+    const error = new Error((data && data.error) || t('Сървърът отговори с {код}', {код: reply.status}));
     error.status = reply.status;
     throw error;
   }
@@ -55,7 +58,7 @@ function applyTheme(theme){
   document.documentElement.dataset.theme = theme;
   $$('.theme-toggle').forEach(button => {
     button.setAttribute('aria-pressed', String(theme === 'dark'));
-    button.setAttribute('aria-label', theme === 'dark' ? 'Светла тема' : 'Тъмна тема');
+    button.setAttribute('aria-label', theme === 'dark' ? t('Светла тема') : t('Тъмна тема'));
   });
 }
 applyTheme(storedTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -79,7 +82,7 @@ const mobileMenu = $('#mobile-menu');
 if(menuButton && mobileMenu){
   const setOpen = open => {
     menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.setAttribute('aria-label', open ? 'Затвори менюто' : 'Отвори менюто');
+    menuButton.setAttribute('aria-label', open ? t('Затвори менюто') : t('Отвори менюто'));
     menuButton.querySelector('use').setAttribute('href', `/assets/icons.svg#${open ? 'close' : 'menu'}`);
     mobileMenu.hidden = !open;
     if(open) mobileMenu.querySelector('a')?.focus();
@@ -135,3 +138,28 @@ export function countUp(element, value){
 }
 
 $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear()); });
+
+/* ---------- езикът и профилът в горната лента ----------
+   EN/БГ; после „Вход“ — или снимката (началната буква), която води в
+   таблото. Бутонът „Започни с план“ е в страницата, не в лентата. */
+const navTools = $(".nav-tools");
+if(navTools){
+  navTools.insertBefore(langButton(), navTools.firstChild);
+  const mobileList = $("#mobile-menu ul");
+  const menuBtn = $(".menu-btn", navTools);
+  if(!document.body.classList.contains("auth-page")) api("/api/auth/me").then(({user}) => {
+    if(!user){
+      const login = Object.assign(document.createElement("a"), {className: "nav-account", href: "/login", textContent: t("Вход")});
+      navTools.insertBefore(login, menuBtn);
+      mobileList?.insertAdjacentHTML("beforeend", `<li><a href="/login">${text(t("Вход"))}</a></li>`);
+      return;
+    }
+    const me = Object.assign(document.createElement("a"), {className: "nav-user", href: "/upload"});
+    me.title = t("Към таблото — {име}", {име: user.name});
+    me.setAttribute("aria-label", me.title);
+    me.innerHTML = user.avatar ? `<img src="${text(user.avatar)}" alt="">`
+                               : `<i>${text((user.name.trim()[0] || "?").toUpperCase())}</i>`;
+    navTools.insertBefore(me, menuBtn);
+    mobileList?.insertAdjacentHTML("beforeend", `<li><a href="/upload">${text(t("Моето табло"))}</a></li>`);
+  }).catch(() => { /* без сървър — без профил */ });
+}

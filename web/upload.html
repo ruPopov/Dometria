@@ -1,157 +1,469 @@
 <!doctype html>
-<html lang="bg">
+<html lang="bg" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Започни с план — ArchiStudio</title>
-<meta name="description" content="Качете снимка на плана на жилището и ArchiStudio ще го превърне в обзаведен 3D апартамент.">
-<meta property="og:title" content="Започни с план — ArchiStudio">
-<meta property="og:description" content="Качете снимка на плана на жилището и ArchiStudio ще го превърне в обзаведен 3D апартамент.">
-<meta property="og:locale" content="bg_BG">
+<meta name="description" content="Вашето табло в ArchiStudio: качете план на жилището и получете обзаведен 3D апартамент.">
+<meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-<script>
-  try{ const t = localStorage.getItem('archistudio-theme');
-       document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
-</script>
+<link rel="stylesheet" href="/assets/dashboard.css">
 </head>
-<body>
-<a class="skip" href="#main">Към съдържанието</a>
+<body class="dash-page">
+<a class="skip" href="#dash-main">Към съдържанието</a>
 
-<header class="site-header on-light">
-  <nav class="wrap nav" aria-label="Основно меню">
-    <a class="logo" href="/" aria-label="ArchiStudio — начало">
-      <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="/">Начало</a></li>
-      <li><a href="/#kak-raboti">Как работи</a></li>
-      <li><a href="/#stilove">Стилове</a></li>
-      <li><a href="/catalog">Каталог</a></li>
-      <li><a href="/#ceni">Цени</a></li>
-      <li><a href="/#za-proekta">За проекта</a></li>
-    </ul>
-    <div class="nav-tools">
-      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема">
-        <svg class="moon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>
-        <svg class="sun" aria-hidden="true"><use href="/assets/icons.svg#sun"/></svg>
+<!-- Таблото — по „Efferd Dashboard 2" (21st.dev): странична лента с групи,
+     горна лента, клетки с числата. Всичко е тук — изгледите се сменят на
+     място (#tablo, #nov, #plan/<номер>, #planove, #katalog, #stilove,
+     #3d/<номер>, #nastroiki[/раздел]), без да се отваря друга страница.
+     Навън води логото (към началната страница) и политиката (в нов раздел).
+     Профилът е долу в лентата, както в AI инструментите; лентата се свива. -->
+<div class="dash">
+  <aside class="dash-side" id="dash-side" aria-label="Меню на таблото">
+    <div class="dash-side-head">
+      <a class="dash-logo" href="/" title="Към началната страница"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
+      <button class="dash-collapse" type="button" aria-controls="dash-side" aria-pressed="false" title="Скрий менюто">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#sidebar"/></svg><span class="sr-only">Скрий менюто</span></button>
+    </div>
+
+    <nav class="dash-nav">
+      <p class="dash-group">Работа</p>
+      <a href="#tablo" data-nav="tablo" title="Табло"><svg aria-hidden="true"><use href="/assets/icons.svg#grid"/></svg><span>Табло</span></a>
+      <a href="#nov" data-nav="nov" title="Нов план"><svg aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg><span>Нов план</span></a>
+      <a href="#planove" data-nav="planove" title="Моите планове"><svg aria-hidden="true"><use href="/assets/icons.svg#image"/></svg><span>Моите планове</span><em data-count-plans>0</em></a>
+
+      <p class="dash-group">Разгледай</p>
+      <a href="#katalog" data-nav="katalog" title="Каталог"><svg aria-hidden="true"><use href="/assets/icons.svg#store"/></svg><span>Каталог</span></a>
+      <a href="#stilove" data-nav="stilove" title="Стилове"><svg aria-hidden="true"><use href="/assets/icons.svg#palette"/></svg><span>Стилове</span></a>
+    </nav>
+
+    <!-- профилът — долу, както в AI инструментите; менюто се отваря нагоре -->
+    <div class="dash-account">
+      <div class="dash-account-menu" id="account-menu" role="menu" aria-label="Профил" hidden>
+        <div class="dash-account-who"><b data-user-name>…</b><small data-user-email></small></div>
+        <a class="dash-account-usage" href="#nastroiki/plan" role="menuitem">
+          <span><b>План „<span data-user-plan-name>…</span>“</b><small data-user-usage></small></span>
+          <span class="dash-bar dash-bar-sm"><i data-user-bar></i></span>
+        </a>
+        <a href="#nastroiki" role="menuitem"><svg aria-hidden="true"><use href="/assets/icons.svg#settings"/></svg>Настройки</a>
+        <button type="button" role="menuitem" id="lang-switch"><svg aria-hidden="true"><use href="/assets/icons.svg#globe"/></svg><span></span></button>
+        <a href="/#ceni" role="menuitem"><svg aria-hidden="true"><use href="/assets/icons.svg#chart"/></svg>Планове и цени</a>
+        <button type="button" role="menuitem" data-portal hidden><svg aria-hidden="true"><use href="/assets/icons.svg#external"/></svg>Абонамент и плащания</button>
+        <a href="/privacy" target="_blank" rel="noopener" role="menuitem"><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg>Поверителност
+          <svg class="dash-ext" aria-hidden="true"><use href="/assets/icons.svg#external"/></svg></a>
+        <hr>
+        <button type="button" role="menuitem" data-logout><svg aria-hidden="true"><use href="/assets/icons.svg#logout"/></svg>Изход</button>
+      </div>
+      <button type="button" class="dash-account-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
+        <span class="dash-avatar" data-avatar><i data-user-initial>·</i></span>
+        <span class="dash-account-text"><b data-user-name>…</b><small><span data-user-plan-name>…</span> план</small></span>
+        <svg aria-hidden="true"><use href="/assets/icons.svg#updown"/></svg>
       </button>
-      <a class="btn btn-primary btn-sm" href="/upload" aria-current="page">Започни с план</a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
+    </div>
+  </aside>
+  <div class="dash-scrim" hidden></div>
+
+  <div class="dash-body">
+    <header class="dash-top">
+      <button class="dash-menu" type="button" aria-controls="dash-side" aria-expanded="false" aria-label="Меню">
         <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
       </button>
-    </div>
-  </nav>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <ul>
-      <li><a href="/">Начало</a></li>
-      <li><a href="/#kak-raboti">Как работи</a></li>
-      <li><a href="/#stilove">Стилове</a></li>
-      <li><a href="/catalog">Каталог</a></li>
-      <li><a href="/#ceni">Цени</a></li>
-      <li><a href="/#za-proekta">За проекта</a></li>
-    </ul>
-    <a class="btn btn-primary" href="/upload">Започни с план</a>
-  </div>
-</header>
+      <nav class="dash-crumbs" aria-label="Пътечка"><span>ArchiStudio</span><span>/</span><b id="crumb">Табло</b></nav>
+    </header>
 
-<main id="main">
-  <section class="page-head">
-    <div class="wrap">
-      <p class="kicker">Започни с план</p>
-      <h1>От снимка на плана до 3D апартамент</h1>
-      <p>Качете чертеж или снимка на плана. Gemini разчита стените, отворите и размерите;
-        всичко след това — мащаб, 3D модел, обзавеждане в три стила, проверки — става тук, на този компютър.</p>
-    </div>
-  </section>
-
-  <div class="wrap upload-grid">
-    <section class="panel" aria-labelledby="step1">
-      <h2 id="step1">1. Чертежът</h2>
-
-      <label class="drop" id="drop" for="file">
-        <svg aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg>
-        <b>Пуснете файла тук или изберете от компютъра</b>
-        <span>PNG, JPEG или WebP, до 15 MB. PDF първо се записва като изображение.</span>
-        <input class="sr-only" type="file" id="file" accept="image/png,image/jpeg,image/webp">
-      </label>
-
-      <figure class="preview" id="preview" hidden>
-        <img id="preview-img" alt="Избраният чертеж">
-        <figcaption class="preview-bar"><span id="preview-name"></span>
-          <button class="btn btn-outline btn-sm" type="button" id="change">Друг файл</button></figcaption>
-      </figure>
-
-      <form id="form" novalidate>
-        <div class="form-grid">
-          <label class="field">Име на обекта (по желание)
-            <input class="input" id="name" maxlength="80" placeholder="Например: Апартамент в Лозенец"></label>
-          <label class="field">Известна площ, м² (по желание)
-            <input class="input" id="area" inputmode="decimal" placeholder="Например: 65">
-            <span class="hint">Трябва само ако на чертежа няма изписани размери — тогава мащабът се взима от площта.</span></label>
-          <label class="field">Подсказка към модела (по желание)
-            <input class="input" id="hint" maxlength="300" placeholder="Например: размерите са в сантиметри"></label>
+    <main class="dash-main" id="dash-main">
+      <!-- ============ Табло ============ -->
+      <div class="dash-view" data-view="tablo">
+        <div class="dash-alert dash-alert-calm dash-paid" id="paid-note" hidden role="status"></div>
+        <div class="dash-hello">
+          <h1>Здравейте, <span data-user-first>…</span></h1>
+          <p>Качете план на жилището — до няколко минути ще е обзаведен 3D апартамент в три стила, с истински мебели и цени.</p>
         </div>
-        <button class="btn btn-primary" type="submit" id="start" disabled>Започни обработката
-          <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></button>
-        <p class="hint" style="margin-top:12px">Чертежът се изпраща на Google Gemini за разчитане. На безплатния
-          слой Google може да ползва изпратеното за подобряване на продуктите си — качвайте само
-          чертежи, за които имате съгласието на собственика.</p>
-        <div id="form-error" class="alert alert-error" role="alert" hidden></div>
-      </form>
-    </section>
 
-    <section class="panel" aria-labelledby="step2">
-      <h2 id="step2">2. Обработката</h2>
-      <div id="idle"><p class="hint">Тук ще се вижда докъде е стигнала обработката. Разчитането
-        отнема около минута, а строежът на трите стила — още толкова.</p></div>
+        <section class="dash-kpis" aria-label="Обобщение">
+          <div><span>Планове</span><b data-kpi="plans">—</b><small>качени от вас</small></div>
+          <div><span>Готови</span><b data-kpi="ready">—</b><small data-kpi-sub="ready">с 3D оглед</small></div>
+          <div><span>Обща площ</span><b data-kpi="area">—</b><small>на готовите планове</small></div>
+          <div><span>Продукти</span><b data-kpi="products">—</b><small data-kpi-sub="shops">в каталога</small></div>
+        </section>
 
-      <div id="progress" hidden aria-live="polite">
-        <ol class="timeline" id="timeline">
-          <li data-stage="чака"><span class="dot"></span><span>Качен, чака своя ред</span></li>
-          <li data-stage="разчитане"><span class="dot"></span><span>Gemini разчита чертежа</span></li>
-          <li data-stage="план"><span class="dot"></span><span>Мащаб и помещения</span></li>
-          <li data-stage="строеж"><span class="dot"></span><span>3D модел и обзавеждане в три стила</span></li>
-          <li data-stage="готово"><span class="dot"></span><span>Готово</span></li>
+        <div class="dash-grid">
+          <a class="dash-panel dash-start" href="#nov">
+            <span class="dash-start-icon"><svg aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg></span>
+            <h2>Нов план</h2>
+            <p>Три кратки стъпки: чертежът, данните за мащаба и преглед. После генерирането върви само.</p>
+            <ol class="dash-start-steps"><li>Чертеж</li><li>Данни</li><li>Преглед</li></ol>
+            <span class="dash-btn dash-btn-gold">Започни <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></span>
+          </a>
+          <section class="dash-panel" aria-labelledby="active-h">
+            <header class="dash-panel-head">
+              <h2 id="active-h">В обработка</h2>
+              <span class="dash-muted" id="active-count"></span>
+            </header>
+            <div class="dash-empty dash-empty-sm" id="active-empty">
+              <svg aria-hidden="true"><use href="/assets/icons.svg#cube"/></svg>
+              <b>Нищо не се генерира в момента</b>
+              <p>Когато пуснете план, тук ще се вижда докъде е стигнал — и ще можете да го спрете.</p>
+            </div>
+            <div class="dash-active" id="active"></div>
+          </section>
+        </div>
+
+        <section class="dash-panel" aria-labelledby="last-h">
+          <header class="dash-panel-head">
+            <h2 id="last-h">Последни планове</h2>
+            <a class="dash-link" href="#planove">Всички →</a>
+          </header>
+          <div class="dash-empty dash-empty-sm" data-plans-empty hidden>
+            <b>Още нямате планове</b>
+            <p>Започнете първия си план — ще се появи тук.</p>
+          </div>
+          <div class="dash-table-wrap"><table class="dash-table" id="recent" hidden><tbody></tbody></table></div>
+        </section>
+      </div>
+
+      <!-- ============ Нов план — три екрана ============ -->
+      <div class="dash-view" data-view="nov" hidden>
+        <div class="dash-hello">
+          <h1>Нов план</h1>
+          <p>Колкото по-точни са данните, толкова по-верен е 3D моделът.</p>
+        </div>
+
+        <ol class="wiz-steps" aria-label="Стъпки">
+          <li data-step-dot="1"><i>1</i><span><b>Чертеж</b><small>Снимка или скан на плана</small></span></li>
+          <li data-step-dot="2"><i>2</i><span><b>Данни</b><small>Мащаб, таван, име</small></span></li>
+          <li data-step-dot="3"><i>3</i><span><b>Преглед</b><small>Проверка и старт</small></span></li>
         </ol>
-        <div id="failure" class="alert alert-error" role="alert" hidden></div>
-        <div id="result" hidden></div>
+
+        <form class="wiz" id="wizard" novalidate>
+          <!-- 1. Чертеж -->
+          <section class="dash-panel wiz-screen" data-step="1" aria-labelledby="w1-h">
+            <div class="wiz-two">
+              <div>
+                <h2 class="wiz-title" id="w1-h">Качете чертежа</h2>
+                <p class="dash-muted">Снимка, скан или експорт на плана — един етаж на изображение.</p>
+                <label class="dash-drop wiz-drop" id="drop" for="file">
+                  <span class="dash-drop-icon"><svg aria-hidden="true"><use href="/assets/icons.svg#upload"/></svg></span>
+                  <b>Пуснете чертежа тук</b>
+                  <span>или <u>изберете файл</u> от компютъра</span>
+                  <small>PNG, JPEG или WebP · до 15 MB</small>
+                  <input class="sr-only" type="file" id="file" accept="image/png,image/jpeg,image/webp">
+                </label>
+                <figure class="dash-preview wiz-preview" id="preview" hidden>
+                  <img id="preview-img" alt="Избраният чертеж">
+                  <figcaption><span><b id="preview-name"></b><small id="preview-meta"></small></span>
+                    <button class="dash-btn dash-btn-ghost" type="button" id="change">Друг файл</button></figcaption>
+                </figure>
+                <div class="dash-alert" id="file-error" role="alert" hidden></div>
+              </div>
+              <aside class="wiz-aside">
+                <h3>Какво помага</h3>
+                <ul class="wiz-checks">
+                  <li data-check="type"><i></i><span><b>Изображение</b><small>PNG, JPEG или WebP; PDF — запишете страницата като PNG</small></span></li>
+                  <li data-check="size"><i></i><span><b>Ясна резолюция</b><small>поне 800 пиксела по дългата страна</small></span></li>
+                  <li data-check="walls"><i></i><span><b>Видими стени</b><small>плътни линии; без силна сянка и наклон</small></span></li>
+                  <li data-check="dims" class="info"><i></i><span><b>Поне един размер</b><small>проверява се при разчитането — ако на чертежа няма размери, на следващата стъпка въведете площта</small></span></li>
+                </ul>
+              </aside>
+            </div>
+          </section>
+
+          <!-- 2. Данни -->
+          <section class="dash-panel wiz-screen" data-step="2" aria-labelledby="w2-h" hidden>
+            <h2 class="wiz-title" id="w2-h">Данни за плана</h2>
+            <p class="dash-muted">По тях се смята мащабът — истинските метри на всяка стена.</p>
+
+            <label class="dash-field wiz-field">Име на обекта
+              <input id="name" maxlength="80" placeholder="Например: Апартамент в Лозенец" required></label>
+
+            <fieldset class="wiz-choice">
+              <legend>Мащаб</legend>
+              <label class="wiz-card"><input type="radio" name="scale" value="dims" checked>
+                <span><b>На чертежа има размери</b><small>Размерни линии или размери на стаите („6,5 × 4,5 м“). Най-точно.</small></span></label>
+              <label class="wiz-card"><input type="radio" name="scale" value="area">
+                <span><b>Няма размери — знам площта</b><small>Мащабът се взима от общата площ на жилището.</small></span></label>
+            </fieldset>
+
+            <fieldset class="wiz-choice wiz-styles" id="style-choice">
+              <legend>Стил <small id="style-why">безплатният план генерира един стил — изберете кой</small></legend>
+              <label class="wiz-style"><input type="radio" name="style" value="modern" checked>
+                <img src="/assets/renders/style-modern.webp" alt="" loading="lazy"><span><b>Модерен</b><small>изчистено, контрастно</small></span></label>
+              <label class="wiz-style"><input type="radio" name="style" value="nordic">
+                <img src="/assets/renders/style-nordic.webp" alt="" loading="lazy"><span><b>Скандинавски</b><small>светло дърво, бяло</small></span></label>
+              <label class="wiz-style"><input type="radio" name="style" value="classic">
+                <img src="/assets/renders/style-classic.webp" alt="" loading="lazy"><span><b>Класически</b><small>топли тонове, тапицерия</small></span></label>
+            </fieldset>
+            <p class="wiz-all-styles" id="style-all" hidden>Вашият план генерира и трите стила наведнъж — Модерен, Скандинавски и Класически.</p>
+
+            <div class="dash-fields">
+              <label class="dash-field" id="units-field">Размерите на чертежа са в
+                <select id="units"><option value="">Не знам — нека се разпознае</option><option value="метри">метри (м)</option>
+                  <option value="сантиметри">сантиметри (см)</option><option value="милиметри">милиметри (мм)</option></select></label>
+              <label class="dash-field" id="area-field">Обща площ, м² <small class="req">задължително</small>
+                <input id="area" inputmode="decimal" placeholder="например 80" required></label>
+              <label class="dash-field">Височина на тавана, м <small class="req">задължително</small>
+                <input id="ceiling" inputmode="decimal" placeholder="например 2,70" required></label>
+              <label class="dash-field">Бележка към разчитането <small>по желание</small>
+                <input id="hint" maxlength="300" placeholder="например: таванът в банята е окачен"></label>
+            </div>
+            <p class="dash-muted dash-small wiz-req-note" id="data-missing" hidden></p>
+            <div class="dash-alert" id="data-error" role="alert" hidden></div>
+          </section>
+
+          <!-- 3. Преглед -->
+          <section class="dash-panel wiz-screen" data-step="3" aria-labelledby="w3-h" hidden>
+            <h2 class="wiz-title" id="w3-h">Преглед</h2>
+            <p class="dash-muted">Проверете данните — след старта генерирането върви само и може да се спре по всяко време.</p>
+            <div class="wiz-review">
+              <img id="review-img" alt="Чертежът">
+              <dl id="review-list"></dl>
+            </div>
+            <ol class="wiz-what">
+              <li><b>Разчитане</b><span>Gemini чете стените, вратите, размерите и стаите (~1 мин.)</span></li>
+              <li><b>Проверка по чертежа</b><span>стените се сверяват с картинката, мащабът — с размерите</span></li>
+              <li><b>3D и обзавеждане</b><span>моделът в три стила с истински продукти и цени (~1–2 мин.)</span></li>
+            </ol>
+            <label class="wiz-consent"><input type="checkbox" id="consent">
+              <span>Чертежът е мой или имам съгласието на собственика. Разбирам, че се изпраща на Google Gemini за разчитане
+                (<a href="/privacy" target="_blank" rel="noopener">поверителност ↗</a>).</span></label>
+            <div class="dash-alert" id="form-error" role="alert" hidden></div>
+          </section>
+
+          <div class="wiz-nav">
+            <button class="dash-btn" type="button" id="wiz-back">← Назад</button>
+            <span class="dash-muted" id="wiz-pos">Стъпка 1 от 3</span>
+            <button class="dash-btn dash-btn-gold wiz-next" type="button" id="wiz-next" disabled>Напред →</button>
+            <button class="dash-btn dash-btn-gold wiz-next" type="submit" id="start" hidden>Започни генерирането
+              <svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></button>
+          </div>
+        </form>
       </div>
 
-      <div id="recent-box" hidden>
-        <h2 style="margin-top:26px">Последни обработки</h2>
-        <ul class="recent" id="recent"></ul>
+      <!-- ============ Един план: генериране и резултат ============ -->
+      <div class="dash-view" data-view="plan" hidden>
+        <div class="job-head">
+          <a class="dash-btn dash-btn-sm" href="#planove">← Плановете</a>
+          <div class="job-title"><h1 id="job-name">…</h1><span class="dash-badge" id="job-badge"></span></div>
+          <div class="job-actions" id="job-actions"></div>
+        </div>
+
+        <div class="job-grid">
+          <section class="dash-panel" aria-labelledby="prog-h">
+            <header class="dash-panel-head">
+              <h2 id="prog-h">Генериране</h2>
+              <span class="dash-muted" id="job-time"></span>
+            </header>
+            <p class="dash-note" id="job-note" hidden></p>
+            <div class="dash-bar"><i id="job-bar"></i></div>
+            <ol class="dash-steps" id="timeline">
+              <li data-stage="чака"><i></i><span>Качен, чака своя ред</span></li>
+              <li data-stage="разчитане"><i></i><span>Gemini разчита чертежа</span></li>
+              <li data-stage="план"><i></i><span>Мащаб, стени по чертежа, помещения</span></li>
+              <li data-stage="строеж"><i></i><span>3D модел и обзавеждане в три стила</span></li>
+              <li data-stage="готово"><i></i><span>Готово</span></li>
+            </ol>
+            <div id="failure" class="dash-alert" role="alert" hidden></div>
+            <div id="result" hidden></div>
+          </section>
+          <aside class="dash-panel job-side">
+            <header class="dash-panel-head"><h2>Чертежът</h2></header>
+            <img id="job-img" alt="Каченият чертеж">
+            <dl id="job-facts"></dl>
+          </aside>
+        </div>
       </div>
-    </section>
+
+      <!-- ============ Моите планове ============ -->
+      <div class="dash-view" data-view="planove" hidden>
+        <div class="dash-hello">
+          <h1>Моите планове</h1>
+          <p>Всичко, което сте качили — с 3D огледа и сметката по стилове.</p>
+        </div>
+        <section class="dash-panel">
+          <header class="dash-panel-head">
+            <h2>Планове</h2>
+            <span class="dash-muted" id="plans-count"></span>
+          </header>
+          <div class="dash-empty" data-plans-empty hidden>
+            <svg aria-hidden="true"><use href="/assets/icons.svg#image"/></svg>
+            <b>Още нямате планове</b>
+            <p>Качените от вас планове ще се появяват тук — с 3D огледа и сметката по стилове.</p>
+            <a class="dash-btn" href="#nov">Започни първия план</a>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table" id="plans" hidden>
+              <thead><tr><th>План</th><th>Качен</th><th>Площ</th><th>Помещения</th><th>Състояние</th><th><span class="sr-only">Действия</span></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ Каталог ============ -->
+      <div class="dash-view" data-view="katalog" hidden>
+        <div class="dash-hello">
+          <h1>Каталог</h1>
+          <p>Истинските продукти, от които се обзавеждат плановете — с цена и размер от магазина.</p>
+        </div>
+        <section class="dash-panel">
+          <div class="dash-filters">
+            <label class="dash-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="cat-q" placeholder="Търси: диван, лампа, JYSK…" aria-label="Търсене в каталога"></label>
+            <select id="cat-kind" aria-label="Вид"><option value="">Всички видове</option></select>
+            <select id="cat-shop" aria-label="Магазин"><option value="">Всички магазини</option></select>
+            <select id="cat-style" aria-label="Стил"><option value="">Всички стилове</option></select>
+          </div>
+          <p class="dash-muted dash-cat-count" id="cat-count"></p>
+          <div class="dash-products" id="cat-grid"></div>
+          <div class="dash-empty dash-empty-sm" id="cat-empty" hidden><b>Нищо не отговаря на търсенето</b><p>Опитайте с друга дума или махнете филтъра.</p></div>
+          <button class="dash-btn dash-more" type="button" id="cat-more" hidden>Покажи още</button>
+        </section>
+      </div>
+
+      <!-- ============ Стилове ============ -->
+      <div class="dash-view" data-view="stilove" hidden>
+        <div class="dash-hello">
+          <h1>Стилове</h1>
+          <p>Всеки план се обзавежда в трите стила наведнъж — изберете, за да видите продуктите му или своя план в него.</p>
+        </div>
+        <div class="dash-styles-grid" id="styles-grid"></div>
+      </div>
+
+      <!-- ============ Настройки ============ -->
+      <div class="dash-view" data-view="nastroiki" hidden>
+        <div class="dash-hello">
+          <h1>Настройки</h1>
+          <p>Профилът ви, планът и колко сте използвали, и с какво тръгва всеки нов план.</p>
+        </div>
+        <div class="set">
+          <nav class="set-tabs" aria-label="Раздели на настройките">
+            <a href="#nastroiki/profil" data-tab="profil"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg>Профил</a>
+            <a href="#nastroiki/plan" data-tab="plan"><svg aria-hidden="true"><use href="/assets/icons.svg#chart"/></svg>План и използване</a>
+            <a href="#nastroiki/predpochitaniya" data-tab="predpochitaniya"><svg aria-hidden="true"><use href="/assets/icons.svg#sliders"/></svg>Предпочитания</a>
+            <a href="#nastroiki/akaunt" data-tab="akaunt"><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg>Акаунт</a>
+          </nav>
+
+          <div class="set-panes">
+            <!-- Профил -->
+            <section class="dash-panel set-pane" data-pane="profil" aria-labelledby="sp-h">
+              <h2 class="set-h" id="sp-h">Профил</h2>
+              <div class="set-row set-photo">
+                <span class="dash-avatar dash-avatar-xl" data-avatar><i data-user-initial>·</i></span>
+                <div>
+                  <b>Профилна снимка</b>
+                  <p class="dash-muted">PNG, JPEG или WebP, до 4 MB. Изрязва се на квадрат; вижда я само вие.</p>
+                  <div class="set-actions">
+                    <label class="dash-btn dash-btn-sm" for="avatar-file">Качи снимка</label>
+                    <input class="sr-only" type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp">
+                    <button class="dash-btn dash-btn-sm dash-btn-danger" type="button" id="avatar-remove" hidden>Махни</button>
+                  </div>
+                </div>
+              </div>
+              <form class="set-row" id="name-form">
+                <label class="dash-field set-grow">Име
+                  <input id="set-name" maxlength="80" autocomplete="name" required></label>
+                <button class="dash-btn" type="submit" id="name-save" disabled>Запази</button>
+              </form>
+              <dl class="set-facts">
+                <div><dt>Имейл</dt><dd data-user-email></dd></div>
+                <div><dt>Вход с</dt><dd id="set-providers"></dd></div>
+                <div><dt>Профил от</dt><dd id="set-since"></dd></div>
+              </dl>
+              <p class="set-status" id="profile-status" role="status"></p>
+            </section>
+
+            <!-- План и използване -->
+            <section class="dash-panel set-pane" data-pane="plan" aria-labelledby="su-h" hidden>
+              <h2 class="set-h" id="su-h">План и използване</h2>
+              <div class="set-plan">
+                <div>
+                  <small class="dash-muted">Вашият план</small>
+                  <b class="set-plan-name" id="set-plan-name">…</b>
+                  <p class="dash-muted" id="set-plan-blurb"></p>
+                </div>
+                <div class="set-actions">
+                  <a class="dash-btn dash-btn-goldline" href="/#ceni" id="set-plan-change">Смени плана</a>
+                  <button class="dash-btn" type="button" data-portal hidden>Абонамент и плащания</button>
+                </div>
+              </div>
+              <ul class="set-features" id="set-plan-features"></ul>
+              <div class="set-usage">
+                <div class="set-usage-head"><b>Генерирания този месец</b><span id="set-usage-count">—</span></div>
+                <div class="dash-bar"><i id="set-usage-bar"></i></div>
+                <p class="dash-muted" id="set-usage-note"></p>
+              </div>
+              <h3 class="set-h3">Последни генерирания</h3>
+              <div class="dash-empty dash-empty-sm" id="set-history-empty" hidden><b>Още няма генерирания</b>
+                <p>Всеки пуснат план се брои тук. „Пусни наново“ след грешка не се брои.</p></div>
+              <div class="dash-table-wrap"><table class="dash-table set-history" id="set-history" hidden>
+                <thead><tr><th>Кога</th><th>План</th></tr></thead><tbody></tbody></table></div>
+            </section>
+
+            <!-- Предпочитания -->
+            <section class="dash-panel set-pane" data-pane="predpochitaniya" aria-labelledby="sr-h" hidden>
+              <h2 class="set-h" id="sr-h">Предпочитания</h2>
+              <p class="dash-muted">С тях тръгва всеки нов план — после може да ги смените в самия план. Запазват се веднага.</p>
+              <fieldset class="wiz-choice wiz-styles set-styles">
+                <legend>Стил по подразбиране <small id="pref-style-why"></small></legend>
+                <label class="wiz-style"><input type="radio" name="pref-style" value="modern">
+                  <img src="/assets/renders/style-modern.webp" alt="" loading="lazy"><span><b>Модерен</b><small>изчистено, контрастно</small></span></label>
+                <label class="wiz-style"><input type="radio" name="pref-style" value="nordic">
+                  <img src="/assets/renders/style-nordic.webp" alt="" loading="lazy"><span><b>Скандинавски</b><small>светло дърво, бяло</small></span></label>
+                <label class="wiz-style"><input type="radio" name="pref-style" value="classic">
+                  <img src="/assets/renders/style-classic.webp" alt="" loading="lazy"><span><b>Класически</b><small>топли тонове, тапицерия</small></span></label>
+              </fieldset>
+              <label class="dash-field set-units">Език на сайта
+                <select id="pref-lang"><option value="en" lang="en">English</option><option value="bg" lang="bg">Български</option></select></label>
+              <label class="dash-field set-units">Размерите на чертежите ми обикновено са в
+                <select id="pref-units"><option value="">Не знам — нека се разпознава</option><option value="метри">метри (м)</option>
+                  <option value="сантиметри">сантиметри (см)</option><option value="милиметри">милиметри (мм)</option></select></label>
+              <p class="set-status" id="pref-status" role="status"></p>
+            </section>
+
+            <!-- Акаунт -->
+            <section class="dash-panel set-pane" data-pane="akaunt" aria-labelledby="sa-h" hidden>
+              <h2 class="set-h" id="sa-h">Акаунт</h2>
+              <div class="set-line">
+                <span><b>Изход</b><small class="dash-muted">Само от това устройство.</small></span>
+                <button class="dash-btn" type="button" data-logout>Изход</button>
+              </div>
+              <div class="set-line">
+                <span><b>Изход от всички устройства</b><small class="dash-muted">Ако сте влизали от чужд компютър — затваря всички сесии, и тази.</small></span>
+                <button class="dash-btn" type="button" id="logout-all">Изход навсякъде</button>
+              </div>
+              <div class="set-danger">
+                <span><b>Изтриване на профила</b>
+                  <small class="dash-muted">Изтриват се профилът, снимката, плановете ви с 3D моделите и историята. Не може да се върне.</small></span>
+                <button class="dash-btn dash-btn-danger" type="button" id="delete-open">Изтрий профила…</button>
+                <form class="set-delete" id="delete-form" hidden>
+                  <label class="dash-field">За потвърждение напишете имейла си — <b data-user-email></b>
+                    <input id="delete-confirm" autocomplete="off" spellcheck="false"></label>
+                  <div class="set-actions">
+                    <button class="dash-btn" type="button" id="delete-cancel">Откажи</button>
+                    <button class="dash-btn set-btn-bad" type="submit" id="delete-go" disabled>Изтрий завинаги</button>
+                  </div>
+                  <div class="dash-alert" id="delete-error" role="alert" hidden></div>
+                </form>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 3D оглед ============ -->
+      <div class="dash-view dash-view-3d" data-view="3d" hidden>
+        <div class="dash-3d-bar">
+          <a class="dash-btn dash-btn-sm" href="#planove">← Плановете</a>
+          <b id="v3d-name"></b>
+          <button class="dash-btn dash-btn-sm" type="button" id="v3d-full">Цял екран</button>
+        </div>
+        <div class="dash-3d-frame"><iframe id="v3d" title="3D оглед на плана" allow="fullscreen"></iframe></div>
+      </div>
+    </main>
   </div>
-</main>
+</div>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div>
-        <a class="logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
-        <p style="margin-top:10px">От план до 3D дом.</p>
-      </div>
-      <nav aria-label="Долно меню">
-        <ul class="footer-links">
-          <li><a href="/">Начало</a></li>
-          <li><a href="/#kak-raboti">Как работи</a></li>
-          <li><a href="/#stilove">Стилове</a></li>
-          <li><a href="/catalog">Каталог</a></li>
-          <li><a href="/#ceni">Цени</a></li>
-          <li><a href="/#za-proekta">За проекта</a></li>
-        </ul>
-      </nav>
-    </div>
-    <div class="footer-bottom">
-      <span>Проект за НОИТ — „Софтуерни приложения“</span>
-      <span>© <span data-year>2026</span> ArchiStudio</span>
-    </div>
-  </div>
-</footer>
-
-<script type="module" src="/assets/site.js"></script>
 <script type="module" src="/assets/upload.js"></script>
 </body>
 </html>

@@ -4228,6 +4228,701 @@
         "name": "Готварска печка ELITE EFC-5060"
       },
       "note": "цвят „бял“ от описанието"
+    },
+    {
+      "id": "vanity-shkaf-za-banya-s-umivaln",
+      "name": "Шкаф за баня с умивалник Inter Ceramic Симон ICP 6050-039",
+      "category": "vanity",
+      "model": "photo:vanity-shkaf-za-banya-s-umivaln",
+      "natural_mm": [
+        610.0,
+        465.0,
+        520.0
+      ],
+      "size_mm": [
+        610.0,
+        465.0,
+        520.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/shkaf-za-banya-s-umivalnik-inter-ceramic-simon-icp-6050-039/p/162815",
+        "price": 358.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/231914/640/640/60896425.jpg",
+        "name": "Шкаф за баня с умивалник Inter Ceramic Симон ICP 6050-039"
+      },
+      "note": ""
+    },
+    {
+      "id": "vanity-shkaf-s-umivalnik-inter",
+      "name": "Шкаф с умивалник Inter Ceramic Исла 5953B",
+      "category": "vanity",
+      "model": "photo:vanity-shkaf-s-umivalnik-inter",
+      "natural_mm": [
+        610.0,
+        470.0,
+        550.0
+      ],
+      "size_mm": [
+        610.0,
+        470.0,
+        550.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/shkaf-s-umivalnik-inter-ceramic-isla-5953b/p/110825",
+        "price": 274.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/105561/640/640/60637776.jpg",
+        "name": "Шкаф с умивалник Inter Ceramic Исла 5953B"
+      },
+      "note": ""
+    },
+    {
+      "id": "bath_cabinet-kolonen-shkaf-space",
+      "name": "Колонен шкаф Space антрацит",
+      "category": "bath_cabinet",
+      "model": "photo:bath_cabinet-kolonen-shkaf-space",
+      "natural_mm": [
+        339.0,
+        350.0,
+        1690.0
+      ],
+      "size_mm": [
+        339.0,
+        350.0,
+        1690.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/kolonen-shkaf-space/p/119729",
+        "price": 214.23,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/128046/640/640/12.jpg",
+        "name": "Колонен шкаф Space"
+      },
+      "note": ""
+    },
+    {
+      "id": "bath_cabinet-kolonen-shkaf-cersanit-c",
+      "name": "Колонен шкаф Cersanit CREA",
+      "category": "bath_cabinet",
+      "model": "photo:bath_cabinet-kolonen-shkaf-cersanit-c",
+      "natural_mm": [
+        400.0,
+        250.0,
+        1400.0
+      ],
+      "size_mm": [
+        400.0,
+        250.0,
+        1400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/kolonen-shkaf-cersanit-crea/p/60793",
+        "price": 272.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/170118/640/640/60543943.jpg",
+        "name": "Колонен шкаф Cersanit CREA"
+      },
+      "note": ""
+    },
+    {
+      "id": "mirror-ogledalo-s-led-osvetleni",
+      "name": "Огледало с LED осветление Crystal Stripe",
+      "category": "mirror",
+      "model": "photo:mirror-ogledalo-s-led-osvetleni",
+      "natural_mm": [
+        500.0,
+        27.0,
+        700.0
+      ],
+      "size_mm": [
+        500.0,
+        25.0,
+        700.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/ogledalo-s-led-osvetlenie-crystal-stripe/p/45927",
+        "price": 74.14,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/66678/640/640/product_box_26908377.png",
+        "name": "Огледало с LED осветление Crystal Stripe"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "shower_screen-paravan-s-plazgashta-vra",
+      "name": "Параван с плъзгаща врата Camargue Milano Walk-In 120 Black",
+      "category": "shower_screen",
+      "model": "photo:shower_screen-paravan-s-plazgashta-vra",
+      "natural_mm": [
+        1200.0,
+        79.0,
+        2000.0
+      ],
+      "size_mm": [
+        1200.0,
+        40.0,
+        2000.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/paravan-s-plazgashta-vrata-camargue-milano-walk-in-120-black/p/170545",
+        "price": 259.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/241657/640/640/32071832_1_web.png",
+        "name": "Параван с плъзгаща врата Camargue Milano Walk-In 120 Black"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "shower_screen-paravan-s-plazgashta-vra-2",
+      "name": "Параван с плъзгаща врата Camargue Milano Walk-In 120 Silver",
+      "category": "shower_screen",
+      "model": "photo:shower_screen-paravan-s-plazgashta-vra-2",
+      "natural_mm": [
+        1200.0,
+        79.0,
+        2000.0
+      ],
+      "size_mm": [
+        1200.0,
+        40.0,
+        2000.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/paravan-s-plazgashta-vrata-camargue-milano-walk-in-120-silver/p/174322",
+        "price": 259.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/244233/640/640/32071832_web.png",
+        "name": "Параван с плъзгаща врата Camargue Milano Walk-In 120 Silver"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "shower_set-dush-sistema-mixomat-orl",
+      "name": "Душ система Mixomat Orlando Черна",
+      "category": "shower_set",
+      "model": "photo:shower_set-dush-sistema-mixomat-orl",
+      "natural_mm": [
+        290.0,
+        200.0,
+        1180.0
+      ],
+      "size_mm": [
+        290.0,
+        200.0,
+        1180.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/dush-sistema-mixomat-orlando-cherna/p/163250",
+        "price": 129.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/233086/640/640/32965360_1_web.png",
+        "name": "Душ система Mixomat Orlando Черна"
+      },
+      "note": "цвят „черн“ от името"
+    },
+    {
+      "id": "shower_set-dush-sistema-mixomat-orl-2",
+      "name": "Душ система Mixomat Orlando",
+      "category": "shower_set",
+      "model": "photo:shower_set-dush-sistema-mixomat-orl-2",
+      "natural_mm": [
+        290.0,
+        200.0,
+        1180.0
+      ],
+      "size_mm": [
+        290.0,
+        200.0,
+        1180.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/dush-sistema-mixomat-orlando/p/163249",
+        "price": 129.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/232329/640/640/32965351_1_web.png",
+        "name": "Душ система Mixomat Orlando"
+      },
+      "note": ""
+    },
+    {
+      "id": "towel_rail-lira-za-banya-admiral-fl",
+      "name": "Лира за баня Admiral Florence",
+      "category": "towel_rail",
+      "model": "photo:towel_rail-lira-za-banya-admiral-fl",
+      "natural_mm": [
+        500.0,
+        100.0,
+        800.0
+      ],
+      "size_mm": [
+        500.0,
+        100.0,
+        800.0
+      ],
+      "size_from": "оценка",
+      "watts": 405.0,
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/lira-za-banya-admiral-florence/p/9618",
+        "price": 65.96,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/139171/640/640/12.jpg",
+        "name": "Лира за баня Admiral Florence"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "bathtub-svobodnostoyashta-vana-c",
+      "name": "Свободностояща вана Camargue Torino Cube",
+      "category": "bathtub",
+      "model": "photo:bathtub-svobodnostoyashta-vana-c",
+      "natural_mm": [
+        1800.0,
+        800.0,
+        550.0
+      ],
+      "size_mm": [
+        1800.0,
+        800.0,
+        550.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/svobodnostoyashta-vana-camargue-torino-cube/p/111173",
+        "price": 968.9,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/106143/640/640/Torino%20Cube.jpg",
+        "name": "Свободностояща вана Camargue Torino Cube"
+      },
+      "note": ""
+    },
+    {
+      "id": "bathtub-svobodnostoyashta-vana-c-2",
+      "name": "Свободностояща вана Camargue Torino Беж",
+      "category": "bathtub",
+      "model": "photo:bathtub-svobodnostoyashta-vana-c-2",
+      "natural_mm": [
+        1700.0,
+        800.0,
+        580.0
+      ],
+      "size_mm": [
+        1700.0,
+        800.0,
+        580.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/svobodnostoyashta-vana-camargue-torino-bezh/p/113925",
+        "price": 662.12,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/113958/640/640/12.jpg",
+        "name": "Свободностояща вана Camargue Torino Беж"
+      },
+      "note": ""
+    },
+    {
+      "id": "bathtub-svobodnostoyashta-vana-c-3",
+      "name": "Свободностояща вана Camargue Kairo",
+      "category": "bathtub",
+      "model": "photo:bathtub-svobodnostoyashta-vana-c-3",
+      "natural_mm": [
+        1500.0,
+        750.0,
+        570.0
+      ],
+      "size_mm": [
+        1500.0,
+        750.0,
+        570.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/svobodnostoyashta-vana-camargue-kairo/p/111054",
+        "price": 866.64,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/105678/640/640/12.jpg",
+        "name": "Свободностояща вана Camargue Kairo"
+      },
+      "note": ""
+    },
+    {
+      "id": "basin_faucet-smesitel-za-umivalnik-ca",
+      "name": "Смесител за умивалник Camargue Marbella графит мат",
+      "category": "basin_faucet",
+      "model": "photo:basin_faucet-smesitel-za-umivalnik-ca",
+      "natural_mm": [
+        55.0,
+        160.0,
+        130.0
+      ],
+      "size_mm": [
+        55.0,
+        160.0,
+        130.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/smesitel-za-umivalnik-camargue-marbella/p/80176",
+        "price": 115.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/80312/640/640/3570174_26279433.jpg",
+        "name": "Смесител за умивалник Camargue Marbella"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "basin_faucet-smesitel-za-umivalnik-ca-2",
+      "name": "Смесител за умивалник Camargue Madrid Graphit",
+      "category": "basin_faucet",
+      "model": "photo:basin_faucet-smesitel-za-umivalnik-ca-2",
+      "natural_mm": [
+        55.0,
+        160.0,
+        200.0
+      ],
+      "size_mm": [
+        55.0,
+        160.0,
+        200.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/smesitel-za-umivalnik-camargue-madrid-graphit/p/156297",
+        "price": 127.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/235159/640/640/product_box_32133130.png",
+        "name": "Смесител за умивалник Camargue Madrid Graphit"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "basin_faucet-smesitel-za-umivalnik-ca-3",
+      "name": "Смесител за умивалник Camargue Tokio",
+      "category": "basin_faucet",
+      "model": "photo:basin_faucet-smesitel-za-umivalnik-ca-3",
+      "natural_mm": [
+        55.0,
+        160.0,
+        150.0
+      ],
+      "size_mm": [
+        55.0,
+        160.0,
+        150.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "bauhaus.bg",
+        "url": "https://bauhaus.bg/smesitel-za-umivalnik-camargue-tokio/p/153230",
+        "price": 59.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/215692/640/640/31735542.jpg",
+        "name": "Смесител за умивалник Camargue Tokio"
+      },
+      "note": "дебелината не е обявена от магазина"
+    },
+    {
+      "id": "vanity-shkaf-s-umivalnik-inter-2",
+      "name": "Шкаф с умивалник Inter Ceramic Исла 5953B",
+      "category": "vanity",
+      "model": "photo:vanity-shkaf-s-umivalnik-inter-2",
+      "natural_mm": [
+        610.0,
+        470.0,
+        550.0
+      ],
+      "size_mm": [
+        610.0,
+        470.0,
+        550.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/shkaf-s-umivalnik-inter-ceramic-isla-5953b/p/110825",
+        "price": 274.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://bauhaus.bg/img/105564/640/640/60637776-4.jpg",
+        "name": "Шкаф с умивалник Inter Ceramic Исла 5953B"
+      },
+      "note": "внесен от адрес (procedural, увереност 0.645)"
+    },
+    {
+      "id": "wardrobe-garderob-odder-179x201-s",
+      "name": "Гардероб ODDER 179x201 с огледало цвят див натурален дъб",
+      "category": "wardrobe",
+      "model": "photo:wardrobe-garderob-odder-179x201-s",
+      "natural_mm": [
+        1790.0,
+        620.0,
+        2010.0
+      ],
+      "size_mm": [
+        1790.0,
+        620.0,
+        2010.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/skhranenie/garderobi/garderob-odder-179x201-s-ogledalo-cvyat-div-naturalen-db",
+        "price": 275.0,
+        "currency": "EUR",
+        "checked_on": "2026-09-28",
+        "match": "exact",
+        "image": "https://cdn3.jysk.com/getimage/wd3.medium/236242",
+        "name": "Гардероб ODDER 179x201 с огледало цвят див натурален дъб"
+      },
+      "note": "внесен от адрес (multi_view_parametric, увереност 0.929)"
+    },
+    {
+      "id": "shoe_rack-pei-ka-oldekrog-3-chekme",
+      "name": "Пейка OLDEKROG 3 чекмеджета бяла/цвят див натурален дъб",
+      "category": "shoe_rack",
+      "model": "photo:shoe_rack-pei-ka-oldekrog-3-chekme",
+      "natural_mm": [
+        1020.0,
+        390.0,
+        500.0
+      ],
+      "size_mm": [
+        1020.0,
+        390.0,
+        500.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/koridor/mebeli-za-koridor/peyki-za-koridor/peyka-oldekrog-3-chekmedzheta-byala-cvyat-div-naturalen",
+        "price": 169.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-03",
+        "match": "exact",
+        "image": "https://cdn3.jysk.com/getimage/wd3.medium/246104",
+        "name": "Пейка OLDEKROG 3 чекмеджета бяла/цвят див натурален дъб"
+      },
+      "note": "внесен от адрес (described_assembly, увереност 0.86)"
+    },
+    {
+      "id": "tv-televizor-arielli-led43d",
+      "name": "Телевизор ARIELLI LED43DN6T2 SMART",
+      "category": "tv",
+      "model": "photo:tv-televizor-arielli-led43d",
+      "natural_mm": [
+        975.9,
+        200.0,
+        619.5
+      ],
+      "size_mm": [
+        975.9,
+        200.0,
+        619.5
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/televizor-arielli-led43dn6t2-smart/",
+        "price": 275.59,
+        "currency": "EUR",
+        "checked_on": "2026-10-08",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3ac701d2ff7231a6f0771a688d8b3ea8c3fafb33.jpg",
+        "name": "Телевизор ARIELLI LED43DN6T2 SMART"
+      },
+      "note": "размерът е сметнат от обявения диагонал (екран 16:9); рамката и крачетата са приети"
+    },
+    {
+      "id": "hood-absorbator-hansa-otp-624",
+      "name": "Абсорбатор Hansa OTP 6243 WGH",
+      "category": "hood",
+      "model": "photo:hood-absorbator-hansa-otp-624",
+      "natural_mm": [
+        600.0,
+        313.0,
+        205.5
+      ],
+      "size_mm": [
+        600.0,
+        310.0,
+        205.0
+      ],
+      "size_from": "страница",
+      "watts": 150.0,
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/absorbator-hansa-otp-6243-wgh/",
+        "price": 117.09,
+        "currency": "EUR",
+        "checked_on": "2026-10-08",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/69caa36d8c97dff3c1de112c98076f8ce2444eee.jpg",
+        "name": "Абсорбатор Hansa OTP 6243 WGH"
+      },
+      "note": ""
     }
   ]
 }

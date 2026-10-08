@@ -49,9 +49,12 @@ Category = Literal[
     "bed", "nightstand", "wardrobe", "desk",
     # кухня
     "kitchen_run", "kitchen_upper", "fridge", "stove", "dining_table", "chair", "bar_stool",
-    "kitchen_sink", "faucet",
+    "kitchen_sink", "faucet", "hood",
     # санитария
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
+    # банята като стая, не като кабина: шкаф с умивалник, колона, walk-in
+    # параван с душ система, лира за хавлии
+    "vanity", "bath_cabinet", "shower_screen", "shower_set", "towel_rail", "basin_faucet",
     # антре
     "shoe_rack", "coat_rack",
     # аранжиране: слоят, който отличава обзаведена стая от подредена —
@@ -68,6 +71,45 @@ Category = Literal[
 # (`tools/make_furniture.py`). Папката и представката „photo" са останали
 # от името на първия подход — модели, възстановени от снимки, — който
 # отпадна; библиотеките Poly Haven и Kenney отпаднаха преди него.
+# Видове, създадени от човека при внос (`data/categories.json`): за тях
+# няма рецепта на стая, но са истински видове в каталога — със свое име.
+CATEGORIES_PATH = ROOT / "data" / "categories.json"
+SLUG = __import__("re").compile(r"^[a-z][a-z0-9_]{2,30}$")
+
+
+def builtin_categories() -> tuple[str, ...]:
+    from typing import get_args
+
+    return get_args(Category)
+
+
+def custom_categories(path: Path | None = None) -> dict[str, dict]:
+    path = path or CATEGORIES_PATH
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("categories", {})
+
+
+def all_categories() -> list[str]:
+    return list(builtin_categories()) + [k for k in custom_categories() if k not in builtin_categories()]
+
+
+def add_category(slug: str, name: str, path: Path | None = None) -> dict:
+    """Нов вид — кратко латинско име и име на български."""
+    path = path or CATEGORIES_PATH
+    slug, name = slug.strip().lower(), name.strip()
+    if not SLUG.match(slug):
+        raise ValueError("краткото име е с малки латински букви, цифри и _ (напр. buffet_hutch)")
+    if not name:
+        raise ValueError("дай и име на български")
+    if slug in builtin_categories():
+        return {"slug": slug, "name": name, "builtin": True}
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"categories": {}}
+    data["categories"][slug] = {"name": name, "created_on": date.today().isoformat()}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {"slug": slug, "name": name, "builtin": False}
+
+
 SOURCES = {
     "photo": ROOT / "assets" / "photo",
 }
@@ -165,7 +207,8 @@ class Item(BaseModel):
 
     id: str
     name: str
-    category: Category
+    # вграден вид (`Category`) или създаден от човека (`data/categories.json`)
+    category: str
     model: str = Field(description="'photo:<id>' — файлът assets/photo/<id>.glb")
     natural_mm: Size = Field(description="Габарит на самия файл; вади се с tools.measure_models")
     size_mm: Size | None = Field(
@@ -173,7 +216,8 @@ class Item(BaseModel):
     )
     # Откъде са размерите: `core.specs.ПРОИЗХОД` — таблицата на магазина,
     # описанието му, името или оценка. Огледът го казва до размерите.
-    size_from: Literal["страница", "описание", "име", "оценка"] | None = None
+    # „ръчно" — въведени или поправени от човек при вноса (`core.ingest`)
+    size_from: Literal["страница", "описание", "име", "оценка", "ръчно"] | None = None
     # „as_built" е за предмети, чийто модел нарочно не е с обявения
     # размер: одеялото се продава разгънато 130×170, а на дивана лежи
     # сгънато. Разтеглен до обявеното, то покрива половин хол.
@@ -197,6 +241,13 @@ class Item(BaseModel):
     kelvin: int | None = Field(default=None, ge=1500, le=10000)
     socket: str | None = None
     watts: float | None = Field(default=None, gt=0)
+
+    @field_validator("category")
+    @classmethod
+    def _known_category(cls, value: str) -> str:
+        if value not in builtin_categories() and value not in custom_categories():
+            raise ValueError(f"непознат вид {value!r} — създай го при вноса")
+        return value
 
     @field_validator("natural_mm", "size_mm")
     @classmethod
@@ -392,6 +443,21 @@ def patch_item(item_id: str, changes: dict, remove: tuple[str, ...] = (),
         временен.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                             encoding="utf-8")
         временен.replace(path)          # или целият нов файл, или старият
+
+
+def append_item(row: dict, path: Path = CATALOGUE_PATH) -> None:
+    """Добавя нов ред — под същото заключване като `patch_item`. Редът се
+    проверява по схемата, преди да влезе; същото id не се допуска."""
+    Item.model_validate(row)
+    with _заключен(path):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if any(item["id"] == row["id"] for item in data["items"]):
+            raise KeyError(f"вече има ред с id {row['id']!r}")
+        data["items"].append(row)
+        временен = path.with_suffix(".json.tmp")
+        временен.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8")
+        временен.replace(path)
 
 
 @contextmanager

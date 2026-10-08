@@ -77,6 +77,14 @@ def api_key() -> str:
 class GoogleProvider(PlanVisionProvider):
     name = "google"
 
+    def __init__(self, *args, api_key: str | None = None, thinking: str | None = None, **kwargs):
+        """`api_key` — друг ключ от този в .env (платеният за платените планове);
+        `thinking` — колко да „мисли“ моделът преди отговора: low, medium, high
+        (Gemini 3); None — по подразбиране на модела."""
+        super().__init__(*args, **kwargs)
+        self._key = api_key
+        self._thinking = thinking
+
     @property
     def default_model(self) -> str:
         """Фиксирана версия, не псевдоним.
@@ -91,7 +99,7 @@ class GoogleProvider(PlanVisionProvider):
         from google import genai
         from google.genai import types
 
-        return genai.Client(api_key=api_key(),
+        return genai.Client(api_key=self._key or api_key(),
                             http_options=types.HttpOptions(timeout=int(TIMEOUT_S * 1000)))
 
     def ask(self, parts: list[bytes | str], schema, temperature: float = 0.0) -> str:
@@ -117,6 +125,8 @@ class GoogleProvider(PlanVisionProvider):
                     response_mime_type="application/json",
                     response_schema=schema,
                     temperature=temperature,
+                    **({"thinking_config": types.ThinkingConfig(thinking_level=self._thinking)}
+                       if self._thinking else {}),
                     # без инструменти — иначе SDK-то печата предупреждение
                     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                 ),

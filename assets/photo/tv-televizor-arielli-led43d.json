@@ -1,0 +1,19 @@
+{
+  "item_id": "tv-televizor-arielli-led43d",
+  "category": "tv",
+  "builder": "television",
+  "product_url": "https://www.home-max.bg/televizor-arielli-led43dn6t2-smart/",
+  "photo_used": "",
+  "size_mm": [
+    975.9,
+    200.0,
+    619.5
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 1128,
+  "built_on": "2026-10-08",
+  "verdict": "годен",
+  "why": "976×200×620 мм от реда в каталога, построен в Blender, направо на пода",
+  "faces_minus_z": true
+}

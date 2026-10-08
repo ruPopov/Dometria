@@ -1,0 +1,155 @@
+{
+ "subtype": "buffet_with_hutch",
+ "base": "plinth",
+ "base_height_mm": 60,
+ "leg_style": "none",
+ "tiers": [
+  {
+   "label": "Бюфет",
+   "width_mm": 1320.0,
+   "depth_mm": 430.0,
+   "height_mm": 820.0,
+   "top_overhang_mm": 15.0,
+   "top_thickness_mm": 25.0,
+   "top_colour": "accent",
+   "cornice": false,
+   "rows": [
+    {
+     "height_frac": 0.22,
+     "cells": [
+      {
+       "width_frac": 0.333,
+       "kind": "drawer",
+       "hinge": "none",
+       "handle": "cup",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 0,
+       "style": "shaker"
+      },
+      {
+       "width_frac": 0.333,
+       "kind": "drawer",
+       "hinge": "none",
+       "handle": "cup",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 0,
+       "style": "shaker"
+      },
+      {
+       "width_frac": 0.334,
+       "kind": "drawer",
+       "hinge": "none",
+       "handle": "cup",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 0,
+       "style": "shaker"
+      }
+     ]
+    },
+    {
+     "height_frac": 0.78,
+     "cells": [
+      {
+       "width_frac": 0.333,
+       "kind": "door",
+       "hinge": "left",
+       "handle": "knob",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 0,
+       "style": "beadboard"
+      },
+      {
+       "width_frac": 0.333,
+       "kind": "door",
+       "hinge": "right",
+       "handle": "knob",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 0,
+       "style": "beadboard"
+      },
+      {
+       "width_frac": 0.334,
+       "kind": "door",
+       "hinge": "right",
+       "handle": "knob",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 0,
+       "style": "beadboard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Надстройка",
+   "width_mm": 1320.0,
+   "depth_mm": 360.0,
+   "height_mm": 1110.0,
+   "top_overhang_mm": 15.0,
+   "top_thickness_mm": 25.0,
+   "top_colour": "accent",
+   "cornice": false,
+   "rows": [
+    {
+     "height_frac": 1.0,
+     "cells": [
+      {
+       "width_frac": 0.333,
+       "kind": "glass_door",
+       "hinge": "left",
+       "handle": "knob",
+       "handle_pos": "middle",
+       "panes_cols": 2,
+       "panes_rows": 3,
+       "shelves": 2,
+       "style": "shaker"
+      },
+      {
+       "width_frac": 0.333,
+       "kind": "open",
+       "hinge": "none",
+       "handle": "knob",
+       "handle_pos": "middle",
+       "panes_cols": 1,
+       "panes_rows": 1,
+       "shelves": 2,
+       "style": "flat"
+      },
+      {
+       "width_frac": 0.334,
+       "kind": "glass_door",
+       "hinge": "right",
+       "handle": "knob",
+       "handle_pos": "middle",
+       "panes_cols": 2,
+       "panes_rows": 3,
+       "shelves": 2,
+       "style": "shaker"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "body_colour": "#f5f5f5",
+ "front_colour": "#f5f5f5",
+ "accent_colour": "#cfa06a",
+ "handle_colour": "#7a6048",
+ "interior_colour": "#cfa06a",
+ "body_material": "painted",
+ "accent_material": "wood",
+ "reasoning": "The MARKSKEL buffet and hutch features a white painted body with a contrasting oak-colored top and back panel. The bottom buffet has three drawers with cup handles and three beadboard-style doors with knobs. The top hutch has two glass doors with 2x3 panes and a central open shelving section, showing the oak-colored back panel.",
+ "confidence": 0.95
+}

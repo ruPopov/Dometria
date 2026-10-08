@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход — ArchiStudio</title>
+<meta name="description" content="Влезте или създайте профил в ArchiStudio — с Google или имейл.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/login.css">
+</head>
+<body class="auth-page">
+<a class="skip" href="#auth-main">Към формата</a>
+
+<main class="auth" id="auth-main">
+  <!-- отляво: плаващите линии (по „Auth Page" на Efferd, 21st.dev) -->
+  <aside class="auth-side" aria-hidden="true">
+    <div class="auth-lines">
+      <svg class="auth-paths" data-position="1" viewBox="0 0 696 316" fill="none"></svg>
+      <svg class="auth-paths" data-position="-1" viewBox="0 0 696 316" fill="none"></svg>
+    </div>
+    <a class="auth-logo" href="/" tabindex="-1">
+      <svg><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
+    </a>
+    <div class="auth-claim">
+      <p class="auth-eyebrow">Чертеж → 3D дом</p>
+      <p class="auth-big">Вашият план<br>става дом.</p>
+      <p class="auth-small">Качвате снимка на плана — получавате обзаведен 3D апартамент
+        с истински мебели от магазините и сметка до евро.</p>
+    </div>
+  </aside>
+
+  <!-- отдясно: формата -->
+  <section class="auth-main">
+    <div class="auth-glow" aria-hidden="true"></div>
+    <a class="auth-home" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg>Начало</a>
+
+    <div class="auth-card">
+      <a class="auth-logo auth-logo-mobile" href="/">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
+      </a>
+
+      <div class="auth-steps" aria-live="polite">
+        <!-- 1. начало: Google или имейл -->
+        <form class="auth-step on" data-step="start" novalidate>
+          <header class="auth-head">
+            <h1 class="anim" style="--i:0">Влезте или се регистрирайте</h1>
+            <p class="anim" style="--i:1">Профилът пази плановете ви — за да ги качите, видите и подредите отново.</p>
+          </header>
+          <div class="auth-quick">
+            <a class="auth-provider anim" style="--i:2" data-provider="google" href="/auth/google">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              <span>Продължи с Google</span>
+            </a>
+          </div>
+          <div class="auth-or anim" style="--i:3"><span>или</span></div>
+          <label class="auth-label anim" style="--i:4" for="auth-email">Имейл</label>
+          <div class="auth-field anim" style="--i:4">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+            <input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email"
+                   placeholder="ime@primer.bg" required spellcheck="false">
+          </div>
+          <button class="auth-submit anim" style="--i:5" type="submit">
+            <span>Продължи с имейл</span><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg><i class="auth-spin"></i>
+          </button>
+          <p class="auth-error" role="alert" hidden></p>
+        </form>
+
+        <!-- 2а. има профил: паролата -->
+        <form class="auth-step" data-step="login" novalidate hidden>
+          <header class="auth-head">
+            <h1>Добре дошли отново</h1>
+            <p>Въведете паролата за <button class="auth-email-chip" type="button" data-back><b data-email></b><span>промени</span></button></p>
+          </header>
+          <label class="auth-label" for="auth-password">Парола</label>
+          <div class="auth-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="auth-eye" type="button" aria-label="Покажи паролата" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="auth-eye-slash" d="M4 4l16 16"/></svg>
+            </button>
+          </div>
+          <button class="auth-submit" type="submit">
+            <span>Влез</span><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg><i class="auth-spin"></i>
+          </button>
+          <p class="auth-error" role="alert" hidden></p>
+        </form>
+
+        <!-- 2б. нов: регистрация -->
+        <form class="auth-step" data-step="register" novalidate hidden>
+          <header class="auth-head">
+            <h1>Нов профил</h1>
+            <p>Създавате профил за <button class="auth-email-chip" type="button" data-back><b data-email></b><span>промени</span></button></p>
+          </header>
+          <label class="auth-label" for="auth-name">Име <small>(по желание)</small></label>
+          <div class="auth-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+            <input id="auth-name" name="name" type="text" autocomplete="name" maxlength="80">
+          </div>
+          <label class="auth-label" for="auth-new-password">Парола <small>(поне 8 знака)</small></label>
+          <div class="auth-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="auth-new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <button class="auth-eye" type="button" aria-label="Покажи паролата" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="auth-eye-slash" d="M4 4l16 16"/></svg>
+            </button>
+          </div>
+          <div class="auth-meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+          <button class="auth-submit" type="submit">
+            <span>Създай профил</span><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg><i class="auth-spin"></i>
+          </button>
+          <p class="auth-error" role="alert" hidden></p>
+        </form>
+
+        <!-- 2в. имейлът е от Google -->
+        <div class="auth-step" data-step="provider" hidden>
+          <header class="auth-head">
+            <h1>Този имейл влиза с Google</h1>
+            <p>Профилът за <button class="auth-email-chip" type="button" data-back><b data-email></b><span>промени</span></button>
+              е създаден без парола. Влезте с бутона по-долу.</p>
+          </header>
+          <div class="auth-quick" data-provider-buttons></div>
+        </div>
+
+        <!-- 3. готово -->
+        <div class="auth-step auth-done" data-step="done" hidden>
+          <svg class="auth-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+          <h1 data-done-title>Готово</h1>
+          <p>Отваряме…</p>
+        </div>
+      </div>
+      <p class="auth-legal">Продължавайки, приемате <a href="/privacy">политиката за поверителност</a>.</p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/assets/login.js"></script>
+</body>
+</html>

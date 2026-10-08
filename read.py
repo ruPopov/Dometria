@@ -112,8 +112,14 @@ def main(argv: list[str] | None = None) -> int:
     # суровият отговор се пази винаги — и когато от него не става план,
     # за да се види какво е прочел моделът
     (args.out / "raw-plan.json").write_text(raw.model_dump_json(indent=2), encoding="utf-8")
+    бележки: list[str] = []
+    if len(args.images) == 1:           # стените — уточнени по самата картинка (core/wall_trace.py)
+        from core.wall_trace import trace_walls
+
+        raw, бележки = trace_walls(raw, args.images[0])
     try:
         result = read_plan(raw, known_area_m2=args.area)
+        result.warnings[:0] = бележки
     except ValueError as error:
         print(f"От прочетеното не става план: {error}", file=sys.stderr)
         print(f"  суровият отговор е в {args.out / 'raw-plan.json'}", file=sys.stderr)

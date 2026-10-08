@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 import pytest
+
+from core.geometry import detect_rooms
 import trimesh
 from shapely.geometry import Point
 
@@ -74,8 +76,25 @@ def test_сцената_има_очакваните_слоеве(project):
     файл.
     """
     names = set(build_scene(project).geometry)
-    настилки = {n for n in names if n.startswith("Настилка__")}
-    assert names - настилки == ОБВИВКА
+    по_стаи = {n for n in names if n.startswith(("Настилка__", "Плочки__"))}
+    assert names - по_стаи == ОБВИВКА
+
+
+def test_банята_е_облицована_с_плочки(project):
+    """Плочките са слой по стените на банята до тавана, без вратата, с UV в
+    метри — огледът слага плочката на стила в истински размер."""
+    from core.build3d import bath_tile_area_m2, build_bath_tiles
+    from core.furnish import room_kind
+
+    плочки = build_bath_tiles(project)
+    бани = [r for r in detect_rooms(project) if room_kind(r.name) == "bath"]
+    assert {f"Плочки__{r.room_id}" for r in бани} == set(плочки)
+    for r in бани:
+        mesh = плочки[f"Плочки__{r.room_id}"]
+        assert mesh.visual.uv.shape == (len(mesh.vertices), 2)
+        площ = bath_tile_area_m2(project)[r.room_id]
+        до_тавана = r.perimeter_m * project.ceiling_mm / 1000.0
+        assert 0.8 * до_тавана < площ["walls"] < до_тавана
 
 
 def test_всяка_стая_има_своя_настилка(project):

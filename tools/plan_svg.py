@@ -117,8 +117,10 @@ def svg(project: Project, акцент: str | None = None) -> str:
     e = []
     w_px = (x1 - x0) + 2 * ПОЛЕ
     h_px = (y1 - y0) + 2 * ПОЛЕ
+    # data-y-max: SVG y = y_max − y — по него огледът слага чертежа точно
+    # върху модела (началото на сайта, viewer.html?capture=scrub)
     e.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - ПОЛЕ:.0f} {-ПОЛЕ:.0f} '
-             f'{w_px:.0f} {h_px:.0f}" role="img" aria-labelledby="t">')
+             f'{w_px:.0f} {h_px:.0f}" data-y-max="{y_max:.0f}" role="img" aria-labelledby="t">')
     e.append(f'<title id="t">План: {project.name}</title>')
     e.append(f'<rect x="{x0 - ПОЛЕ:.0f}" y="{-ПОЛЕ:.0f}" width="{w_px:.0f}" height="{h_px:.0f}" '
              f'fill="{ХАРТИЯ}"/>')

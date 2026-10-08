@@ -106,7 +106,10 @@ def test_кухнята_се_мери_по_плота(project, catalogue, под
 def test_кухнята_е_комплект(catalogue, подредби, style):
     долни = [catalogue.get(p.item_id) for p in подредби[style]
              if catalogue.get(p.item_id).category == "kitchen_run"]
-    assert len(долни) >= 4
+    # малка кухня: по-добре хладилникът в реда, отколкото още един шкаф
+    assert len(долни) >= 3
+    уреди = {catalogue.get(p.item_id).category for p in подредби[style]}
+    assert {"stove", "fridge", "hood"} <= уреди
     мивки = [i for i in долни if "мивка" in i.name.lower()]
     assert len(мивки) == 1, "една мивка, не четири"
     assert any("чекмедж" in i.name.lower() for i in долни)

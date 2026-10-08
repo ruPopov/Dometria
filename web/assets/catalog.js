@@ -1,15 +1,15 @@
 /* Каталогът: всички потвърдени продукти от /api/catalogue, с филтри.
    Филтрите се пазят в адреса — връзката към „само диваните от JYSK"
    може да се прати. */
-import {$, api, euro, text} from './site.js';
+import {$, api, euro, t, text} from './site.js';
 
 const SIZE_FROM = {
-  'страница': 'по таблицата на магазина',
-  'описание': 'по описанието на магазина',
-  'име': 'по името на продукта',
-  'оценка': 'оценка',
+  'страница': t('по таблицата на магазина'),
+  'описание': t('по описанието на магазина'),
+  'име': t('по името на продукта'),
+  'оценка': t('оценка'),
 };
-const STYLE_WORD = {modern: 'Модерен', nordic: 'Скандинавски', classic: 'Класически'};
+const STYLE_WORD = {modern: t('Модерен'), nordic: t('Скандинавски'), classic: t('Класически')};
 const cm = mm => Math.round(mm / 10);
 
 let products = [];
@@ -23,11 +23,11 @@ function card(p){
     <div class="body">
       <small>${text(p.category_name)}${styles ? ' · ' + text(styles) : ''}</small>
       <h3>${text(p.name)}</h3>
-      <p class="dims">${cm(w)} × ${cm(d)} × ${cm(h)} см · ${text(SIZE_FROM[p.size_from] || 'по магазина')}</p>
+      <p class="dims">${cm(w)} × ${cm(d)} × ${cm(h)} ${t('см')} · ${text(SIZE_FROM[p.size_from] || t('по магазина'))}</p>
       <div class="row">
         <span class="price">${euro(p.price, p.price % 1 ? 2 : 0)}</span>
         <a class="link-arrow" href="${text(p.url)}" target="_blank" rel="noopener noreferrer"
-           aria-label="${text(p.name)} в ${text(p.shop)} (нов раздел)">${text(p.shop)}
+           aria-label="${text(t('{име} в {магазин} (нов раздел)', {име: p.name, магазин: p.shop}))}">${text(p.shop)}
           <svg aria-hidden="true"><use href="/assets/icons.svg#external"/></svg></a>
       </div>
     </div></article></li>`;
@@ -41,8 +41,8 @@ function apply(){
     (!category || p.category === category) && (!shop || p.shop === shop) &&
     (!style || p.styles.includes(style)));
   $('#grid').innerHTML = shown.length ? shown.map(card).join('')
-    : '<li class="empty">Няма продукт по тези филтри.</li>';
-  $('#count').textContent = `${shown.length} от ${products.length} продукта`;
+    : `<li class="empty">${text(t('Няма продукт по тези филтри.'))}</li>`;
+  $('#count').textContent = t('{брой} от {общо} продукта', {брой: shown.length, общо: products.length});
 
   const params = new URLSearchParams();
   fields.forEach(id => { const v = $('#' + id).value.trim(); if(v) params.set(id, v); });
@@ -55,7 +55,7 @@ async function main(){
     data = await api('/api/catalogue');
   }catch(error){
     $('#count').textContent = '';
-    $('#grid').innerHTML = `<li class="empty">Каталогът не се зареди: ${text(error.message)}</li>`;
+    $('#grid').innerHTML = `<li class="empty">${text(t('Каталогът не се зареди: {грешка}', {грешка: error.message}))}</li>`;
     return;
   }
   products = data.products.sort((a, b) =>

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from shapely.geometry import LineString, Point
+from shapely.ops import unary_union
 
 from core.catalogue import load
 from core.furnish import (САНИТАРЕН_ЛУФТ_MM, RoomFurnisher, _openings_of, furnish, room_furnisher,
@@ -115,18 +116,70 @@ def test_кухнята_е_работна_линия(project, catalogue, обз�
 
 
 def test_банята_е_функционална(project, catalogue, обзаведено):
+    """Walk-in душ вместо кабина; умивалникът с огледало точно над него и
+    смесител на плота; санитарията с луфт; в душа нищо друго."""
+    from core.bathroom import ЛУФТ_MM
+
     баня = _стая(project, "bath")
     врата = next(о for о in _openings_of(project, баня) if о.вид != "window")
     for стил, placements in обзаведено.items():
-        тук = {_категория(catalogue, p): p for p in placements if p.room_id == баня.room_id}
-        for нужно in ("shower", "toilet", "sink", "mirror"):
-            assert нужно in тук, (стил, нужно)
-        # душът — в далечния ъгъл
-        assert тук["shower"].footprint.distance(Point(врата.център)) > 2000, стил
-        # санитарията — с луфт, огледалото — над мивката
-        assert тук["sink"].footprint.distance(тук["toilet"].footprint) >= САНИТАРЕН_ЛУФТ_MM - 1
-        assert тук["sink"].footprint.distance(тук["shower"].footprint) >= САНИТАРЕН_ЛУФТ_MM - 1
-        assert math.dist(тук["mirror"].centre_mm, тук["sink"].centre_mm) < 250
+        тук = [p for p in placements if p.room_id == баня.room_id]
+        по_вид = {}
+        for p in тук:
+            по_вид.setdefault(_категория(catalogue, p), []).append(p)
+        assert "shower" not in по_вид, (стил, "малката кабина е махната")
+        for нужно in ("shower_screen", "shower_set", "toilet", "vanity", "mirror", "basin_faucet"):
+            assert нужно in по_вид, (стил, нужно)
+        стъкло = по_вид["shower_screen"][0]
+        assert стъкло.зона is not None and стъкло.зона.area >= 0.8e6, стил
+        # душът — далеч от вратата
+        assert стъкло.зона.distance(Point(врата.център)) > 1000, стил
+        # огледало и смесител над всеки умивалник
+        for ум in по_вид["vanity"]:
+            assert any(math.dist(m.centre_mm, ум.centre_mm) < 250 and m.elevation_mm > ум.elevation_mm
+                       for m in по_вид["mirror"]), стил
+            assert any(ум.footprint.contains(Point(f.centre_mm)) for f in по_вид["basin_faucet"]), стил
+        # санитарията — с луфт; зоната на душа — празна
+        for а in по_вид["vanity"] + по_вид["toilet"] + по_вид.get("bathtub", []):
+            assert а.footprint.distance(стъкло.зона) >= ЛУФТ_MM - 1, стил
+        assert по_вид["toilet"][0].footprint.distance(
+            unary_union([v.footprint for v in по_вид["vanity"]])) >= ЛУФТ_MM - 1, стил
+
+
+def test_планът_на_банята_обяснява_ваната(project, catalogue):
+    """Ваната се оценява, не се налага: планът казва защо е или не е."""
+    furnisher = room_furnisher(project, _стая(project, "bath"), catalogue, "modern")
+    furnisher.bathroom_plan(project.ceiling_mm)
+    план = furnisher.bath_plan
+    assert план is not None
+    assert any(б.startswith("вана:") for б in план.notes)
+    assert any(б.startswith("проход:") for б in план.notes)
+    assert {"душ", "умивалник", "тоалетна", "проход"} <= set(план.zones)
+
+
+def test_малка_баня_остава_с_кабина():
+    """Баня 2,8 × 1,8 м: walk-in не се побира с умивалник и проход — не се
+    вкарва насила, а става кабина."""
+    walls = [
+        Wall(id="A", start=(0, 0), end=(2800, 0), thickness_mm=200, exterior=True),
+        Wall(id="B", start=(2800, 0), end=(2800, 1800), thickness_mm=200, exterior=True),
+        Wall(id="C", start=(2800, 1800), end=(0, 1800), thickness_mm=200, exterior=True),
+        Wall(id="D", start=(0, 1800), end=(0, 0), thickness_mm=200, exterior=True),
+        Wall(id="E", start=(0, 1800), end=(0, 3500), thickness_mm=200, exterior=True),
+        Wall(id="F", start=(0, 3500), end=(2800, 3500), thickness_mm=200, exterior=True),
+        Wall(id="G", start=(2800, 3500), end=(2800, 1800), thickness_mm=200, exterior=True),
+    ]
+    openings = [Opening(id="O1", kind="door", wall_id="C", offset_mm=2300, width_mm=700, height_mm=2050),
+                Opening(id="O2", kind="door", wall_id="F", offset_mm=1400, width_mm=900, height_mm=2050)]
+    rooms = [Room(id="R1", name="Баня", marker=(1400, 900)), Room(id="R2", name="Антре", marker=(1400, 2600))]
+    project = Project(name="малка баня", walls=walls, openings=openings, rooms=rooms)
+    catalogue = load()
+    placements = furnish(project, catalogue, "modern")
+    тук = {catalogue.get(p.item_id).category for p in placements if p.room_id == "R1"}
+    assert "toilet" in тук
+    assert "shower_screen" not in тук and "bathtub" not in тук
+    проблеми = [п for п in check(project, catalogue, placements) if п.стая == "Баня"]
+    assert not проблеми, [str(п) for п in проблеми]
 
 
 def test_балконската_врата_е_свободна(project, catalogue, обзаведено):

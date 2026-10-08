@@ -53,9 +53,14 @@ class Floor(BaseModel):
     name: str
     spec: str = ""
     note: str = ""
-    kind: Literal["floor", "paint", "slats", "panel", "stone"] = "floor"
+    kind: Literal["floor", "paint", "slats", "panel", "stone", "tile_wall", "tile_floor"] = "floor"
     colour: str = ""
     product: MaterialProduct | None = None
+    # плочките на банята: за кои стилове, размер на плочката и вид на
+    # повърхността (за текстурата в огледа)
+    styles: list[str] = []
+    tile_mm: tuple[float, float] | None = None
+    look: str = ""
 
     def cost(self, area_m2: float) -> float | None:
         """Колко струва настилката за дадена площ."""
@@ -67,6 +72,8 @@ class Floor(BaseModel):
 class Materials(BaseModel):
     floors: list[Floor]
     walls: list[Floor] = []
+    # плочките на банята — по стил, стени и под
+    bath: list[Floor] = []
 
     def get(self, floor_id: str) -> Floor:
         for floor in self.floors:
@@ -110,4 +117,50 @@ def for_viewer(materials: Materials, area_m2: float,
                 ),
             },
         })
+    return out
+
+
+# Плочките се купуват с резерв за рязане — стандартът е 10 %.
+РЕЗЕРВ_ПЛОЧКИ = 1.10
+
+
+def текстура_за(плочка: Floor) -> str:
+    """Коя текстура на огледа носи плочката: мрамор голям формат, камък
+    90×30 или гранитогрес 60×60."""
+    if плочка.look == "marble":
+        return "marble-120x60"
+    if плочка.tile_mm and max(плочка.tile_mm) / min(плочка.tile_mm) >= 2.5:
+        return "stone-90x30"
+    return "tiles"
+
+
+def bath_for_viewer(materials: Materials, areas: dict[str, dict[str, float]],
+                    styles: list[str]) -> dict:
+    """Плочките на всяка баня по стил: една за стените, една за пода, с
+    цената за площта (стените без отворите) и 10 % резерв."""
+    def ред(плочка: Floor | None, площ: float) -> dict | None:
+        if плочка is None:
+            return None
+        product = плочка.product
+        return {
+            "id": плочка.id, "name": плочка.name, "spec": плочка.spec, "colour": плочка.colour,
+            "look": плочка.look, "tile_mm": плочка.tile_mm, "texture": текстура_за(плочка),
+            "area_m2": площ,
+            "product": None if product is None else {
+                "shop": product.shop, "url": product.url, "name": product.name,
+                "price_per_m2": product.price_per_m2, "currency": product.currency,
+                "symbol": product.symbol,
+                "checked_on": product.checked_on.isoformat() if product.checked_on else None,
+                "total": round(product.price_per_m2 * площ * РЕЗЕРВ_ПЛОЧКИ, 2),
+            },
+        }
+
+    out = {}
+    for room_id, площи in areas.items():
+        по_стил = {}
+        for style in styles:
+            стени = next((f for f in materials.bath if f.kind == "tile_wall" and style in f.styles), None)
+            под = next((f for f in materials.bath if f.kind == "tile_floor" and style in f.styles), None)
+            по_стил[style] = {"wall": ред(стени, площи["walls"]), "floor": ред(под, площи["floor"])}
+        out[room_id] = {"area_m2": площи, "reserve": РЕЗЕРВ_ПЛОЧКИ, "styles": по_стил}
     return out

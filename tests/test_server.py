@@ -35,12 +35,23 @@ class ЗаписанGemini(PlanVisionProvider):
         return ОТГОВОР
 
 
+ВЛЯЗЪЛ: dict[str, str] = {}      # бисквитката на пробния профил — качването иска профил
+
+
 @pytest.fixture(scope="module")
 def сървър(tmp_path_factory):
     """Сървър на свободен порт, с демото и обработките във временна папка."""
+    from core import auth
+
     папка = tmp_path_factory.mktemp("web")
-    стари = server.DEMO_DIR, server.PLANS_DIR
+    стари = server.DEMO_DIR, server.PLANS_DIR, auth.DB_PATH
+    auth.DB_PATH = папка / "accounts.sqlite"
+    _, знак = auth.register("proba@primer.bg", "parola-za-proba")
+    ВЛЯЗЪЛ["Cookie"] = f"{auth.COOKIE}={знак}"
+    auth.set_plan(auth.user_id_for(знак), "max")             # лимитът стига за всички тестове
     server.DEMO_DIR, server.PLANS_DIR = папка / "demo", папка / "plans"
+    стари_опити = server.ОПИТИ_GEMINI, server.ОПИТИ_ПЛАТЕН
+    server.ОПИТИ_GEMINI = server.ОПИТИ_ПЛАТЕН = [(None, 0)]   # без паузите за претоварен Gemini
     server.осигури_демото()
     данни = server.Данни(брой_тестове=False)
     опашка = server.Опашка()
@@ -49,12 +60,23 @@ def сървър(tmp_path_factory):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield httpd.server_port
     httpd.shutdown()
-    server.DEMO_DIR, server.PLANS_DIR = стари
+    server.DEMO_DIR, server.PLANS_DIR, auth.DB_PATH = стари
+    server.ОПИТИ_GEMINI, server.ОПИТИ_ПЛАТЕН = стари_опити
+
+
+def на_български(headers: dict | None) -> dict:
+    """Тестовете проверяват българския текст: сайтът е на английски по
+    подразбиране, затова заявките идат с бисквитка lang=bg (ако нямат своя)."""
+    headers = dict(headers or {})
+    бисквитка = headers.get("Cookie", "")
+    if "lang=" not in бисквитка:
+        headers["Cookie"] = (бисквитка + "; " if бисквитка else "") + "lang=bg"
+    return headers
 
 
 def заявка(port, method, path, body=None, headers=None):
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
-    conn.request(method, path, body=body, headers=headers or {})
+    conn.request(method, path, body=body, headers=на_български(headers))
     отговор = conn.getresponse()
     тяло = отговор.read()
     conn.close()
@@ -88,9 +110,11 @@ def изчакай(port, ид, срок=120):
     ("/", "ArchiStudio — От план до 3D апартамент"),
     ("/catalog", "Каталог — ArchiStudio"),
     ("/upload", "Започни с план — ArchiStudio"),
+    ("/login", "Вход — ArchiStudio"),
+    ("/privacy", "Политика за поверителност — ArchiStudio"),
 ])
 def test_страниците_се_отварят(сървър, path, title):
-    status, headers, тяло = заявка(сървър, "GET", path)
+    status, headers, тяло = заявка(сървър, "GET", path, headers=dict(ВЛЯЗЪЛ) if path == "/upload" else None)
     assert status == 200
     assert headers["Content-Type"].startswith("text/html")
     assert f"<title>{title}</title>" in тяло.decode("utf-8")
@@ -139,20 +163,50 @@ def test_сайтът_не_показва_суми_на_демото(сървъ�
 
 
 def test_героят_е_планът_и_истинският_модел(сървър):
-    """Началото показва чертежа от plan.json и живия оглед на същия
-    апартамент — не рисувана картинка."""
+    """Началото е историята от самия модел — живият оглед (обиколка) или
+    кадрите от него, с едно главно заглавие; не рисувана картинка."""
     import re
 
     _, _, тяло = заявка(сървър, "GET", "/")
     страница = тяло.decode("utf-8")
-    assert 'src="/assets/demo-plan.svg"' in страница
-    assert 'id="hero-live"' in страница
-    assert 'data-src="/demo/viewer.html?embed=1&amp;view=hero' in страница
+    assert страница.count("<h1") == 1 and 'id="nachalo"' in страница
+    assert 'class="tour"' in страница and 'class="tour-frames"' in страница
+    assert "<iframe" not in страница.split('class="tour"', 1)[1].split("</section>", 1)[0]   # леко: без жив оглед
+    assert страница.count('class="tour-beat"') == 4
     assert "hero-apartment" not in страница and "hero-thumb" not in страница
+    # огледът има обиколката, която страницата иска
+    _, _, оглед = заявка(сървър, "GET", "/demo/viewer.html")
+    assert b"tour=1" in оглед or b"'tour') === '1'" in оглед
     # всяка картинка на страницата я има
     for път in re.findall(r'(?:src|href)="(/assets/[^"]+\.(?:svg|webp|png))"', страница):
+        if "{" in път:                    # шаблон за поредица — проверява се отделно
+            continue
         status, _, _ = заявка(сървър, "GET", път)
         assert status == 200, път
+
+
+def test_поредицата_на_началния_екран_е_цяла(сървър):
+    """Началото превърта кадрите, заснети от огледа: всеки го има, точките
+    на стаите са до тях, а скриптът е при нас — без чужд сървър."""
+    import re
+
+    _, _, тяло = заявка(сървър, "GET", "/")
+    страница = тяло.decode("utf-8")
+    брой = int(re.search(r'data-frames="(\d+)"', страница).group(1))
+    шаблон = re.search(r'data-src="(/assets/renders/tour/[^"]+)"', страница).group(1)
+    точки = re.search(r'data-pins="([^"]+)"', страница).group(1)
+    status, _, данни = заявка(сървър, "GET", точки)
+    assert status == 200 and {"name", "x", "y"} <= set(json.loads(данни)[0])
+    assert re.search(r'data-version="\w+"', страница)       # нова поредица не идва от кеша
+    assert брой >= 60
+    for i in (1, брой // 2, брой):
+        status, _, данни = заявка(сървър, "GET", шаблон.replace("{n}", f"{i:04d}"))
+        assert status == 200 and данни[:4] == b"RIFF", i
+    status, _, _ = заявка(сървър, "GET", шаблон.replace("{n}", f"{брой + 1:04d}"))
+    assert status == 404                  # точно толкова, колкото казва страницата
+    assert заявка(сървър, "GET", "/assets/tour.js")[0] == 200
+    секция = re.search(r'<section class="tour".*?</section>', страница, re.S).group(0)
+    assert "https://" not in секция
 
 
 def test_каталогът_е_пълен(сървър):
@@ -188,34 +242,73 @@ def test_извън_папките_нищо_не_се_дава(сървър, pat
     assert b"GEMINI" not in тяло
 
 
+def test_вътрешните_инструменти_не_се_виждат_отвън(tmp_path):
+    """С --dev вносът и кадрите са за домашната мрежа; през публичния адрес
+    (Apache отпред слага X-Forwarded-For) ги няма."""
+    httpd = server.http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), server.направи_обработчик(server.Данни(брой_тестове=False), server.Опашка(), dev=True))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        port = httpd.server_port
+        assert заявка(port, "GET", "/add-product")[0] == 200
+        отвън = {"X-Forwarded-For": "203.0.113.5", "X-Forwarded-Proto": "https"}
+        assert заявка(port, "GET", "/add-product", headers=отвън)[0] == 404
+        assert заявка(port, "GET", "/api/ingest/overview", headers=отвън)[0] == 404
+        assert заявка(port, "POST", "/api/dev/render?name=x", body=b"RIFF0000WEBP", headers=отвън)[0] == 404
+    finally:
+        httpd.shutdown()
+
+
 def test_кадрите_се_приемат_само_с_dev(сървър):
     status, _, _ = заявка(сървър, "POST", "/api/dev/render?name=x", body=b"RIFF0000WEBP")
     assert status == 404
 
 
 def test_сървърът_слуша_само_на_този_компютър():
+    """По подразбиране — само 127.0.0.1; домашната мрежа е изричен избор
+    (`--host 0.0.0.0` на домашния сървър)."""
     import inspect
 
-    assert '("127.0.0.1", кандидат)' in inspect.getsource(server.пусни)
+    assert inspect.signature(server.пусни).parameters["host"].default == "127.0.0.1"
+    assert "(host, кандидат)" in inspect.getsource(server.пусни)
+    parser_default = server.main.__code__.co_consts
+    assert any(c == "127.0.0.1" for c in parser_default)
 
 
 # --- качване -------------------------------------------------------------------
 
+def test_качването_иска_профил(сървър):
+    status, headers, _ = заявка(сървър, "GET", "/upload")
+    assert status == 302 and headers["Location"] == "/login?next=/upload"
+    status, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(), headers={"Content-Type": "image/png"})
+    assert status == 401 and "влезте" in json.loads(тяло)["error"]
+    # демото и каталогът са отворени
+    for path in ("/", "/catalog", "/api/site"):
+        assert заявка(сървър, "GET", path)[0] == 200
+
+
+def test_влязъл_не_вижда_входа_отново(сървър):
+    status, headers, _ = заявка(сървър, "GET", "/login?next=/catalog", headers=ВЛЯЗЪЛ)
+    assert status == 302 and headers["Location"] == "/catalog"
+    status, headers, _ = заявка(сървър, "GET", "/login?next=//zlo.example", headers=ВЛЯЗЪЛ)
+    assert headers["Location"] == "/upload"
+
+
 def test_не_изображение_се_отказва(сървър):
     status, _, тяло = заявка(сървър, "POST", "/api/plans?name=x", body=b"%PDF-1.7 ...",
-                             headers={"Content-Type": "application/pdf"})
+                             headers={"Content-Type": "application/pdf", **ВЛЯЗЪЛ})
     assert status == 415
     assert "PNG, JPEG или WebP" in json.loads(тяло)["error"]
 
 
 def test_празно_тяло_се_отказва(сървър):
     status, _, _ = заявка(сървър, "POST", "/api/plans", body=b"",
-                          headers={"Content-Length": "0"})
+                          headers={"Content-Length": "0", **ВЛЯЗЪЛ})
     assert status == 400
 
 
 def test_лоша_площ_се_отказва(сървър):
-    status, _, тяло = заявка(сървър, "POST", "/api/plans?area=3", body=png())
+    status, _, тяло = заявка(сървър, "POST", "/api/plans?area=3", body=png(), headers=ВЛЯЗЪЛ)
     assert status == 400 and "площта" in json.loads(тяло)["error"]
 
 
@@ -224,7 +317,7 @@ def test_чертеж_става_3d_апартамент(сървър, monkeypat
 
     monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini())
     status, _, тяло = заявка(сървър, "POST", "/api/plans?name=" + quote("Демо"), body=png(),
-                             headers={"Content-Type": "image/png"})
+                             headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
     assert status == 202
     работа = изчакай(сървър, json.loads(тяло)["id"])
     assert работа["stage"] == "готово", работа
@@ -245,7 +338,7 @@ def test_без_кредит_в_gemini_се_казва_какво_да_се_на
                            kind="quota")
     monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini(грешка))
     _, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(),
-                        headers={"Content-Type": "image/png"})
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
     работа = изчакай(сървър, json.loads(тяло)["id"])
     assert работа["stage"] == "грешка"
     assert работа["error_kind"] == "quota"
@@ -260,7 +353,7 @@ def test_обработката_оцелява_рестарт(сървър, monk
     monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini(
         ProviderError("няма мрежа", kind="temporary")))
     _, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(),
-                        headers={"Content-Type": "image/png"})
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
     ид = json.loads(тяло)["id"]
     изчакай(сървър, ид)
     прочетена = server.Работа.прочети(ид)
@@ -270,3 +363,314 @@ def test_обработката_оцелява_рестарт(сървър, monk
 def test_непознат_номер(сървър):
     status, _, _ = заявка(сървър, "GET", "/api/plans/000000000000")
     assert status == 404
+
+
+def test_таблото_показва_само_моите_планове(сървър, monkeypatch):
+    import providers.base
+    from core import auth
+
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini(
+        ProviderError("няма мрежа", kind="temporary")))
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?name=" + quote("Моят"), body=png(),
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
+    ид = json.loads(тяло)["id"]
+    изчакай(сървър, ид)
+    _, знак = auth.register("drug@primer.bg", "parola-za-proba")
+    друг = {"Cookie": f"{auth.COOKIE}={знак}"}
+
+    assert заявка(сървър, "GET", "/api/my/plans")[0] == 401
+    моите = json.loads(заявка(сървър, "GET", "/api/my/plans", headers=ВЛЯЗЪЛ)[2])["plans"]
+    assert ид in [p["id"] for p in моите] and "собственик" not in json.dumps(моите, ensure_ascii=False)
+    assert json.loads(заявка(сървър, "GET", "/api/my/plans", headers=друг)[2])["plans"] == []
+
+    изтрий = f"/api/my/plans/{ид}/delete"
+    json_ = {"Content-Type": "application/json"}
+    assert заявка(сървър, "POST", изтрий, body=b"{}", headers={**json_, **друг})[0] == 404     # чуждият не може
+    assert заявка(сървър, "POST", изтрий, body=b"{}", headers={**json_, **ВЛЯЗЪЛ})[0] == 200
+    assert заявка(сървър, "GET", f"/api/plans/{ид}")[0] == 404
+    assert not (server.PLANS_DIR / ид).exists()
+
+
+def test_претоварен_gemini_минава_на_резервния_модел_и_може_наново(сървър, monkeypatch):
+    import providers.base
+
+    модели = []
+
+    def доставчик(*a, model=None, **k):
+        модели.append(model)
+        if model is None:                               # основният модел е претоварен
+            return ЗаписанGemini(ProviderError("Gemini: 503 UNAVAILABLE", kind="temporary"))
+        return ЗаписанGemini()
+
+    monkeypatch.setattr(providers.base, "get_provider", доставчик)
+    monkeypatch.setattr(server, "ОПИТИ_ПЛАТЕН", [(None, 0), ("резервен", 0)])    # пробният профил е на платен план
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?name=x", body=png(),
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
+    работа = изчакай(сървър, json.loads(тяло)["id"])
+    assert работа["stage"] == "готово" and модели == [None, "резервен"]
+
+    # и двата претоварени → грешка; после „Опитай пак" със същия чертеж
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini(
+        ProviderError("Gemini: 503 UNAVAILABLE", kind="temporary")))
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?name=y", body=png(),
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
+    ид = json.loads(тяло)["id"]
+    assert изчакай(сървър, ид)["stage"] == "грешка"
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini())
+    json_ = {"Content-Type": "application/json"}
+    status, _, _ = заявка(сървър, "POST", f"/api/my/plans/{ид}/retry", body=b"{}", headers={**json_, **ВЛЯЗЪЛ})
+    assert status == 202
+    assert изчакай(сървър, ид)["stage"] == "готово"
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/retry", body=b"{}", headers={**json_, **ВЛЯЗЪЛ})[0] == 409
+
+
+def test_спрян_модел_се_прескача(сървър, monkeypatch):
+    """404 „модел вече не е достъпен" — минава на следващия, не се отказва."""
+    import providers.base
+
+    модели = []
+
+    def доставчик(*a, model=None, **k):
+        модели.append(model)
+        if model == "спрян":
+            return ЗаписанGemini(ProviderError("Gemini: 404 NOT_FOUND", kind="model"))
+        if model is None:
+            return ЗаписанGemini(ProviderError("Gemini: 503 UNAVAILABLE", kind="temporary"))
+        return ЗаписанGemini()
+
+    monkeypatch.setattr(providers.base, "get_provider", доставчик)
+    monkeypatch.setattr(server, "ОПИТИ_ПЛАТЕН", [(None, 0), ("спрян", 0), ("жив", 0), ("спрян", 0)])
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?name=z", body=png(),
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
+    assert изчакай(сървър, json.loads(тяло)["id"])["stage"] == "готово"
+    assert модели == [None, "спрян", "жив"]
+
+
+def test_обработката_се_спира(сървър, monkeypatch):
+    """„Спри" — веднага „спряно" в таблото; Gemini-отговорът след това не се ползва."""
+    import threading as th
+
+    import providers.base
+
+    пусни = th.Event()
+
+    class Бавен(ЗаписанGemini):
+        def _call(self, images, prompt):
+            пусни.wait(10)
+            return super()._call(images, prompt)
+
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: Бавен())
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?name=bavno&ceiling=2800", body=png(),
+                        headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
+    ид = json.loads(тяло)["id"]
+    for _ in range(50):
+        if json.loads(заявка(сървър, "GET", f"/api/plans/{ид}")[2])["stage"] == "разчитане":
+            break
+        time.sleep(0.1)
+    json_ = {"Content-Type": "application/json"}
+    status, _, тяло = заявка(сървър, "POST", f"/api/my/plans/{ид}/cancel", body=b"{}", headers={**json_, **ВЛЯЗЪЛ})
+    assert status == 200 and json.loads(тяло)["stage"] == "спряно" and json.loads(тяло)["done"]
+    пусни.set()
+    time.sleep(1.0)
+    работа = json.loads(заявка(сървър, "GET", f"/api/plans/{ид}")[2])
+    assert работа["stage"] == "спряно" and работа["result"] is None
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/cancel", body=b"{}", headers={**json_, **ВЛЯЗЪЛ})[0] == 409
+    # спряната може наново
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini())
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/retry", body=b"{}", headers={**json_, **ВЛЯЗЪЛ})[0] == 202
+    assert изчакай(сървър, ид)["stage"] == "готово"
+
+
+def test_лош_таван_се_отказва(сървър):
+    status, _, тяло = заявка(сървър, "POST", "/api/plans?ceiling=900", body=png(), headers={"Content-Type": "image/png", **ВЛЯЗЪЛ})
+    assert status == 400 and "тавана" in json.loads(тяло)["error"]
+
+
+def test_безплатният_план_има_месечен_лимит(сървър, monkeypatch):
+    import providers.base
+    from core import auth
+
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini(
+        ProviderError("няма мрежа", kind="temporary")))
+    _, знак = auth.register("limit@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}"}
+    лимит = auth.usage(auth.user_id_for(знак))["limit"]
+    ids = []
+    for _ in range(лимит):
+        status, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(), headers={"Content-Type": "image/png", **аз})
+        assert status == 202
+        ids.append(json.loads(тяло)["id"])
+    status, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(), headers={"Content-Type": "image/png", **аз})
+    assert status == 402 and "/#ceni" in json.loads(тяло)["error"]
+    # „Пусни наново" след грешка не се брои
+    assert изчакай(сървър, ids[0])["stage"] == "грешка"
+    json_ = {"Content-Type": "application/json"}
+    assert заявка(сървър, "POST", f"/api/my/plans/{ids[0]}/retry", body=b"{}", headers={**json_, **аз})[0] == 202
+    assert auth.usage(auth.user_id_for(знак))["used"] == лимит
+    for ид in ids:
+        изчакай(сървър, ид)
+
+
+def test_плановете_са_публични(сървър):
+    status, _, тяло = заявка(сървър, "GET", "/api/pricing")
+    цени = json.loads(тяло)
+    assert status == 200 and [p["id"] for p in цени["plans"]] == ["free", "pro", "max"]
+    assert all(p["limit"] > 0 and p["features"] for p in цени["plans"])
+    status, _, страница = заявка(сървър, "GET", "/")
+    assert 'id="ceni"' in страница.decode() and "pr-cards" in страница.decode()
+
+
+def test_безплатният_план_строи_един_стил_с_безплатния_ключ(сървър, monkeypatch):
+    import providers.base
+    from core import auth
+
+    видени = []
+
+    def доставчик(*a, **k):
+        видени.append(k.get("api_key"))
+        return ЗаписанGemini()
+
+    monkeypatch.setattr(providers.base, "get_provider", доставчик)
+    monkeypatch.setenv("GEMINI_API_KEY_PAID", "платен-ключ-за-проба")
+    _, знак = auth.register("edin-stil@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}"}
+    assert заявка(сървър, "POST", "/api/plans?style=xyz", body=png(), headers={"Content-Type": "image/png", **аз})[0] == 400
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?style=nordic", body=png(), headers={"Content-Type": "image/png", **аз})
+    работа = изчакай(сървър, json.loads(тяло)["id"])
+    assert работа["stage"] == "готово", работа
+    assert [s["id"] for s in работа["result"]["styles"]] == ["nordic"]
+    assert видени == [None]                                   # безплатният — с ключа от .env
+    # платеният план — и трите стила, с платения ключ
+    auth.set_plan(auth.user_id_for(знак), "pro")
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?style=nordic", body=png(), headers={"Content-Type": "image/png", **аз})
+    работа = изчакай(сървър, json.loads(тяло)["id"])
+    assert {s["id"] for s in работа["result"]["styles"]} == {"modern", "nordic", "classic"}
+    assert видени[-1] == "платен-ключ-за-проба"
+    me = json.loads(заявка(сървър, "GET", "/api/auth/me", headers=аз)[2])["user"]
+    assert me["plan"] == "pro" and me["used"] == 2
+
+
+def test_платеният_план_мисли_medium(сървър, monkeypatch):
+    """Платените планове — с мислене „medium“; безплатният — без."""
+    import providers.base
+    from core import auth
+
+    видени = []
+
+    def доставчик(*a, **k):
+        видени.append(k.get("thinking"))
+        return ЗаписанGemini()
+
+    monkeypatch.setattr(providers.base, "get_provider", доставчик)
+    _, знак = auth.register("mislene@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}"}
+    _, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(), headers={"Content-Type": "image/png", **аз})
+    изчакай(сървър, json.loads(тяло)["id"])
+    auth.set_plan(auth.user_id_for(знак), "max")
+    _, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(), headers={"Content-Type": "image/png", **аз})
+    изчакай(сървър, json.loads(тяло)["id"])
+    assert видени == [None, "medium"]
+    assert server.ПЛАТЕН_МОДЕЛ == "gemini-3.8-flash"
+
+
+
+def test_настройките_на_профила(сървър, tmp_path, monkeypatch):
+    """Име, предпочитания, снимка, използване, изход отвсякъде, изтриване."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    from core import auth
+
+    monkeypatch.setattr(auth, "AVATAR_DIR", tmp_path / "avatars")
+    _, знак = auth.register("nastroiki@primer.bg", "parola-za-proba", "Ана")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}", "Content-Type": "application/json"}
+    пост = lambda път, данни_, h=аз: заявка(сървър, "POST", път, json.dumps(данни_).encode(), h)
+
+    код, _, тяло = пост("/api/auth/profile", {"name": "Ана Иванова", "prefs": {"style": "classic"}})
+    assert код == 200 and json.loads(тяло)["user"]["prefs"]["style"] == "classic"
+    assert пост("/api/auth/profile", {"prefs": {"style": "барок"}})[0] == 400
+    assert пост("/api/auth/profile", {"name": "x"}, {"Content-Type": "application/json"})[0] == 401
+
+    буфер = io.BytesIO()
+    Image.new("RGB", (500, 300), "teal").save(буфер, "PNG")
+    код, _, тяло = пост("/api/auth/avatar", {"image": "data:image/png;base64," + base64.b64encode(буфер.getvalue()).decode()})
+    адрес = json.loads(тяло)["user"]["avatar"]
+    assert код == 200 and адрес
+    код, заглавки, снимка = заявка(сървър, "GET", адрес, headers=аз)
+    assert код == 200 and заглавки["Content-Type"] == "image/webp" and снимка[:4] == b"RIFF"
+    assert заявка(сървър, "GET", адрес, headers=ВЛЯЗЪЛ)[0] == 404             # чужда — не се вижда
+    assert пост("/api/auth/avatar", {"image": "data:image/png;base64,bm90IGFuIGltYWdl"})[0] == 400
+    assert json.loads(пост("/api/auth/avatar", {"remove": True})[2])["user"]["avatar"] is None
+
+    me = json.loads(заявка(сървър, "GET", "/api/auth/me", headers=аз)[2])["user"]
+    assert me["name"] == "Ана Иванова" and me["resets"] > time.time()
+    използване = json.loads(заявка(сървър, "GET", "/api/auth/usage", headers=аз)[2])
+    assert използване["plan"] == "free" and използване["history"] == [] and използване["subscription"] is None
+
+    # изход отвсякъде — и тази сесия, и друга
+    друг = {"Cookie": f"{auth.COOKIE}={auth.new_session(auth.user_id_for(знак))}", "Content-Type": "application/json"}
+    assert пост("/api/auth/logout-all", {}, друг)[0] == 200
+    assert json.loads(заявка(сървър, "GET", "/api/auth/me", headers=аз)[2])["user"] is None
+
+    # изтриване — само с имейла за потвърждение; плановете се трият с профила
+    _, знак = auth.register("iztrii@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}"}
+    _, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(), headers={"Content-Type": "image/png", **аз})
+    ид = json.loads(тяло)["id"]
+    изчакай(сървър, ид)
+    аз["Content-Type"] = "application/json"
+    assert пост("/api/auth/delete", {"confirm": "drug@primer.bg"}, аз)[0] == 400
+    код, заглавки, _ = пост("/api/auth/delete", {"confirm": "IZTRII@primer.bg"}, аз)
+    assert код == 200 and "Max-Age=0" in заглавки["Set-Cookie"]
+    assert auth.email_status("iztrii@primer.bg")["exists"] is False
+    assert not (server.PLANS_DIR / ид).exists()
+
+
+
+# --- езикът -------------------------------------------------------------------
+
+def test_сайтът_е_на_английски_по_подразбиране(сървър):
+    conn = http.client.HTTPConnection("127.0.0.1", сървър, timeout=30)
+    conn.request("GET", "/")
+    отговор = conn.getresponse()
+    тяло = отговор.read().decode("utf-8")
+    assert отговор.status == 200 and отговор.getheader("Vary") == "Cookie"
+    assert '<html lang="en"' in тяло and "<title>ArchiStudio — From floor plan to 3D apartment</title>" in тяло
+    assert "Начало" not in тяло and ">Home<" in тяло
+    # ?lang=bg — на български и запомнено в бисквитка
+    conn.request("GET", "/?lang=bg")
+    отговор = conn.getresponse()
+    тяло = отговор.read().decode("utf-8")
+    assert '<html lang="bg"' in тяло and "Начало" in тяло
+    assert "lang=bg" in отговор.getheader("Set-Cookie")
+    # грешките от API — също на езика
+    conn.request("POST", "/api/auth/profile", body=b"{}", headers={"Content-Type": "application/json"})
+    отговор = conn.getresponse()
+    assert json.loads(отговор.read())["error"] == "please sign in"
+    conn.request("GET", "/i18n/en.json")
+    отговор = conn.getresponse()
+    речник = json.loads(отговор.read())
+    assert речник["Готово"] == "Ready" and отговор.getheader("ETag")
+    conn.close()
+
+
+def test_идентификаторите_в_json_не_се_превеждат(сървър):
+    """`stage`, `size_from` — стойности за кода; само текстът се превежда."""
+    conn = http.client.HTTPConnection("127.0.0.1", сървър, timeout=60)
+    conn.request("POST", "/api/plans", body=png(), headers={"Content-Type": "image/png", "Cookie": ВЛЯЗЪЛ["Cookie"] + "; lang=en"})
+    работа = json.loads(conn.getresponse().read())
+    conn.close()
+    работа = изчакай(сървър, работа["id"])
+    conn = http.client.HTTPConnection("127.0.0.1", сървър, timeout=60)
+    conn.request("GET", f"/api/plans/{работа['id']}", headers={"Cookie": "lang=en"})
+    на_английски = json.loads(conn.getresponse().read())
+    conn.request("GET", "/api/catalogue", headers={"Cookie": "lang=en"})
+    каталог = json.loads(conn.getresponse().read())
+    conn.close()
+    # без подставен Gemini генерирането може и да не стане — важното е, че етапът остава идентификатор
+    етапи = {"готово": "Ready", "грешка": "Failed"}
+    assert на_английски["stage"] in етапи and на_английски["stage_text"] == етапи[на_английски["stage"]]
+    assert {p["size_from"] for p in каталог["products"]} <= {"страница", "описание", "име", "оценка", "продукт", "модел", None}
+    assert каталог["categories"]["sofa"] == "Sofa"

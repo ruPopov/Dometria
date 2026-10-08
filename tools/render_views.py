@@ -58,6 +58,13 @@ def face_colours(mesh) -> np.ndarray:
 def материален_цвят(геометрия):
     """Основният цвят на материала ѝ като uint8 RGBA, или None."""
     материал = getattr(getattr(геометрия, "visual", None), "material", None)
+    # glTF не записва цвета, когато е бял (1, 1, 1 по подразбиране), а
+    # `main_color` тогава дава сиво — белият бюфет излизаше тъмносив и
+    # съдията четеше „сив корпус“
+    if материал is not None and type(материал).__name__ == "PBRMaterial" \
+            and getattr(материал, "baseColorFactor", None) is None \
+            and getattr(материал, "baseColorTexture", None) is None:
+        return np.array([255, 255, 255, 255], np.uint8)
     for поле in ("baseColorFactor", "main_color", "diffuse"):
         стойност = getattr(материал, поле, None)
         if стойност is None:
@@ -65,10 +72,21 @@ def материален_цвят(геометрия):
         цвят = np.asarray(стойност, dtype=float).ravel()
         if цвят.max() <= 1.001:            # някои материали пишат 0..1
             цвят = цвят * 255.0
+        if поле == "baseColorFactor":
+            # glTF пази цвета линеен; на екрана (и пред съдията) е sRGB —
+            # иначе всеки модел излиза по-тъмен, сивият диван — черен
+            л = цвят[:3] / 255.0
+            цвят[:3] = np.where(л <= 0.0031308, л * 12.92, 1.055 * л ** (1 / 2.4) - 0.055) * 255.0
         if цвят.size == 3:
             цвят = np.append(цвят, 255.0)
         return цвят[:4].round().clip(0, 255).astype(np.uint8)
     return None
+
+
+def load_mesh(path):
+    """GLB като една мрежа с цветовете на материалите — за рендера."""
+    сцена = trimesh.load(path, process=False)
+    return с_цветовете_на_материалите(сцена) if hasattr(сцена, "geometry") else сцена
 
 
 def с_цветовете_на_материалите(сцена):
@@ -97,8 +115,13 @@ def с_цветовете_на_материалите(сцена):
 
 
 def render(mesh, azimuth_deg: float, size: int = 360, elevation_deg: float = 18.0,
-           разсеяна: float = 0.55) -> Image.Image:
-    """Един изглед: azimuth 0° гледа предмета отпред, тоест откъм −Z."""
+           разсеяна: float = 0.55, контури_mm: float = 0.0, маска: bool = False):
+    """Един изглед: azimuth 0° гледа предмета отпред, тоест откъм −Z.
+    ``маска=True`` връща само силуета (bool) — за сравнение със снимка.
+
+    ``контури_mm`` > 0 чертае тъмна линия там, където дълбочината скача с
+    повече от толкова милиметра — стъпалото между рамката и вратите, което
+    на снимката е сянка, а при плоско засенчване изобщо не личи."""
     right, up, forward = camera_basis(azimuth_deg, elevation_deg)
     points = np.asarray(mesh.vertices, dtype=float)
     centre = (mesh.bounds[0] + mesh.bounds[1]) / 2
@@ -132,6 +155,17 @@ def render(mesh, azimuth_deg: float, size: int = 360, elevation_deg: float = 18.
         fill_triangle(image, zbuffer,
                       (px[a], py[a], depth[a]), (px[b], py[b], depth[b]),
                       (px[c], py[c], depth[c]), colours[index])
+    if маска:
+        # силуетът от геометрията, не от цвета: бял предмет на светъл фон
+        # иначе се слива с фона
+        return np.isfinite(zbuffer)
+    if контури_mm > 0:
+        # само хоризонталните стъпала (скок по височина): отвесните фуги
+        # между вратите не трябват и се бъркат с дръжки
+        z = np.where(np.isfinite(zbuffer), zbuffer, np.nan)
+        dz = np.abs(np.diff(z, axis=0, prepend=np.nan))
+        скок = (np.nan_to_num(dz, nan=0.0) > контури_mm / 1000.0) & np.isfinite(zbuffer)
+        image[скок] *= 0.55
     return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
 
 

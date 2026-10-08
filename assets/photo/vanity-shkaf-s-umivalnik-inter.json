@@ -1,0 +1,19 @@
+{
+  "item_id": "vanity-shkaf-s-umivalnik-inter",
+  "category": "vanity",
+  "builder": "vanity",
+  "product_url": "https://bauhaus.bg/shkaf-s-umivalnik-inter-ceramic-isla-5953b/p/110825",
+  "photo_used": "",
+  "size_mm": [
+    610.0,
+    470.0,
+    550.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 2,
+  "faces": 1644,
+  "built_on": "2026-09-28",
+  "verdict": "годен",
+  "why": "610×470×550 мм от реда в каталога, построен в Blender, направо на пода",
+  "faces_minus_z": true
+}
