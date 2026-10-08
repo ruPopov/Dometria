@@ -22,8 +22,6 @@ function selectStyle(style){
   const viewer = `/demo/viewer.html?style=${encodeURIComponent(style)}`;
   const all = $('#all-styles');
   if(all) all.href = viewer;
-  $$('#style-cards .style-card').forEach(button =>
-    button.setAttribute('aria-pressed', String(button.dataset.style === style)));
 }
 
 /* ---------- попълването ---------- */
