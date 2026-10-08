@@ -927,6 +927,16 @@ def направи_обработчик(данни: Данни, опашка: О
                 цени = pricing()
                 цени.pop("_за_какво", None)
                 return self._json(цени)
+            if път.startswith("/api/catalogue/entry/"):        # за каталога в огледа — да се добави предмет
+                from core.build3d import added_entry
+
+                ид = път.rsplit("/", 1)[-1]
+                item = next((i for i in данни.каталог().items if i.id == ид and i.confirmed and i.built), None)
+                if item is None:
+                    return self._грешка(404, "няма такъв продукт")
+                return self._json(added_entry(item))
+            if път.startswith("/models/") and път.endswith(".glb"):  # моделите на целия каталог
+                return self._файл(в_папката(ROOT / "assets", път[len("/models/"):]))
             if път == "/api/catalogue":
                 from core.catalogue import custom_categories
                 from core.site import ВИДОВЕ, каталог

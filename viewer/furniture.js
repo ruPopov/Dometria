@@ -94,7 +94,7 @@ function contactShadow(piece, entry, localBox){
    разходката, избраният предмет, кадрите за сайта — е пълният модел. */
 export const LOD_DISTANCE = 8.0;     // м от камерата
 
-async function makePiece(entry, style){
+export async function makePiece(entry, style){
   const source = await loadModel(entry.model_url);
   const far = entry.lod1_url ? await loadModel(entry.lod1_url).catch(() => null) : null;
   const near = source.clone(true);

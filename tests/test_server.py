@@ -674,3 +674,18 @@ def test_идентификаторите_в_json_не_се_превеждат(�
     assert на_английски["stage"] in етапи and на_английски["stage_text"] == етапи[на_английски["stage"]]
     assert {p["size_from"] for p in каталог["products"]} <= {"страница", "описание", "име", "оценка", "продукт", "модел", None}
     assert каталог["categories"]["sofa"] == "Sofa"
+
+
+def test_каталогът_в_огледа_дава_предмет_за_добавяне(сървър):
+    """Каталогът в 3D огледа: редът за нов предмет и моделът му (/models/…)."""
+    from core.catalogue import load
+
+    item = next(i for i in load().items if i.confirmed and i.built and i.category == "tv")
+    код, _, тяло = заявка(сървър, "GET", f"/api/catalogue/entry/{item.id}")
+    entry = json.loads(тяло)
+    assert код == 200 and entry["item_id"] == item.id and entry["model_url"].startswith("/models/")
+    assert entry["mount"] == 0.5 and entry["product"]["price"]
+    код, заглавки, модел = заявка(сървър, "GET", entry["model_url"])
+    assert код == 200 and модел[:4] == b"glTF"
+    assert заявка(сървър, "GET", "/api/catalogue/entry/no-such-item")[0] == 404
+    assert заявка(сървър, "GET", "/models/../data/catalogue.json")[0] == 404
