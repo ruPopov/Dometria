@@ -202,6 +202,9 @@
  "Промо кодът вече е използван докрай.": "The promo code has been fully used.",
  "Вече сте използвали този код.": "You've already used this code.",
  "Този код дава отстъпка, не безплатен план — продължете към плащане.": "This code gives a discount, not a free plan — continue to payment.",
- "Stripe не върна сесия за плащане": "Stripe didn't return a checkout session",
- "Кодът с отстъпка още не е настроен в Stripe.": "This discount code isn't set up in Stripe yet."
+ "PayPal не върна абонамент": "PayPal didn't return a subscription",
+ "абонаментът не е на този профил": "the subscription doesn't belong to this account",
+ "абонаментът още не е активен — опитайте след малко": "the subscription isn't active yet — try again shortly",
+ "лош номер на абонамент": "invalid subscription ID",
+ "PayPal не прие ключовете ({код})": "PayPal didn't accept the keys ({код})"
 }

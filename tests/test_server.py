@@ -697,4 +697,17 @@ def test_страницата_за_плащане_иска_профил_и_па�
     assert код == 302 and заглавки["Location"] == "/login?next=/checkout%3Fplan%3Dmax%26cycle%3Dyear"
     код, _, тяло = заявка(сървър, "GET", "/checkout?plan=max", headers=dict(ВЛЯЗЪЛ))
     assert код == 200 and "<title>Плащане — ArchiStudio</title>" in тяло.decode("utf-8")
-    assert "js.stripe.com/dahlia/stripe.js" in тяло.decode("utf-8")
+    assert "paypal-buttons" in тяло.decode("utf-8")
+
+
+def test_paypal_без_ключове_казва_че_не_е_включено(сървър, monkeypatch):
+    from core import auth
+
+    monkeypatch.setattr(auth, "_env", lambda name: "")
+    _, знак = auth.register("paypal@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}", "Content-Type": "application/json"}
+    статус = json.loads(заявка(сървър, "GET", "/api/billing/status")[2])
+    assert статус["configured"] is False and статус["client_id"] == ""
+    код, _, тяло = заявка(сървър, "POST", "/api/billing/subscribe", json.dumps({"plan": "pro", "cycle": "month"}).encode(), аз)
+    assert код == 503
+    assert заявка(сървър, "POST", "/api/billing/confirm", json.dumps({"subscription_id": "I-1"}).encode(), аз)[0] == 503
