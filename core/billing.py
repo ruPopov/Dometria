@@ -43,6 +43,8 @@ from core import auth
 ДО_КРАЯ = {"canceled", "scheduled_cancel"}           # платеното време остава
 СПРЕНИ = {"expired", "unpaid", "paused"}
 ТЕЧЕ = {"active", "trialing", "past_due", "paused"}  # ще таксува пак — профилът не се трие
+# Cloudflare пред Creem спира „Python-urllib“ (грешка 1010) — представяме се сами
+USER_AGENT = "ArchiStudio/1.0 (+https://archistudio.rpcrest.eu)"
 
 
 class BillingError(Exception):
@@ -70,7 +72,7 @@ def _base() -> str:
 def _call(method: str, path: str, body: dict | None = None) -> dict:
     request = urllib.request.Request(_base() + path, data=json.dumps(body).encode() if body is not None else None,
                                      method=method, headers={"x-api-key": _env("CREEM_API_KEY"), "Accept": "application/json",
-                                                             "Content-Type": "application/json"})
+                                                             "Content-Type": "application/json", "User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=20) as reply:
             raw = reply.read()
