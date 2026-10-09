@@ -276,7 +276,6 @@
 /* --- табло: старт и активните ---------------------------------------------------- */
 .dash-start{display:grid;gap:10px;align-content:start;color:var(--d-ink);text-decoration:none;
   background:linear-gradient(160deg,rgba(232,201,164,.1),rgba(232,201,164,.02) 55%),var(--d-panel);transition:border-color .2s}
-.dash-start:hover{border-color:var(--d-line-2)}
 .dash-start-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:rgba(232,201,164,.12);color:var(--d-gold)}
 .dash-start-icon svg{width:22px;height:22px}
 .dash-start h2{font:800 22px/1.15 'Unbounded',var(--head);letter-spacing:-.02em}
