@@ -103,7 +103,6 @@
  "Чертежът<br>става 3D.": "The drawing<br>becomes 3D.",
  "категории": "categories",
  "магазина": "shops",
- "например ARCHI100": "e.g. ARCHI100",
  "продукта": "products",
  "стила": "styles",
  "теста": "tests",
@@ -414,6 +413,6 @@
  "С карта, Apple Pay или Google Pay. Данните на картата се въвеждат там и ArchiStudio не ги вижда. Creem издава фактурата с ДДС.": "By card, Apple Pay or Google Pay. You enter your card details there and ArchiStudio never sees them. Creem issues the VAT invoice.",
  "<strong>Creem (плащане)</strong> — абонаментите се продават през Creem (creem.io), който е търговецът по сделката: обработва плащането, начислява ДДС и издава фактурата. При абонамент имейлът и номерът на профила ви се подават на Creem; данните на картата въвеждате на страницата на Creem и ArchiStudio не ги вижда. Пазим само номерата на абонамента и на клиента в Creem, за да знаем кой план е платен.": "<strong>Creem (payments)</strong> — subscriptions are sold through Creem (creem.io), the merchant of record: it processes the payment, charges VAT and issues the invoice. When you subscribe, your email address and account number are passed to Creem; you enter your card details on Creem's page and ArchiStudio never sees them. We keep only the Creem subscription and customer IDs, to know which plan is paid for.",
  "Продължавайки, приемате <a href=\"/terms\">общите условия</a> и <a href=\"/privacy\">политиката за поверителност</a>.": "By continuing, you accept the <a href=\"/terms\">terms of service</a> and the <a href=\"/privacy\">privacy policy</a>.",
- "Продължавайки, приемате <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">общите условия</a> и <a href=\"/privacy\" target=\"_blank\" rel=\"noopener\">политиката за поверителност</a>. Планът с промо код важи до датата в кода и не се подновява сам.": "By continuing, you accept the <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">terms of service</a> and the <a href=\"/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>. A plan from a promo code is valid until the date in the code and doesn't renew on its own.",
- "Поддръжка: <a href=\"mailto:rumen.b.popov@gmail.com\">rumen.b.popov@gmail.com</a>": "Support: <a href=\"mailto:rumen.b.popov@gmail.com\">rumen.b.popov@gmail.com</a>"
+ "Поддръжка: <a href=\"mailto:rumen.b.popov@gmail.com\">rumen.b.popov@gmail.com</a>": "Support: <a href=\"mailto:rumen.b.popov@gmail.com\">rumen.b.popov@gmail.com</a>",
+ "Продължавайки, приемате <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">общите условия</a> и <a href=\"/privacy\" target=\"_blank\" rel=\"noopener\">политиката за поверителност</a>.": "By continuing, you accept the <a href=\"/terms\" target=\"_blank\" rel=\"noopener\">terms of service</a> and the <a href=\"/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>."
 }

@@ -73,14 +73,7 @@
 .co-account b{font-size:14px}
 .co-account small{color:var(--c-muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .co-switch{margin-left:auto;color:var(--c-muted);font-size:12.5px;white-space:nowrap}
-.co-label{display:block;margin:18px 0 7px;font-size:13px;color:var(--c-muted)}
-.co-code{display:flex;gap:8px}
-.co-code input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--c-line-2);background:rgba(255,246,236,.03);
   color:var(--c-ink);font:600 15px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;outline:0}
-.co-code input::placeholder{text-transform:none;letter-spacing:0;font-weight:400;color:var(--c-faint)}
-.co-code input:focus{border-color:var(--c-gold);box-shadow:0 0 0 3px rgba(232,201,164,.14)}
-.co-code input.shake{animation:co-shake .35s ease}
-@keyframes co-shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .co-applied{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;
   border:1px solid rgba(127,214,160,.35);background:rgba(127,214,160,.07)}
 .co-applied span{display:flex;align-items:center;gap:9px;min-width:0}
@@ -90,6 +83,8 @@
 .co-applied button{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--c-muted);font-size:18px;cursor:pointer}
 .co-applied button:hover{background:rgba(255,246,236,.08);color:var(--c-ink)}
 .co-msg{min-height:1.3em;margin:8px 0 0;font-size:13px}
+#co-msg:empty{display:none}
+.co-pay .co-applied{margin-top:16px}
 .co-msg.ok{color:var(--c-good)}
 .co-msg.bad{color:var(--c-bad)}
 
