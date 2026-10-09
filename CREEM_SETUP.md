@@ -30,6 +30,11 @@
    (ID-тата са други → в data/pricing.json, или `tools.creem_products --fix` ги подрежда,
    ако са в pricing.json), ключ и webhook от истинския режим, `./deploy/creem-keys.sh --live`.
 
+7. **Прегледът на Creem** иска публични общи условия, свързани от сайта (`/terms`, web/terms.html),
+   политика за поверителност (`/privacy`), видими цени и имейл за поддръжка (долу на сайта —
+   трябва да е същият като в Creem → Settings). След промени: Balance → Payout Account →
+   **Request re-review**.
+
 ## Стойности
 
 | Къде | Какво | Откъде |

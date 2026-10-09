@@ -112,12 +112,23 @@ def изчакай(port, ид, срок=120):
     ("/upload", "Започни с план — ArchiStudio"),
     ("/login", "Вход — ArchiStudio"),
     ("/privacy", "Политика за поверителност — ArchiStudio"),
+    ("/terms", "Общи условия — ArchiStudio"),
 ])
 def test_страниците_се_отварят(сървър, path, title):
     status, headers, тяло = заявка(сървър, "GET", path, headers=dict(ВЛЯЗЪЛ) if path == "/upload" else None)
     assert status == 200
     assert headers["Content-Type"].startswith("text/html")
     assert f"<title>{title}</title>" in тяло.decode("utf-8")
+
+
+def test_общите_условия_са_свързани():
+    """Creem иска публични общи условия, свързани от сайта, и имейл за поддръжка."""
+    уеб = Path(server.__file__).parent / "web"
+    for страница in ("index.html", "login.html", "checkout.html", "upload.html", "privacy.html"):
+        assert "/terms" in (уеб / страница).read_text(encoding="utf-8"), страница
+    условия = (уеб / "terms.html").read_text(encoding="utf-8")
+    assert "https://www.creem.io/buyer-terms" in условия and "mailto:" in условия
+    assert "mailto:" in (уеб / "index.html").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("path, target", [
