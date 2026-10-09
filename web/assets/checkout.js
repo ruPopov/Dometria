@@ -1,10 +1,10 @@
 /* Страницата за плащане — /checkout?plan=pro&cycle=year.
    Вляво поръчката: планът, периодът, какво включва, сумата. Вдясно
-   плащането: профилът, промо кодът и картата. Код от 100 % взима плана
-   веднага (/api/billing/promo); картата е формата на Stripe — показва се,
-   само когато плащането със Stripe е включено, иначе мястото ѝ казва „Скоро“
-   и нищо не се попълва. */
-import {$, $$, api, euro, locale, t, text} from './site.js';
+   плащането: профилът, промо кодът и PayPal. Код от 100 % взима плана
+   веднага (/api/billing/promo); бутоните на PayPal (с PayPal профил или с
+   карта) се показват, само когато PayPal има ключове и планове — иначе мястото
+   им казва „Скоро“ и нищо не се натиска. */
+import {$, $$, api, euro, lang, locale, t, text} from './site.js';
 
 const params = new URLSearchParams(location.search);
 const state = {plan: params.get('plan') === 'max' ? 'max' : 'pro', cycle: params.get('cycle') === 'year' ? 'year' : 'month',
@@ -40,10 +40,10 @@ function render(){
   $('#co-features').innerHTML = (p.features || []).map(f => `<li>${text(f)}</li>`).join('');
   const цена = Math.round(priceOf(p) * 100) / 100;
   const promo = state.promo;
-  const отстъпка = promo ? (promo.free ? цена : Math.round(цена * promo.percent) / 100) : 0;
+  const отстъпка = promo?.free ? цена : 0;                // частична отстъпка при PayPal няма
   $('#co-line-name').textContent = `ArchiStudio ${p.name} — ${state.cycle === 'year' ? t('годишно') : t('месечно')}`;
   $('#co-line-price').textContent = money(цена);
-  $('#co-discount-row').hidden = !promo;
+  $('#co-discount-row').hidden = !promo?.free;
   if(promo){
     $('#co-code-tag').textContent = promo.code;
     $('#co-discount').textContent = '−' + money(отстъпка);
@@ -64,7 +64,7 @@ function render(){
 function paintGo(){
   const go = $('#co-go');
   const promo = state.promo;
-  go.hidden = !!(status.configured && !promo?.free);             // формата на Stripe има свой бутон
+  go.hidden = !!(status.configured && !promo?.free);             // PayPal има свои бутони
   if(promo?.free){
     go.disabled = false;
     go.textContent = promo.months === 1
@@ -72,7 +72,7 @@ function paintGo(){
       : t('Активирай „{план}“ безплатно — {брой} месеца', {план: plan().name, брой: promo.months});
   }else{
     go.disabled = true;
-    go.textContent = promo ? t('Отстъпката важи при плащане с карта') : t('Въведете промо код');
+    go.textContent = promo ? t('Отстъпката не важи при PayPal') : t('Въведете промо код');
   }
 }
 
@@ -93,9 +93,8 @@ async function applyCode(code){
     $('#co-applied-text').textContent = state.promo.free
       ? (state.promo.months === 1 ? t('безплатно за 1 месец') : t('безплатно за {брой} месеца', {брой: state.promo.months}))
       : t('−{процент} %', {процент: state.promo.percent});
-    say(state.promo.free ? t('Кодът важи.') : (status.configured ? t('Кодът важи — отстъпката е в сумата.')
-                                                              : t('Кодът дава отстъпка — тя важи при плащане с карта, което се включва скоро.')),
-        state.promo.free || status.configured ? 'ok' : '');
+    say(state.promo.free ? t('Кодът важи.') : t('Този код дава отстъпка, а при PayPal отстъпки засега няма — сумата е пълната.'),
+        state.promo.free ? 'ok' : '');
     return true;
   }catch(error){
     state.promo = null;
@@ -105,7 +104,7 @@ async function applyCode(code){
     return false;
   }finally{
     render();
-    mountStripe();
+    mountPayPal();
   }
 }
 $('#co-apply').addEventListener('click', () => {
@@ -121,14 +120,23 @@ $('#co-remove').addEventListener('click', () => {
   $('#co-code').value = '';
   say('');
   render();
-  mountStripe();
+  mountPayPal();
   $('#co-code').focus();
 });
 /* смяна на плана или периода — кодът може да важи само за някои планове */
 async function recheck(){
   if(state.promo){ await applyCode(state.promo.code); return; }
   render();
-  mountStripe();
+  mountPayPal();
+}
+
+function showDone(title, body){
+  $('#co-done-title').textContent = title;
+  $('#co-done-text').textContent = body;
+  $('#co-grid').hidden = true;
+  $('#co-done').hidden = false;
+  $$('.co-steps li').forEach(li => { li.className = li.dataset.step === '3' ? 'on' : 'done'; });
+  scrollTo({top: 0, behavior: 'smooth'});
 }
 
 /* ---------- активиране с код ---------- */
@@ -140,12 +148,8 @@ $('#co-go').addEventListener('click', async () => {
   try{
     const r = await post('/api/billing/promo', {code: state.promo.code, plan: state.plan, cycle: state.cycle, apply: true});
     const до = new Date(r.until * 1000).toLocaleDateString(locale, {day: 'numeric', month: 'long', year: 'numeric'});
-    $('#co-done-title').textContent = t('Планът „{план}“ е активен', {план: plan().name});
-    $('#co-done-text').textContent = t('Безплатно до {дата} — {брой} генерирания на месец и трите стила.', {дата: до, брой: plan().limit});
-    $('#co-grid').hidden = true;
-    $('#co-done').hidden = false;
-    $$('.co-steps li').forEach(li => { li.className = li.dataset.step === '3' ? 'on' : 'done'; });
-    scrollTo({top: 0, behavior: 'smooth'});
+    showDone(t('Планът „{план}“ е активен', {план: plan().name}),
+             t('Безплатно до {дата} — {брой} генерирания на месец и трите стила.', {дата: до, брой: plan().limit}));
   }catch(error){
     say(error.message, 'bad');
     go.disabled = false;
@@ -154,42 +158,52 @@ $('#co-go').addEventListener('click', async () => {
   }
 });
 
-/* ---------- картата: формата на Stripe, когато плащането е включено ---------- */
-const APPEARANCE = {
-  theme: 'stripe', labels: 'auto', inputs: 'spaced',
-  variables: {borderRadius: '4px', colorBackground: '#ffffff', colorDanger: '#df1b41', colorPrimary: '#0570de',
-              colorSuccess: '#00c853', colorText: '#30313d', fontFamily: 'default', fontSizeBase: '16px', spacingUnit: '4px'},
-};
-let payForm = null, mounting = 0;
-async function mountStripe(){
-  const host = $('#checkout-form');
-  const show = status.configured && !state.promo?.free && typeof Stripe === 'function';
+/* ---------- PayPal: бутоните, когато плащането е включено ----------
+   Абонаментът се създава на сървъра (/api/billing/subscribe — с номера на
+   профила), PayPal иска одобрение, после сървърът го проверява в самия PayPal
+   (/api/billing/confirm) и включва плана. Планът и периодът се четат при
+   натискането — бутоните не се рисуват наново при всяка смяна. */
+let paypalReady = null, paypalShown = false;
+function loadPayPal(){
+  paypalReady ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const query = new URLSearchParams({'client-id': status.client_id, vault: 'true', intent: 'subscription',
+                                       currency: 'EUR', components: 'buttons', locale: lang === 'bg' ? 'bg_BG' : 'en_GB'});
+    script.src = 'https://www.paypal.com/sdk/js?' + query;
+    script.onload = () => resolve(window.paypal);
+    script.onerror = () => { paypalReady = null; reject(new Error(t('PayPal не се зареди — опитайте пак.'))); };
+    document.head.appendChild(script);
+  });
+  return paypalReady;
+}
+async function mountPayPal(){
+  const host = $('#paypal-buttons');
+  const show = !!(status.configured && status.client_id && !state.promo?.free);
   host.hidden = !show;
   $('#co-card-off').hidden = show;
-  if(!show){ try{ payForm?.unmount?.(); }catch{ /* вече я няма */ } payForm = null; return; }
-  const ticket = ++mounting;                       // последната смяна печели
+  if(!show || paypalShown) return;
   try{
-    const {client_secret, publishable_key} = await post('/api/billing/checkout',
-      {plan: state.plan, cycle: state.cycle, code: state.promo?.code || null});
-    if(ticket !== mounting) return;
-    try{ payForm?.unmount?.(); }catch{ /* вече я няма */ }
-    host.replaceChildren();
-    const stripe = Stripe(publishable_key, {betas: ['custom_checkout_payment_form_1']});
-    const checkout = stripe.initCheckoutFormSdk({clientSecret: Promise.resolve(client_secret), appearance: APPEARANCE});
-    payForm = checkout.createForm({layout: 'expanded'});
-    payForm.mount('#checkout-form');
-    const loaded = await checkout.loadActions();
-    if(loaded.type !== 'success'){ say(loaded.error?.message || t('Формата за плащане не се зареди — опитайте пак.'), 'bad'); return; }
-    payForm.on('confirm', async event => {
-      try{
-        const result = await loaded.actions.confirm({formConfirmEvent: event});
-        if(result?.type === 'error') say(result.error.message, 'bad');
-      }catch(error){
-        console.error('Payment confirmation error:', error);
-        say(t('Плащането не мина — проверете данните и опитайте пак.'), 'bad');
-      }
-    });
+    const paypal = await loadPayPal();
+    paypalShown = true;
+    await paypal.Buttons({
+      style: {layout: 'vertical', shape: 'rect', color: 'gold', label: 'subscribe', height: 45},
+      createSubscription: async () => (await post('/api/billing/subscribe', {plan: state.plan, cycle: state.cycle})).id,
+      onApprove: async data => {
+        say(t('Проверяваме абонамента…'));
+        try{
+          const r = await post('/api/billing/confirm', {subscription_id: data.subscriptionID});
+          const p = pricing.plans.find(x => x.id === r.plan) || plan();
+          showDone(t('Планът „{план}“ е активен', {план: p.name}),
+                   state.cycle === 'year'
+                     ? t('Абонаментът се подновява всяка година през PayPal — спирате го по всяко време от PayPal.')
+                     : t('Абонаментът се подновява всеки месец през PayPal — спирате го по всяко време от PayPal.'));
+        }catch(error){ say(error.message, 'bad'); }
+      },
+      onCancel: () => say(t('Плащането е прекъснато — нищо не е таксувано.')),
+      onError: error => { console.error('PayPal:', error); say(t('PayPal върна грешка — опитайте пак.'), 'bad'); },
+    }).render('#paypal-buttons');
   }catch(error){
+    paypalShown = false;
     say(error.message, 'bad');
     host.hidden = true;
     $('#co-card-off').hidden = false;
@@ -215,7 +229,7 @@ async function main(){
   [pricing, status] = await Promise.all([api('/api/pricing'), api('/api/billing/status').catch(() => ({configured: false}))]);
   $$('.co-steps li').forEach(li => { li.className = li.dataset.step === '1' ? 'done' : li.dataset.step === '2' ? 'on' : ''; });
   render();
-  mountStripe();
+  mountPayPal();
   const code = params.get('code');
   if(code){ $('#co-code').value = code; applyCode(code); }
 }

@@ -1,63 +1,47 @@
-"""Плащанията — през Stripe, с формата на Stripe вградена в сайта.
+"""Плащанията — абонаменти през PayPal (с PayPal профил или с карта).
 
-Stripe Checkout с ``ui_mode="form"``: сървърът създава сесия и връща само
-``client_secret``; формата за картата се показва в прозореца за поръчка на
-началната страница (Stripe.js от js.stripe.com — данните на картата не минават
-през нас). Само стандартната библиотека — заявките са към REST API-то на Stripe
-с версията, която формата иска (``STRIPE_VERSION``).
+Бутоните на PayPal (JS SDK, от paypal.com) са на страницата за плащане. Тук
+е сървърната част, само със стандартната библиотека — REST API-то на PayPal:
 
-* ``checkout_session`` — сесия за абонамент (Про или Макс, месечно или
-  годишно) за влезлия профил; номерът на профила и планът пътуват в
-  ``metadata`` (и на абонамента) и се връщат в известията;
-* ``handle_webhook`` — известията от Stripe (подпис в заглавката
-  ``Stripe-Signature``): платена сесия / активен абонамент → профилът минава
-  на плана; прекратен/неплатен → обратно на „Безплатен“;
-* ``portal_url`` — порталът на Stripe, където клиентът сам вижда плащанията
-  си и спира абонамента.
+* ``create_subscription`` — абонамент за план (Про или Макс, месечно или
+  годишно); номерът на профила е в ``custom_id`` — създава го сървърът, за
+  да не може да се подмени от браузъра;
+* ``confirm`` — след одобрението в PayPal: абонаментът се чете от PayPal и
+  планът се включва само ако е на същия профил и е активен;
+* ``handle_webhook`` — известията от PayPal (проверени от самия PayPal с
+  ``verify-webhook-signature``): активен/подновен → планът; спрян →
+  „Безплатен“ (прекратеният — в края на платения период);
+* ``portal_url`` — страницата в PayPal, където клиентът вижда и спира
+  абонамента си.
 
-Ключовете са в .env (не в кода; `deploy/stripe-keys.sh` ги записва):
+Ключовете са в .env (не в кода; `deploy/paypal-keys.sh` ги записва):
 
-    STRIPE_PUBLISHABLE_KEY=pk_test_…   Stripe → Developers → API keys
-    STRIPE_SECRET_KEY=sk_test_…
-    STRIPE_WEBHOOK_SECRET=whsec_…      Stripe → Workbench → Webhooks
-                                       (адрес: <ARCHISTUDIO_PUBLIC_URL>/api/billing/webhook)
+    PAYPAL_CLIENT_ID=…        developer.paypal.com → Apps & Credentials
+    PAYPAL_CLIENT_SECRET=…
+    PAYPAL_WEBHOOK_ID=…       ID на известията (адрес <ARCHISTUDIO_PUBLIC_URL>/api/billing/webhook)
+    PAYPAL_MODE=sandbox       пробен режим; live — истински плащания
 
-Кое ID на цена в Stripe на кой план отговаря — в data/pricing.json
-(``plans[].stripe.month`` и ``plans[].stripe.year``). Какво още трябва —
-STRIPE_INTEGRATION_TODO.md.
+Кой план в PayPal (P-…) на кой план отговаря — в data/pricing.json
+(``plans[].paypal.month`` и ``plans[].paypal.year``); създава ги
+`python -m tools.paypal_plans`. Какво още трябва — PAYPAL_SETUP.md.
 """
 from __future__ import annotations
 
-import hashlib
-import hmac
+import base64
+import calendar
 import json
 import sqlite3
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
 from core import auth
 
-API = "https://api.stripe.com/v1"
-# версията и бета флагът, които иска вградената форма (custom_checkout_payment_form)
-STRIPE_VERSION = "2026-03-25.dahlia; custom_checkout_payment_form_preview=v1"
-SIGNATURE_TOLERANCE_S = 300
+АКТИВНИ = {"ACTIVE", "APPROVED"}
+СПРЕНИ = {"SUSPENDED", "EXPIRED"}
+АКТИВЕН_СТАТУС = {"active", "approved"}            # в нашата таблица — с малки букви
 
-# параметрите от Checkout Studio — както са настроени там
-CHECKOUT_STUDIO = {
-    "ui_mode": "form",
-    "billing_address_collection": "auto",
-    "phone_number_collection": {"enabled": False},
-    "automatic_tax": {"enabled": False},
-    "payment_method_collection": "always",          # само при mode=subscription — а тук е винаги абонамент
-    "submit_type": "pay",
-    "tax_id_collection": {"enabled": True, "required": "if_supported"},
-    "saved_payment_method_options": {"payment_method_save": "enabled"},
-    "integration_identifier": "custom_embedded_web_0001",
-}
-АКТИВНИ = {"active", "trialing", "past_due"}        # past_due — Stripe още опитва да таксува
-КРАЙ = {"canceled", "unpaid", "incomplete_expired"}
+_token: dict = {"value": "", "until": 0.0}
 
 
 class BillingError(Exception):
@@ -71,44 +55,53 @@ def _env(name: str) -> str:
 
 
 def configured() -> bool:
-    return bool(_env("STRIPE_SECRET_KEY") and _env("STRIPE_PUBLISHABLE_KEY") and _env("STRIPE_WEBHOOK_SECRET"))
+    return bool(_env("PAYPAL_CLIENT_ID") and _env("PAYPAL_CLIENT_SECRET") and _env("PAYPAL_WEBHOOK_ID"))
 
 
-def publishable_key() -> str:
-    return _env("STRIPE_PUBLISHABLE_KEY") if configured() else ""
+def live() -> bool:
+    return _env("PAYPAL_MODE") == "live"
 
 
-def _form(data, prefix: str = "") -> list[tuple[str, str]]:
-    """Вложените параметри — както ги иска Stripe: metadata[user_id]=1, line_items[0][price]=…"""
-    out = []
-    items = data.items() if isinstance(data, dict) else enumerate(data)
-    for key, value in items:
-        name = f"{prefix}[{key}]" if prefix else str(key)
-        if isinstance(value, (dict, list)):
-            out += _form(value, name)
-        elif isinstance(value, bool):
-            out.append((name, "true" if value else "false"))
-        elif value is not None:
-            out.append((name, str(value)))
-    return out
+def client_id() -> str:
+    return _env("PAYPAL_CLIENT_ID") if configured() else ""
 
 
-def _call(method: str, path: str, params: dict | None = None) -> dict:
-    data = urllib.parse.urlencode(_form(params or {})).encode()
-    url = API + path + (("?" + data.decode()) if method == "GET" and params else "")
-    request = urllib.request.Request(url, data=None if method == "GET" else data, method=method, headers={
-        "Authorization": f"Bearer {_env('STRIPE_SECRET_KEY')}",
-        "Stripe-Version": STRIPE_VERSION,
-        "Content-Type": "application/x-www-form-urlencoded"})
+def _base() -> str:
+    return "https://api-m.paypal.com" if live() else "https://api-m.sandbox.paypal.com"
+
+
+def _access_token() -> str:
+    """OAuth за сървъра (client credentials) — пази се, докато не изтече."""
+    if _token["value"] and _token["until"] > time.time() + 60:
+        return _token["value"]
+    pair = base64.b64encode(f"{_env('PAYPAL_CLIENT_ID')}:{_env('PAYPAL_CLIENT_SECRET')}".encode()).decode()
+    request = urllib.request.Request(_base() + "/v1/oauth2/token", data=b"grant_type=client_credentials", method="POST",
+                                     headers={"Authorization": f"Basic {pair}", "Accept": "application/json",
+                                              "Content-Type": "application/x-www-form-urlencoded"})
     try:
         with urllib.request.urlopen(request, timeout=20) as reply:
-            return json.loads(reply.read())
+            data = json.loads(reply.read())
+    except urllib.error.HTTPError as error:
+        raise BillingError(f"PayPal не прие ключовете ({error.code})", 502) from None
+    _token.update(value=data["access_token"], until=time.time() + int(data.get("expires_in", 300)))
+    return _token["value"]
+
+
+def _call(method: str, path: str, body: dict | None = None) -> dict:
+    request = urllib.request.Request(_base() + path, data=json.dumps(body).encode() if body is not None else None,
+                                     method=method, headers={"Authorization": f"Bearer {_access_token()}",
+                                                             "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as reply:
+            raw = reply.read()
+            return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as error:
         try:
-            detail = json.loads(error.read()).get("error") or {}
+            detail = json.loads(error.read())
         except ValueError:
             detail = {}
-        raise BillingError(f"Stripe {error.code}: {detail.get('message') or 'грешка'}", 502) from None
+        message = (detail.get("details") or [{}])[0].get("description") or detail.get("message") or "грешка"
+        raise BillingError(f"PayPal {error.code}: {message}", 502) from None
 
 
 # --- базата: кой абонамент е на кой профил ---------------------------------------
@@ -132,141 +125,29 @@ def subscription(user_id: int) -> dict | None:
 
 def is_active(sub: dict | None) -> bool:
     """Тече ли платен абонамент — тогава профилът не се трие, а първо се прекратява."""
-    return bool(sub) and sub.get("status") in АКТИВНИ
+    return bool(sub) and sub.get("status") in АКТИВЕН_СТАТУС
 
 
-def _price(plan_id: str, cycle: str) -> str:
+def _paypal_plan(plan_id: str, cycle: str) -> str:
     plan = next((p for p in auth.pricing()["plans"] if p["id"] == plan_id), None)
     if plan is None or not plan.get("monthly"):
         raise BillingError("няма такъв платен план")
-    price = (plan.get("stripe") or {}).get(cycle) or ""
-    if not price.startswith("price_") or price.endswith("..."):      # още заместител
+    paypal = (plan.get("paypal") or {}).get(cycle) or ""
+    if not paypal.startswith("P-") or paypal.endswith("..."):          # още заместител
         raise BillingError("плащането за този план още не е настроено", 503)
-    return price
+    return paypal
 
 
-def _plan_for_price(price_id: str | None) -> str | None:
+def _plan_for(paypal_plan: str | None) -> str | None:
     for plan in auth.pricing()["plans"]:
-        if price_id and price_id in (plan.get("stripe") or {}).values():
+        if paypal_plan and paypal_plan in (plan.get("paypal") or {}).values():
             return plan["id"]
     return None
 
 
-# --- плащане -------------------------------------------------------------------
-
-def _promotion_code(code: str) -> str:
-    """Промо код с отстъпка (не 100 %) — трябва да го има и в Stripe като promotion code."""
-    found = _call("GET", "/promotion_codes", {"code": code, "active": True, "limit": 1}).get("data") or []
-    if not found:
-        raise BillingError("Кодът с отстъпка още не е настроен в Stripe.", 409)
-    return found[0]["id"]
-
-
-def checkout_session(user_id: int, email: str, plan_id: str, cycle: str, discount_code: str | None = None) -> str:
-    """Сесия за плащане с вградената форма — връща ``client_secret``."""
-    if not configured():
-        raise BillingError("плащането още не е включено", 503)
-    if cycle not in ("month", "year"):
-        raise BillingError("непознат период")
-    price = _price(plan_id, cycle)
-    public = _env("ARCHISTUDIO_PUBLIC_URL").rstrip("/")
-    metadata = {"user_id": str(user_id), "plan": plan_id, "cycle": cycle}
-    sub = subscription(user_id)
-    params = {
-        **CHECKOUT_STUDIO,
-        "mode": "subscription",                    # плановете са месечни и годишни абонаменти
-        "line_items": [{"price": price, "quantity": 1}],
-        "return_url": f"{public}/upload?paid={plan_id}&session_id={{CHECKOUT_SESSION_ID}}#tablo",
-        "client_reference_id": str(user_id),
-        "metadata": metadata,
-        "subscription_data": {"metadata": metadata},
-        # платилият вече — същият клиент в Stripe (картите и фактурите му са на едно място)
-        **({"customer": sub["customer_id"]} if sub and sub.get("customer_id") else {"customer_email": email}),
-        **({"discounts": [{"promotion_code": _promotion_code(discount_code)}]} if discount_code else {}),
-    }
-    secret = _call("POST", "/checkout/sessions", params).get("client_secret")
-    if not secret:
-        raise BillingError("Stripe не върна сесия за плащане", 502)
-    return secret
-
-
-def portal_url(user_id: int) -> str:
-    sub = subscription(user_id)
-    if not configured() or not sub or not sub.get("customer_id"):
-        raise BillingError("нямате платен абонамент", 404)
-    public = _env("ARCHISTUDIO_PUBLIC_URL").rstrip("/")
-    return _call("POST", "/billing_portal/sessions",
-                 {"customer": sub["customer_id"], "return_url": f"{public}/upload#nastroiki/plan"})["url"]
-
-
-# --- известията от Stripe --------------------------------------------------------
-
-def verify(body: bytes, header: str | None, now: float | None = None) -> bool:
-    """`Stripe-Signature: t=…,v1=…` — HMAC-SHA256 на „t.тяло“ с тайната на известията."""
-    secret = _env("STRIPE_WEBHOOK_SECRET")
-    if not secret or not header:
-        return False
-    parts = [p.split("=", 1) for p in header.split(",") if "=" in p]
-    stamp = next((v for k, v in parts if k.strip() == "t"), "")
-    signatures = [v.strip() for k, v in parts if k.strip() == "v1"]
-    if not stamp.isdigit() or not signatures or abs((now or time.time()) - int(stamp)) > SIGNATURE_TOLERANCE_S:
-        return False
-    expected = hmac.new(secret.encode(), f"{stamp}.".encode() + body, hashlib.sha256).hexdigest()
-    return any(hmac.compare_digest(expected, s) for s in signatures)
-
-
-def _period_end(sub: dict) -> str | None:
-    # в новите версии на API-то краят на периода е при елементите на абонамента
-    stamp = sub.get("current_period_end") or next(
-        (i.get("current_period_end") for i in (sub.get("items") or {}).get("data") or [] if i.get("current_period_end")), None)
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(stamp)) if stamp else None
-
-
-def handle_webhook(body: bytes, signature: str | None) -> str:
-    """Обработва едно известие. Връща какво е направено (за дневника)."""
-    if not verify(body, signature):
-        raise BillingError("грешен подпис", 401)
-    event = json.loads(body)
-    kind, obj = event.get("type", ""), (event.get("data") or {}).get("object") or {}
-    with _db() as con:
-        try:
-            con.execute("INSERT INTO billing_events(id, type, at) VALUES(?, ?, ?)", (event.get("id"), kind, time.time()))
-        except sqlite3.IntegrityError:
-            return "повторено известие — пропуснато"
-
-    metadata = obj.get("metadata") or {}
-    customer_id = obj.get("customer") if isinstance(obj.get("customer"), str) else None
-    email = (obj.get("customer_details") or {}).get("email") or obj.get("customer_email")
-    if kind == "checkout.session.completed":
-        if obj.get("mode") != "subscription" or obj.get("payment_status") not in ("paid", "no_payment_required"):
-            return f"{kind}: още не е платено"
-        sub_id, status, period_end = obj.get("subscription"), "active", None
-        plan_id = metadata.get("plan")
-        user_ref = obj.get("client_reference_id") or metadata.get("user_id")
-    elif kind.startswith("customer.subscription."):
-        sub_id, status, period_end = obj.get("id"), obj.get("status", ""), _period_end(obj)
-        if kind == "customer.subscription.deleted":
-            status = "canceled"
-        items = (obj.get("items") or {}).get("data") or []
-        plan_id = _plan_for_price(((items[0] if items else {}).get("price") or {}).get("id")) or metadata.get("plan")
-        user_ref = metadata.get("user_id")
-    else:
-        return f"{kind}: не се ползва"
-
-    user_id = int(user_ref) if str(user_ref or "").isdigit() else None
-    if user_id is None:                                   # без метаданни — по клиента или по имейла
-        with _db() as con:
-            row = con.execute("SELECT user_id FROM billing WHERE customer_id = ?", (customer_id,)).fetchone() if customer_id else None
-            if row is None and email:
-                row = con.execute("SELECT id AS user_id FROM users WHERE email = ?", (email.lower(),)).fetchone()
-        user_id = row["user_id"] if row else None
-    if user_id is None:
-        return f"{kind}: няма такъв профил"
-
-    if status in АКТИВНИ and plan_id:
-        auth.set_plan(user_id, plan_id, until=None)
-    elif status in КРАЙ:
-        auth.set_plan(user_id, "free")
+def _save(user_id: int, sub: dict, plan_id: str | None, status: str) -> None:
+    период = (sub.get("billing_info") or {}).get("next_billing_time")
+    payer = (sub.get("subscriber") or {}).get("payer_id")
     with _db() as con:
         con.execute("""INSERT INTO billing(user_id, customer_id, subscription_id, plan, status, period_end, updated_at)
                        VALUES(?, ?, ?, ?, ?, ?, ?)
@@ -275,5 +156,121 @@ def handle_webhook(body: bytes, signature: str | None) -> str:
                          subscription_id = COALESCE(excluded.subscription_id, subscription_id),
                          plan = COALESCE(excluded.plan, plan), status = excluded.status,
                          period_end = COALESCE(excluded.period_end, period_end), updated_at = excluded.updated_at""",
-                    (user_id, customer_id, sub_id, plan_id, status, period_end, time.time()))
-    return f"{kind}: профил {user_id} → {auth.usage(user_id)['plan']}"
+                    (user_id, payer, sub.get("id"), plan_id, status, период, time.time()))
+
+
+def _apply(user_id: int, sub: dict) -> str:
+    """Състоянието на абонамента от PayPal → планът на профила."""
+    status = (sub.get("status") or "").upper()
+    plan_id = _plan_for(sub.get("plan_id"))
+    if status in АКТИВНИ and plan_id:
+        auth.set_plan(user_id, plan_id, until=None)
+    elif status == "CANCELLED":
+        # прекратеният остава до края на платения период
+        край = (sub.get("billing_info") or {}).get("next_billing_time")
+        до = calendar.timegm(time.strptime(край[:19], "%Y-%m-%dT%H:%M:%S")) if край else None   # в UTC
+        if до and до > time.time() and plan_id:
+            auth.set_plan(user_id, plan_id, until=до)
+        else:
+            auth.set_plan(user_id, "free")
+    elif status in СПРЕНИ:
+        auth.set_plan(user_id, "free")
+    _save(user_id, sub, plan_id, status.lower())
+    return auth.usage(user_id)["plan"]
+
+
+# --- абонамент -------------------------------------------------------------------
+
+def create_subscription(user_id: int, email: str, plan_id: str, cycle: str, lang: str = "bg") -> str:
+    """Нов абонамент в PayPal — връща ID-то му за бутона (createSubscription)."""
+    if not configured():
+        raise BillingError("плащането още не е включено", 503)
+    if cycle not in ("month", "year"):
+        raise BillingError("непознат период")
+    paypal_plan = _paypal_plan(plan_id, cycle)
+    public = _env("ARCHISTUDIO_PUBLIC_URL").rstrip("/")
+    sub = _call("POST", "/v1/billing/subscriptions", {
+        "plan_id": paypal_plan,
+        "custom_id": str(user_id),
+        "subscriber": {"email_address": email},
+        "application_context": {
+            "brand_name": "ArchiStudio", "locale": "bg-BG" if lang == "bg" else "en-GB",
+            "shipping_preference": "NO_SHIPPING", "user_action": "SUBSCRIBE_NOW",
+            "return_url": f"{public}/upload?paid={plan_id}#tablo",
+            "cancel_url": f"{public}/checkout?plan={plan_id}&cycle={cycle}",
+        },
+    })
+    if not sub.get("id"):
+        raise BillingError("PayPal не върна абонамент", 502)
+    return sub["id"]
+
+
+def confirm(user_id: int, subscription_id: str) -> str:
+    """След „Одобри“ в PayPal: четем абонамента от PayPal, не вярваме на браузъра."""
+    if not configured():
+        raise BillingError("плащането още не е включено", 503)
+    if not subscription_id.startswith("I-") or len(subscription_id) > 40:
+        raise BillingError("лош номер на абонамент")
+    sub = _call("GET", f"/v1/billing/subscriptions/{subscription_id}")
+    if sub.get("custom_id") != str(user_id):
+        raise BillingError("абонаментът не е на този профил", 403)
+    if (sub.get("status") or "").upper() not in АКТИВНИ:
+        raise BillingError("абонаментът още не е активен — опитайте след малко", 409)
+    return _apply(user_id, sub)
+
+
+def portal_url(user_id: int) -> str:
+    sub = subscription(user_id)
+    if not sub or not sub.get("subscription_id"):
+        raise BillingError("нямате платен абонамент", 404)
+    return ("https://www.paypal.com" if live() else "https://www.sandbox.paypal.com") + "/myaccount/autopay/"
+
+
+# --- известията от PayPal ----------------------------------------------------------
+
+def verify(body: bytes, headers) -> bool:
+    """PayPal сам потвърждава подписа на известието (verify-webhook-signature)."""
+    if not configured():
+        return False
+    get = lambda name: headers.get(name) or headers.get(name.lower()) or ""
+    needed = ["PAYPAL-AUTH-ALGO", "PAYPAL-CERT-URL", "PAYPAL-TRANSMISSION-ID", "PAYPAL-TRANSMISSION-SIG", "PAYPAL-TRANSMISSION-TIME"]
+    if not all(get(h) for h in needed):
+        return False
+    try:
+        event = json.loads(body)
+        reply = _call("POST", "/v1/notifications/verify-webhook-signature", {
+            "auth_algo": get("PAYPAL-AUTH-ALGO"), "cert_url": get("PAYPAL-CERT-URL"),
+            "transmission_id": get("PAYPAL-TRANSMISSION-ID"), "transmission_sig": get("PAYPAL-TRANSMISSION-SIG"),
+            "transmission_time": get("PAYPAL-TRANSMISSION-TIME"), "webhook_id": _env("PAYPAL_WEBHOOK_ID"),
+            "webhook_event": event})
+    except (BillingError, ValueError):
+        return False
+    return reply.get("verification_status") == "SUCCESS"
+
+
+def handle_webhook(body: bytes, headers) -> str:
+    """Обработва едно известие. Връща какво е направено (за дневника)."""
+    if not verify(body, headers):
+        raise BillingError("грешен подпис", 401)
+    event = json.loads(body)
+    kind, resource = event.get("event_type", ""), event.get("resource") or {}
+    with _db() as con:
+        try:
+            con.execute("INSERT INTO billing_events(id, type, at) VALUES(?, ?, ?)", (event.get("id"), kind, time.time()))
+        except sqlite3.IntegrityError:
+            return "повторено известие — пропуснато"
+    if kind.startswith("BILLING.SUBSCRIPTION."):
+        sub = resource
+    elif kind == "PAYMENT.SALE.COMPLETED" and resource.get("billing_agreement_id"):
+        sub = _call("GET", f"/v1/billing/subscriptions/{resource['billing_agreement_id']}")   # подновяване
+    else:
+        return f"{kind}: не се ползва"
+    user_ref = sub.get("custom_id")
+    user_id = int(user_ref) if str(user_ref or "").isdigit() else None
+    if user_id is None:
+        with _db() as con:
+            row = con.execute("SELECT user_id FROM billing WHERE subscription_id = ?", (sub.get("id"),)).fetchone()
+        user_id = row["user_id"] if row else None
+    if user_id is None:
+        return f"{kind}: няма такъв профил"
+    return f"{kind}: профил {user_id} → {_apply(user_id, sub)}"

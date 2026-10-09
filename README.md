@@ -115,12 +115,13 @@ WebP 256×256, без EXIF, в `var/avatars/` — вижда я само соб�
 
 **Страницата за плащане** (`/checkout?plan=pro&cycle=year`, само с профил). „Избери Про/Макс“ води
 там: вляво поръчката (план, период, какво включва, сумата и какво следва), вдясно плащането (профилът,
-промо кодът, картата). Код от 100 % (`var/promo.json`, не е в репото) взима плана веднага, без карта,
-за месец или година (`core/promo.py`; управление: `python -m tools.promo list|add|remove`). Картата е
-формата на Stripe (`core/billing.py`, Stripe Checkout с `ui_mode=form`, Stripe.js от js.stripe.com) —
-показва се, само когато Stripe има ключове и цени; дотогава мястото ѝ казва „Скоро“ и нищо не се
-попълва. Код с по-малка отстъпка трябва да го има и в Stripe като promotion code. Ключовете —
-`deploy/stripe-keys.sh`; какво още трябва — [STRIPE_INTEGRATION_TODO.md](STRIPE_INTEGRATION_TODO.md).
+промо кодът, PayPal). Код от 100 % (`var/promo.json`, не е в репото) взима плана веднага, без плащане,
+за месец или година (`core/promo.py`; управление: `python -m tools.promo list|add|remove`). Платените
+планове са абонаменти в PayPal — с PayPal профил или с карта (`core/billing.py`, бутоните са JS SDK на
+PayPal): абонаментът се създава на сървъра с номера на профила, след одобрението се проверява в самия
+PayPal, известията — също. Бутоните се показват, само когато PayPal има ключове и планове; дотогава
+мястото им казва „Скоро“. Ключовете и плановете — `deploy/paypal-keys.sh` (`tools/paypal_plans.py`);
+какво още трябва — [PAYPAL_SETUP.md](PAYPAL_SETUP.md).
 
 **Навън — на HTTPS.** Отпред стои Apache от сървъра със сертификат от Let's
 Encrypt (`deploy/apache-archistudio.conf`); веднъж, след като домейнът

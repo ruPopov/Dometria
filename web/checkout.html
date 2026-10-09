@@ -9,17 +9,15 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/checkout.css">
-<!-- Stripe.js — винаги направо от js.stripe.com (PCI); формата за карта се показва
-     само когато плащането със Stripe е включено (STRIPE_INTEGRATION_TODO.md) -->
-<script src="https://js.stripe.com/dahlia/stripe.js"></script>
 </head>
 <body class="co-page">
 <a class="skip" href="#co-main">Към съдържанието</a>
 
 <!-- Страницата за плащане — като истинска: вляво поръчката (план, период,
      какво включва, сумата), вдясно плащането. Горната част — по „Checkout
-     Block“ (21st.dev): заглавие, защитена връзка, стъпки. Засега планът се
-     взима с промо код; картата се включва, щом Stripe има ключове. -->
+     Block“ (21st.dev): заглавие, защитена връзка, стъпки. Плаща се през PayPal
+     (с PayPal профил или с карта) — бутоните се показват, щом PayPal има ключове и
+     планове (PAYPAL_SETUP.md); дотогава — с промо код. -->
 <header class="co-top">
   <a class="co-logo" href="/" title="Към началната страница"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
   <a class="co-backlink" href="/#ceni">← Към плановете</a>
@@ -78,16 +76,15 @@
       <p class="co-msg" id="co-msg" role="status"></p>
 
       <div class="co-method">
-        <div class="co-method-head"><span>Карта</span>
-          <span class="co-brands" aria-hidden="true"><b>VISA</b><b class="mc"><i></i><i></i></b><b>Apple Pay</b><b>G Pay</b></span></div>
-        <!-- истинската форма на Stripe — когато плащането е включено -->
-        <div class="co-stripe" id="checkout-form" hidden></div>
-        <!-- докато не е: полетата не се попълват — нищо не се събира -->
+        <div class="co-method-head"><span>PayPal или карта</span>
+          <span class="co-brands" aria-hidden="true"><b class="pp">PayPal</b><b>VISA</b><b class="mc"><i></i><i></i></b></span></div>
+        <!-- бутоните на PayPal — когато плащането е включено -->
+        <div class="co-paypal" id="paypal-buttons" hidden></div>
+        <!-- докато не е: бутоните са само за вид — нищо не се натиска и не се събира -->
         <div class="co-card-off" id="co-card-off" aria-describedby="co-card-off-note">
-          <div class="co-fake wide"><span>Номер на картата</span><em>1234 1234 1234 1234</em></div>
-          <div class="co-fake"><span>Валидност</span><em>ММ / ГГ</em></div>
-          <div class="co-fake"><span>CVC</span><em>CVC</em></div>
-          <div class="co-soon"><b>Скоро</b><span id="co-card-off-note">Плащането с карта се включва скоро. Засега плановете се взимат с промо код.</span></div>
+          <div class="co-fake-btn pp"><b>Pay</b><b>Pal</b></div>
+          <div class="co-fake-btn card">Дебитна или кредитна карта</div>
+          <div class="co-soon"><b>Скоро</b><span id="co-card-off-note">Плащането през PayPal се включва скоро. Засега плановете се взимат с промо код.</span></div>
         </div>
       </div>
 
