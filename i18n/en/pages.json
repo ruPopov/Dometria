@@ -402,5 +402,9 @@
  "Разходка — отвътре, като на крака": "Walk — inside, at eye level",
  "Нощ — с изчислената осветеност": "Night — with the calculated lighting",
  "Каталог — добави, махни, смени": "Catalogue — add, remove, swap",
- "Върни по местата": "Put everything back"
+ "Върни по местата": "Put everything back",
+ "Колко светло е във всяка стая вечер — с лампите, които са в апартамента.": "How bright each room is in the evening — with the lamps in the apartment.",
+ "Покажи на пода<small>синьо — тъмно · зелено — добре · оранжево — много светло</small>": "Show on the floor<small>blue — dark · green — good · orange — very bright</small>",
+ "Сметнато по европейската норма EN 12464-1, на височината на масата (75 см). Точност около ±20 %.": "Calculated to the European standard EN 12464-1, at table height (75 cm). Accuracy about ±20%.",
+ "Стаите вечер": "Rooms in the evening"
 }
