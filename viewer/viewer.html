@@ -41,12 +41,54 @@
   .seg button[aria-pressed="true"]{background:var(--solid);color:var(--ink);
               box-shadow:0 1px 3px rgba(28,27,25,.12),0 0 0 .5px rgba(28,27,25,.06)}
 
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:0 22px 12px;
-           background:var(--solid);border-bottom:1px solid var(--line);position:relative;z-index:3}
-  .group{display:flex;gap:2px;align-items:center;background:var(--chip);border-radius:999px;padding:3px}
-  .group-label{font-size:10.5px;letter-spacing:.06em;color:var(--muted);padding:0 7px 0 10px;white-space:nowrap}
-  .group.hidden{display:none}
-  #layers,#editing{gap:12px;padding:3px 12px 3px 3px}
+  /* ---------- лентата с инструментите (по „Minimal Dock“, 21st.dev) ----------
+     Долу в средата на сцената, вляво от панела; иконка и кратък надпис.
+     Изборите с повече възможности отварят меню над бутона. */
+  .dock{position:absolute;z-index:4;bottom:16px;left:calc((100% - 324px) / 2);transform:translateX(-50%);
+        display:flex;align-items:stretch;gap:6px;padding:6px;border-radius:18px;background:rgba(255,255,255,.9);
+        border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+        transition:left .25s ease}
+  body.picked .dock{left:calc(332px + (100% - 332px - 324px) / 2)}
+  .dock-group{display:flex;gap:2px;align-items:stretch}
+  .dock-group + .dock-group{padding-left:6px;border-left:1px solid var(--line)}
+  .dock-group.hidden,#dockMenus:has(#viewsItem.hidden) #viewsItem{display:none}
+  .dock-item{position:relative;display:flex}
+  .dock-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+            min-width:58px;height:54px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--ink);
+            font-size:10.5px;font-weight:500;letter-spacing:.01em;cursor:pointer;user-select:none;
+            transition:background .15s,color .15s}
+  .dock-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .dock-btn svg.chev{position:absolute;top:5px;right:5px;width:10px;height:10px;opacity:.45;stroke-width:2}
+  .dock-btn:hover{background:var(--chip)}
+  .dock-btn[aria-pressed="true"],.dock-btn[aria-expanded="true"],.dock-check:has(input:checked){background:var(--accent);color:var(--accent-ink)}
+  .dock-btn:disabled{opacity:.38;cursor:default;background:transparent}
+  .dock-btn:focus-visible,.dock-check:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  .dock-check input{position:absolute;opacity:0;pointer-events:none}
+  .dock-btn em{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+               background:#a03c28;color:#fff;font:600 10px/16px var(--font);font-style:normal;text-align:center}
+  .dock-pop{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);min-width:190px;
+            display:grid;gap:2px;padding:8px;border-radius:14px;background:var(--solid);border:1px solid var(--line);
+            box-shadow:var(--shadow);animation:pop-in .14s ease both}
+  .dock-pop[hidden]{display:none}
+  @keyframes pop-in{from{opacity:0;transform:translate(-50%,4px)}}
+  .pop-title{margin:2px 8px 6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .dock-pop button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 10px;
+                   border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:13px;text-align:left;cursor:pointer}
+  .dock-pop button:hover{background:var(--chip)}
+  .dock-pop button[aria-pressed="true"]{font-weight:600}
+  .dock-pop button[aria-pressed="true"]::after{content:"✓";color:var(--accent)}
+  .pop-select{margin-top:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfaf8;
+              font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+  .pop-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 10px;border-radius:9px;
+              font-size:13px;cursor:pointer;user-select:none}
+  .pop-switch:hover{background:var(--chip)}
+  .pop-switch input{appearance:none;width:32px;height:18px;border-radius:9px;background:rgba(28,27,25,.18);position:relative;
+                    cursor:pointer;transition:background .15s;flex:none;margin:0}
+  .pop-switch input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;
+                           box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+  .pop-switch input:checked{background:var(--accent)}
+  .pop-switch input:checked::after{transform:translateX(14px)}
+  .pop-switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   button.pill{border:0;background:transparent;color:var(--ink);padding:5px 12px;border-radius:999px;
           cursor:pointer;font-size:12.5px;transition:background .18s,box-shadow .18s,color .18s}
   button.pill:hover{background:rgba(255,255,255,.6)}
@@ -227,12 +269,12 @@
 
   .overlay{position:absolute;pointer-events:none;color:var(--muted);font-size:11.5px;line-height:1.7;z-index:2}
   #hint{bottom:14px;right:20px;text-align:right}
-  #busy{bottom:18px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;
+  #busy{top:16px;left:calc((100% - 324px) / 2);transform:translateX(-50%);padding:6px 14px;border-radius:8px;
         background:rgba(20,20,22,.55);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   #loading{inset:0;display:grid;place-items:center;font-size:13px;background:var(--bg);pointer-events:auto;z-index:5}
 
   /* ---------- визуализация ---------- */
-  body.present header, body.present .toolbar, body.present #side, body.present #hint,
+  body.present header, body.present .dock, body.present #side, body.present #hint,
   body.present #labels, body.present #crosshair{display:none !important}
   #pv{position:absolute;inset:0;pointer-events:none;z-index:4;color:#fff;
       --glass:rgba(24,24,26,.34);--glass-strong:rgba(24,24,26,.5)}
@@ -270,7 +312,7 @@
   /* Вграден в сайта (?embed=1) или при заснемане (?capture=1): само
      сцената, без интерфейса — страницата около нея е интерфейсът. */
   html.embed body{background:transparent}
-  html.embed header, html.embed .toolbar, html.embed #side, html.embed #product, html.embed #pv,
+  html.embed header, html.embed .dock, html.embed #side, html.embed #product, html.embed #pv,
   html.embed #hint, html.embed #labels, html.embed #busy{display:none !important}
   html.embed #loading{background:transparent;color:rgba(255,255,255,.7)}
   #error{inset:0;display:none;place-items:center;padding:32px;text-align:center;
@@ -286,6 +328,14 @@
     header{flex-wrap:wrap;gap:10px}
     .facts{gap:14px}
     #side{width:calc(100% - 32px);max-height:45%;top:auto;bottom:16px}
+    /* телефон: лентата — горе в сцената, превърта се настрани; менютата — под нея */
+    .dock,body.picked .dock{position:relative;top:auto;bottom:auto;left:auto;right:auto;transform:none;flex:none;
+          margin:0 10px 8px;overflow-x:auto;scrollbar-width:none;box-shadow:none;
+          backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--solid)}   /* иначе менюто остава затворено в лентата */
+    .dock-pop{position:fixed;z-index:8;top:auto;bottom:12px;left:12px;right:12px;transform:none;min-width:0;
+              box-shadow:0 -10px 40px rgba(28,27,25,.25)}
+    @keyframes pop-in{from{opacity:0;transform:translateY(8px)}}
+    #busy{top:auto;bottom:calc(45% + 28px);left:50%}
     .pv-top{flex-direction:column;align-items:stretch}
     .pv-actions{justify-content:flex-start}
     body.present #product{left:16px;right:16px;width:auto;top:auto;bottom:80px;max-height:50%}
@@ -407,49 +457,68 @@
   </div>
 </header>
 
-<div class="toolbar">
-  <div class="group" id="modes">
-    <span class="group-label">Режим</span>
-    <button class="pill" data-mode="orbit" aria-pressed="true">Оглед</button>
-    <button class="pill" data-mode="walk" aria-pressed="false">Разходка</button>
+<!-- Лентата с инструментите — по „Minimal Dock“ (21st.dev): една спокойна лента
+     долу в средата, иконка и кратък надпис; изборите с повече възможности
+     (изглед, стил, слоеве, декор) отварят малко меню над нея. -->
+<nav class="dock" id="dock" aria-label="Инструменти">
+  <div class="dock-group" id="modes" role="group" aria-label="Режим">
+    <button class="dock-btn" data-mode="orbit" aria-pressed="true" title="Оглед — въртене около апартамента"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg><span>Оглед</span></button>
+    <button class="dock-btn" data-mode="walk" aria-pressed="false" title="Разходка — отвътре, като на крака"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="m9 21 2.5-6 2.5 2.5V21M8 11l3-3.5 3.5 2 2.5 3M11.5 7.5 10 14"/></svg><span>Разходка</span></button>
   </div>
-  <div class="group" id="styles">
-    <span class="group-label">Стил</span>
+  <div class="dock-group" id="dockMenus">
+    <div class="dock-item" id="viewsItem">
+      <button class="dock-btn" data-pop="views" aria-expanded="false" aria-controls="views" title="Изглед"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Изглед</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg></button>
+      <div class="dock-pop" id="views" role="group" aria-label="Изглед" hidden>
+        <p class="pop-title">Изглед</p>
+        <button class="pop-opt view" data-view="hero" aria-pressed="true">Като плана</button>
+        <button class="pop-opt view" data-view="iso" aria-pressed="false">Общ</button>
+        <button class="pop-opt view" data-view="top" aria-pressed="false">Отгоре</button>
+        <button class="pop-opt view" data-view="windows" aria-pressed="false">Откъм прозорците</button>
+        <button class="pop-opt view" data-view="entry" aria-pressed="false">Откъм входа</button>
+        <select id="roomCamera" class="pop-select" aria-label="Влез в стая" hidden><option value="">Влез в стая…</option></select>
+      </div>
+    </div>
+    <div class="dock-item">
+      <button class="dock-btn" data-pop="styles" aria-expanded="false" aria-controls="styles" title="Стил на обзавеждането"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg><span>Стил</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg></button>
+      <div class="dock-pop" id="styles" role="group" aria-label="Стил" hidden>
+        <p class="pop-title">Стил</p>
+      </div>
+    </div>
   </div>
-  <div class="group" id="views">
-    <span class="group-label">Изглед</span>
-    <button class="pill view" data-view="hero" aria-pressed="true">Като плана</button>
-    <button class="pill view" data-view="iso" aria-pressed="false">Общ</button>
-    <button class="pill view" data-view="top" aria-pressed="false">Отгоре</button>
-    <button class="pill view" data-view="windows" aria-pressed="false">Откъм прозорците</button>
-    <button class="pill view" data-view="entry" aria-pressed="false">Откъм входа</button>
-    <select id="roomCamera" class="pill" aria-label="Влез в стая" hidden><option value="">Влез в стая…</option></select>
+  <div class="dock-group" id="daynight" role="group" aria-label="Време">
+    <button class="dock-btn" data-time="day" aria-pressed="true" title="Ден"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Ден</span></button>
+    <button class="dock-btn" data-time="night" aria-pressed="false" title="Нощ — с изчислената осветеност"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Нощ</span></button>
   </div>
-  <div class="group" id="layers">
-    <span class="group-label">Слоеве</span>
-    <label class="toggle"><input type="checkbox" id="t-furniture" checked> Мебели</label>
-    <label class="toggle"><input type="checkbox" id="t-glass" checked> Остъкляване</label>
-    <label class="toggle"><input type="checkbox" id="t-labels" checked> Етикети</label>
-    <label class="toggle" title="Стените се режат на 1,2 м — вижда се всяка стая отгоре"><input type="checkbox" id="t-cut"> Разрез</label>
+  <div class="dock-group">
+    <div class="dock-item">
+      <button class="dock-btn" data-pop="layers" aria-expanded="false" aria-controls="layers" title="Слоеве"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Слоеве</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg></button>
+      <div class="dock-pop" id="layers" role="group" aria-label="Слоеве" hidden>
+        <p class="pop-title">Слоеве</p>
+        <label class="pop-switch"><span>Мебели</span><input type="checkbox" id="t-furniture" checked></label>
+        <label class="pop-switch"><span>Остъкляване</span><input type="checkbox" id="t-glass" checked></label>
+        <label class="pop-switch"><span>Етикети</span><input type="checkbox" id="t-labels" checked></label>
+        <label class="pop-switch" title="Стените се режат на 1,2 м — вижда се всяка стая отгоре"><span>Разрез</span><input type="checkbox" id="t-cut"></label>
+      </div>
+    </div>
+    <div class="dock-item">
+      <button class="dock-btn" data-pop="decorLevels" aria-expanded="false" aria-controls="decorLevels" title="Декор"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 21c-2-2-3-5-2-8h8c1 3 0 6-2 8"/><path d="M12 13V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 10c0-2.5-1.7-4-4-4 0 2.5 1.7 4 4 4z"/></svg><span>Декор</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5-5 5 5"/></svg></button>
+      <div class="dock-pop" id="decorLevels" role="group" aria-label="Декор" hidden>
+        <p class="pop-title">Декор</p>
+        <button class="pop-opt" data-level="1" aria-pressed="false" title="Само най-нужното">Минимален</button>
+        <button class="pop-opt" data-level="2" aria-pressed="false" title="Обитаван апартамент">Стандартен</button>
+        <button class="pop-opt" data-level="3" aria-pressed="true" title="Подреден от интериорен дизайнер">Премиум</button>
+        <button class="pop-opt" data-level="4" aria-pressed="false" title="Архитектурна визуализация">Лукс</button>
+      </div>
+    </div>
   </div>
-  <div class="group" id="daynight">
-    <span class="group-label">Време</span>
-    <button class="pill" data-time="day" aria-pressed="true">Ден</button>
-    <button class="pill" data-time="night" aria-pressed="false">Нощ</button>
+  <div class="dock-group" id="editing" role="group" aria-label="Мебели">
+    <label class="dock-btn dock-check" title="Влачи предмет, за да го местиш · Q/E завъртане"><input type="checkbox" id="t-move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Мести</span></label>
+    <button class="dock-btn" id="resetAll" disabled title="Върни по местата"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Върни</span><em id="resetCount" hidden></em></button>
   </div>
-  <div class="group" id="decorLevels" role="group" aria-label="Декор">
-    <span class="group-label">Декор</span>
-    <button class="pill" data-level="1" aria-pressed="false" title="Само най-нужното">Минимален</button>
-    <button class="pill" data-level="2" aria-pressed="false" title="Обитаван апартамент">Стандартен</button>
-    <button class="pill" data-level="3" aria-pressed="true" title="Подреден от интериорен дизайнер">Премиум</button>
-    <button class="pill" data-level="4" aria-pressed="false" title="Архитектурна визуализация">Лукс</button>
+  <div class="dock-group">
+    <button class="dock-btn" id="dockShop" title="Каталог — добави, махни, смени"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Каталог</span></button>
   </div>
-  <div class="group" id="editing">
-    <span class="group-label">Мебели</span>
-    <label class="toggle"><input type="checkbox" id="t-move"> Мести</label>
-    <button class="ghost" id="resetAll" disabled>Върни по местата</button>
-  </div>
-</div>
+</nav>
 
 <div class="shop" id="shop" hidden role="dialog" aria-modal="true" aria-label="Каталог">
   <div class="shop-backdrop" data-close></div>
@@ -1576,7 +1645,7 @@ function buildStyleButtons(){
   const host = el('styles');
   Object.keys(meta.styles || {}).forEach(name => {
     const button = document.createElement('button');
-    button.className = 'pill';
+    button.className = 'pop-opt';
     button.dataset.style = name;
     button.textContent = STYLE_NAMES[name] || name;
     button.setAttribute('aria-pressed', 'false');
@@ -2009,6 +2078,34 @@ el('cartReset').addEventListener('click', async () => {
   note(esc(tr('Обзавеждането е върнато.')));
 });
 
+/* ---------- лентата: менютата над бутоните ----------
+   Едно отворено меню наведнъж; затваря се с клик навън, с Esc и след избор
+   (без „Слоеве“ — там се пускат няколко превключвателя подред). */
+const dock = el('dock');
+function closePops(except){
+  dock.querySelectorAll('[data-pop]').forEach(button => {
+    if(button === except) return;
+    button.setAttribute('aria-expanded', 'false');
+    el(button.dataset.pop).hidden = true;
+  });
+}
+dock.addEventListener('click', event => {
+  const opener = event.target.closest('[data-pop]');
+  if(opener){
+    const open = opener.getAttribute('aria-expanded') !== 'true';
+    closePops(opener);
+    opener.setAttribute('aria-expanded', String(open));
+    el(opener.dataset.pop).hidden = !open;
+    return;
+  }
+  const choice = event.target.closest('.dock-pop button');
+  if(choice) setTimeout(() => closePops(), 120);
+});
+addEventListener('click', event => { if(!event.target.closest('#dock')) closePops(); });
+addEventListener('keydown', event => { if(event.key === 'Escape') closePops(); });
+el('roomCamera').addEventListener('change', () => closePops());
+el('dockShop').addEventListener('click', () => { closePops(); openShop(); });
+
 /* ---------- вграден в сайта ----------
    Страницата около огледа сменя стила и времето със съобщения, а огледът
    ѝ казва кой стил е зареден и колко струва. Само от същия произход. */
@@ -2416,7 +2513,9 @@ function updateResetButton(){
   const moved = movedCount(furnitureGroup);
   const button = el('resetAll');
   button.disabled = moved === 0;
-  button.textContent = moved ? tr('Върни по местата ({брой})', {брой: moved}) : tr('Върни по местата');
+  button.title = moved ? tr('Върни по местата ({брой})', {брой: moved}) : tr('Върни по местата');
+  el('resetCount').hidden = !moved;
+  el('resetCount').textContent = moved;
   saveEdits();
 }
 
@@ -3165,7 +3264,7 @@ function setMode(next){
 
   document.querySelectorAll('#modes button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  el('views').classList.toggle('hidden', walking);
+  el('viewsItem').classList.toggle('hidden', walking);
   el('editing').classList.toggle('hidden', walking);
   document.body.classList.toggle('walk-ready', walking);
   labelGroup.visible = !walking && el('t-labels').checked;

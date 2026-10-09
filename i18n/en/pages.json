@@ -395,5 +395,12 @@
  "PayPal или карта": "PayPal or card",
  "Дебитна или кредитна карта": "Debit or credit card",
  "Плащането през PayPal се включва скоро. Засега плановете се взимат с промо код.": "PayPal payments are coming soon. For now, plans are activated with a promo code.",
- "Превърти и влез в дома": "Scroll and step inside"
+ "Превърти и влез в дома": "Scroll and step inside",
+ "Инструменти": "Tools",
+ "Влачи предмет, за да го местиш · Q/E завъртане": "Drag an item to move it · Q/E to rotate",
+ "Оглед — въртене около апартамента": "Orbit — rotate around the apartment",
+ "Разходка — отвътре, като на крака": "Walk — inside, at eye level",
+ "Нощ — с изчислената осветеност": "Night — with the calculated lighting",
+ "Каталог — добави, махни, смени": "Catalogue — add, remove, swap",
+ "Върни по местата": "Put everything back"
 }
