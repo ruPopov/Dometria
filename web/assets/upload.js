@@ -781,12 +781,12 @@ $('#delete-form').addEventListener('submit', async event => {
   catch(error){ fail('#delete-error', error.message); $('#delete-go').disabled = false; }
 });
 
-/* =================== абонаментът (Creem) =================== */
+/* =================== абонаментът (Stripe) =================== */
 $$('[data-portal]').forEach(button => button.addEventListener('click', async () => {
   try{ const {url} = await api('/api/billing/portal', {method: 'POST', headers: json, body: '{}'}); location.assign(url); }
   catch(error){ alert(error.message); }
 }));
-// връщане от плащането: ?paid=pro — известието от Creem може да дойде до минута след него
+// връщане от плащането: ?paid=pro — известието от Stripe може да дойде до минута след него
 const paidNow = new URLSearchParams(location.search).get('paid');
 if(paidNow){
   const note = $('#paid-note');
