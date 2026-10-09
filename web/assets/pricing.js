@@ -11,7 +11,9 @@ export async function pricing(section){
   let data;
   try{ data = await (await fetch('/api/pricing')).json(); }catch{ return; }
   let cycle = 'month';
-  const money = v => euro(v, v % 1 ? 2 : 0);
+  const money = v => euro(v, Math.round(v * 100) % 100 ? 2 : 0);
+  // годишната цена — от pricing.json (yearly), иначе месечната × 12 с отстъпката
+  const yearly = p => p.yearly ?? p.monthly * 12 * (1 - data.yearly_discount);
   // кой е влязъл и на какъв план е — за „Текущ план" и за плащането
   let status = {configured: false, plan: null};
   try{ status = await (await fetch('/api/billing/status')).json(); }catch{ /* без сървър — само картите */ }
@@ -19,12 +21,12 @@ export async function pricing(section){
   function render(){
     $('#pr-cards', section).innerHTML = data.plans.map((p, i) => {
       const year = cycle === 'year' && p.monthly;
-      const месечно = year ? p.monthly * (1 - data.yearly_discount) : p.monthly;
+      const месечно = year ? Math.floor(yearly(p) / 12 * 100) / 100 : p.monthly;
       return `<article class="pr-card${p.popular ? ' pop' : ''}" style="--d:${0.1 + i * 0.08}s">
         ${p.popular ? `<span class="pr-chip"><i></i>${t('Препоръчан')}</span>` : ''}
         <h3>${text(p.name)}</h3>
         <div class="pr-price"><b>${money(месечно)}</b><span>${p.monthly ? (year ? t('/мес, при годишно') : t('/месец')) : t('завинаги')}</span></div>
-        <small class="pr-year">${year ? t('{годишно} годишно · {по_малко} по-малко', {годишно: money(месечно * 12), по_малко: money(p.monthly * 12 - месечно * 12)}) : '&nbsp;'}</small>
+        <small class="pr-year">${year ? t('{годишно} годишно · {по_малко} по-малко', {годишно: money(yearly(p)), по_малко: money(p.monthly * 12 - yearly(p))}) : '&nbsp;'}</small>
         <p>${text(p.blurb)}</p>
         <ul>${p.features.map(f => `<li>${text(f)}</li>`).join('')}</ul>
         ${status.plan === p.id && p.monthly ? `<button type="button" class="pr-btn current" data-portal>${t('Текущ план · управление')}</button>`
@@ -52,7 +54,7 @@ export async function pricing(section){
   const months = c => c === 'year' ? 12 : 1;
   function openOrder(planId){
     const p = data.plans.find(x => x.id === planId);
-    const цена = cycle === 'year' ? p.monthly * 12 * (1 - data.yearly_discount) : p.monthly;
+    const цена = cycle === 'year' ? yearly(p) : p.monthly;
     order = {plan: p, cycle, price: Math.round(цена * 100) / 100, promo: null};
     $('#co-plan-name', dialog).textContent = `ArchiStudio ${p.name}`;
     $('#co-plan-cycle', dialog).textContent = cycle === 'year' ? t('годишно') : t('месечно');
