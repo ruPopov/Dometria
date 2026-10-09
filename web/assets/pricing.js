@@ -23,7 +23,7 @@ export async function pricing(section){
       const year = cycle === 'year' && p.monthly;
       const месечно = year ? Math.floor(yearly(p) / 12 * 100) / 100 : p.monthly;
       return `<article class="pr-card${p.popular ? ' pop' : ''}" style="--d:${0.1 + i * 0.08}s">
-        ${p.popular ? `<span class="pr-chip"><i></i>${t('Препоръчан')}</span>` : ''}
+        ${p.popular ? `<span class="pr-chip">${t('Препоръчан')}</span>` : ''}
         <h3>${text(p.name)}</h3>
         <div class="pr-price"><b>${money(месечно)}</b><span>${p.monthly ? (year ? t('/мес, при годишно') : t('/месец')) : t('завинаги')}</span></div>
         <small class="pr-year">${year ? t('{годишно} годишно · {по_малко} по-малко', {годишно: money(yearly(p)), по_малко: money(p.monthly * 12 - yearly(p))}) : '&nbsp;'}</small>
