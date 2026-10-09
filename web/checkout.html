@@ -15,10 +15,10 @@
 
 <!-- Страницата за плащане — като истинска: вляво поръчката (план, период,
      какво включва, сумата), вдясно плащането. Горната част — по „Checkout
-     Block“ (21st.dev): заглавие, защитена връзка, стъпки. Плаща се през PayPal
-     (с PayPal профил или с карта) — бутоните се показват, щом PayPal има ключове и
-     планове (PAYPAL_SETUP.md); дотогава на тяхното място е формата за карта, а
-     плановете се взимат с промо код. -->
+     Block“ (21st.dev): заглавие, защитена връзка, стъпки. Плаща се през Creem:
+     „Плати“ води към защитената им страница (карта, Apple Pay, Google Pay), щом
+     Creem има ключове (CREEM_SETUP.md); дотогава на мястото ѝ е формата за карта,
+     а плановете се взимат с промо код. -->
 <header class="co-top">
   <a class="co-logo" href="/" title="Към началната страница"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
   <a class="co-backlink" href="/#ceni">← Към плановете</a>
@@ -79,8 +79,12 @@
       <div class="co-method" id="co-method">
         <div class="co-method-head"><span id="co-method-title">Дебитна или кредитна карта</span>
           <span class="co-brands" aria-hidden="true"><b>VISA</b><b class="mc"><i></i><i></i></b><b class="ax">AMEX</b></span></div>
-        <!-- бутоните на PayPal — когато плащането е включено -->
-        <div class="co-paypal" id="paypal-buttons" hidden></div>
+        <!-- когато Creem е включен: картата се въвежда на защитената страница на Creem -->
+        <div class="co-creem" id="co-creem" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <p><b>Плащате на защитената страница на Creem</b>
+            <span>С карта, Apple Pay или Google Pay. Данните на картата се въвеждат там и ArchiStudio не ги вижда. Creem издава фактурата с ДДС.</span></p>
+        </div>
         <!-- картата — по „Credit Card Form“ (21st.dev): отгоре картата, която се
              попълва, докато пишете, и се обръща към CVV; отдолу полетата. Данните
              остават в браузъра: полетата нямат name, не са във форма и

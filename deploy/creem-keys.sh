@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Ключовете на Creem — в .env, без да се показват на екрана.
+# Ключовете на Creem — в .env, без да се показват на екрана; после проверка на
+# продуктите в Creem и рестарт на сайта.
 #
 #     ./deploy/creem-keys.sh            тестов режим (Test mode в Creem, ключ creem_test_…)
 #     ./deploy/creem-keys.sh --live     истински плащания (ключ creem_…)
@@ -25,3 +26,10 @@ sed -i "/^CREEM_API_KEY=/d; /^CREEM_WEBHOOK_SECRET=/d; /^CREEM_TEST_MODE=/d" .en
 printf "CREEM_API_KEY=%s\nCREEM_WEBHOOK_SECRET=%s\n" "$key" "$secret" >> .env
 [[ ${1:-} == --live ]] || echo "CREEM_TEST_MODE=1" >> .env
 echo "Записано в .env ($([[ ${1:-} == --live ]] && echo истински режим || echo тестов режим))."
+# продуктите в Creem срещу цените на сайта (разместените се подреждат)
+.venv/bin/python -m tools.creem_products --fix || echo "Продуктите не съвпадат — вижте горе."
+./run-server.sh stop >/dev/null 2>&1 || true
+sleep 1
+./run-server.sh
+sleep 5
+curl -s http://127.0.0.1:8090/api/billing/status; echo
