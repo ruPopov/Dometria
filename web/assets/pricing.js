@@ -47,7 +47,7 @@ export async function pricing(section){
   }));
   const note = $('#pr-note', section);
   const say = message => { note.textContent = message; note.classList.remove('flash'); void note.offsetWidth; note.classList.add('flash'); };
-  if(status.configured) note.textContent = t('Плащането е през PayPal — с PayPal профил или с карта. Спирате абонамента по всяко време.');
+  if(status.configured) note.textContent = t('Плащането е през Creem — с карта, Apple Pay или Google Pay. Спирате абонамента по всяко време.');
 
   section.addEventListener('click', async event => {
     const portal = event.target.closest('[data-portal]');

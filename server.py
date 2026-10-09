@@ -29,7 +29,7 @@
     /api/site           числата и стиловете за началната страница
     /api/catalogue      всички потвърдени продукти
     /api/pricing        плановете (data/pricing.json) — за цените на началната страница
-    /api/billing/…      плащането през PayPal: subscribe, confirm, portal (POST), webhook (от PayPal), status
+    /api/billing/…      плащането през Creem: checkout, confirm, portal (POST), webhook (от Creem), status
     /api/plans          POST: качване на чертеж (с профил)
     /api/auth/…         профилът: me, providers, check, register, login, logout
     /auth/google        входът през Google и връщането оттам
@@ -497,20 +497,20 @@ def направи_обработчик(данни: Данни, опашка: О
             return auth.user_id_for(auth.token_from_cookie(self.headers.get("Cookie")))
 
         def _плащане(self, път: str) -> None:
-            """PayPal: абонамент (създаване и потвърждение), страницата за абонамента и известията."""
+            """Creem: страница за плащане, потвърждение след нея, страницата за абонамента и известията."""
             from core import auth, billing
 
-            if път == "/api/billing/webhook":            # от PayPal — без сесия, проверено от PayPal
+            if път == "/api/billing/webhook":            # от Creem — без сесия, с подпис
                 тяло = self._тяло(256 * 1024)
                 if тяло is None:
                     return None
                 try:
-                    какво = billing.handle_webhook(тяло, self.headers)
+                    какво = billing.handle_webhook(тяло, self.headers.get("creem-signature"))
                 except billing.BillingError as error:
                     return self._грешка(error.code, str(error))
                 except ValueError:
                     return self._грешка(400, "лошо известие")
-                sys.stderr.write(f"  PayPal: {какво}\n")
+                sys.stderr.write(f"  Creem: {какво}\n")
                 return self._json({"ok": True})
             if not self._същият_сайт():
                 return self._грешка(403, "заявката не е от този сайт")
@@ -533,12 +533,20 @@ def направи_обработчик(данни: Данни, опашка: О
                                                       str(данни_.get("cycle", "month")), номер))
                     except promo.PromoError as error:
                         return self._грешка(error.code, str(error))
-                if път == "/api/billing/subscribe":      # бутонът на PayPal: абонаментът се създава тук
-                    return self._json({"id": billing.create_subscription(
-                        номер, профил["email"], str(данни_.get("plan", "")), str(данни_.get("cycle", "month")),
-                        self._език())})
-                if път == "/api/billing/confirm":        # след одобрението — проверка в самия PayPal
-                    return self._json({"plan": billing.confirm(номер, str(данни_.get("subscription_id", "")))})
+                if път == "/api/billing/checkout":       # „Плати“ → страницата за плащане на Creem
+                    план, период = str(данни_.get("plan", "")), str(данни_.get("cycle", "month"))
+                    код = str(данни_.get("code") or "").strip() or None
+                    if код:                              # отстъпка: кодът трябва да го има и в Creem → Discounts
+                        from core import promo
+
+                        try:
+                            if promo.check(код, план, период, номер).get("free"):
+                                return self._грешка(400, "С този код планът е безплатен — не е нужно плащане.")
+                        except promo.PromoError as error:
+                            return self._грешка(error.code, str(error))
+                    return self._json({"url": billing.checkout_url(номер, профил["email"], план, период, код)})
+                if път == "/api/billing/confirm":        # след връщането — проверка в самия Creem
+                    return self._json({"plan": billing.confirm(номер, str(данни_.get("checkout_id", "")))})
                 if път == "/api/billing/portal":
                     return self._json({"url": billing.portal_url(номер)})
             except billing.BillingError as error:
@@ -922,8 +930,7 @@ def направи_обработчик(данни: Данни, опашка: О
 
                 номер = self._номер()
                 абонамент = billing.subscription(номер) if номер else None
-                return self._json({"configured": billing.configured(), "client_id": billing.client_id(),
-                                   "mode": "live" if billing.live() else "sandbox",
+                return self._json({"configured": billing.configured(), "mode": "test" if billing.test_mode() else "live",
                                    "plan": auth_plan(номер),
                                    "subscription": {k: абонамент[k] for k in ("plan", "status", "period_end")} if абонамент else None})
             if път == "/api/pricing":

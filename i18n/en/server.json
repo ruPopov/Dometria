@@ -202,9 +202,13 @@
  "Промо кодът вече е използван докрай.": "The promo code has been fully used.",
  "Вече сте използвали този код.": "You've already used this code.",
  "Този код дава отстъпка, не безплатен план — продължете към плащане.": "This code gives a discount, not a free plan — continue to payment.",
- "PayPal не върна абонамент": "PayPal didn't return a subscription",
- "абонаментът не е на този профил": "the subscription doesn't belong to this account",
- "абонаментът още не е активен — опитайте след малко": "the subscription isn't active yet — try again shortly",
- "лош номер на абонамент": "invalid subscription ID",
- "PayPal не прие ключовете ({код})": "PayPal didn't accept the keys ({код})"
+ "Creem не върна страница за плащане": "Creem didn't return a payment page",
+ "Creem не върна страницата за абонамента": "Creem didn't return the subscription page",
+ "Creem не отговаря — опитайте след малко": "Creem isn't responding — try again shortly",
+ "лош номер на плащане": "invalid checkout ID",
+ "плащането не е на този профил": "this payment doesn't belong to this account",
+ "плащането още не е завършено — опитайте след малко": "the payment isn't complete yet — try again shortly",
+ "С този код планът е безплатен — не е нужно плащане.": "With this code the plan is free — no payment needed.",
+ "грешен подпис": "invalid signature",
+ "лошо известие": "invalid notification"
 }

@@ -697,7 +697,7 @@ def test_страницата_за_плащане_иска_профил_и_па�
     assert код == 302 and заглавки["Location"] == "/login?next=/checkout%3Fplan%3Dmax%26cycle%3Dyear"
     код, _, тяло = заявка(сървър, "GET", "/checkout?plan=max", headers=dict(ВЛЯЗЪЛ))
     assert код == 200 and "<title>Плащане — ArchiStudio</title>" in тяло.decode("utf-8")
-    assert "paypal-buttons" in тяло.decode("utf-8")
+    assert "co-creem" in тяло.decode("utf-8")
 
 
 def test_формата_за_карта_не_праща_нищо():
@@ -714,14 +714,17 @@ def test_формата_за_карта_не_праща_нищо():
         assert "cc-" not in заявка_ and "digitsOf" not in заявка_
 
 
-def test_paypal_без_ключове_казва_че_не_е_включено(сървър, monkeypatch):
+def test_creem_без_ключове_казва_че_не_е_включено(сървър, monkeypatch):
     from core import auth
 
     monkeypatch.setattr(auth, "_env", lambda name: "")
-    _, знак = auth.register("paypal@primer.bg", "parola-za-proba")
+    _, знак = auth.register("creem@primer.bg", "parola-za-proba")
     аз = {"Cookie": f"{auth.COOKIE}={знак}", "Content-Type": "application/json"}
     статус = json.loads(заявка(сървър, "GET", "/api/billing/status")[2])
-    assert статус["configured"] is False and статус["client_id"] == ""
-    код, _, тяло = заявка(сървър, "POST", "/api/billing/subscribe", json.dumps({"plan": "pro", "cycle": "month"}).encode(), аз)
+    assert статус["configured"] is False and "client_id" not in статус
+    код, _, тяло = заявка(сървър, "POST", "/api/billing/checkout", json.dumps({"plan": "pro", "cycle": "month"}).encode(), аз)
     assert код == 503
-    assert заявка(сървър, "POST", "/api/billing/confirm", json.dumps({"subscription_id": "I-1"}).encode(), аз)[0] == 503
+    assert заявка(сървър, "POST", "/api/billing/confirm", json.dumps({"checkout_id": "ch_1"}).encode(), аз)[0] == 503
+    # известие без верен подпис не минава
+    assert заявка(сървър, "POST", "/api/billing/webhook", b'{"eventType": "subscription.active"}',
+                  {"Content-Type": "application/json", "creem-signature": "0" * 64})[0] == 401

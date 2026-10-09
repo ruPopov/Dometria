@@ -104,7 +104,10 @@
 .co-brands b.mc i+i{left:auto;background:#f79e1b;opacity:.9;transform:translateX(7px)}
 .co-brands b.mc i:first-child{transform:translateX(-3px)}
 .co-brands b.ax{background:#2e77bc;color:#fff;font-size:8.5px}
-.co-paypal{padding:14px;background:#fff;min-height:120px}
+.co-creem{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.co-creem svg{width:22px;height:22px;flex:none;margin-top:2px;fill:none;stroke:var(--c-good);stroke-width:1.8;stroke-linecap:round}
+.co-creem p{display:grid;gap:5px;margin:0;font-size:14px}
+.co-creem span{color:var(--c-muted);font-size:13px;line-height:1.5}
 .co-nocard{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--c-line-2);border-radius:12px;color:var(--c-ink-2);font-size:13.5px}
 
 /* картата — по „Credit Card Form“ (21st.dev): тъмна стъклена карта с цветен

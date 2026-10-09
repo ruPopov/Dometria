@@ -782,18 +782,22 @@ $('#delete-form').addEventListener('submit', async event => {
   catch(error){ fail('#delete-error', error.message); $('#delete-go').disabled = false; }
 });
 
-/* =================== абонаментът (PayPal) =================== */
+/* =================== абонаментът (Creem) =================== */
 $$('[data-portal]').forEach(button => button.addEventListener('click', async () => {
   try{ const {url} = await api('/api/billing/portal', {method: 'POST', headers: json, body: '{}'}); location.assign(url); }
   catch(error){ alert(error.message); }
 }));
-// връщане от плащането: ?paid=pro — известието от PayPal може да дойде до минута след него
-const paidNow = new URLSearchParams(location.search).get('paid');
+// връщане от плащането: ?paid=pro&checkout_id=ch_… — плащането се проверява в
+// самия Creem; ако още не е завършено, планът идва с известието до минута
+const back = new URLSearchParams(location.search);
+const paidNow = back.get('paid'), checkoutId = back.get('checkout_id');
 if(paidNow){
   const note = $('#paid-note');
   note.hidden = false;
   note.textContent = t('Благодарим! Плащането е прието — планът се включва до минута.');
-  history.replaceState(null, '', location.pathname + location.hash);
+  history.replaceState(null, '', location.pathname + (location.hash || '#tablo'));
+  if(checkoutId) api('/api/billing/confirm', {method: 'POST', headers: json, body: JSON.stringify({checkout_id: checkoutId})})
+    .catch(() => { /* известието ще го включи */ });
   let опити = 0;
   const провери = async () => {
     try{

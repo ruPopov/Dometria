@@ -1,5 +1,5 @@
 {
-  "_за_какво": "Плановете — като при AI инструментите: месечна цена и месечен лимит генерирания (limit). Началната страница (#ceni) и сървърът (core/auth.py) четат оттук.  monthly — цената на месец; yearly — цялата годишна (около 20 % по-малко, закръглена до стотинка, за да съвпада с таксуваното в PayPal). paypal.month / paypal.year — ID-тата на плановете в PayPal (P-…), записва ги `python -m tools.paypal_plans`; докато са заместители, плащането за плана не е включено.",
+  "_за_какво": "Плановете — като при AI инструментите: месечна цена и месечен лимит генерирания (limit). Началната страница (#ceni) и сървърът (core/auth.py) четат оттук.  monthly — цената на месец; yearly — цялата годишна (около 20 % по-малко, закръглена до стотинка, за да съвпада с продукта в Creem). creem.month / creem.year — ID-тата на продуктите в Creem (prod_…); `python -m tools.creem_products` проверява цената и периода им в Creem.",
   "currency": "EUR",
   "yearly_discount": 0.2,
   "plans": [
@@ -32,9 +32,9 @@
       ],
       "cta": "Избери Про",
       "yearly": 95.9,
-      "paypal": {
-        "month": "P-...",
-        "year": "P-..."
+      "creem": {
+        "month": "prod_4n5avggWWwxDFA0Hu4yfWQ",
+        "year": "prod_3lshGVk0imNhVltlXNAI9M"
       }
     },
     {
@@ -51,9 +51,9 @@
       ],
       "cta": "Избери Макс",
       "yearly": 191.9,
-      "paypal": {
-        "month": "P-...",
-        "year": "P-..."
+      "creem": {
+        "month": "prod_41x9FHJEpknNWv0NLGlmxS",
+        "year": "prod_4u8YJNyKuvbj1ffBLet5pj"
       }
     }
   ]

@@ -389,7 +389,6 @@
  "Плащане — ArchiStudio": "Checkout — ArchiStudio",
  "Поръчка и плащане": "Checkout",
  "Завършено": "Done",
- "<strong>PayPal (плащане)</strong> — при абонамент имейлът и номерът на профила ви се подават на PayPal, който обработва плащането; плащате в прозореца на PayPal и ArchiStudio не вижда данните на картата или профила ви там. Пазим само номерата на абонамента и на платеца в PayPal, за да знаем кой план е платен.": "<strong>PayPal (payments)</strong> — when you subscribe, your email address and account number are passed to PayPal, which processes the payment; you pay in PayPal's window and ArchiStudio never sees your card or PayPal account details. We keep only the PayPal subscription and payer IDs, to know which plan is paid for.",
  "Дебитна или кредитна карта": "Debit or credit card",
  "Превърти и влез в дома": "Scroll and step inside",
  "Инструменти": "Tools",
@@ -412,5 +411,8 @@
  "Месец": "Month",
  "Година": "Year",
  "С този промо код не е нужна карта.": "No card is needed with this promo code.",
- "Попълнете всички полета": "Complete all fields"
+ "Попълнете всички полета": "Complete all fields",
+ "Плащате на защитената страница на Creem": "You pay on Creem's secure page",
+ "С карта, Apple Pay или Google Pay. Данните на картата се въвеждат там и ArchiStudio не ги вижда. Creem издава фактурата с ДДС.": "By card, Apple Pay or Google Pay. You enter your card details there and ArchiStudio never sees them. Creem issues the VAT invoice.",
+ "<strong>Creem (плащане)</strong> — абонаментите се продават през Creem (creem.io), който е търговецът по сделката: обработва плащането, начислява ДДС и издава фактурата. При абонамент имейлът и номерът на профила ви се подават на Creem; данните на картата въвеждате на страницата на Creem и ArchiStudio не ги вижда. Пазим само номерата на абонамента и на клиента в Creem, за да знаем кой план е платен.": "<strong>Creem (payments)</strong> — subscriptions are sold through Creem (creem.io), the merchant of record: it processes the payment, charges VAT and issues the invoice. When you subscribe, your email address and account number are passed to Creem; you enter your card details on Creem's page and ArchiStudio never sees them. We keep only the Creem subscription and customer IDs, to know which plan is paid for."
 }
