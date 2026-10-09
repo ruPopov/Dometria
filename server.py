@@ -75,7 +75,7 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
-            "/privacy": "privacy.html", "/checkout": "checkout.html"}
+            "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html"}
 САМО_С_ПРОФИЛ = {"/upload", "/checkout"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
