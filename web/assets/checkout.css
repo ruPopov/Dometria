@@ -1,5 +1,5 @@
 /* Страницата за плащане (/checkout) — тъмните топли тонове и златото на
-   сайта; горната част по „Checkout Block“ (21st.dev). */
+   сайта; горната част по „Checkout Block“, картата по „Credit Card Form“ (21st.dev). */
 .co-page{--c-bg:#16120f;--c-card:#1c1713;--c-card-2:#211b16;--c-ink:#f4efe8;--c-ink-2:#d6cdc2;--c-muted:rgba(244,239,232,.56);
   --c-faint:rgba(244,239,232,.34);--c-line:rgba(232,201,164,.12);--c-line-2:rgba(232,201,164,.24);--c-gold:#e8c9a4;--c-gold-2:#d9ad78;
   --c-good:#7fd6a0;--c-bad:#ff9b7a;
@@ -103,19 +103,100 @@
 .co-brands b.mc i{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;background:#eb001b}
 .co-brands b.mc i+i{left:auto;background:#f79e1b;opacity:.9;transform:translateX(7px)}
 .co-brands b.mc i:first-child{transform:translateX(-3px)}
-.co-brands b.pp{background:#ffc439;color:#003087;font-style:italic}
+.co-brands b.ax{background:#2e77bc;color:#fff;font-size:8.5px}
 .co-paypal{padding:14px;background:#fff;min-height:120px}
-.co-card-off{position:relative;display:grid;gap:10px;padding:14px;user-select:none}
-.co-fake-btn{display:grid;place-items:center;height:46px;border-radius:6px;opacity:.4;font:700 15px/1 var(--body)}
-.co-fake-btn.pp{display:flex;justify-content:center;gap:0;background:#ffc439;font:italic 800 19px/46px Verdana,sans-serif}
-.co-fake-btn.pp b:first-child{color:#003087}
-.co-fake-btn.pp b:last-child{color:#009cde}
-.co-fake-btn.card{background:#2c2e2f;color:#fff;font-size:14px}
-.co-soon{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;padding:16px;text-align:center;
-  background:linear-gradient(180deg,rgba(28,23,19,.35),rgba(28,23,19,.82))}
-.co-soon b{padding:3px 9px;border-radius:5px;background:rgba(232,201,164,.14);border:1px solid var(--c-line-2);color:var(--c-gold);
-  font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
-.co-soon span{max-width:320px;color:var(--c-ink-2);font-size:13.5px;line-height:1.5}
+.co-nocard{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--c-line-2);border-radius:12px;color:var(--c-ink-2);font-size:13.5px}
+
+/* картата — по „Credit Card Form“ (21st.dev): тъмна стъклена карта с цветен
+   ореол (цветът следва марката), отпред номер/титуляр/срок, отзад CVV; рамка
+   върху частта, която се попълва в момента */
+.cc{padding:18px 16px 16px}
+.cc-scene{perspective:1200px;margin:0 auto 18px;max-width:360px}
+.cc-card{--cc-a:#c084fc;--cc-b:#60a5fa;--cc-c:#f0abfc;position:relative;aspect-ratio:1.586;transform-style:preserve-3d;
+  transition:transform .6s ease-in-out}
+.cc-card[data-brand="visa"]{--cc-a:#3b82f6;--cc-b:#a5b4fc;--cc-c:#60a5fa}
+.cc-card[data-brand="mastercard"]{--cc-a:#f97316;--cc-b:#ef4444;--cc-c:#fbbf24}
+.cc-card[data-brand="amex"]{--cc-a:#22d3ee;--cc-b:#3b82f6;--cc-c:#a5f3fc}
+.cc-card[data-brand="maestro"]{--cc-a:#0ea5e9;--cc-b:#ef4444;--cc-c:#38bdf8}
+.cc-card[data-brand="discover"]{--cc-a:#f59e0b;--cc-b:#fb923c;--cc-c:#fde68a}
+.cc-card.flipped{transform:rotateY(180deg)}
+.cc-face{position:absolute;inset:0;overflow:hidden;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:linear-gradient(135deg,#232836 0%,#151922 55%,#0e1118 100%);border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 28px 50px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07);color:#f5f6f8}
+.cc-face::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 38%,transparent 70%,rgba(255,255,255,.04))}
+.cc-glow{position:absolute;left:4%;top:-34%;width:60%;aspect-ratio:1;border-radius:50%;opacity:.9;filter:blur(5px);
+  background:conic-gradient(from 60deg,var(--cc-c),var(--cc-a) 28%,var(--cc-b) 52%,rgba(0,0,0,0) 78%,var(--cc-c));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px))}
+.cc-face::before{content:"";position:absolute;left:-18%;bottom:-55%;width:62%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,var(--cc-b),transparent);opacity:.45;filter:blur(18px)}
+.cc-front{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,5%,22px) clamp(16px,6%,24px)}
+.cc-top,.cc-bottom{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cc-chip{width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#f1dcc0,#c99c66 55%,#a77b47);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);position:relative}
+.cc-chip::before{content:"";position:absolute;inset:6px 0;border-block:1px solid rgba(60,40,20,.35)}
+.cc-chip::after{content:"";position:absolute;inset:0 13px;border-inline:1px solid rgba(60,40,20,.35)}
+.cc-brand{display:grid;place-items:center;min-width:46px;height:30px}
+.cc-brand:empty{display:none}
+.cc-brand .visa{font:italic 900 22px/1 Arial,sans-serif;letter-spacing:-.02em}
+.cc-brand .mc{position:relative;width:46px;height:28px}
+.cc-brand .mc i{position:absolute;top:0;width:28px;height:28px;border-radius:50%;background:#eb001b}
+.cc-brand .mc i+i{right:0;background:#f79e1b;mix-blend-mode:screen;opacity:.95}
+.cc-brand .mc.ms i{background:#0099df}
+.cc-brand .mc.ms i+i{background:#eb001b;mix-blend-mode:normal;opacity:.9}
+.cc-brand .ax{padding:5px 7px;border-radius:4px;background:#2e77bc;font:800 12px/1 Arial,sans-serif;letter-spacing:.06em}
+.cc-brand .dc{font:800 12px/1 Arial,sans-serif;letter-spacing:.08em}
+.cc-brand .dc::after{content:"";display:inline-block;width:9px;height:9px;margin-left:2px;border-radius:50%;background:#f58220}
+.cc-number{position:relative;z-index:1;align-self:flex-start;padding:4px 6px;margin:0 -6px;white-space:nowrap;
+  font:500 clamp(17px,5.4vw,22px)/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em}
+.cc-number span{display:inline-block;min-width:.62em;text-align:center}
+.cc-number span.gap{min-width:.5em}
+.cc-number span.ph{opacity:.55}
+.cc-number span.in{animation:cc-in .22s ease-out}
+@keyframes cc-in{from{transform:translateY(-45%);opacity:0}}
+.cc-holder,.cc-expires{display:grid;gap:4px;min-width:0;padding:4px 6px;margin:-4px -6px}
+.cc-expires{text-align:right;flex:none}
+.cc-bottom small{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,246,248,.62)}
+.cc-bottom b{font:600 13.5px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-bottom b.ph{opacity:.7}
+.cc-focus{position:absolute;z-index:2;left:0;top:0;width:0;height:0;border:1.5px solid rgba(255,255,255,.7);border-radius:10px;
+  opacity:0;pointer-events:none;transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),
+  width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.cc-focus.on{opacity:1}
+.cc-back{transform:rotateY(180deg)}
+/* Chrome не крие гърба, щом вътре има filter/mix-blend-mode — затова всяка
+   страна изчезва сама точно по средата на обръщането (на 90°) */
+.cc-front,.cc-back{transition:visibility 0s .3s}
+.cc-back,.cc-card.flipped .cc-front{visibility:hidden}
+.cc-card.flipped .cc-back{visibility:visible}
+.cc-back .cc-glow{left:auto;right:-6%;top:-40%}
+.cc-back::before{left:auto;right:-18%}
+.cc-stripe{position:absolute;left:0;right:0;top:15%;height:19%;background:#07090d}
+.cc-sign{position:absolute;left:7%;right:7%;top:45%;display:grid;gap:5px;justify-items:end}
+.cc-sign small{font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(245,246,248,.7)}
+.cc-sign b{justify-self:stretch;height:36px;padding:0 12px;border-radius:6px;background:#f5f6f8;color:#14161c;text-align:right;
+  font:600 16px/36px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;outline:1.5px solid rgba(255,255,255,.7);outline-offset:3px}
+.cc-back .cc-brand{position:absolute;right:7%;bottom:9%}
+
+.cc-fields{display:grid;gap:12px}
+.cc-split{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px}
+.cc-field label,.cc-l{display:block;margin-bottom:6px;font-size:13px;color:var(--c-muted)}
+.cc-field input,.cc-field select{width:100%;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--c-line-2);
+  background:rgba(255,246,236,.03);color:var(--c-ink);font:500 15px/1 var(--body);outline:0;transition:border-color .2s,box-shadow .2s}
+.cc-field input::placeholder{color:var(--c-faint)}
+#cc-number,#cc-cvv{font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.cc-field select{appearance:none;-webkit-appearance:none;padding-right:30px;cursor:pointer;text-align:left;text-align-last:left;
+  background:rgba(255,246,236,.03) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d6cdc2' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/11px}
+.cc-field select option{background:#1c1713;color:var(--c-ink)}
+.cc-field select:invalid,.cc-field select.empty{color:var(--c-faint)}
+.cc-field input:focus,.cc-field select:focus{border-color:var(--c-gold);box-shadow:0 0 0 3px rgba(232,201,164,.14)}
+.cc-exp-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cc-field.bad input,.cc-field.bad select{border-color:var(--c-bad)}
+.cc-field.ok input,.cc-field.ok select{border-color:rgba(127,214,160,.45)}
+.cc-err{display:block;margin-top:5px;color:var(--c-bad);font-size:12px;line-height:1.35}
+.cc-err:empty{display:none}
+.co-pay-msg{margin-top:10px;text-align:center;line-height:1.5}
 
 .co-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;
   border:1px solid var(--c-line-2);background:transparent;color:var(--c-ink);font:600 14.5px/1 var(--body);text-decoration:none;cursor:pointer;
@@ -141,13 +222,18 @@
 .co-done-actions .co-go{width:auto;margin:0;padding:0 22px}
 
 @media (max-width:860px){
-  .co-grid{grid-template-columns:1fr}
+  .co-grid{grid-template-columns:minmax(0,1fr)}
   .co-backlink{display:none}
 }
 @media (max-width:480px){
   .co-plans{grid-template-columns:1fr}
+  .cc{padding:14px 12px}
+  .cc-split{grid-template-columns:minmax(0,1fr) 76px;gap:8px}
+  .cc-field select{padding:0 22px 0 10px;background-position:right 8px center;font-size:14px}
   .co-ssl{margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){
   .co-check circle,.co-check path{animation:none;stroke-dashoffset:0}
+  .cc-card,.cc-focus,.cc-front,.cc-back{transition:none}
+  .cc-number span.in{animation:none}
 }
