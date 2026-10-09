@@ -689,3 +689,12 @@ def test_каталогът_в_огледа_дава_предмет_за_доб�
     assert код == 200 and модел[:4] == b"glTF"
     assert заявка(сървър, "GET", "/api/catalogue/entry/no-such-item")[0] == 404
     assert заявка(сървър, "GET", "/models/../data/catalogue.json")[0] == 404
+
+
+
+def test_страницата_за_плащане_иска_профил_и_пази_плана(сървър):
+    код, заглавки, _ = заявка(сървър, "GET", "/checkout?plan=max&cycle=year")
+    assert код == 302 and заглавки["Location"] == "/login?next=/checkout%3Fplan%3Dmax%26cycle%3Dyear"
+    код, _, тяло = заявка(сървър, "GET", "/checkout?plan=max", headers=dict(ВЛЯЗЪЛ))
+    assert код == 200 and "<title>Плащане — ArchiStudio</title>" in тяло.decode("utf-8")
+    assert "js.stripe.com/dahlia/stripe.js" in тяло.decode("utf-8")

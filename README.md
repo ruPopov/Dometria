@@ -113,14 +113,14 @@ WebP 256×256, без EXIF, в `var/avatars/` — вижда я само соб�
 избор и ползва `GEMINI_API_KEY`; платените строят и трите стила и ползват `GEMINI_API_KEY_PAID`
 (докато го няма — безплатния). План на профил: `core.auth.set_plan(номер, "pro")`.
 
-**Поръчка и промо кодове.** „Избери Про/Макс“ отваря поръчка на сайта: планът, сумата и поле за промо код.
-Код от 100 % (`var/promo.json`, не е в репото) дава плана веднага, без карта, за месец или година
-(`core/promo.py`; управление: `python -m tools.promo list|add|remove`). Без код — плащане със Stripe
-(`core/billing.py`): формата на Stripe се показва в самия прозорец за поръчка (Stripe Checkout,
-`ui_mode=form`, Stripe.js от js.stripe.com); сървърът създава абонамент и връща само `client_secret`,
-планът се включва с известието на Stripe (`/api/billing/webhook`). Код с по-малка отстъпка трябва да
-го има и в Stripe като promotion code. Ключовете — `deploy/stripe-keys.sh`; какво още трябва —
-[STRIPE_INTEGRATION_TODO.md](STRIPE_INTEGRATION_TODO.md).
+**Страницата за плащане** (`/checkout?plan=pro&cycle=year`, само с профил). „Избери Про/Макс“ води
+там: вляво поръчката (план, период, какво включва, сумата и какво следва), вдясно плащането (профилът,
+промо кодът, картата). Код от 100 % (`var/promo.json`, не е в репото) взима плана веднага, без карта,
+за месец или година (`core/promo.py`; управление: `python -m tools.promo list|add|remove`). Картата е
+формата на Stripe (`core/billing.py`, Stripe Checkout с `ui_mode=form`, Stripe.js от js.stripe.com) —
+показва се, само когато Stripe има ключове и цени; дотогава мястото ѝ казва „Скоро“ и нищо не се
+попълва. Код с по-малка отстъпка трябва да го има и в Stripe като promotion code. Ключовете —
+`deploy/stripe-keys.sh`; какво още трябва — [STRIPE_INTEGRATION_TODO.md](STRIPE_INTEGRATION_TODO.md).
 
 **Навън — на HTTPS.** Отпред стои Apache от сървъра със сертификат от Let's
 Encrypt (`deploy/apache-archistudio.conf`); веднъж, след като домейнът

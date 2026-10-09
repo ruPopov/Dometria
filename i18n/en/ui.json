@@ -175,5 +175,21 @@
  "Сървърът отговори с {код}": "The server responded with {код}",
  "Плащането е през Stripe — карта, Apple Pay или Google Pay. Спирате абонамента по всяко време.": "Payments go through Stripe — card, Apple Pay or Google Pay. Cancel your subscription any time.",
  "Формата за плащане не се зареди — опитайте пак.": "The payment form didn't load — please try again.",
- "Плащането не мина — проверете данните и опитайте пак.": "The payment didn't go through — check your details and try again."
+ "Плащането не мина — проверете данните и опитайте пак.": "The payment didn't go through — check your details and try again.",
+ "{брой} генерирания на месец": "{брой} generations a month",
+ "Активирай „{план}“ безплатно — 1 месец": "Activate {план} free — 1 month",
+ "Активирай „{план}“ безплатно — {брой} месеца": "Activate {план} free — {брой} months",
+ "Безплатно за 1 месец — после планът се връща на „Безплатен“, ако не изберете друго.": "Free for 1 month — then your plan returns to Free unless you choose otherwise.",
+ "Безплатно за {брой} месеца — после планът се връща на „Безплатен“, ако не изберете друго.": "Free for {брой} months — then your plan returns to Free unless you choose otherwise.",
+ "Въведете промо код": "Enter a promo code",
+ "Кодът важи — отстъпката е в сумата.": "Code accepted — the discount is included in the total.",
+ "Кодът важи.": "Code accepted.",
+ "Кодът дава отстъпка — тя важи при плащане с карта, което се включва скоро.": "The code gives a discount — it applies to card payments, which are coming soon.",
+ "Отстъпката важи при плащане с карта": "The discount applies to card payments",
+ "Планът „{план}“ е активен": "Your {план} plan is active",
+ "Подновява се след година за {сума}. Спирате по всяко време.": "Renews after a year for {сума}. Cancel any time.",
+ "После {сума} всеки месец. Спирате по всяко време.": "Then {сума} every month. Cancel any time.",
+ "безплатно за 1 месец": "free for 1 month",
+ "безплатно за {брой} месеца": "free for {брой} months",
+ "−{процент} %": "−{процент}%"
 }

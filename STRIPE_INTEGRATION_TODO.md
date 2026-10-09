@@ -30,8 +30,8 @@ These parameters were configured in Checkout Studio and are already set correctl
 
 **Files containing these parameters:**
 - [core/billing.py](core/billing.py) — `CHECKOUT_STUDIO` и `checkout_session()`
-- [web/assets/pricing.js](web/assets/pricing.js) — `APPEARANCE` и `showPayment()`
-- [web/index.html](web/index.html) — Stripe.js и `#checkout-form`
+- [web/assets/checkout.js](web/assets/checkout.js) — `APPEARANCE` и `mountStripe()`
+- [web/checkout.html](web/checkout.html) — Stripe.js и `#checkout-form`
 
 | Parameter | Value |
 |-----------|-------|
@@ -51,7 +51,7 @@ These parameters were configured in Checkout Studio and are already set correctl
 затова правилото за `ui_mode` според версията на SDK (`form` / `custom`) не важи: ползва се `form`.
 Ако Stripe откаже някой от параметрите в режим абонамент (`submit_type` или
 `saved_payment_method_options.payment_method_save` са създадени предимно за еднократни плащания),
-съобщението му излиза в прозореца за поръчка — тогава махнете параметъра от `CHECKOUT_STUDIO`.
+съобщението му излиза на страницата за плащане — тогава махнете параметъра от `CHECKOUT_STUDIO`.
 
 ## Setup
 
@@ -74,7 +74,7 @@ These parameters were configured in Checkout Studio and are already set correctl
 ## Как работи
 
 ```
-„Избери Про“ → прозорец „Поръчка“ (промо код) → „Продължи към плащане“
+„Избери Про“ → /checkout?plan=pro&cycle=… (промо код) → формата на Stripe се зарежда
   → POST /api/billing/checkout → core.billing.checkout_session() → Stripe POST /v1/checkout/sessions
   ← {client_secret, publishable_key}
   → Stripe.js: initCheckoutFormSdk → createForm({layout: "expanded"}) в #checkout-form
@@ -86,7 +86,7 @@ Stripe → POST /api/billing/webhook (Stripe-Signature) → core.billing.handle_
 ```
 
 Нови файлове: `deploy/stripe-keys.sh`, този файл. Сменени: `core/billing.py` (Creem → Stripe),
-`server.py`, `web/index.html`, `web/assets/pricing.js`, `data/pricing.json`, `web/privacy.html`,
+`server.py`, `web/checkout.html`, `web/assets/checkout.js`, `web/assets/pricing.js`, `data/pricing.json`, `web/privacy.html`,
 `tests/test_billing.py`. Таблиците `billing` и `billing_events` в `var/accounts.sqlite` са същите —
 там се пазят `customer_id` и `subscription_id` от Stripe.
 
