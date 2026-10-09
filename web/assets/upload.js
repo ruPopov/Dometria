@@ -717,6 +717,7 @@ async function loadUsage(){
   $('#set-plan-blurb').textContent = plan.blurb || '';
   $('#set-plan-features').innerHTML = (plan.features || []).map(f => `<li>${text(f)}</li>`).join('');
   $('#set-plan-change').textContent = u.plan === 'free' ? t('Надгради плана') : t('Смени плана');
+  $('#set-plan-change').href = u.plan === 'max' ? '/#ceni' : `/checkout?plan=${u.plan === 'pro' ? 'max' : 'pro'}`;
   $('#set-usage-count').textContent = t('{използвани} от {лимит}', {използвани: u.used, лимит: u.limit});
   $('#set-usage-bar').style.setProperty('--p', Math.min(100, u.used / u.limit * 100) + '%');
   $('#set-usage-bar').parentElement.classList.toggle('full', u.used >= u.limit);

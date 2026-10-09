@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плащане — ArchiStudio</title>
+<meta name="description" content="Абонамент за ArchiStudio — Про или Макс, месечно или годишно.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/checkout.css">
+<!-- Stripe.js — винаги направо от js.stripe.com (PCI); формата за карта се показва
+     само когато плащането със Stripe е включено (STRIPE_INTEGRATION_TODO.md) -->
+<script src="https://js.stripe.com/dahlia/stripe.js"></script>
+</head>
+<body class="co-page">
+<a class="skip" href="#co-main">Към съдържанието</a>
+
+<!-- Страницата за плащане — като истинска: вляво поръчката (план, период,
+     какво включва, сумата), вдясно плащането. Горната част — по „Checkout
+     Block“ (21st.dev): заглавие, защитена връзка, стъпки. Засега планът се
+     взима с промо код; картата се включва, щом Stripe има ключове. -->
+<header class="co-top">
+  <a class="co-logo" href="/" title="Към началната страница"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
+  <a class="co-backlink" href="/#ceni">← Към плановете</a>
+  <span class="co-ssl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Защитена връзка</span>
+</header>
+
+<main class="co-main" id="co-main">
+  <div class="co-title">
+    <h1>Поръчка и плащане</h1>
+    <p>Абонамент за ArchiStudio — спирате го по всяко време.</p>
+  </div>
+  <ol class="co-steps" aria-label="Стъпки">
+    <li class="on" data-step="1"><i>1</i>План</li>
+    <li data-step="2"><i>2</i>Плащане</li>
+    <li data-step="3"><i>3</i>Завършено</li>
+  </ol>
+
+  <div class="co-grid" id="co-grid">
+    <!-- поръчката -->
+    <section class="co-card co-order" aria-labelledby="order-h">
+      <h2 id="order-h">Вашата поръчка</h2>
+      <fieldset class="co-plans" id="co-plans">
+        <legend class="sr-only">План</legend>
+      </fieldset>
+      <div class="co-cycle" role="radiogroup" aria-label="Период">
+        <button type="button" role="radio" data-cycle="month" aria-checked="true">Месечно</button>
+        <button type="button" role="radio" data-cycle="year" aria-checked="false">Годишно <em>−20 %</em></button>
+      </div>
+      <ul class="co-features" id="co-features"></ul>
+      <dl class="co-lines">
+        <div><dt id="co-line-name"></dt><dd id="co-line-price"></dd></div>
+        <div class="co-discount" id="co-discount-row" hidden><dt>Промо код <span id="co-code-tag"></span></dt><dd id="co-discount"></dd></div>
+        <div class="co-total"><dt>Общо днес</dt><dd id="co-total"></dd></div>
+      </dl>
+      <p class="co-after" id="co-after"></p>
+    </section>
+
+    <!-- плащането -->
+    <section class="co-card co-pay" aria-labelledby="pay-h">
+      <h2 id="pay-h">Данни за плащане</h2>
+      <div class="co-account">
+        <span class="co-avatar" id="co-avatar"><i>·</i></span>
+        <span><b id="co-name">…</b><small id="co-email"></small></span>
+        <a class="co-switch" href="/login?next=/checkout" id="co-switch">Не сте вие?</a>
+      </div>
+
+      <label class="co-label" for="co-code">Промо код</label>
+      <div class="co-code" id="co-code-box">
+        <input id="co-code" autocomplete="off" spellcheck="false" placeholder="например ARCHI100">
+        <button type="button" class="co-btn" id="co-apply">Приложи</button>
+      </div>
+      <div class="co-applied" id="co-applied" hidden>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg><b id="co-applied-code"></b><small id="co-applied-text"></small></span>
+        <button type="button" id="co-remove" aria-label="Махни промо кода">×</button>
+      </div>
+      <p class="co-msg" id="co-msg" role="status"></p>
+
+      <div class="co-method">
+        <div class="co-method-head"><span>Карта</span>
+          <span class="co-brands" aria-hidden="true"><b>VISA</b><b class="mc"><i></i><i></i></b><b>Apple Pay</b><b>G Pay</b></span></div>
+        <!-- истинската форма на Stripe — когато плащането е включено -->
+        <div class="co-stripe" id="checkout-form" hidden></div>
+        <!-- докато не е: полетата не се попълват — нищо не се събира -->
+        <div class="co-card-off" id="co-card-off" aria-describedby="co-card-off-note">
+          <div class="co-fake wide"><span>Номер на картата</span><em>1234 1234 1234 1234</em></div>
+          <div class="co-fake"><span>Валидност</span><em>ММ / ГГ</em></div>
+          <div class="co-fake"><span>CVC</span><em>CVC</em></div>
+          <div class="co-soon"><b>Скоро</b><span id="co-card-off-note">Плащането с карта се включва скоро. Засега плановете се взимат с промо код.</span></div>
+        </div>
+      </div>
+
+      <button type="button" class="co-btn co-go" id="co-go" disabled>Въведете промо код</button>
+      <p class="co-fine">Продължавайки, приемате <a href="/privacy" target="_blank" rel="noopener">политиката за поверителност</a>.
+        Планът с промо код важи до датата в кода и не се подновява сам.</p>
+    </section>
+  </div>
+
+  <!-- готово -->
+  <section class="co-card co-done" id="co-done" hidden aria-live="polite">
+    <svg class="co-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+    <h2 id="co-done-title"></h2>
+    <p id="co-done-text"></p>
+    <div class="co-done-actions">
+      <a class="co-btn co-go" href="/upload#nov">Нов план</a>
+      <a class="co-btn" href="/upload#nastroiki/plan">План и използване</a>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/assets/checkout.js"></script>
+</body>
+</html>

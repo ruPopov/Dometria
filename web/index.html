@@ -19,8 +19,6 @@
   try{ const t = localStorage.getItem('archistudio-theme');
        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
 </script>
-<!-- Stripe.js — винаги направо от js.stripe.com (PCI); dahlia — заради вградената форма -->
-<script src="https://js.stripe.com/dahlia/stripe.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Към съдържанието</a>
@@ -233,43 +231,6 @@
           </div>
         </div>
         <div class="pr-cards" id="pr-cards"></div>
-        <dialog class="pr-checkout" id="pr-checkout" aria-labelledby="co-title">
-          <form method="dialog" class="co-body" id="co-form">
-            <header class="co-head">
-              <h3 id="co-title">Поръчка</h3>
-              <button type="button" class="co-x" data-co-close aria-label="Затвори">×</button>
-            </header>
-            <div class="co-step" data-co-step="order">
-              <div class="co-plan"><b id="co-plan-name"></b><span id="co-plan-cycle"></span><em id="co-plan-limit"></em></div>
-              <label class="co-label" for="co-code">Промо код</label>
-              <div class="co-code">
-                <input id="co-code" autocomplete="off" spellcheck="false" placeholder="например ARCHI100">
-                <button type="button" class="pr-btn" id="co-apply">Приложи</button>
-              </div>
-              <p class="co-msg" id="co-msg" role="status"></p>
-              <dl class="co-sum">
-                <div><dt>Цена</dt><dd id="co-price"></dd></div>
-                <div id="co-discount-row" hidden><dt>Промо код <span id="co-code-name"></span></dt><dd id="co-discount"></dd></div>
-                <div class="co-total"><dt>Общо днес</dt><dd id="co-total"></dd></div>
-              </dl>
-              <button type="button" class="pr-btn primary co-go" id="co-go"></button>
-              <p class="co-secure"><span aria-hidden="true">🔒</span> Картата се въвежда във формата на Stripe —
-                ArchiStudio не вижда данните ѝ. Спирате абонамента по всяко време.</p>
-            </div>
-            <div class="co-step co-pay" data-co-step="pay" hidden>
-              <div class="co-plan"><b id="co-pay-plan"></b><span id="co-pay-sum"></span></div>
-              <div class="co-stripe"><div id="checkout-form"></div></div>
-              <p class="co-msg" id="co-pay-msg" role="status"></p>
-              <button type="button" class="co-back" id="co-back">← Назад</button>
-            </div>
-            <div class="co-step co-done" data-co-step="done" hidden>
-              <svg class="co-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
-              <h3 id="co-done-title"></h3>
-              <p id="co-done-text"></p>
-              <a class="pr-btn primary" href="/upload#nov">Към таблото — нов план</a>
-            </div>
-          </form>
-        </dialog>
         <p class="pr-note" id="pr-note" role="status">Платените планове се включват скоро — дотогава всеки профил е на „Безплатен“.</p>
       </div>
     </section>

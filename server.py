@@ -75,8 +75,8 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
-            "/privacy": "privacy.html"}
-САМО_С_ПРОФИЛ = {"/upload"}
+            "/privacy": "privacy.html", "/checkout": "checkout.html"}
+САМО_С_ПРОФИЛ = {"/upload", "/checkout"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
     "/styles": "/#stilove",
@@ -859,7 +859,9 @@ def направи_обработчик(данни: Данни, опашка: О
             път = адрес.path.rstrip("/") or "/"
 
             if път in САМО_С_ПРОФИЛ and not self._профил():
-                return self._пренасочи("/login?next=" + път)
+                from urllib.parse import quote
+
+                return self._пренасочи("/login?next=" + quote(път + ("?" + адрес.query if адрес.query else ""), safe="/"))
             if път == "/login" and self._профил():
                 from core.auth import safe_next
 
