@@ -17,7 +17,8 @@
      какво включва, сумата), вдясно плащането. Горната част — по „Checkout
      Block“ (21st.dev): заглавие, защитена връзка, стъпки. Плаща се през PayPal
      (с PayPal профил или с карта) — бутоните се показват, щом PayPal има ключове и
-     планове (PAYPAL_SETUP.md); дотогава — с промо код. -->
+     планове (PAYPAL_SETUP.md); дотогава на тяхното място е формата за карта, а
+     плановете се взимат с промо код. -->
 <header class="co-top">
   <a class="co-logo" href="/" title="Към началната страница"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
   <a class="co-backlink" href="/#ceni">← Към плановете</a>
@@ -75,20 +76,69 @@
       </div>
       <p class="co-msg" id="co-msg" role="status"></p>
 
-      <div class="co-method">
-        <div class="co-method-head"><span>PayPal или карта</span>
-          <span class="co-brands" aria-hidden="true"><b class="pp">PayPal</b><b>VISA</b><b class="mc"><i></i><i></i></b></span></div>
+      <div class="co-method" id="co-method">
+        <div class="co-method-head"><span id="co-method-title">Дебитна или кредитна карта</span>
+          <span class="co-brands" aria-hidden="true"><b>VISA</b><b class="mc"><i></i><i></i></b><b class="ax">AMEX</b></span></div>
         <!-- бутоните на PayPal — когато плащането е включено -->
         <div class="co-paypal" id="paypal-buttons" hidden></div>
-        <!-- докато не е: бутоните са само за вид — нищо не се натиска и не се събира -->
-        <div class="co-card-off" id="co-card-off" aria-describedby="co-card-off-note">
-          <div class="co-fake-btn pp"><b>Pay</b><b>Pal</b></div>
-          <div class="co-fake-btn card">Дебитна или кредитна карта</div>
-          <div class="co-soon"><b>Скоро</b><span id="co-card-off-note">Плащането през PayPal се включва скоро. Засега плановете се взимат с промо код.</span></div>
+        <!-- картата — по „Credit Card Form“ (21st.dev): отгоре картата, която се
+             попълва, докато пишете, и се обръща към CVV; отдолу полетата. Данните
+             остават в браузъра: полетата нямат name, не са във форма и
+             checkout.js не ги праща никъде. -->
+        <div class="cc" id="cc">
+          <div class="cc-scene">
+            <div class="cc-card" id="cc-card">
+              <div class="cc-face cc-front" aria-hidden="true">
+                <span class="cc-glow"></span>
+                <div class="cc-top"><span class="cc-chip"></span><span class="cc-brand" id="cc-brand"></span></div>
+                <div class="cc-number" id="cc-number-view"></div>
+                <div class="cc-bottom">
+                  <div class="cc-holder"><small>Титуляр</small><b id="cc-name-view">ИМЕ ФАМИЛИЯ</b></div>
+                  <div class="cc-expires"><small>Валидна до</small><b id="cc-exp-view">ММ/ГГ</b></div>
+                </div>
+                <span class="cc-focus" id="cc-focus"></span>
+              </div>
+              <div class="cc-face cc-back" aria-hidden="true">
+                <span class="cc-glow"></span>
+                <span class="cc-stripe"></span>
+                <div class="cc-sign"><small>CVV</small><b id="cc-cvv-view"></b></div>
+                <span class="cc-brand" id="cc-brand-back"></span>
+              </div>
+            </div>
+          </div>
+          <div class="cc-fields">
+            <div class="cc-field" data-field="number">
+              <label for="cc-number">Номер на картата</label>
+              <input id="cc-number" inputmode="numeric" autocomplete="cc-number" spellcheck="false" placeholder="1234 5678 9012 3456" maxlength="23">
+              <small class="cc-err" id="cc-number-err"></small>
+            </div>
+            <div class="cc-field" data-field="name">
+              <label for="cc-name">Титуляр</label>
+              <input id="cc-name" autocomplete="cc-name" spellcheck="false" placeholder="Както е изписано на картата" maxlength="26">
+              <small class="cc-err" id="cc-name-err"></small>
+            </div>
+            <div class="cc-split">
+              <div class="cc-field" data-field="exp" role="group" aria-labelledby="cc-exp-l">
+                <span class="cc-l" id="cc-exp-l">Валидна до</span>
+                <div class="cc-exp-pick">
+                  <select id="cc-month" autocomplete="cc-exp-month" aria-label="Месец"><option value="">Месец</option></select>
+                  <select id="cc-year" autocomplete="cc-exp-year" aria-label="Година"><option value="">Година</option></select>
+                </div>
+                <small class="cc-err" id="cc-exp-err"></small>
+              </div>
+              <div class="cc-field" data-field="cvv">
+                <label for="cc-cvv">CVV</label>
+                <input id="cc-cvv" inputmode="numeric" autocomplete="cc-csc" spellcheck="false" placeholder="•••" maxlength="4">
+                <small class="cc-err" id="cc-cvv-err"></small>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+      <p class="co-nocard" id="co-nocard" hidden>С този промо код не е нужна карта.</p>
 
-      <button type="button" class="co-btn co-go" id="co-go" disabled>Въведете промо код</button>
+      <button type="button" class="co-btn co-go" id="co-go" disabled>Попълнете всички полета</button>
+      <p class="co-msg co-pay-msg" id="co-pay-msg" role="status"></p>
       <p class="co-fine">Продължавайки, приемате <a href="/privacy" target="_blank" rel="noopener">политиката за поверителност</a>.
         Планът с промо код важи до датата в кода и не се подновява сам.</p>
     </section>

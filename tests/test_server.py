@@ -700,6 +700,20 @@ def test_страницата_за_плащане_иска_профил_и_па�
     assert "paypal-buttons" in тяло.decode("utf-8")
 
 
+def test_формата_за_карта_не_праща_нищо():
+    """Полетата на картата в /checkout са само в браузъра: без name, извън <form>,
+    а checkout.js не ги вкарва в заявка."""
+    import re
+
+    страница = (Path(server.__file__).parent / "web" / "checkout.html").read_text(encoding="utf-8")
+    полета = re.findall(r"<(?:input|select)[^>]*id=\"cc-[^>]*>", страница)
+    assert len(полета) == 5 and not any(re.search(r"\sname=", поле) for поле in полета)
+    assert "<form" not in страница
+    скрипт = (Path(server.__file__).parent / "web" / "assets" / "checkout.js").read_text(encoding="utf-8")
+    for заявка_ in re.findall(r"post\([^)]*\)", скрипт):
+        assert "cc-" not in заявка_ and "digitsOf" not in заявка_
+
+
 def test_paypal_без_ключове_казва_че_не_е_включено(сървър, monkeypatch):
     from core import auth
 
