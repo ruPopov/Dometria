@@ -19,6 +19,8 @@
   try{ const t = localStorage.getItem('archistudio-theme');
        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
 </script>
+<!-- Stripe.js — винаги направо от js.stripe.com (PCI); dahlia — заради вградената форма -->
+<script src="https://js.stripe.com/dahlia/stripe.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Към съдържанието</a>
@@ -251,8 +253,14 @@
                 <div class="co-total"><dt>Общо днес</dt><dd id="co-total"></dd></div>
               </dl>
               <button type="button" class="pr-btn primary co-go" id="co-go"></button>
-              <p class="co-secure"><span aria-hidden="true">🔒</span> Име, карта и адрес се въвеждат на защитената страница за плащане на
-                Creem — ArchiStudio не вижда данните на картата. Спирате абонамента по всяко време.</p>
+              <p class="co-secure"><span aria-hidden="true">🔒</span> Картата се въвежда във формата на Stripe —
+                ArchiStudio не вижда данните ѝ. Спирате абонамента по всяко време.</p>
+            </div>
+            <div class="co-step co-pay" data-co-step="pay" hidden>
+              <div class="co-plan"><b id="co-pay-plan"></b><span id="co-pay-sum"></span></div>
+              <div class="co-stripe"><div id="checkout-form"></div></div>
+              <p class="co-msg" id="co-pay-msg" role="status"></p>
+              <button type="button" class="co-back" id="co-back">← Назад</button>
             </div>
             <div class="co-step co-done" data-co-step="done" hidden>
               <svg class="co-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>

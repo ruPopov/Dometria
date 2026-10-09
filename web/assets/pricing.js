@@ -47,8 +47,8 @@ export async function pricing(section){
   }));
   const note = $('#pr-note', section);
   const say = message => { note.textContent = message; note.classList.remove('flash'); void note.offsetWidth; note.classList.add('flash'); };
-  if(status.configured) note.textContent = t('Плащането е през Creem — карта, Apple Pay или Google Pay. Спирате абонамента по всяко време.');
-  // --- поръчката: планът, промо кодът, после безплатно или към Creem ---
+  if(status.configured) note.textContent = t('Плащането е през Stripe — карта, Apple Pay или Google Pay. Спирате абонамента по всяко време.');
+  // --- поръчката: планът, промо кодът, после безплатно или формата на Stripe ---
   const dialog = $('#pr-checkout', section);
   let order = null;                      // {plan, cycle, price, promo}
   const months = c => c === 'year' ? 12 : 1;
@@ -122,8 +122,10 @@ export async function pricing(section){
         status.plan = order.plan.id; render();
         return;
       }
-      const {url} = await post('/api/billing/checkout', {plan: order.plan.id, cycle: order.cycle, code: order.promo?.code || null});
-      location.assign(url);
+      const {client_secret, publishable_key} = await post('/api/billing/checkout',
+        {plan: order.plan.id, cycle: order.cycle, code: order.promo?.code || null});
+      await showPayment(client_secret, publishable_key);
+      go.disabled = false;
     }catch(error){
       const msg = $('#co-msg', dialog); msg.textContent = error.message; msg.className = 'co-msg bad';
       go.disabled = false;
@@ -131,6 +133,50 @@ export async function pricing(section){
   });
   dialog.addEventListener('click', event => {
     if(event.target === dialog || event.target.closest('[data-co-close]')) dialog.close();
+  });
+
+  /* Плащането — вградената форма на Stripe (Stripe.js от js.stripe.com, в
+     iframe на Stripe). Сървърът дава само client_secret; след „Плати“ Stripe
+     връща към таблото (?paid=…), а планът се включва с известието. */
+  const APPEARANCE = {
+    theme: 'stripe', labels: 'auto', inputs: 'spaced',
+    variables: {borderRadius: '4px', colorBackground: '#ffffff', colorDanger: '#df1b41', colorPrimary: '#0570de',
+                colorSuccess: '#00c853', colorText: '#30313d', fontFamily: 'default', fontSizeBase: '16px', spacingUnit: '4px'},
+  };
+  let payForm = null;
+  async function showPayment(clientSecret, key){
+    if(typeof Stripe !== 'function') throw new Error(t('Формата за плащане не се зареди — опитайте пак.'));
+    const msg = $('#co-pay-msg', dialog);
+    msg.textContent = '';
+    $('#co-pay-plan', dialog).textContent = `ArchiStudio ${order.plan.name}`;
+    $('#co-pay-sum', dialog).textContent = $('#co-total', dialog).textContent + ' / ' + (order.cycle === 'year' ? t('година') : t('месец'));
+    $$('[data-co-step]', dialog).forEach(s => { s.hidden = s.dataset.coStep !== 'pay'; });
+    try{ payForm?.unmount?.(); }catch{ /* вече я няма */ }
+    $('#checkout-form', dialog).replaceChildren();
+    const stripe = Stripe(key, {betas: ['custom_checkout_payment_form_1']});
+    const checkout = stripe.initCheckoutFormSdk({clientSecret: Promise.resolve(clientSecret), appearance: APPEARANCE});
+    payForm = checkout.createForm({layout: 'expanded'});
+    payForm.mount('#checkout-form');
+    const loaded = await checkout.loadActions();
+    if(loaded.type !== 'success'){
+      msg.textContent = loaded.error?.message || t('Формата за плащане не се зареди — опитайте пак.');
+      msg.className = 'co-msg bad';
+      return;
+    }
+    payForm.on('confirm', async event => {
+      msg.textContent = '';
+      try{
+        const result = await loaded.actions.confirm({formConfirmEvent: event});
+        if(result?.type === 'error'){ msg.textContent = result.error.message; msg.className = 'co-msg bad'; }
+      }catch(error){
+        console.error('Payment confirmation error:', error);
+        msg.textContent = t('Плащането не мина — проверете данните и опитайте пак.');
+        msg.className = 'co-msg bad';
+      }
+    });
+  }
+  $('#co-back', dialog).addEventListener('click', () => {
+    $$('[data-co-step]', dialog).forEach(s => { s.hidden = s.dataset.coStep !== 'order'; });
   });
 
   section.addEventListener('click', async event => {

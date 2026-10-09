@@ -29,7 +29,7 @@
     /api/site           числата и стиловете за началната страница
     /api/catalogue      всички потвърдени продукти
     /api/pricing        плановете (data/pricing.json) — за цените на началната страница
-    /api/billing/…      плащането през Creem: checkout, portal (POST), webhook (от Creem), status
+    /api/billing/…      плащането през Stripe: checkout, portal (POST), webhook (от Stripe), status
     /api/plans          POST: качване на чертеж (с профил)
     /api/auth/…         профилът: me, providers, check, register, login, logout
     /auth/google        входът през Google и връщането оттам
@@ -497,20 +497,20 @@ def направи_обработчик(данни: Данни, опашка: О
             return auth.user_id_for(auth.token_from_cookie(self.headers.get("Cookie")))
 
         def _плащане(self, път: str) -> None:
-            """Creem: начало на плащане, страницата за абонамента и известията."""
+            """Stripe: сесия за плащане (вградената форма), порталът за абонамента и известията."""
             from core import auth, billing
 
-            if път == "/api/billing/webhook":            # от Creem — без сесия, с подпис
+            if път == "/api/billing/webhook":            # от Stripe — без сесия, с подпис
                 тяло = self._тяло(256 * 1024)
                 if тяло is None:
                     return None
                 try:
-                    какво = billing.handle_webhook(тяло, self.headers.get("creem-signature"))
+                    какво = billing.handle_webhook(тяло, self.headers.get("Stripe-Signature"))
                 except billing.BillingError as error:
                     return self._грешка(error.code, str(error))
                 except ValueError:
                     return self._грешка(400, "лошо известие")
-                sys.stderr.write(f"  Creem: {какво}\n")
+                sys.stderr.write(f"  Stripe: {какво}\n")
                 return self._json({"ok": True})
             if not self._същият_сайт():
                 return self._грешка(403, "заявката не е от този сайт")
@@ -534,9 +534,11 @@ def направи_обработчик(данни: Данни, опашка: О
                     except promo.PromoError as error:
                         return self._грешка(error.code, str(error))
                 if път == "/api/billing/checkout":
-                    return self._json({"url": billing.checkout_url(номер, профил["email"], str(данни_.get("plan", "")),
-                                                                   str(данни_.get("cycle", "month")),
-                                                                   str(данни_.get("code") or "") or None)})
+                    # вградената форма на Stripe иска само client_secret — не пренасочване
+                    return self._json({"client_secret": billing.checkout_session(
+                                           номер, профил["email"], str(данни_.get("plan", "")),
+                                           str(данни_.get("cycle", "month")), str(данни_.get("code") or "") or None),
+                                       "publishable_key": billing.publishable_key()})
                 if път == "/api/billing/portal":
                     return self._json({"url": billing.portal_url(номер)})
             except billing.BillingError as error:
@@ -768,7 +770,7 @@ def направи_обработчик(данни: Данни, опашка: О
                 if str(данни_.get("confirm", "")).strip().lower() != профил["email"].lower():
                     return self._грешка(400, "Напишете имейла си, за да потвърдите.")
                 абонамент = billing.subscription(номер)
-                if абонамент and абонамент.get("status") not in ("expired", "unpaid", "canceled"):
+                if billing.is_active(абонамент):
                     return self._грешка(409, "Първо прекратете абонамента от „Абонамент и плащания“.")
                 мои = [р for р in (опашка.вземи(п.parent.name) for п in PLANS_DIR.glob("*/status.json"))
                        if р is not None and р.собственик == номер] if PLANS_DIR.exists() else []
@@ -918,7 +920,7 @@ def направи_обработчик(данни: Данни, опашка: О
 
                 номер = self._номер()
                 абонамент = billing.subscription(номер) if номер else None
-                return self._json({"configured": billing.configured(),
+                return self._json({"configured": billing.configured(), "publishable_key": billing.publishable_key(),
                                    "plan": auth_plan(номер),
                                    "subscription": {k: абонамент[k] for k in ("plan", "status", "period_end")} if абонамент else None})
             if път == "/api/pricing":

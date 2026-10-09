@@ -44,7 +44,6 @@
  "{годишно} годишно · {по_малко} по-малко": "{годишно} a year · save {по_малко}",
  "Текущ план · управление": "Current plan · manage",
  "Текущ план": "Current plan",
- "Плащането е през Creem — карта, Apple Pay или Google Pay. Спирате абонамента по всяко време.": "Payments go through Creem — card, Apple Pay or Google Pay. Cancel your subscription any time.",
  "годишно": "yearly",
  "месечно": "monthly",
  "{брой} генерирания на месец · и трите стила": "{брой} generations a month · all three styles",
@@ -173,5 +172,8 @@
  "Моето табло": "My dashboard",
  "Светла тема": "Light theme",
  "Тъмна тема": "Dark theme",
- "Сървърът отговори с {код}": "The server responded with {код}"
+ "Сървърът отговори с {код}": "The server responded with {код}",
+ "Плащането е през Stripe — карта, Apple Pay или Google Pay. Спирате абонамента по всяко време.": "Payments go through Stripe — card, Apple Pay or Google Pay. Cancel your subscription any time.",
+ "Формата за плащане не се зареди — опитайте пак.": "The payment form didn't load — please try again.",
+ "Плащането не мина — проверете данните и опитайте пак.": "The payment didn't go through — check your details and try again."
 }

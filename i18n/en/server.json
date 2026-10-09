@@ -189,7 +189,6 @@
  "Входът не успя — опитайте отново.": "Sign-in failed — please try again.",
  "плащането още не е включено": "payments aren't enabled yet",
  "непознат период": "unknown billing period",
- "Creem не върна страница за плащане": "Creem didn't return a checkout page",
  "нямате платен абонамент": "you don't have a paid subscription",
  "няма такъв платен план": "no such paid plan",
  "плащането за този план още не е настроено": "payment for this plan isn't set up yet",
@@ -202,5 +201,7 @@
  "„Безплатен“": "Free",
  "Промо кодът вече е използван докрай.": "The promo code has been fully used.",
  "Вече сте използвали този код.": "You've already used this code.",
- "Този код дава отстъпка, не безплатен план — продължете към плащане.": "This code gives a discount, not a free plan — continue to payment."
+ "Този код дава отстъпка, не безплатен план — продължете към плащане.": "This code gives a discount, not a free plan — continue to payment.",
+ "Stripe не върна сесия за плащане": "Stripe didn't return a checkout session",
+ "Кодът с отстъпка още не е настроен в Stripe.": "This discount code isn't set up in Stripe yet."
 }

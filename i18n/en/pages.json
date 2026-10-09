@@ -22,7 +22,6 @@
  "Затвори": "Close",
  "ArchiStudio — От план до 3D апартамент": "ArchiStudio — From floor plan to 3D apartment",
  "ArchiStudio превръща 2D планове в точни 3D апартаменти, обзавежда ги с реални продукти и показва цени, материали и осветеност.": "ArchiStudio turns 2D floor plans into accurate 3D apartments, furnishes them with real products and shows prices, materials and lighting.",
- "<span aria-hidden=\"true\">🔒</span> Име, карта и адрес се въвеждат на защитената страница за плащане на Creem — ArchiStudio не вижда данните на картата. Спирате абонамента по всяко време.": "<span aria-hidden=\"true\">🔒</span> Your name, card and address are entered on Creem's secure checkout page — ArchiStudio never sees your card details. Cancel your subscription any time.",
  "<span class=\"tour-dot\"></span>Жив 3D модел · мини с мишката над плана": "<span class=\"tour-dot\"></span>Live 3D model · move your mouse over the plan",
  "В числа": "In numbers",
  "Чертежът": "The drawing",
@@ -377,5 +376,7 @@
  "Каталог <em id=\"segCat\">…</em>": "Catalogue <em id=\"segCat\">…</em>",
  "Активни предмети <em id=\"cartCount\">…</em>": "Active items <em id=\"cartCount\">…</em>",
  "Какво да се покаже": "What to show",
- "Махни от апартамента": "Remove from the apartment"
+ "Махни от апартамента": "Remove from the apartment",
+ "<span aria-hidden=\"true\">🔒</span> Картата се въвежда във формата на Stripe — ArchiStudio не вижда данните ѝ. Спирате абонамента по всяко време.": "<span aria-hidden=\"true\">🔒</span> Your card is entered in Stripe's form — ArchiStudio never sees its details. Cancel your subscription any time.",
+ "<strong>Stripe (плащане)</strong> — при абонамент имейлът и номерът на профила ви се подават на Stripe, който обработва плащането; данните на картата се въвеждат във формата на Stripe и ArchiStudio не ги вижда. Пазим само номерата на клиента и абонамента в Stripe, за да знаем кой план е платен.": "<strong>Stripe (payments)</strong> — when you subscribe, your email address and account number are passed to Stripe, which processes the payment; your card details are entered in Stripe's form and ArchiStudio never sees them. We keep only your Stripe customer and subscription IDs, to know which plan is paid for."
 }
