@@ -373,5 +373,9 @@
  "Продукти от магазините": "Products from the shops",
  "Ресет": "Reset",
  "Стая, в която да се добави": "Room to add to",
- "Към огледа": "Back to the 3D view"
+ "Към огледа": "Back to the 3D view",
+ "Каталог <em id=\"segCat\">…</em>": "Catalogue <em id=\"segCat\">…</em>",
+ "Активни предмети <em id=\"cartCount\">…</em>": "Active items <em id=\"cartCount\">…</em>",
+ "Какво да се покаже": "What to show",
+ "Махни от апартамента": "Remove from the apartment"
 }

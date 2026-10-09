@@ -203,5 +203,12 @@
  "Обзавеждането е върнато.": "The furnishing has been restored.",
  "Покажи в 3D": "Show in 3D",
  "Предметът не се зареди — опитайте пак.": "The item didn't load — please try again.",
- "Каталогът не се зареди.": "The catalogue didn't load."
+ "Каталогът не се зареди.": "The catalogue didn't load.",
+ "Търси в апартамента…": "Search the apartment…",
+ "Търси: диван, лампа, JYSK…": "Search: sofa, lamp, JYSK…",
+ "Махни от апартамента": "Remove from the apartment",
+ "Махни": "Remove",
+ "Махнато: {име}": "Removed: {име}",
+ "Върни": "Undo",
+ "Върнато.": "Restored."
 }
