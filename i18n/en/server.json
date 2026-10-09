@@ -16,7 +16,6 @@
  "30 генерирания на месец — 15× повече": "30 generations a month — 15× more",
  "И трите стила наведнъж": "All three styles at once",
  "Платен достъп до Gemini — по-малко чакане при натоварване": "Paid Gemini access — less waiting at busy times",
- "100 генерирания на месец — над 3× повече от Про": "100 generations a month — over 3× more than Pro",
  "Всичко от Про": "Everything in Pro",
  "За екип с много обекти": "For a team with many projects",
  "„Пусни наново“ след грешка не се брои": "“Run again” after an error doesn't count",
@@ -210,5 +209,6 @@
  "плащането още не е завършено — опитайте след малко": "the payment isn't complete yet — try again shortly",
  "С този код планът е безплатен — не е нужно плащане.": "With this code the plan is free — no payment needed.",
  "грешен подпис": "invalid signature",
- "лошо известие": "invalid notification"
+ "лошо известие": "invalid notification",
+ "150 генерирания на месец — 5× повече от Про": "150 generations a month — 5× more than Pro"
 }
