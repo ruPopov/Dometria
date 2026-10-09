@@ -22,7 +22,6 @@
  "Затвори": "Close",
  "ArchiStudio — От план до 3D апартамент": "ArchiStudio — From floor plan to 3D apartment",
  "ArchiStudio превръща 2D планове в точни 3D апартаменти, обзавежда ги с реални продукти и показва цени, материали и осветеност.": "ArchiStudio turns 2D floor plans into accurate 3D apartments, furnishes them with real products and shows prices, materials and lighting.",
- "<span class=\"tour-dot\"></span>Жив 3D модел · мини с мишката над плана": "<span class=\"tour-dot\"></span>Live 3D model · move your mouse over the plan",
  "В числа": "In numbers",
  "Чертежът": "The drawing",
  "Обзавеждане": "Furnishing",
@@ -32,7 +31,6 @@
  "Светлина": "Light",
  "Проверено по замисъл": "Checked by design",
  "Въпроси": "Questions",
- "<span></span>Превърти и влез в дома": "<span></span>Scroll and step inside",
  "ArchiStudio в числа": "ArchiStudio in numbers",
  "Gemini разчита стените, отворите и размерите. Мащаб, геометрия, обзавеждане и цени са без ИИ.": "Gemini reads the walls, openings and dimensions. Scale, geometry, furnishing and prices are done without AI.",
  "Безплатният план дава 2 генерирания на месец, Про — 30, Макс — 100. Демото, огледът и каталогът са отворени за всички. „Пусни наново“ след грешка не се брои.": "The Free plan gives you 2 generations a month, Pro 30 and Max 100. The demo, the 3D view and the catalogue are open to everyone. “Run again” after an error doesn't count.",
@@ -396,5 +394,6 @@
  "<strong>PayPal (плащане)</strong> — при абонамент имейлът и номерът на профила ви се подават на PayPal, който обработва плащането; плащате в прозореца на PayPal и ArchiStudio не вижда данните на картата или профила ви там. Пазим само номерата на абонамента и на платеца в PayPal, за да знаем кой план е платен.": "<strong>PayPal (payments)</strong> — when you subscribe, your email address and account number are passed to PayPal, which processes the payment; you pay in PayPal's window and ArchiStudio never sees your card or PayPal account details. We keep only the PayPal subscription and payer IDs, to know which plan is paid for.",
  "PayPal или карта": "PayPal or card",
  "Дебитна или кредитна карта": "Debit or credit card",
- "Плащането през PayPal се включва скоро. Засега плановете се взимат с промо код.": "PayPal payments are coming soon. For now, plans are activated with a promo code."
+ "Плащането през PayPal се включва скоро. Засега плановете се взимат с промо код.": "PayPal payments are coming soon. For now, plans are activated with a promo code.",
+ "Превърти и влез в дома": "Scroll and step inside"
 }
