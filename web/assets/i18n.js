@@ -22,7 +22,7 @@ export function t(text, vars){
 function nameOf(key){
   if(key.includes(' — ')){
     const parts = key.split(' — ').map(p => [p, dict[p] ?? nameOf(p)]);
-    return parts.some(([, d]) => d != null) ? parts.map(([p, d]) => d ?? p).join(' — ') : null;
+    return parts.every(([, d]) => d != null) ? parts.map(([, d]) => d).join(' — ') : null;   // само цяло
   }
   const m = key.match(/^(.*?)(\s+\d+)$/);
   if(m){ const base = dict[m[1]] ?? nameOf(m[1]); return base != null ? base + m[2] : null; }

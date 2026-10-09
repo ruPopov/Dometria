@@ -149,7 +149,7 @@ def _name(key: str, exact: dict) -> str | None:
     if " — " in key:
         parts = key.split(" — ")
         done = [exact.get(p) or _name(p, exact) for p in parts]
-        return " — ".join(d or p for d, p in zip(done, parts)) if any(done) else None
+        return " — ".join(done) if all(done) else None          # само цяло — не смес от двата езика
     m = TRAILING_NUMBER.match(key)
     if m:
         base = exact.get(m.group(1)) or _name(m.group(1), exact)
