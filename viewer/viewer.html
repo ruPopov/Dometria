@@ -195,23 +195,63 @@
   #floorInfo .spec,#claddingInfo .spec{opacity:.85}
 
   #tab-light{padding:10px 16px 16px;overflow-y:auto}
+  /* панелът се прибира надясно; дръжката върви с него */
+  #side{transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .28s ease,visibility 0s}
+  body.side-closed #side{transform:translateX(calc(100% + 28px));opacity:0;visibility:hidden;
+    transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .28s ease,visibility 0s .38s}
+  .side-handle{position:absolute;z-index:4;top:22px;right:316px;width:30px;height:44px;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.92);box-shadow:var(--shadow);cursor:pointer;
+    color:var(--ink);transition:right .38s cubic-bezier(.2,.8,.2,1),background .15s}
+  .side-handle:hover{background:var(--solid)}
+  .side-handle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+    transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+  body.side-closed .side-handle{right:16px}
+  body.side-closed .side-handle svg{transform:rotate(180deg)}
+  .side-handle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  body.side-closed .dock{left:50%}
+  body.side-closed.picked .dock{left:calc(332px + (100% - 332px) / 2)}
+  body.side-closed #busy{left:50%}
+
+  /* ---------- „Светлина“ ---------- */
+  .light-intro{display:grid;justify-items:start;gap:9px;margin:2px 0 16px;padding:11px 12px;border-radius:12px;background:var(--chip)}
+  .light-intro p{margin:0;font-size:12px;line-height:1.45;color:var(--ink)}
+  .light-night{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:0;border-radius:9px;
+    background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;cursor:pointer}
+  .light-night svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #ceilingCards{margin-bottom:8px}
+  #ceilingInfo .ci-note{margin-bottom:8px;color:var(--muted)}
+  #ceilingInfo .ci-list{display:grid;gap:5px;padding:9px 10px;border-radius:10px;background:var(--solid);box-shadow:0 0 0 1px var(--line)}
+  #ceilingInfo .ci-list p{margin:0 0 2px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  #ceilingInfo .line{display:grid;gap:1px;padding:5px 0;border-top:1px solid var(--line);color:var(--ink);line-height:1.35}
+  #ceilingInfo .ci-list p + .line{border-top:0;padding-top:0}
+  #ceilingInfo .line a{color:var(--ink)}
+  #ceilingInfo .line span:last-child{color:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
+  #ceilingInfo .ci-total{display:flex;justify-content:space-between;margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}
+  .lux{display:block;width:100%;margin:0 0 8px;padding:10px 11px;border:0;border-radius:12px;background:var(--solid);
+    box-shadow:0 0 0 1px var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:box-shadow .15s}
+  .lux:hover{box-shadow:0 0 0 1px rgba(28,27,25,.22)}
+  .lux-top{display:flex;align-items:center;gap:8px}
+  .lux-top b{flex:1;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lux-chip{flex:none;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:600;color:#fff}
+  .lux-bar{position:relative;display:block;height:6px;margin:9px 0 6px;border-radius:3px;background:#e9e6e1}
+  .lux-bar .zone{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(47,138,69,.28)}
+  .lux-bar .mark{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;box-shadow:0 0 0 1.5px #fff}
+  .lux-cap{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .lux-cap b{color:var(--ink)}
+  .lux-more{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;line-height:1.55;color:var(--muted)}
+  .lux-more[hidden]{display:none}
+  .lux.strip{cursor:default}
+  .c-добре{background:#2f8a45}.c-тъмно{background:#3c63b8}.c-ярко{background:#c48a22}.c-прекалено{background:#b8401c}.c-петна{background:#8a4fb0}
+  .light-heat{margin-top:4px;padding:9px 10px;background:var(--solid);box-shadow:0 0 0 1px var(--line)}
+  .light-heat span{display:grid;gap:2px;font-size:12.5px}
+  .light-heat small{font-size:10.5px;color:var(--muted)}
+  .light-note{margin:10px 2px 0;font-size:10.5px;line-height:1.5;color:var(--muted)}
   .field em.hint{font-style:normal;font-size:10.5px;opacity:.8;letter-spacing:0;text-transform:none;font-weight:400}
   #ceilingInfo{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted)}
   #ceilingInfo b{color:var(--ink);font-variant-numeric:tabular-nums}
-  #ceilingInfo .line{display:flex;gap:6px}
-  #ceilingInfo .line span:first-child{flex:1}
-  .lux{padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45}
-  .lux:last-child{border-bottom:0}
-  .lux .top{display:flex;align-items:baseline;gap:6px}
-  .lux .top b{flex:1;font-weight:600}
-  .lux .val{font-variant-numeric:tabular-nums;font-weight:600}
-  .lux .sub{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
-  .verdict{padding:1px 7px;border-radius:99px;font-size:10px;letter-spacing:.04em;
-           text-transform:uppercase;border:1px solid currentColor}
   .v-добре{color:#2f8a45}.v-тъмно{color:#3c63b8}.v-ярко{color:#b87a1c}
   .v-прекалено{color:#b8401c}.v-петна{color:#8a4fb0}
-  .legend{margin-top:6px;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:4px}
   .room-label .lx{margin-left:4px;font-weight:600}
 
   body.night{--bg:#0d1016}
@@ -274,7 +314,7 @@
   #loading{inset:0;display:grid;place-items:center;font-size:13px;background:var(--bg);pointer-events:auto;z-index:5}
 
   /* ---------- визуализация ---------- */
-  body.present header, body.present .dock, body.present #side, body.present #hint,
+  body.present header, body.present .dock, body.present #side, body.present .side-handle, body.present #hint,
   body.present #labels, body.present #crosshair{display:none !important}
   #pv{position:absolute;inset:0;pointer-events:none;z-index:4;color:#fff;
       --glass:rgba(24,24,26,.34);--glass-strong:rgba(24,24,26,.5)}
@@ -312,7 +352,7 @@
   /* Вграден в сайта (?embed=1) или при заснемане (?capture=1): само
      сцената, без интерфейса — страницата около нея е интерфейсът. */
   html.embed body{background:transparent}
-  html.embed header, html.embed .dock, html.embed #side, html.embed #product, html.embed #pv,
+  html.embed header, html.embed .dock, html.embed #side, html.embed .side-handle, html.embed #product, html.embed #pv,
   html.embed #hint, html.embed #labels, html.embed #busy{display:none !important}
   html.embed #loading{background:transparent;color:rgba(255,255,255,.7)}
   #error{inset:0;display:none;place-items:center;padding:32px;text-align:center;
@@ -328,6 +368,11 @@
     header{flex-wrap:wrap;gap:10px}
     .facts{gap:14px}
     #side{width:calc(100% - 32px);max-height:45%;top:auto;bottom:16px}
+    body.side-closed #side{transform:translateY(calc(100% + 28px))}
+    .side-handle{top:auto;right:16px;bottom:calc(45% + 24px);width:44px;height:30px;transition:bottom .38s cubic-bezier(.2,.8,.2,1)}
+    .side-handle svg{transform:rotate(90deg)}
+    body.side-closed .side-handle{bottom:16px}
+    body.side-closed .side-handle svg{transform:rotate(-90deg)}
     /* телефон: лентата — горе в сцената, превърта се настрани; менютата — под нея */
     .dock,body.picked .dock{position:relative;top:auto;bottom:auto;left:auto;right:auto;transform:none;flex:none;
           margin:0 10px 8px;overflow-x:auto;scrollbar-width:none;box-shadow:none;
@@ -549,6 +594,9 @@
 <div id="stage">
   <div id="labels"></div>
 
+  <!-- дръжката на панела: прибира го надясно и го изкарва обратно -->
+  <button class="side-handle" id="sideHandle" type="button" aria-controls="side" aria-expanded="true" title="Скрий панела">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg><span class="sr">Скрий панела</span></button>
   <aside class="card" id="side">
     <div class="tabs" id="tabs">
       <button data-tab="materials" aria-pressed="true">Материали</button>
@@ -557,20 +605,21 @@
     </div>
 
     <div id="tab-light" hidden>
+    <div class="light-intro">
+      <p>Колко светло е във всяка стая вечер — с лампите, които са в апартамента.</p>
+      <button class="light-night" id="lightNight" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Виж нощем</span></button>
+    </div>
     <div class="field">
       <span>Таван</span>
-      <select id="ceilingSelect"></select>
+      <div class="cards" id="ceilingCards"></div>
+      <select id="ceilingSelect" class="carded" aria-label="Таван"></select>
       <div id="ceilingInfo"></div>
     </div>
     <div class="field">
-      <span>Осветеност нощем <em class="hint">сметната по метода на EN 12464-1, на 75 см от пода; оценка ±20 %</em></span>
+      <span>Стаите вечер</span>
       <div id="luxList"></div>
-      <label class="toggle"><input type="checkbox" id="t-heatmap"> Карта на пода</label>
-      <div class="legend" id="luxLegend">
-        <i style="background:#3c6ecd"></i>под нормата
-        <i style="background:#46be5a"></i>в нормата
-        <i style="background:#f0a03c"></i>над нея
-      </div>
+      <label class="pop-switch light-heat"><span>Покажи на пода<small>синьо — тъмно · зелено — добре · оранжево — много светло</small></span><input type="checkbox" id="t-heatmap"></label>
+      <p class="light-note">Сметнато по европейската норма EN 12464-1, на височината на масата (75 см). Точност около ±20 %.</p>
     </div>
     </div>
 
@@ -1169,6 +1218,7 @@ function setTimeParams(value){
 
 function applyTime(){
   timeAnim = null;
+  syncNightButton();
   setTimeParams(night ? 1 : 0);
   document.querySelectorAll('#daynight button, .pv-time')
           .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
@@ -1188,6 +1238,7 @@ function changeTime(toNight){
   night = toNight;
   document.querySelectorAll('#daynight button, .pv-time')
           .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
+  syncNightButton();
   if(CAPTURE || matchMedia('(prefers-reduced-motion: reduce)').matches){ applyTime(); return; }
   timeAnim = {from: tod, to: night ? 1 : 0, k: 0};
   renderer.shadowMap.autoUpdate = true;
@@ -1273,13 +1324,23 @@ function updateCeilingParts(){
 function setCeiling(id){
   ceilingId = id;
   el('ceilingSelect').value = id;
+  el('ceilingCards').querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   const ceiling = (meta.ceilings || []).find(c => c.id === id);
   const info = el('ceilingInfo');
   info.innerHTML = '';
   if(ceiling){
     const note = document.createElement('div');
+    note.className = 'ci-note';
     note.textContent = tr(ceiling.note || '');
     info.appendChild(note);
+    const list = document.createElement('div');
+    list.className = 'ci-list';
+    if((ceiling.lines || []).length){
+      const head = document.createElement('p');
+      head.textContent = tr('Какво включва');
+      list.appendChild(head);
+      info.appendChild(list);
+    }
     (ceiling.lines || []).forEach(line => {
       const row = document.createElement('div');
       row.className = 'line';
@@ -1293,12 +1354,13 @@ function setCeiling(id){
       const sum = document.createElement('span');
       sum.textContent = `${money(line.qty)} ${tr(line.unit)} · ${money(line.total)} €`;
       row.append(name, sum);
-      info.appendChild(row);
+      list.appendChild(row);
     });
     if(ceiling.total_eur){
       const total = document.createElement('div');
-      total.innerHTML = tr('Общо <b>{сума} €</b> · {метри} м лента', {сума: money(ceiling.total_eur), метри: money(ceiling.strip_m)});
-      info.appendChild(total);
+      total.className = 'ci-total';
+      total.innerHTML = `<span>${tr('Общо')}</span><b>${money(ceiling.total_eur)} €</b>`;
+      list.appendChild(total);
     }
   }
   updateCeilingParts();
@@ -1314,28 +1376,51 @@ const heatGroup = new THREE.Group();
 scene.add(heatGroup);
 const heatLoader = new THREE.TextureLoader();
 
+/* Присъдата с думи за хора: какво значи и какъв цвят е. */
+const VERDICT = {
+  'добре': [tr('Добре'), tr('в нормата')], 'тъмно': [tr('Тъмно'), tr('по-тъмно от нужното')],
+  'ярко': [tr('Ярко'), tr('малко над нормата')], 'прекалено': [tr('Прекалено ярко'), tr('много над нормата')],
+  'петна': [tr('Неравномерно'), tr('светлото е на петна')],
+};
 function showLux(){
   const report = meta?.styles?.[currentStyle]?.lighting?.[ceilingId] || [];
   const list = el('luxList');
   list.innerHTML = '';
   report.forEach(room => {
-    const row = document.createElement('div');
-    row.className = 'lux';
     const norm = room.norm || {};
+    const shown = room.counter_lux ?? room.lux_avg;
+    const [word, meaning] = VERDICT[room.verdict] || [tr(room.verdict), ''];
+    // лентата: от 0 до малко над горната граница; зелената зона — нормата
+    const top = Math.max((norm.max || shown) * 1.6, shown * 1.15, 1);
+    const pct = v => Math.min(100, Math.max(0, v / top * 100));
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'lux';
+    row.setAttribute('aria-expanded', 'false');
     row.innerHTML =
-      `<div class="top"><b></b><span class="val">${room.lux_avg} lx</span>` +
-      `<span class="verdict v-${room.verdict}">${tr(room.verdict)}</span></div>` +
-      `<div class="sub">${tr('норма {от}–{до} lx · най-малко {мин}', {от: norm.min ?? '—', до: norm.max ?? '—', мин: room.lux_min})} · ` +
-      `U₀ ${money(room.uniformity)} · ${room.lumens_total} lm</div>` +
-      (room.counter_lux != null
-        ? `<div class="sub">${tr('по плота {lx} lx, най-малко {мин} — по него е присъдата', {lx: room.counter_lux, мин: room.counter_lux_min})}</div>`
-        : '');
+      `<span class="lux-top"><b></b><span class="lux-chip c-${room.verdict}">${word}</span></span>` +
+      `<span class="lux-bar">${norm.min != null ? `<i class="zone" style="left:${pct(norm.min)}%;width:${pct(norm.max) - pct(norm.min)}%"></i>` : ''}` +
+      `<i class="mark c-${room.verdict}" style="left:${pct(shown)}%"></i></span>` +
+      `<span class="lux-cap">${room.counter_lux != null
+          ? tr('<b>{lx} lx</b> на плота — нужни {от}–{до}', {lx: shown, от: norm.min ?? '—', до: norm.max ?? '—'})
+          : tr('<b>{lx} lx</b> — нужни {от}–{до}', {lx: shown, от: norm.min ?? '—', до: norm.max ?? '—'})}${meaning ? ' · ' + meaning : ''}</span>` +
+      `<span class="lux-more" hidden></span>`;
     row.querySelector('b').textContent = tr(room.room);
-    row.title = (room.sources || []).map(s => `${s.lumens} lm — ${tr(s.name)} (${tr(s.how)})`).join('\n');
+    const more = row.querySelector('.lux-more');
+    more.textContent = [
+      tr('средно {lx} lx, най-малко {мин} lx', {lx: room.lux_avg, мин: room.lux_min}),
+      tr('равномерност U₀ {u}', {u: money(room.uniformity)}),
+      tr('всички лампи: {lm} lm', {lm: room.lumens_total}),
+      ...(room.sources || []).map(src => `${src.lumens} lm — ${tr(src.name)}`),
+    ].join('\n');
+    more.style.whiteSpace = 'pre-line';
+    row.addEventListener('click', () => {
+      more.hidden = !more.hidden;
+      row.setAttribute('aria-expanded', String(!more.hidden));
+    });
     list.appendChild(row);
 
     const label = luxLabels.get(room.room_id);
-    const shown = room.counter_lux ?? room.lux_avg;
     if(label){
       label.textContent = night ? `${shown} lx` : '';
       label.className = 'lx v-' + room.verdict;
@@ -1345,11 +1430,11 @@ function showLux(){
   const under = meta?.styles?.[currentStyle]?.under_cabinet;
   if(under?.lines?.length){
     const box = document.createElement('div');
-    box.className = 'lux';
-    box.innerHTML = `<div class="top"><b>${tr('Лента под горните шкафове')}</b>` +
-      `<span class="val">${money(under.total_eur)} €</span></div><div class="sub"></div>`;
+    box.className = 'lux strip';
+    box.innerHTML = `<span class="lux-top"><b>${tr('Лента под горните шкафове')}</b><span>${money(under.total_eur)} €</span></span>` +
+      `<span class="lux-cap"></span>`;
     // имената идват от страниците на магазините — като текст, не като HTML
-    box.querySelector('.sub').textContent = `${money(under.strip_m)} ${tr('м')} · ` +
+    box.querySelector('.lux-cap').textContent = `${money(under.strip_m)} ${tr('м')} · ` +
       under.lines.map(l => `${l.qty} × ${l.name}`).join(' · ');
     list.appendChild(box);
   }
@@ -2077,6 +2162,28 @@ el('cartReset').addEventListener('click', async () => {
   renderShop();
   note(esc(tr('Обзавеждането е върнато.')));
 });
+
+/* „Виж нощем“ в „Светлина“ — същото като „Нощ“ долу */
+function syncNightButton(){
+  const button = el('lightNight');
+  button.querySelector('span').textContent = night ? tr('Виж денем') : tr('Виж нощем');
+}
+el('lightNight').addEventListener('click', () => changeTime(!night));
+syncNightButton();
+
+/* Десният панел се прибира надясно; изборът се помни в този браузър. */
+const SIDE_KEY = 'archistudio-side-closed';
+function setSide(closed){
+  document.body.classList.toggle('side-closed', closed);
+  const handle = el('sideHandle');
+  const word = closed ? tr('Покажи панела') : tr('Скрий панела');
+  handle.setAttribute('aria-expanded', String(!closed));
+  handle.title = word;
+  handle.querySelector('.sr').textContent = word;
+  try{ localStorage.setItem(SIDE_KEY, closed ? '1' : '0'); }catch{ /* без памет — пак работи */ }
+}
+el('sideHandle').addEventListener('click', () => setSide(!document.body.classList.contains('side-closed')));
+try{ if(localStorage.getItem(SIDE_KEY) === '1') setSide(true); }catch{ /* няма */ }
 
 /* ---------- лентата: менютата над бутоните ----------
    Едно отворено меню наведнъж; затваря се с клик навън, с Esc и след избор
@@ -3765,6 +3872,12 @@ function buildCeilingPanel(){
     option.textContent = tr(c.name) + (c.total_eur ? ` · ${money(c.total_eur)} €` : '');
     select.appendChild(option);
   });
+  // картите: таванът с LED — със светлата ивица на нишата, гладкият — равен
+  cards(el('ceilingCards'), select, ceilings.map(c => ({
+    id: c.id, name: tr(c.name),
+    image: c.id === 'cove' ? 'linear-gradient(#f1eee8 0 46%,#ffe6b8 52%,#fff4dc 58%,#ebe7e0 70%)'
+         : c.id === 'bare' ? 'linear-gradient(#cfcac2,#bdb7ae)' : 'linear-gradient(#f4f2ee,#e7e3dc)',
+    price: c.total_eur ? `${money(c.total_eur)} €` : tr('без доплащане')})), id => setCeiling(id));
   select.addEventListener('change', e => setCeiling(e.target.value));
   el('t-heatmap').addEventListener('change', showLux);
   const asked = new URLSearchParams(location.search).get('ceiling');
