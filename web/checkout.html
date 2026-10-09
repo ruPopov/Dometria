@@ -65,11 +65,7 @@
         <a class="co-switch" href="/login?next=/checkout" id="co-switch">Не сте вие?</a>
       </div>
 
-      <label class="co-label" for="co-code">Промо код</label>
-      <div class="co-code" id="co-code-box">
-        <input id="co-code" autocomplete="off" spellcheck="false" placeholder="например ARCHI100">
-        <button type="button" class="co-btn" id="co-apply">Приложи</button>
-      </div>
+      <!-- поле за промо код няма; код идва само с линк (/checkout?plan=pro&code=…) -->
       <div class="co-applied" id="co-applied" hidden>
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg><b id="co-applied-code"></b><small id="co-applied-text"></small></span>
         <button type="button" id="co-remove" aria-label="Махни промо кода">×</button>
@@ -143,8 +139,7 @@
 
       <button type="button" class="co-btn co-go" id="co-go" disabled>Попълнете всички полета</button>
       <p class="co-msg co-pay-msg" id="co-pay-msg" role="status"></p>
-      <p class="co-fine">Продължавайки, приемате <a href="/terms" target="_blank" rel="noopener">общите условия</a> и <a href="/privacy" target="_blank" rel="noopener">политиката за поверителност</a>.
-        Планът с промо код важи до датата в кода и не се подновява сам.</p>
+      <p class="co-fine">Продължавайки, приемате <a href="/terms" target="_blank" rel="noopener">общите условия</a> и <a href="/privacy" target="_blank" rel="noopener">политиката за поверителност</a>.</p>
     </section>
   </div>
 

@@ -106,11 +106,10 @@ $('#co-plans').addEventListener('change', event => {
 });
 $$('.co-cycle button').forEach(b => b.addEventListener('click', () => { state.cycle = b.dataset.cycle; recheck(); }));
 
-/* ---------- промо кодът ---------- */
+/* ---------- промо кодът — само по линк (?code=…); поле на страницата няма ---------- */
 async function applyCode(code){
   try{
     state.promo = await post('/api/billing/promo', {code, plan: state.plan, cycle: state.cycle});
-    $('#co-code-box').hidden = true;
     $('#co-applied').hidden = false;
     $('#co-applied-code').textContent = state.promo.code;
     $('#co-applied-text').textContent = state.promo.free
@@ -120,30 +119,23 @@ async function applyCode(code){
     return true;
   }catch(error){
     state.promo = null;
+    $('#co-applied').hidden = true;
     say(error.message, 'bad');
-    const field = $('#co-code');
-    field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake');
     return false;
   }finally{
     render();
     paintMethod();
   }
 }
-$('#co-apply').addEventListener('click', () => {
-  const code = $('#co-code').value.trim();
-  if(!code){ say(t('Въведете промо код.'), 'bad'); $('#co-code').focus(); return; }
-  applyCode(code);
-});
-$('#co-code').addEventListener('keydown', event => { if(event.key === 'Enter'){ event.preventDefault(); $('#co-apply').click(); } });
 $('#co-remove').addEventListener('click', () => {
   state.promo = null;
   $('#co-applied').hidden = true;
-  $('#co-code-box').hidden = false;
-  $('#co-code').value = '';
   say('');
+  const url = new URL(location.href);
+  url.searchParams.delete('code');
+  history.replaceState(null, '', url);
   render();
   paintMethod();
-  $('#co-code').focus();
 });
 /* смяна на плана или периода — кодът може да важи само за някои планове */
 async function recheck(){
@@ -394,6 +386,6 @@ async function main(){
   render();
   paintMethod();
   const code = params.get('code');
-  if(code){ $('#co-code').value = code; applyCode(code); }
+  if(code) applyCode(code);
 }
 main();
