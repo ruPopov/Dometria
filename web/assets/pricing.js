@@ -80,6 +80,7 @@ export async function pricing(section){
   const canvas = $('.pr-dust', section);
   let running = false, raf = 0, dust = [];
   const ctx = canvas.getContext('2d');
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--acc-rgb').trim() || '232,201,164';
   function size(){
     const r = section.getBoundingClientRect();
     canvas.width = Math.max(1, Math.floor(r.width));
@@ -95,7 +96,7 @@ export async function pricing(section){
     for(const p of dust){
       p.y -= p.v;
       if(p.y < 0) Object.assign(p, speck(false));
-      ctx.fillStyle = `rgba(232,201,164,${p.o})`;
+      ctx.fillStyle = `rgba(${accent},${p.o})`;
       ctx.fillRect(p.x, p.y, 0.8, 2.2);
     }
     if(running) raf = requestAnimationFrame(frame);

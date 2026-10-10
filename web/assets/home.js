@@ -4,6 +4,29 @@
 import {$, $$, api, countUp, euro, reveal, t, text} from './site.js';
 import {tour} from './tour.js';
 import {pricing} from './pricing.js';
+/* ---------- палитрите за преглед (?palette=…) ----------
+   Превключвателят се показва само на онзи, който вече е пробвал палитра —
+   за останалите страницата е златистата. */
+{
+  let chosen = null;
+  try{ chosen = localStorage.getItem('archistudio-palette'); }catch{ /* частен прозорец */ }
+  if(chosen){
+    const options = [['gold', t('Злато — сегашната'), '#e8c9a4', '#1b1511'], ['lime', 'Neon Lime + Violet Ink', '#c8ff3d', '#2d1b69'],
+                     ['indigo', 'Electric Indigo + Soft Lilac', '#5b3df5', '#e8deff'], ['mint', 'Sky Mint + Graphite', '#b8f7e4', '#25272c']];
+    const current = document.documentElement.dataset.palette || 'gold';
+    const bar = document.createElement('nav');
+    bar.className = 'palette-pick';
+    bar.setAttribute('aria-label', t('Палитра'));
+    bar.innerHTML = `<span>${text(t('Палитра'))}</span>` + options.map(([id, name, a, b]) => {
+      const url = new URL(location.href);
+      url.searchParams.set('palette', id);
+      return `<a href="${text(url.pathname + url.search + url.hash)}" title="${text(name)}" aria-label="${text(name)}"
+                 aria-current="${id === current}"><i style="background:${a}"></i><i style="background:${b}"></i></a>`;
+    }).join('');
+    document.body.appendChild(bar);
+  }
+}
+
 /* ---------- началото: историята при скрол (tour.js) ---------- */
 {
   const section = $('.tour');
