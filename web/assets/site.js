@@ -85,6 +85,7 @@ if(menuButton && mobileMenu){
     menuButton.setAttribute('aria-label', open ? t('Затвори менюто') : t('Отвори менюто'));
     menuButton.querySelector('use').setAttribute('href', `/assets/icons.svg#${open ? 'close' : 'menu'}`);
     mobileMenu.hidden = !open;
+    document.body.classList.toggle('menu-open', open);       // страницата отдолу не се превърта
     if(open) mobileMenu.querySelector('a')?.focus();
   };
   menuButton.addEventListener('click', () => setOpen(mobileMenu.hidden));
@@ -92,7 +93,7 @@ if(menuButton && mobileMenu){
   addEventListener('keydown', event => {
     if(event.key === 'Escape' && !mobileMenu.hidden){ setOpen(false); menuButton.focus(); }
   });
-  matchMedia('(min-width: 961px)').addEventListener('change', event => { if(event.matches) setOpen(false); });
+  matchMedia('(min-width: 901px)').addEventListener('change', event => { if(event.matches) setOpen(false); });
 }
 
 /* ---------- активната точка от менюто при превъртане ---------- */
@@ -145,13 +146,11 @@ $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear
 const navTools = $(".nav-tools");
 if(navTools){
   navTools.insertBefore(langButton(), navTools.firstChild);
-  const mobileList = $("#mobile-menu ul");
   const menuBtn = $(".menu-btn", navTools);
   if(!document.body.classList.contains("auth-page")) api("/api/auth/me").then(({user}) => {
     if(!user){
       const login = Object.assign(document.createElement("a"), {className: "nav-account", href: "/login", textContent: t("Вход")});
       navTools.insertBefore(login, menuBtn);
-      mobileList?.insertAdjacentHTML("beforeend", `<li><a href="/login">${text(t("Вход"))}</a></li>`);
       return;
     }
     const me = Object.assign(document.createElement("a"), {className: "nav-user", href: "/upload"});
@@ -160,6 +159,5 @@ if(navTools){
     me.innerHTML = user.avatar ? `<img src="${text(user.avatar)}" alt="">`
                                : `<i>${text((user.name.trim()[0] || "?").toUpperCase())}</i>`;
     navTools.insertBefore(me, menuBtn);
-    mobileList?.insertAdjacentHTML("beforeend", `<li><a href="/upload">${text(t("Моето табло"))}</a></li>`);
   }).catch(() => { /* без сървър — без профил */ });
 }

@@ -649,12 +649,12 @@ def test_сайтът_е_на_английски_по_подразбиране(�
     тяло = отговор.read().decode("utf-8")
     assert отговор.status == 200 and отговор.getheader("Vary") == "Cookie"
     assert '<html lang="en"' in тяло and "<title>ArchiStudio — From floor plan to 3D apartment</title>" in тяло
-    assert "Начало" not in тяло and ">Home<" in тяло
+    assert "Как работи" not in тяло and ">How it works<" in тяло
     # ?lang=bg — на български и запомнено в бисквитка
     conn.request("GET", "/?lang=bg")
     отговор = conn.getresponse()
     тяло = отговор.read().decode("utf-8")
-    assert '<html lang="bg"' in тяло and "Начало" in тяло
+    assert '<html lang="bg"' in тяло and "Как работи" in тяло
     assert "lang=bg" in отговор.getheader("Set-Cookie")
     # грешките от API — също на езика
     conn.request("POST", "/api/auth/profile", body=b"{}", headers={"Content-Type": "application/json"})

@@ -9,13 +9,54 @@
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<main id="main" class="wrap" style="min-height:70vh;display:grid;place-items:center;text-align:center">
+<a class="skip" href="#main">Към съдържанието</a>
+<header class="site-header on-light">
+  <nav class="wrap nav" aria-label="Основно меню">
+    <a class="logo" href="/" aria-label="ArchiStudio — начало">
+      <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/#kak-raboti">Как работи</a></li>
+      <li><a href="/#stilove">Стилове</a></li>
+      <li><a href="/catalog">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+      <li><a href="/#vaprosi">Въпроси</a></li>
+    </ul>
+    <div class="nav-tools">
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема"></button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <ul>
+      <li><a href="/#kak-raboti">Как работи</a></li>
+      <li><a href="/#stilove">Стилове</a></li>
+      <li><a href="/catalog">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+      <li><a href="/#vaprosi">Въпроси</a></li>
+    </ul>
+    <div class="mobile-menu-foot">
+      <a class="btn btn-primary btn-lg" href="/upload">Качи чертеж</a>
+      <span class="mobile-menu-theme">Тъмна тема
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема"></button></span>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="nf">
   <div>
-    <p class="kicker">404</p>
-    <h1 style="font-size:34px">Няма такава страница</h1>
-    <p style="color:var(--muted);margin:12px 0 24px">Адресът е сгрешен или обработката вече я няма.</p>
-    <a class="btn btn-primary" href="/">Към началото</a>
+    <p>404</p>
+    <h1>Тази страница я няма</h1>
+    <p>Адресът е сгрешен или планът вече е изтрит.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">Към началната страница</a>
+      <a class="btn btn-secondary" href="/catalog">Каталогът</a>
+    </div>
   </div>
 </main>
+
+<script type="module" src="/assets/site.js"></script>
 </body>
 </html>
