@@ -1,9 +1,11 @@
-/* Началната страница: числата, стиловете, витрината и цените идват от
-   /api/site — каталога и материалите. Сумите на демо апартамента не се
-   показват: той е пример, не оферта. */
-import {$, $$, api, countUp, euro, reveal, t, text} from './site.js';
+/* Началната страница: стиловете, витрината и броят продукти идват от
+   /api/site — каталога и материалите; цените — от /api/pricing
+   (pricing.js). Сумите на примерния апартамент не се показват: той е
+   пример, не оферта. */
+import {$, $$, api, euro, t, text} from './site.js';
 import {tour} from './tour.js';
 import {pricing} from './pricing.js';
+
 /* ---------- началото: историята при скрол (tour.js) ---------- */
 {
   const section = $('.tour');
@@ -15,55 +17,43 @@ let site = null;
 
 function render(name){ return site.renders.includes(name) ? `/assets/renders/${name}.webp` : null; }
 
-/* ---------- стилът: име, миниатюри, връзки към огледа ---------- */
-function selectStyle(style){
-  const info = site.styles.find(s => s.id === style);
-  if(!info) return;
-  const viewer = `/demo/viewer.html?style=${encodeURIComponent(style)}`;
-  const all = $('#all-styles');
-  if(all) all.href = viewer;
-}
+/* какъв е всеки стил — с две думи, под снимката */
+const STYLE_NOTE = {modern: t('изчистено, контрастно'), nordic: t('светло дърво, бяло'), classic: t('топли тонове, тапицерия')};
 
 /* ---------- попълването ---------- */
-function fillStats(){
+function fillCounts(){
   const stats = site.stats;
-  const values = {products: stats.products, shops: stats.shops.length, categories: stats.categories,
-                  styles: stats.styles, tests: stats.tests};
-  $$('[data-count]').forEach(el => countUp(el, values[el.dataset.count]));
-  $$('[data-bind="styles-count"]').forEach(el => { el.textContent = String(stats.styles); });
   $$('[data-bind="products"]').forEach(el => { el.textContent = String(stats.products); });
-  $$('[data-bind="shops"]').forEach(el => { el.textContent = stats.shops.join(` ${t('и')} `); });
-  $$('[data-bind="tests-sentence"]').forEach(el => {
-    if(stats.tests) el.textContent = t('Кодът е покрит с {брой} автоматични теста, нито един от които не иска интернет.', {брой: stats.tests});
+  $$('[data-bind="shops"]').forEach(el => {
+    // един магазин може да е записан с две имена („Bauhaus" и „bauhaus.bg") — показва се веднъж
+    const seen = new Map();
+    for(const name of stats.shops){
+      const key = name.toLowerCase().replace(/\.(bg|com|eu)$/, '');
+      if(!seen.has(key) || seen.get(key).includes('.')) seen.set(key, name);
+    }
+    const shops = [...seen.values()];
+    el.textContent = shops.length > 1 ? `${shops.slice(0, -1).join(', ')} ${t('и')} ${shops.at(-1)}` : shops.join('');
   });
 }
 
+/* стиловете — снимка на дневната и подпис; водят към примерния апартамент в този стил */
 function fillStyles(){
-  const cards = $('#style-cards');
-  cards.innerHTML = '';
-  site.styles.forEach(style => {
+  $('#style-cards').innerHTML = site.styles.map(style => {
     const picture = render('style-' + style.id);
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'style-card';
-    card.dataset.style = style.id;
-    card.innerHTML =
-      `<span class="img">${picture ? `<img src="${picture}" alt="${text(t('Дневната на демо апартамента в {стил} стил', {стил: style.name.toLowerCase()}))}" loading="lazy" width="1200" height="900">` : ''}</span>` +
-      `<span class="body"><b>${text(style.name)}</b><span class="open">${text(t('Отвори в 3D'))}</span></span>`;
-    card.addEventListener('click', () => {
-      selectStyle(style.id);
-      location.href = `/demo/viewer.html?style=${encodeURIComponent(style.id)}`;
-    });
-    cards.appendChild(card);
-  });
+    const alt = t('Дневната на примерния апартамент в {стил} стил', {стил: style.name.toLowerCase()});
+    return `<a class="style" href="/demo/viewer.html?style=${encodeURIComponent(style.id)}">
+      ${picture ? `<img src="${picture}" alt="${text(alt)}" loading="lazy" width="1200" height="900">` : ''}
+      <span><b>${text(style.name)}</b><small>${text(STYLE_NOTE[style.id] || '')}</small></span></a>`;
+  }).join('');
 }
 
+/* витрината — няколко истински продукта; всеки води към магазина */
 function fillShowcase(){
   $('#showcase').innerHTML = site.showcase.map(product =>
-    `<a class="product-tile" href="${text(product.url)}" target="_blank" rel="noopener noreferrer"
+    `<a class="product" href="${text(product.url)}" target="_blank" rel="noopener noreferrer"
         title="${text(t('{име} — отваря се в {магазин}', {име: product.name, магазин: product.shop}))}">
-       <span class="img"><img src="${text(product.image)}" alt="${text(product.name)}" loading="lazy" referrerpolicy="no-referrer"></span>
-       <span class="body"><small>${text(product.category_name)}</small><b>${text(product.name)}</b>
+       <img src="${text(product.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+       <span><small>${text(product.category_name)}</small><b>${text(product.name)}</b>
          <span class="meta"><span class="price">${euro(product.price, product.price % 1 ? 2 : 0)}</span><span class="shop">${text(product.shop)}</span></span></span>
      </a>`).join('');
 }
@@ -71,25 +61,11 @@ function fillShowcase(){
 async function main(){
   try{
     site = await api('/api/site');
-  }catch(error){
-    return;
+  }catch{
+    return;                       // без данни секциите остават с текста си, без снимки
   }
-  fillStats();
+  fillCounts();
   fillShowcase();
-  if(site.styles?.length){
-    fillStyles();
-    selectStyle(site.styles.some(s => s.id === 'modern') ? 'modern' : site.styles[0].id);
-  }
-  reveal();
-
-  // броят тестове се брои на сървъра при старта; ако още не е готов — пак след малко
-  if(site.stats.tests == null){
-    setTimeout(async () => {
-      try{
-        const again = await api('/api/site');
-        if(again.stats.tests != null){ site.stats.tests = again.stats.tests; fillStats(); }
-      }catch{ /* числото остава „—" */ }
-    }, 4000);
-  }
+  if(site.styles?.length) fillStyles();
 }
 main();

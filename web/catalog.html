@@ -24,18 +24,14 @@
       <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span>
     </a>
     <ul class="nav-links">
-      <li><a href="/">Начало</a></li>
       <li><a href="/#kak-raboti">Как работи</a></li>
       <li><a href="/#stilove">Стилове</a></li>
       <li><a href="/catalog" aria-current="page">Каталог</a></li>
       <li><a href="/#ceni">Цени</a></li>
-      <li><a href="/#za-proekta">За проекта</a></li>
+      <li><a href="/#vaprosi">Въпроси</a></li>
     </ul>
     <div class="nav-tools">
-      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема">
-        <svg class="moon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>
-        <svg class="sun" aria-hidden="true"><use href="/assets/icons.svg#sun"/></svg>
-      </button>
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема"></button>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
         <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
       </button>
@@ -43,30 +39,30 @@
   </nav>
   <div class="mobile-menu" id="mobile-menu" hidden>
     <ul>
-      <li><a href="/">Начало</a></li>
       <li><a href="/#kak-raboti">Как работи</a></li>
       <li><a href="/#stilove">Стилове</a></li>
       <li><a href="/catalog" aria-current="page">Каталог</a></li>
       <li><a href="/#ceni">Цени</a></li>
-      <li><a href="/#za-proekta">За проекта</a></li>
+      <li><a href="/#vaprosi">Въпроси</a></li>
     </ul>
+    <div class="mobile-menu-foot">
+      <a class="btn btn-primary btn-lg" href="/upload">Качи чертеж</a>
+      <span class="mobile-menu-theme">Тъмна тема
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема"></button></span>
+    </div>
   </div>
 </header>
 
 <main id="main">
-  <section class="page-head">
-    <div class="wrap">
-      <p class="kicker">Реални продукти</p>
-      <h1>Каталог</h1>
-      <p>Всеки предмет в апартамента е истински продукт с проверена цена и връзка към магазина.
-        Размерите са обявените от магазина — до всеки пише откъде са.</p>
-    </div>
-  </section>
+  <header class="wrap page-head">
+    <h1>Каталог</h1>
+    <p>Продуктите, с които се обзавеждат плановете. Цената и размерите са от магазина, а до всеки размер пише откъде е.</p>
+  </header>
 
   <section class="wrap" aria-label="Продукти">
     <form class="filters" id="filters" role="search" onsubmit="return false">
       <label class="field">Търсене
-        <input class="input" type="search" id="q" placeholder="Име на продукт" autocomplete="off"></label>
+        <input class="input" type="search" id="q" placeholder="Например: диван, лампа, JYSK" autocomplete="off"></label>
       <label class="field">Вид
         <select class="select" id="category"><option value="">Всички видове</option></select></label>
       <label class="field">Магазин
@@ -75,32 +71,53 @@
         <select class="select" id="style"><option value="">Всички стилове</option>
           <option value="modern">Модерен</option><option value="nordic">Скандинавски</option>
           <option value="classic">Класически</option></select></label>
-      <p class="count" id="count" aria-live="polite">Зареждане…</p>
     </form>
-    <ul class="catalog-grid" id="grid"></ul>
+    <div class="filters-foot">
+      <p id="count" aria-live="polite">Зареждане…</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="clear" hidden>Изчисти филтрите</button>
+    </div>
+    <ul class="catalog-grid" id="grid" aria-busy="true">
+      <li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li>
+    </ul>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <div class="footer-grid">
+    <div class="footer-top">
       <div>
         <a class="logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>ArchiStudio</span></a>
-        <p style="margin-top:10px">От план до 3D дом.</p>
+        <p>От чертеж на жилището до обзаведен 3D апартамент — с реални продукти и цени.</p>
       </div>
-      <nav aria-label="Долно меню">
-        <ul class="footer-links">
-          <li><a href="/">Начало</a></li>
+      <nav class="footer-col" aria-labelledby="foot-product">
+        <h2 id="foot-product">Продукт</h2>
+        <ul>
           <li><a href="/#kak-raboti">Как работи</a></li>
           <li><a href="/#stilove">Стилове</a></li>
           <li><a href="/catalog">Каталог</a></li>
           <li><a href="/#ceni">Цени</a></li>
-          <li><a href="/#za-proekta">За проекта</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="foot-demo">
+        <h2 id="foot-demo">Пример</h2>
+        <ul>
+          <li><a href="/demo/viewer.html">3D оглед</a></li>
+          <li><a href="/materials">Материали</a></li>
+          <li><a href="/lighting">Осветление</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="foot-help">
+        <h2 id="foot-help">Помощ</h2>
+        <ul>
+          <li><a href="/#vaprosi">Въпроси</a></li>
+          <li><a href="/privacy">Поверителност</a></li>
+          <li><a href="/terms">Общи условия</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> ArchiStudio</span>
+      <span>Поддръжка: <a href="mailto:rumen.b.popov@gmail.com">rumen.b.popov@gmail.com</a></span>
     </div>
   </div>
 </footer>
