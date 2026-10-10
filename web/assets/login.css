@@ -1,9 +1,9 @@
 /* Вход и регистрация — по „Auth Page" на Efferd (21st.dev): отляво
-   плаващите линии, отдясно формата с бърз вход. Тук в тъмните топли
-   тонове на началната страница, линиите са златни. */
-.auth-page{--a-bg:#1b1511;--a-bg-2:#14100d;--a-ink:#f6f1ea;--a-muted:rgba(246,241,234,.62);--a-faint:rgba(246,241,234,.38);
-  --a-line:rgba(232,201,164,.16);--a-line-2:rgba(232,201,164,.30);--a-gold:#e8c9a4;--a-gold-2:#d9ad78;
-  --a-field:rgba(255,246,236,.04);--a-bad:#ff9b7a;
+   плаващите линии, отдясно формата с бърз вход. В тъмното индиго на
+   началната страница, линиите са лилави. */
+.auth-page{--a-bg:#1a1240;--a-bg-2:#120c2e;--a-ink:#f3eeff;--a-muted:rgba(243,238,255,.62);--a-faint:rgba(243,238,255,.38);
+  --a-line:rgba(167,150,255,.16);--a-line-2:rgba(167,150,255,.30);--a-gold:#a796ff;--a-gold-2:#7d66ff;
+  --a-field:rgba(232,222,255,.04);--a-bad:#ff9b7a;
   background:var(--a-bg);color:var(--a-ink);min-height:100vh;color-scheme:dark}
 .auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh;min-height:100dvh}
 
@@ -11,7 +11,7 @@
    Всичко тук се рисува веднъж; движат се само два слоя с transform —
    това е работа на видеокартата и не товари браузъра. */
 .auth-side{position:relative;overflow:hidden;border-right:1px solid var(--a-line);
-  background:radial-gradient(90% 70% at 45% 38%,#2b2119 0%,#1a140f 55%,var(--a-bg-2) 100%);
+  background:radial-gradient(90% 70% at 45% 38%,#2c1f70 0%,#1a1240 55%,var(--a-bg-2) 100%);
   display:flex;flex-direction:column;justify-content:space-between;padding:40px}
 .auth-side::after{content:"";position:absolute;inset:auto 0 0;height:42%;pointer-events:none;
   background:linear-gradient(to top,var(--a-bg-2) 30%,transparent)}
@@ -33,13 +33,13 @@
 .auth-main{position:relative;overflow:hidden;display:grid;place-items:center;padding:96px clamp(16px,5vw,64px) 48px}
 .auth-glow{position:absolute;inset:0;pointer-events:none;opacity:.9;
   background:
-    radial-gradient(68% 55% at 55% 0%,rgba(232,201,164,.08),transparent 70%),
-    radial-gradient(50% 45% at 85% 5%,rgba(217,173,120,.06),transparent 75%)}
+    radial-gradient(68% 55% at 55% 0%,rgba(167,150,255,.08),transparent 70%),
+    radial-gradient(50% 45% at 85% 5%,rgba(125,102,255,.06),transparent 75%)}
 .auth-home{position:absolute;top:28px;left:clamp(16px,4vw,40px);z-index:3;display:inline-flex;align-items:center;gap:8px;
   padding:8px 14px 8px 10px;border-radius:999px;border:1px solid transparent;color:var(--a-muted);text-decoration:none;
   font-size:14px;transition:color .2s,border-color .2s,background .2s}
 .auth-home svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .2s}
-.auth-home:hover{color:var(--a-ink);border-color:var(--a-line);background:rgba(255,246,236,.03)}
+.auth-home:hover{color:var(--a-ink);border-color:var(--a-line);background:rgba(232,222,255,.03)}
 .auth-home:hover svg{transform:rotate(180deg) translateX(3px)}
 .auth-card{position:relative;z-index:2;width:100%;max-width:420px}
 .auth-logo-mobile{display:none;margin-bottom:28px}
@@ -61,14 +61,14 @@
 
 .auth-quick{display:grid;gap:10px}
 .auth-provider{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;height:50px;padding:0 18px;
-  border-radius:12px;border:1px solid var(--a-line-2);background:rgba(255,246,236,.035);color:var(--a-ink);text-decoration:none;
+  border-radius:12px;border:1px solid var(--a-line-2);background:rgba(232,222,255,.035);color:var(--a-ink);text-decoration:none;
   font:600 15px/1 var(--body);overflow:hidden;isolation:isolate;
   transition:border-color .25s,background .25s,transform .2s}
 .auth-provider svg{width:20px;height:20px;flex:none}
 .auth-provider::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(110deg,transparent 30%,rgba(232,201,164,.16) 50%,transparent 70%);
+  background:linear-gradient(110deg,transparent 30%,rgba(167,150,255,.16) 50%,transparent 70%);
   transform:translateX(-100%);transition:transform .7s ease}
-.auth-provider:hover{border-color:var(--a-gold);background:rgba(255,246,236,.06);transform:translateY(-1px)}
+.auth-provider:hover{border-color:var(--a-gold);background:rgba(232,222,255,.06);transform:translateY(-1px)}
 .auth-provider:hover::before{transform:translateX(100%)}
 .auth-provider:active{transform:translateY(0) scale(.99)}
 .auth-provider.nope{animation:auth-shake .42s}
@@ -86,8 +86,8 @@
 .auth-field input{flex:1;min-width:0;height:100%;padding:0 14px 0 10px;border:0;outline:0;background:transparent;
   color:var(--a-ink);font:16px/1 var(--body)}
 .auth-field input::placeholder{color:var(--a-faint)}
-.auth-field:focus-within{border-color:var(--a-gold);background:rgba(255,246,236,.06);
-  box-shadow:0 0 0 4px rgba(232,201,164,.12),0 10px 30px -12px rgba(232,201,164,.35)}
+.auth-field:focus-within{border-color:var(--a-gold);background:rgba(232,222,255,.06);
+  box-shadow:0 0 0 4px rgba(167,150,255,.12),0 10px 30px -12px rgba(167,150,255,.35)}
 .auth-field:focus-within>svg{stroke:var(--a-gold)}
 .auth-field.bad{border-color:var(--a-bad);animation:auth-shake .42s}
 .auth-field input:-webkit-autofill{-webkit-text-fill-color:var(--a-ink);transition:background-color 9999s}
@@ -101,7 +101,7 @@
 .auth-eye[aria-pressed="true"] .auth-eye-slash{stroke-dashoffset:23}
 
 .auth-meter{display:grid;grid-template-columns:repeat(4,1fr) auto;align-items:center;gap:6px;margin:-6px 0 18px}
-.auth-meter i{height:4px;border-radius:4px;background:rgba(255,246,236,.08);position:relative;overflow:hidden}
+.auth-meter i{height:4px;border-radius:4px;background:rgba(232,222,255,.08);position:relative;overflow:hidden}
 .auth-meter i::after{content:"";position:absolute;inset:0;background:var(--c,var(--a-gold));transform:scaleX(0);transform-origin:left;
   transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .auth-meter span{min-width:72px;text-align:right;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--a-muted)}
@@ -111,18 +111,18 @@
 .auth-meter[data-level="3"] i:nth-child(-n+3)::after,.auth-meter[data-level="4"] i::after{transform:scaleX(1)}
 
 .auth-submit{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;
-  border:0;border-radius:12px;cursor:pointer;overflow:hidden;color:#1b1511;font:700 15px/1 var(--body);
-  background:linear-gradient(135deg,#f1dcc0,var(--a-gold) 45%,var(--a-gold-2));
-  box-shadow:0 10px 30px -10px rgba(232,201,164,.55),inset 0 1px 0 rgba(255,255,255,.4);
+  border:0;border-radius:12px;cursor:pointer;overflow:hidden;color:#fff;font:700 15px/1 var(--body);
+  background:linear-gradient(135deg,#7d66ff,#5b3df5 55%,#4a2ee0);
+  box-shadow:0 10px 30px -10px rgba(167,150,255,.55),inset 0 1px 0 rgba(255,255,255,.4);
   transition:transform .2s,box-shadow .25s,filter .2s}
 .auth-submit::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);
   transform:translateX(-120%);transition:transform .8s ease}
-.auth-submit:hover{transform:translateY(-1px);box-shadow:0 16px 36px -12px rgba(232,201,164,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.auth-submit:hover{transform:translateY(-1px);box-shadow:0 16px 36px -12px rgba(167,150,255,.7),inset 0 1px 0 rgba(255,255,255,.4)}
 .auth-submit:hover::before{transform:translateX(120%)}
 .auth-submit:active{transform:scale(.99)}
 .auth-submit>svg{width:18px;height:18px;transition:transform .2s}
 .auth-submit:hover>svg{transform:translateX(3px)}
-.auth-spin{position:absolute;width:20px;height:20px;border-radius:50%;border:2px solid rgba(27,21,17,.25);border-top-color:#1b1511;
+.auth-spin{position:absolute;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
   opacity:0;animation:auth-rot .7s linear infinite}
 .auth-submit.busy{pointer-events:none;filter:saturate(.8)}
 .auth-submit.busy>span,.auth-submit.busy>svg{opacity:0}
@@ -134,9 +134,9 @@
 @keyframes auth-drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 .auth-email-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:6px;padding:5px 6px 5px 12px;border-radius:999px;
-  border:1px solid var(--a-line-2);background:rgba(255,246,236,.04);color:var(--a-ink);font:inherit;cursor:pointer;vertical-align:middle}
+  border:1px solid var(--a-line-2);background:rgba(232,222,255,.04);color:var(--a-ink);font:inherit;cursor:pointer;vertical-align:middle}
 .auth-email-chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.auth-email-chip span{padding:3px 8px;border-radius:999px;background:rgba(232,201,164,.12);color:var(--a-gold);font-size:12px}
+.auth-email-chip span{padding:3px 8px;border-radius:999px;background:rgba(167,150,255,.12);color:var(--a-gold);font-size:12px}
 .auth-email-chip:hover{border-color:var(--a-gold)}
 
 .auth-done{text-align:center;padding:24px 0}
