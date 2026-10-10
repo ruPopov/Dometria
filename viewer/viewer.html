@@ -8,7 +8,7 @@
   :root{
     --bg:#efebf8; --panel:rgba(255,255,255,.82); --solid:#ffffff; --ink:#1c1446; --muted:#6e6790;
     --line:rgba(28,20,70,.10); --chip:rgba(28,20,70,.055); --accent:#5b3df5; --accent-ink:#ffffff;
-    --warn:#8a5a3d; --radius:16px;
+    --warn:#8a5a3d; --radius:12px;
     --shadow:0 12px 40px rgba(28,20,70,.13), 0 1px 3px rgba(28,20,70,.06);
     --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   }
@@ -35,8 +35,8 @@
            font-variant-numeric:tabular-nums;line-height:1.3}
 
   /* сегментиран превключвател: „Редактиране | Визуализация" */
-  .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px;margin-left:auto}
-  .seg button{border:0;background:none;padding:6px 15px;border-radius:999px;cursor:pointer;
+  .seg{display:inline-flex;padding:3px;border-radius:8px;background:var(--chip);gap:2px;margin-left:auto}
+  .seg button{border:0;background:none;padding:6px 15px;border-radius:6px;cursor:pointer;
               font-size:13px;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
   .seg button[aria-pressed="true"]{background:var(--solid);color:var(--ink);
               box-shadow:0 1px 3px rgba(28,20,70,.12),0 0 0 .5px rgba(28,20,70,.06)}
@@ -89,15 +89,15 @@
   .pop-switch input:checked{background:var(--accent)}
   .pop-switch input:checked::after{transform:translateX(14px)}
   .pop-switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  button.pill{border:0;background:transparent;color:var(--ink);padding:5px 12px;border-radius:999px;
+  button.pill{border:0;background:transparent;color:var(--ink);padding:5px 12px;border-radius:6px;
           cursor:pointer;font-size:12.5px;transition:background .18s,box-shadow .18s,color .18s}
   button.pill:hover{background:rgba(255,255,255,.6)}
   button.pill[aria-pressed="true"]{background:var(--solid);color:var(--ink);font-weight:500;
           box-shadow:0 1px 3px rgba(28,20,70,.14),0 0 0 .5px rgba(28,20,70,.05)}
-  select.pill{border:0;background:var(--solid);border-radius:999px;padding:5px 10px;font-size:12.5px;
+  select.pill{border:0;background:var(--solid);border-radius:6px;padding:5px 10px;font-size:12.5px;
               color:var(--ink);cursor:pointer;margin-left:2px}
   button.ghost{border:1px solid var(--line);background:var(--solid);color:var(--muted);
-               padding:4px 11px;border-radius:999px;cursor:pointer;font-size:12px}
+               padding:4px 11px;border-radius:6px;cursor:pointer;font-size:12px}
   button.ghost:hover{color:var(--ink)}
   button.ghost:disabled{opacity:.45;cursor:default}
   /* отметките са превключватели */
@@ -120,7 +120,7 @@
 
   .room-label{display:flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;
               background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-              border:.5px solid rgba(255,255,255,.7);border-radius:999px;font-size:12px;white-space:nowrap;
+              border:.5px solid rgba(255,255,255,.7);border-radius:6px;font-size:12px;white-space:nowrap;
               box-shadow:0 4px 14px rgba(28,20,70,.12)}
   .room-label b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;
                 background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:600}
@@ -132,8 +132,8 @@
   #side{top:16px;right:16px;width:292px;padding:0;display:flex;flex-direction:column;
         max-height:calc(100% - 32px);overflow:hidden}
   #product .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .tabs{display:flex;margin:10px 10px 4px;padding:3px;border-radius:999px;background:var(--chip);flex:none}
-  .tabs button{flex:1;border:0;background:none;padding:6px 6px;cursor:pointer;border-radius:999px;
+  .tabs{display:flex;margin:10px 10px 4px;padding:3px;border-radius:8px;background:var(--chip);flex:none}
+  .tabs button{flex:1;border:0;background:none;padding:6px 6px;cursor:pointer;border-radius:6px;
                font-size:11.5px;color:var(--muted);transition:background .2s,color .2s}
   .tabs button[aria-pressed="true"]{color:var(--ink);background:var(--solid);
                box-shadow:0 1px 3px rgba(28,20,70,.12)}
@@ -279,7 +279,7 @@
   #product .shot{height:150px;background:#f4f3f0 center/contain no-repeat;display:none;
                  border-bottom:1px solid var(--line)}
   #product .shot.has{display:block}
-  #product .badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:99px;
+  #product .badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;
     font-size:10px;letter-spacing:.06em;text-transform:uppercase;
     box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
   #product .badge.exact{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
@@ -298,7 +298,7 @@
   .shops{margin-top:10px}
   .shops .caption{font-size:10.5px;color:var(--muted);margin-bottom:5px}
   .shops .links{display:flex;flex-wrap:wrap;gap:5px}
-  .shops a{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;color:var(--ink);
+  .shops a{display:inline-block;padding:4px 10px;border-radius:6px;font-size:11.5px;color:var(--ink);
            text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
   .shops a:hover{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
   #product .credit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
@@ -328,17 +328,17 @@
   .pv-brand b{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
   .pv-brand span{font-size:12px;opacity:.82}
   .pv-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-  .pv-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--glass);gap:2px;
+  .pv-seg{display:inline-flex;padding:3px;border-radius:8px;background:var(--glass);gap:2px;
           backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
   .pv-seg button,.pv-btn,.pv-cams button{border:0;background:none;color:#fff;cursor:pointer;
-          padding:7px 14px;border-radius:999px;font-size:12.5px;transition:background .2s,color .2s}
+          padding:7px 14px;border-radius:6px;font-size:12.5px;transition:background .2s,color .2s}
   .pv-seg button:hover,.pv-cams button:hover{background:rgba(255,255,255,.14)}
   .pv-seg button[aria-pressed="true"],.pv-cams button[aria-selected="true"]{background:#fff;color:#1c1446}
   .pv-btn{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:10px 16px}
   .pv-btn:hover{background:var(--glass-strong)}
   .pv-bottom{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;
              align-items:center;gap:10px;padding:0 16px}
-  .pv-cams{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--glass);max-width:100%;
+  .pv-cams{display:flex;gap:2px;padding:4px;border-radius:8px;background:var(--glass);max-width:100%;
            overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(18px) saturate(1.3);
            -webkit-backdrop-filter:blur(18px) saturate(1.3)}
   .pv-cams button{white-space:nowrap}
@@ -405,13 +405,13 @@
   .shop-x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--chip);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
   .shop-x:hover{background:rgba(28,20,70,.1)}
 
-  .cseg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:rgba(28,20,70,.07);isolation:isolate}
-  .cseg-pill{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--solid);
+  .cseg{position:relative;display:inline-flex;padding:4px;border-radius:8px;background:rgba(28,20,70,.07);isolation:isolate}
+  .cseg-pill{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:0;border-radius:8px;background:var(--solid);
     box-shadow:0 1px 3px rgba(28,20,70,.14),0 0 0 .5px rgba(28,20,70,.06);transition:transform .28s cubic-bezier(.3,.8,.3,1),width .28s cubic-bezier(.3,.8,.3,1)}
-  .cseg button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;
+  .cseg button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:0;border-radius:6px;background:transparent;
     color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;transition:color .2s}
   .cseg button[aria-selected="true"]{color:var(--ink)}
-  .cseg button em{min-width:24px;padding:1px 7px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;
+  .cseg button em{min-width:24px;padding:1px 7px;border-radius:6px;font-style:normal;font-size:11.5px;font-weight:600;
     font-variant-numeric:tabular-nums;border:1px solid currentColor;opacity:.55;transition:opacity .2s,background .2s,color .2s}
   .cseg button[aria-selected="true"] em{opacity:1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .cseg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -460,7 +460,7 @@
   .shop-total span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .shop-total b{font-size:19px;font-variant-numeric:tabular-nums}
   .cart-note{flex:1;min-width:0;margin:0;color:var(--accent);font-size:12.5px}
-  .cart-note button{margin-left:6px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  .cart-note button{margin-left:6px;padding:3px 10px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;font-size:12px;font-weight:600;cursor:pointer}
   .shop-foot>button{height:40px;padding:0 16px;border-radius:12px;font-size:13.5px;font-weight:600;cursor:pointer;flex:none}
   .cart-reset{border:1px solid var(--line);background:var(--solid);color:var(--ink)}
   .cart-reset:hover{border-color:#a03c28;color:#a03c28}
