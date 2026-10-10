@@ -11,28 +11,8 @@
 import {$, $$, api, reducedMotion, t} from './site.js';
 import {langButton} from './i18n.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const params = new URLSearchParams(location.search);
 const next = (n => n && n.startsWith('/') && !n.startsWith('//') ? n : '/upload')(params.get('next'));
-
-// --- линиите: веднъж -----------------------------------------------------------
-function floatingPaths(svg){
-  const position = Number(svg.dataset.position) || 1;
-  const count = 28;
-  for(let i = 0; i < count; i++){
-    const k = i * (36 / count);
-    const x = v => (v - k * 5 * position).toFixed(1);
-    const y = v => v.toFixed(1);
-    const d = `M-${x(380)} -${y(189 + k * 6)}C-${x(380)} -${y(189 + k * 6)} -${x(312)} ${y(216 - k * 6)} ${x(152)} ${y(343 - k * 6)}`
-            + `C${x(616)} ${y(470 - k * 6)} ${x(684)} ${y(875 - k * 6)} ${x(684)} ${y(875 - k * 6)}`;
-    const path = document.createElementNS(SVG, 'path');
-    path.setAttribute('d', d);
-    path.setAttribute('stroke-width', String(0.5 + k * 0.03));
-    path.setAttribute('stroke-opacity', String(Math.min(1, 0.1 + k * 0.03)));
-    svg.append(path);
-  }
-}
-$$('.auth-paths').forEach(floatingPaths);
 
 // --- стъпките -----------------------------------------------------------------
 const steps = $('.auth-steps');
@@ -80,8 +60,12 @@ $$('[data-back]').forEach(button => button.addEventListener('click', () => {
   $('#auth-email').select();
 }));
 
-function busy(form, on){
-  $('.auth-submit', form)?.classList.toggle('busy', on);
+function busy(form, on){                       // докато чака — не се натиска втори път
+  const button = $('.auth-submit', form);
+  if(!button) return;
+  button.classList.toggle('busy', on);
+  button.disabled = on;
+  button.setAttribute('aria-busy', String(on));
 }
 function fail(form, message, field){
   const box = $('.auth-error', form);
@@ -91,15 +75,18 @@ function fail(form, message, field){
   if(field){
     const wrap = field.closest('.auth-field');
     wrap.classList.remove('bad'); void wrap.offsetWidth; wrap.classList.add('bad');
+    field.setAttribute('aria-invalid', 'true');
     field.focus();
   }
 }
 function clear(form){
   $('.auth-error', form).hidden = true;
   $$('.auth-field.bad', form).forEach(f => f.classList.remove('bad'));
+  $$('[aria-invalid]', form).forEach(f => f.removeAttribute('aria-invalid'));
 }
 $$('.auth-field input').forEach(input => input.addEventListener('input', () => {
   input.closest('.auth-field').classList.remove('bad');
+  input.removeAttribute('aria-invalid');
 }));
 
 const post = (path, body) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -118,7 +105,7 @@ start.addEventListener('submit', async event => {
   clear(start);
   const input = $('#auth-email');
   email = input.value.trim().toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return fail(start, t('Въведете имейл адрес — например ime@primer.bg.'), input);
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return fail(start, t('Въведете валиден имейл адрес — например ime@primer.bg.'), input);
   busy(start, true);
   try{
     const status = await post('/api/auth/check', {email});
