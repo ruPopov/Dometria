@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArchiStudio — От план до 3D апартамент</title>
 <meta name="description" content="ArchiStudio превръща 2D планове в точни 3D апартаменти, обзавежда ги с реални продукти и показва цени, материали и осветеност.">
-<meta name="theme-color" content="#1c1814">
+<meta name="theme-color" content="#1a1240">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="bg_BG">
 <meta property="og:title" content="ArchiStudio — От план до 3D апартамент">
@@ -18,12 +18,6 @@
   /* темата преди първото рисуване — без мигане */
   try{ const t = localStorage.getItem('archistudio-theme');
        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
-  /* палитрата за преглед: ?palette=lime|indigo|mint (gold — обратно на златото); помни се в браузъра */
-  try{ const q = new URLSearchParams(location.search).get('palette'), key = 'archistudio-palette';
-       if(q !== null){ /^(lime|indigo|mint)$/.test(q) ? localStorage.setItem(key, q) : localStorage.setItem(key, 'gold'); }
-       const p = localStorage.getItem(key), bar = {lime: '#24155a', indigo: '#efe9ff', mint: '#1f2125'}[p];
-       if(bar){ document.documentElement.dataset.palette = p;
-                document.querySelector('meta[name="theme-color"]').content = bar; } }catch{}
 </script>
 </head>
 <body>
