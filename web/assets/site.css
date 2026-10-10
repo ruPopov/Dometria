@@ -49,26 +49,27 @@
 }
 
 /* АрхиСтудио — сайтът.
-   Тъмна първа секция, светли секции под нея, син акцент, тънки рамки.
-   Цветовете са променливи: тъмната тема само ги сменя. */
+   Палитрата е Electric Indigo #5B3DF5 + Soft Lilac #E8DEFF: тъмно индиго
+   отгоре, лилаво под него, индиго акцент, тънки рамки. Цветовете са
+   променливи: тъмната тема само ги сменя. */
 
 :root{
-  --blue:#2f6bf2; --blue-hover:#2258d6; --blue-soft:#eaf0fe; --blue-ink:#ffffff;
-  --ink:#141820; --ink-2:#434a57; --muted:#6b7280; --line:#e6e8ee; --line-2:#eef0f4;
-  --bg:#ffffff; --bg-2:#f6f7f9; --card:#ffffff;
-  --hero:#1c1814; --hero-2:#2a221b; --hero-ink:#f6f3ef; --hero-muted:#c9c1b7;
+  --blue:#5b3df5; --blue-hover:#4a2ee0; --blue-soft:#ede7ff; --blue-ink:#ffffff;
+  --ink:#1c1446; --ink-2:#3d3566; --muted:#6e6790; --line:#e4dcf8; --line-2:#efe9fd;
+  --bg:#fbf9ff; --bg-2:#f3eeff; --card:#ffffff;
+  --hero:#1a1240; --hero-2:#241a55; --hero-ink:#f3eeff; --hero-muted:#c9bfee;
   --good:#1f8a4c; --bad:#c2410c;
   --radius:14px; --radius-sm:10px;
-  --shadow:0 1px 2px rgba(20,24,32,.04), 0 6px 22px rgba(20,24,32,.06);
-  --shadow-hover:0 2px 4px rgba(20,24,32,.05), 0 14px 34px rgba(20,24,32,.10);
+  --shadow:0 1px 2px rgba(28,20,70,.04), 0 6px 22px rgba(28,20,70,.07);
+  --shadow-hover:0 2px 4px rgba(28,20,70,.05), 0 14px 34px rgba(28,20,70,.12);
   --head:"Inter Display","Inter",-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,sans-serif;
   --body:"Inter",-apple-system,"Segoe UI",Roboto,"Noto Sans",Ubuntu,sans-serif;
   --wrap:1480px;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --ink:#eef1f6; --ink-2:#c3c9d4; --muted:#98a0ad; --line:#262b35; --line-2:#1d222b;
-  --bg:#0f1217; --bg-2:#141821; --card:#171b23; --blue-soft:#1a2440;
+  --ink:#f3eeff; --ink-2:#d0c8ef; --muted:#9d95c2; --line:#2c2360; --line-2:#221a4f;
+  --bg:#120d2e; --bg-2:#17103b; --card:#1d1548; --blue-hover:#6d52ff; --blue-soft:#241a55;
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.25);
   --shadow-hover:0 2px 4px rgba(0,0,0,.35), 0 16px 38px rgba(0,0,0,.35);
   color-scheme:dark;
@@ -96,7 +97,7 @@ p{margin:0}
      text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s;
      white-space:nowrap}
 .btn svg{width:18px;height:18px;flex:none}
-.btn-primary{background:var(--blue);color:var(--blue-ink);box-shadow:0 6px 18px rgba(47,107,242,.28)}
+.btn-primary{background:var(--blue);color:var(--blue-ink);box-shadow:0 6px 18px rgba(91,61,245,.28)}
 .btn-primary:hover{background:var(--blue-hover);transform:translateY(-1px)}
 .btn-ghost{background:transparent;color:inherit;border-color:transparent}
 .btn-ghost:hover{background:rgba(255,255,255,.08)}
@@ -134,7 +135,7 @@ p{margin:0}
               background:rgba(127,127,127,.12);cursor:pointer;padding:0;color:inherit}
 .theme-toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
               background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s}
-:root[data-theme="dark"] .theme-toggle::after{transform:translateX(24px);background:#dfe6f5}
+:root[data-theme="dark"] .theme-toggle::after{transform:translateX(24px);background:#e8deff}
 .theme-toggle svg{position:absolute;top:6px;width:14px;height:14px;opacity:.7}
 .theme-toggle .sun{right:6px}.theme-toggle .moon{left:6px}
 .menu-btn{display:none;width:44px;height:44px;border:1px solid rgba(127,127,127,.35);border-radius:10px;
@@ -449,15 +450,17 @@ p{margin:0}
 }
 
 /* ---------- цветовете на началната страница ----------
-   Златото е по подразбиране и стойностите тук са точно предишните. Палитрите
-   (?palette=lime|indigo|mint → data-palette на <html>) сменят само тях — в края. */
+   Electric Indigo + Soft Lilac: първият екран — тъмно индиго (кадрите от
+   3D модела са със сянка за тъмен фон), под него — Soft Lilac. Предишното
+   злато е в git (етикет nachalo-zlato). */
 :root{
-  --acc:#e8c9a4; --acc-rgb:232,201,164; --acc-2:#d9ad78; --acc-3:#f1dcc0; --acc-ink:#1b1511;
-  --dark:#1b1511; --tour-bg:#221b15; --footer-bg:#15110d; --header-rgb:24,21,18; --header-line:rgba(255,255,255,.06);
-  --deep-rgb:20,15,11; --tour-deep-rgb:20,15,11; --deep-2-rgb:32,25,19; --shade-rgb:24,18,14; --glow-rgb:255,236,214; --tint-rgb:255,246,236;
-  --s-ink:#f6f1ea; --s-ink-rgb:246,241,234; --tour-ink:#fff; --tour-ink-rgb:255,255,255;
-  --pin:#f2b679; --pin-ring:#fff3e3; --vignette:rgba(0,0,0,.45); --plan-filter:invert(1); --plan-blend:screen;
-  --good-soft:#8fdcae;
+  --acc:#5b3df5; --acc-rgb:91,61,245; --acc-2:#4a2ee0; --acc-3:#8b75ff; --acc-ink:#ffffff;
+  --dark:#e8deff; --tour-bg:#1a1240; --footer-bg:#ddd1ff; --header-rgb:26,18,64; --header-line:rgba(255,255,255,.06);
+  --deep-rgb:255,255,255; --tour-deep-rgb:30,21,78; --deep-2-rgb:255,255,255; --shade-rgb:26,18,64; --glow-rgb:123,99,255;
+  --tint-rgb:255,255,255; --card-bg:rgba(255,255,255,.62); --card-bg-2:rgba(255,255,255,.8);
+  --s-ink:#1c1446; --s-ink-rgb:28,20,70; --tour-ink:#f3eeff; --tour-ink-rgb:243,238,255;
+  --pin:#7b63ff; --pin-ring:#e8deff; --vignette:rgba(0,0,0,.45); --plan-filter:none; --plan-blend:multiply;
+  --good-soft:#1f8a4c;
 }
 
 /* ============ начало: история при скрол (web/assets/tour.js) ============
@@ -803,44 +806,7 @@ p{margin:0}
 .pr-btn[data-portal]{cursor:pointer}
 .pr-btn:disabled{opacity:.6;cursor:wait}
 
-/* ---------- палитрите на началната страница ----------
-   Neon Lime + Violet Ink, Electric Indigo + Soft Lilac (светла), Sky Mint +
-   Graphite. Само променливите отгоре — подредбата е същата. */
-html[data-palette="lime"]{
-  --acc:#c8ff3d; --acc-rgb:200,255,61; --acc-2:#b4ef22; --acc-3:#ddff8a; --acc-ink:#2d1b69;
-  --dark:#2d1b69; --tour-bg:#24155a; --footer-bg:#1e1150; --header-rgb:36,21,90;
-  --deep-rgb:30,17,82; --tour-deep-rgb:30,17,82; --deep-2-rgb:48,30,112; --shade-rgb:36,21,90; --glow-rgb:200,255,61; --tint-rgb:255,255,255;
-  --s-ink:#f6f3ff; --s-ink-rgb:246,243,255; --pin:#c8ff3d; --pin-ring:#2d1b69;
-  --hero-ink:#f6f3ff; --blue:#c8ff3d; --blue-hover:#b4ef22; --blue-ink:#2d1b69;
-}
-html[data-palette="mint"]{
-  --acc:#b8f7e4; --acc-rgb:184,247,228; --acc-2:#93ecd1; --acc-3:#dcfcf2; --acc-ink:#25272c;
-  --dark:#25272c; --tour-bg:#1f2125; --footer-bg:#1b1c20; --header-rgb:31,33,37;
-  --deep-rgb:26,27,31; --tour-deep-rgb:26,27,31; --deep-2-rgb:44,47,53; --shade-rgb:31,33,37; --glow-rgb:184,247,228; --tint-rgb:255,255,255;
-  --s-ink:#eef4f2; --s-ink-rgb:238,244,242; --pin:#b8f7e4; --pin-ring:#25272c;
-  --hero-ink:#eef4f2; --blue:#b8f7e4; --blue-hover:#9ff2d9; --blue-ink:#25272c;
-}
-html[data-palette="indigo"]{      /* първият екран — тъмно индиго; под него — Soft Lilac */
-  --acc:#5b3df5; --acc-rgb:91,61,245; --acc-2:#4a2ee0; --acc-3:#8b75ff; --acc-ink:#ffffff;
-  --dark:#e8deff; --tour-bg:#1a1240; --footer-bg:#ddd1ff; --header-rgb:26,18,64;
-  --deep-rgb:255,255,255; --tour-deep-rgb:30,21,78; --deep-2-rgb:255,255,255; --shade-rgb:26,18,64; --glow-rgb:123,99,255;
-  --tint-rgb:255,255,255; --card-bg:rgba(255,255,255,.62); --card-bg-2:rgba(255,255,255,.8);
-  --s-ink:#1c1446; --s-ink-rgb:28,20,70; --tour-ink:#f3eeff; --tour-ink-rgb:243,238,255;
-  --pin:#7b63ff; --pin-ring:#e8deff; --plan-filter:none; --plan-blend:multiply;
-  --good-soft:#1f8a4c; --hero-ink:#f3eeff; --blue:#5b3df5; --blue-hover:#6d52ff; --blue-ink:#ffffff;
-}
-html[data-palette] .btn-primary{box-shadow:0 8px 24px rgba(var(--acc-rgb),.3)}
-html[data-palette="indigo"] .tour{--acc:#a796ff;--acc-rgb:167,150,255}
-html[data-palette="indigo"] .pr-card.pop{box-shadow:0 18px 50px rgba(91,61,245,.16),0 0 0 1px rgba(91,61,245,.12)}
-
-/* превключвателят за преглед (home.js) — само ако палитрата е пробвана с ?palette= */
-.palette-pick{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;
-  border-radius:999px;background:rgba(20,20,24,.82);border:1px solid rgba(255,255,255,.14);color:#fff;
-  font:600 12px/1 var(--body);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.palette-pick span{margin-right:4px;opacity:.75}
-.palette-pick a{position:relative;display:block;width:26px;height:26px;border-radius:50%;overflow:hidden;
-  border:2px solid transparent;transition:transform .15s}
-.palette-pick a:hover{transform:scale(1.08)}
-.palette-pick a[aria-current="true"]{border-color:#fff}
-.palette-pick a i{position:absolute;inset:0}
-.palette-pick a i + i{clip-path:polygon(100% 0,100% 100%,0 100%)}
+/* ---------- акцентите ---------- */
+.btn-primary{box-shadow:0 8px 24px rgba(91,61,245,.3)}
+.tour{--acc:#a796ff;--acc-rgb:167,150,255}           /* по-светлият индиго се чете на тъмното */
+.pr-card.pop{box-shadow:0 18px 50px rgba(91,61,245,.16),0 0 0 1px rgba(91,61,245,.12)}
