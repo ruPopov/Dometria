@@ -18,6 +18,12 @@
   /* темата преди първото рисуване — без мигане */
   try{ const t = localStorage.getItem('archistudio-theme');
        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
+  /* палитрата за преглед: ?palette=lime|indigo|mint (gold — обратно на златото); помни се в браузъра */
+  try{ const q = new URLSearchParams(location.search).get('palette'), key = 'archistudio-palette';
+       if(q !== null){ /^(lime|indigo|mint)$/.test(q) ? localStorage.setItem(key, q) : localStorage.setItem(key, 'gold'); }
+       const p = localStorage.getItem(key), bar = {lime: '#24155a', indigo: '#efe9ff', mint: '#1f2125'}[p];
+       if(bar){ document.documentElement.dataset.palette = p;
+                document.querySelector('meta[name="theme-color"]').content = bar; } }catch{}
 </script>
 </head>
 <body>
