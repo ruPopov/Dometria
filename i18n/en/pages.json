@@ -484,5 +484,19 @@
  "Продуктите, с които се обзавеждат плановете. Цената и размерите са от магазина, а до всеки размер пише откъде е.": "The products used to furnish the plans. Prices and dimensions come from the shop, and every dimension says where it comes from.",
  "Адресът е сгрешен или планът вече е изтрит.": "The address is wrong or the plan has been deleted.",
  "Каталогът": "The catalogue",
- "Тази страница я няма": "This page doesn’t exist"
+ "Тази страница я няма": "This page doesn’t exist",
+ "Вход или регистрация": "Sign in or sign up",
+ "За": "For",
+ "Качете чертежа. Разгледайте дома в 3D.": "Upload a floor plan. Walk through the home in 3D.",
+ "Към сайта": "Back to the site",
+ "Отваряме таблото…": "Opening your dashboard…",
+ "По желание — с него ви поздравяваме в таблото.": "Optional — we use it to greet you in the dashboard.",
+ "Поне 8 знака.": "At least 8 characters.",
+ "Продължи": "Continue",
+ "С един имейл: ако имате профил, ще влезете; ако нямате — ще създадем нов.": "One email for both: if you have an account you’ll sign in, if not we’ll create one.",
+ "С профил плановете ви се пазят — връщате се към тях, когато решите, и сменяте стила и материалите.": "With an account your plans are saved — come back to them whenever you like and change the style and materials.",
+ "Създайте профил": "Create an account",
+ "е създаден без парола. Влезте с бутона отдолу.": "was created without a password. Sign in with the button below.",
+ "или с имейл": "or with email",
+ "смени": "change"
 }
