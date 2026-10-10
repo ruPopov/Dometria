@@ -6,10 +6,10 @@
 <title>3D модел на апартамент</title>
 <style>
   :root{
-    --bg:#ecebe7; --panel:rgba(255,255,255,.82); --solid:#ffffff; --ink:#1c1b19; --muted:#7a756e;
-    --line:rgba(28,27,25,.10); --chip:rgba(28,27,25,.055); --accent:#2f3a31; --accent-ink:#ffffff;
+    --bg:#efebf8; --panel:rgba(255,255,255,.82); --solid:#ffffff; --ink:#1c1446; --muted:#6e6790;
+    --line:rgba(28,20,70,.10); --chip:rgba(28,20,70,.055); --accent:#5b3df5; --accent-ink:#ffffff;
     --warn:#8a5a3d; --radius:16px;
-    --shadow:0 12px 40px rgba(28,27,25,.13), 0 1px 3px rgba(28,27,25,.06);
+    --shadow:0 12px 40px rgba(28,20,70,.13), 0 1px 3px rgba(28,20,70,.06);
     --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   }
   *{box-sizing:border-box}
@@ -39,7 +39,7 @@
   .seg button{border:0;background:none;padding:6px 15px;border-radius:999px;cursor:pointer;
               font-size:13px;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
   .seg button[aria-pressed="true"]{background:var(--solid);color:var(--ink);
-              box-shadow:0 1px 3px rgba(28,27,25,.12),0 0 0 .5px rgba(28,27,25,.06)}
+              box-shadow:0 1px 3px rgba(28,20,70,.12),0 0 0 .5px rgba(28,20,70,.06)}
 
   /* ---------- лентата с инструментите (по „Minimal Dock“, 21st.dev) ----------
      Долу в средата на сцената, вляво от панела; иконка и кратък надпис.
@@ -77,12 +77,12 @@
   .dock-pop button:hover{background:var(--chip)}
   .dock-pop button[aria-pressed="true"]{font-weight:600}
   .dock-pop button[aria-pressed="true"]::after{content:"✓";color:var(--accent)}
-  .pop-select{margin-top:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfaf8;
+  .pop-select{margin-top:6px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#faf8ff;
               font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
   .pop-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 10px;border-radius:9px;
               font-size:13px;cursor:pointer;user-select:none}
   .pop-switch:hover{background:var(--chip)}
-  .pop-switch input{appearance:none;width:32px;height:18px;border-radius:9px;background:rgba(28,27,25,.18);position:relative;
+  .pop-switch input{appearance:none;width:32px;height:18px;border-radius:9px;background:rgba(28,20,70,.18);position:relative;
                     cursor:pointer;transition:background .15s;flex:none;margin:0}
   .pop-switch input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;
                            box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
@@ -93,7 +93,7 @@
           cursor:pointer;font-size:12.5px;transition:background .18s,box-shadow .18s,color .18s}
   button.pill:hover{background:rgba(255,255,255,.6)}
   button.pill[aria-pressed="true"]{background:var(--solid);color:var(--ink);font-weight:500;
-          box-shadow:0 1px 3px rgba(28,27,25,.14),0 0 0 .5px rgba(28,27,25,.05)}
+          box-shadow:0 1px 3px rgba(28,20,70,.14),0 0 0 .5px rgba(28,20,70,.05)}
   select.pill{border:0;background:var(--solid);border-radius:999px;padding:5px 10px;font-size:12.5px;
               color:var(--ink);cursor:pointer;margin-left:2px}
   button.ghost{border:1px solid var(--line);background:var(--solid);color:var(--muted);
@@ -103,7 +103,7 @@
   /* отметките са превключватели */
   label.toggle{display:flex;gap:7px;align-items:center;font-size:12.5px;cursor:pointer;user-select:none}
   label.toggle input{appearance:none;-webkit-appearance:none;width:26px;height:15px;border-radius:99px;
-                     background:rgba(28,27,25,.18);position:relative;cursor:pointer;margin:0;
+                     background:rgba(28,20,70,.18);position:relative;cursor:pointer;margin:0;
                      transition:background .2s;flex:none}
   label.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;
                      border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
@@ -121,7 +121,7 @@
   .room-label{display:flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;
               background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
               border:.5px solid rgba(255,255,255,.7);border-radius:999px;font-size:12px;white-space:nowrap;
-              box-shadow:0 4px 14px rgba(28,27,25,.12)}
+              box-shadow:0 4px 14px rgba(28,20,70,.12)}
   .room-label b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;
                 background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:600}
   .room-label span{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -136,7 +136,7 @@
   .tabs button{flex:1;border:0;background:none;padding:6px 6px;cursor:pointer;border-radius:999px;
                font-size:11.5px;color:var(--muted);transition:background .2s,color .2s}
   .tabs button[aria-pressed="true"]{color:var(--ink);background:var(--solid);
-               box-shadow:0 1px 3px rgba(28,27,25,.12)}
+               box-shadow:0 1px 3px rgba(28,20,70,.12)}
   #tab-materials{padding:10px 16px 16px;overflow-y:auto}
   #tab-catalogue{display:flex;flex-direction:column;min-height:0}
   .summary{padding:10px 16px 12px;border-bottom:1px solid var(--line);font-size:11.5px;
@@ -149,7 +149,7 @@
            text-transform:uppercase;color:var(--muted);font-weight:600}
   .row{display:flex;align-items:baseline;gap:7px;width:calc(100% - 12px);margin:0 6px;padding:6px 10px;
        border:0;background:none;cursor:pointer;text-align:left;border-radius:10px}
-  .row:hover,.row.active{background:rgba(28,27,25,.05)}
+  .row:hover,.row.active{background:rgba(28,20,70,.05)}
   .row .n{flex:1;font-size:12.5px;line-height:1.35}
   .row .shop{font-size:10.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
   .row .shop.has{color:var(--ink)}
@@ -167,9 +167,9 @@
   .field select.carded{display:none}
   .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .swatch{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;padding:0;
-          box-shadow:inset 0 0 0 1px rgba(28,27,25,.12);transition:transform .15s}
+          box-shadow:inset 0 0 0 1px rgba(28,20,70,.12);transition:transform .15s}
   .swatch:hover{transform:scale(1.08)}
-  .swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(28,27,25,.12),0 0 0 2px var(--solid),0 0 0 4px var(--accent)}
+  .swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(28,20,70,.12),0 0 0 2px var(--solid),0 0 0 4px var(--accent)}
   .swatches input[type=color]{width:28px;height:28px;padding:0;border:0;border-radius:50%;
                      background:conic-gradient(#e66,#ec6,#6c6,#6ce,#66e,#e6e,#e66);cursor:pointer}
   .swatches input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -181,7 +181,7 @@
   .opt{display:flex;flex-direction:column;border:0;background:var(--solid);border-radius:12px;
        padding:0;overflow:hidden;text-align:left;cursor:pointer;
        box-shadow:0 0 0 1px var(--line);transition:box-shadow .18s,transform .18s}
-  .opt:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--line),0 6px 16px rgba(28,27,25,.10)}
+  .opt:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--line),0 6px 16px rgba(28,20,70,.10)}
   .opt[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
   .opt .th{height:52px;background:#ddd center/cover no-repeat}
   .opt .nm{font-size:11.5px;line-height:1.3;padding:6px 9px 0;display:-webkit-box;-webkit-line-clamp:2;
@@ -230,7 +230,7 @@
   #ceilingInfo .ci-total{display:flex;justify-content:space-between;margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}
   .lux{display:block;width:100%;margin:0 0 8px;padding:10px 11px;border:0;border-radius:12px;background:var(--solid);
     box-shadow:0 0 0 1px var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:box-shadow .15s}
-  .lux:hover{box-shadow:0 0 0 1px rgba(28,27,25,.22)}
+  .lux:hover{box-shadow:0 0 0 1px rgba(28,20,70,.22)}
   .lux-top{display:flex;align-items:center;gap:8px}
   .lux-top b{flex:1;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lux-chip{flex:none;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:600;color:#fff}
@@ -333,7 +333,7 @@
   .pv-seg button,.pv-btn,.pv-cams button{border:0;background:none;color:#fff;cursor:pointer;
           padding:7px 14px;border-radius:999px;font-size:12.5px;transition:background .2s,color .2s}
   .pv-seg button:hover,.pv-cams button:hover{background:rgba(255,255,255,.14)}
-  .pv-seg button[aria-pressed="true"],.pv-cams button[aria-selected="true"]{background:#fff;color:#1c1b19}
+  .pv-seg button[aria-pressed="true"],.pv-cams button[aria-selected="true"]{background:#fff;color:#1c1446}
   .pv-btn{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:10px 16px}
   .pv-btn:hover{background:var(--glass-strong)}
   .pv-bottom{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;
@@ -378,7 +378,7 @@
           margin:0 10px 8px;overflow-x:auto;scrollbar-width:none;box-shadow:none;
           backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--solid)}   /* иначе менюто остава затворено в лентата */
     .dock-pop{position:fixed;z-index:8;top:auto;bottom:12px;left:12px;right:12px;transform:none;min-width:0;
-              box-shadow:0 -10px 40px rgba(28,27,25,.25)}
+              box-shadow:0 -10px 40px rgba(28,20,70,.25)}
     @keyframes pop-in{from{opacity:0;transform:translateY(8px)}}
     #busy{top:auto;bottom:calc(45% + 28px);left:50%}
     .pv-top{flex-direction:column;align-items:stretch}
@@ -395,19 +395,19 @@
      предмети“, всеки с броя си; светлото хапче се плъзга под избрания.
      Активният предмет се маха с клик; „Върни“ отменя. */
   .shop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px}
-  .shop-backdrop{position:absolute;inset:0;background:rgba(28,27,25,.38);backdrop-filter:blur(3px);animation:shop-fade .18s ease both}
+  .shop-backdrop{position:absolute;inset:0;background:rgba(28,20,70,.38);backdrop-filter:blur(3px);animation:shop-fade .18s ease both}
   .shop-box{position:relative;width:min(860px,100%);height:min(780px,100%);display:flex;flex-direction:column;
-    background:var(--solid);border-radius:22px;box-shadow:0 30px 80px rgba(28,27,25,.28);overflow:hidden;
+    background:var(--solid);border-radius:22px;box-shadow:0 30px 80px rgba(28,20,70,.28);overflow:hidden;
     animation:shop-in .22s cubic-bezier(.2,.8,.2,1) both}
   @keyframes shop-fade{from{opacity:0}}
   @keyframes shop-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
   .shop-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px 12px}
   .shop-x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--chip);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
-  .shop-x:hover{background:rgba(28,27,25,.1)}
+  .shop-x:hover{background:rgba(28,20,70,.1)}
 
-  .cseg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:rgba(28,27,25,.07);isolation:isolate}
+  .cseg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:rgba(28,20,70,.07);isolation:isolate}
   .cseg-pill{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--solid);
-    box-shadow:0 1px 3px rgba(28,27,25,.14),0 0 0 .5px rgba(28,27,25,.06);transition:transform .28s cubic-bezier(.3,.8,.3,1),width .28s cubic-bezier(.3,.8,.3,1)}
+    box-shadow:0 1px 3px rgba(28,20,70,.14),0 0 0 .5px rgba(28,20,70,.06);transition:transform .28s cubic-bezier(.3,.8,.3,1),width .28s cubic-bezier(.3,.8,.3,1)}
   .cseg button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;
     color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;transition:color .2s}
   .cseg button[aria-selected="true"]{color:var(--ink)}
@@ -418,7 +418,7 @@
 
   .shop-filters{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:4px 20px 12px;border-bottom:1px solid var(--line)}
   .shop-filters.active{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-  .shop-filters input,.shop-filters select{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:#fbfaf8;
+  .shop-filters input,.shop-filters select{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:#faf8ff;
     padding:0 11px;font:inherit;font-size:13.5px;color:var(--ink);outline:0}
   .shop-filters input:focus,.shop-filters select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,58,49,.12)}
   .shop-room{position:relative;display:block}
@@ -428,8 +428,8 @@
   .p-row{position:relative;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--solid);
     transition:border-color .15s,box-shadow .15s,background .15s;animation:c-in .2s ease both}
   @keyframes c-in{from{opacity:0;transform:translateY(-3px)}}
-  .p-row:hover{border-color:rgba(28,27,25,.2);box-shadow:0 6px 18px rgba(28,27,25,.07)}
-  .p-img{width:58px;height:58px;flex:none;border-radius:10px;background:#f4f2ee center/contain no-repeat;border:1px solid var(--line)}
+  .p-row:hover{border-color:rgba(28,20,70,.2);box-shadow:0 6px 18px rgba(28,20,70,.07)}
+  .p-img{width:58px;height:58px;flex:none;border-radius:10px;background:#f3f0fb center/contain no-repeat;border:1px solid var(--line)}
   .p-main{flex:1;min-width:0;display:grid;gap:3px}
   .p-top{display:flex;align-items:center;gap:8px;min-width:0}
   .p-top b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -455,7 +455,7 @@
   @keyframes a-out{to{opacity:0;transform:translateX(12px)}}
   .shop-empty{padding:34px 10px;text-align:center;color:var(--muted);font-size:13px}
 
-  .shop-foot{display:flex;align-items:center;gap:12px;padding:12px 20px 16px;border-top:1px solid var(--line);background:#fbfaf8}
+  .shop-foot{display:flex;align-items:center;gap:12px;padding:12px 20px 16px;border-top:1px solid var(--line);background:#faf8ff}
   .shop-total{display:grid;line-height:1.2;margin-right:auto}
   .shop-total span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .shop-total b{font-size:19px;font-variant-numeric:tabular-nums}
@@ -752,7 +752,7 @@ if(/^\/(demo|plans)\//.test(location.pathname) && window.top === window) el('sit
 
 /* ---------- сцена ---------- */
 const scene = new THREE.Scene();
-scene.background = EMBED ? null : new THREE.Color(0xf2f1ee);
+scene.background = EMBED ? null : new THREE.Color(0xf1eef9);
 
 const camera = new THREE.PerspectiveCamera(ORBIT_FOV, 1, 0.05, 500);
 /* Обектив с изместване (shift): архитектурната снимка е в хоризонтал —
