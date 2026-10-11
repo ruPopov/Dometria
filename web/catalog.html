@@ -10,10 +10,6 @@
 <meta property="og:locale" content="bg_BG">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-<script>
-  try{ const t = localStorage.getItem('archistudio-theme');
-       document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch{}
-</script>
 </head>
 <body>
 <a class="skip" href="#main">Към съдържанието</a>
@@ -31,7 +27,6 @@
       <li><a href="/#vaprosi">Въпроси</a></li>
     </ul>
     <div class="nav-tools">
-      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема"></button>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
         <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
       </button>
@@ -47,8 +42,6 @@
     </ul>
     <div class="mobile-menu-foot">
       <a class="btn btn-primary btn-lg" href="/upload">Качи чертеж</a>
-      <span class="mobile-menu-theme">Тъмна тема
-        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Тъмна тема"></button></span>
     </div>
   </div>
 </header>

@@ -48,26 +48,6 @@ export function text(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ESCAPES[ch]);
 }
 
-/* ---------- тема ----------
-   Изборът се помни в браузъра на гледащия; без избор — както системата. */
-const THEME_KEY = 'archistudio-theme';
-function storedTheme(){
-  try{ return localStorage.getItem(THEME_KEY); }catch{ return null; }
-}
-function applyTheme(theme){
-  document.documentElement.dataset.theme = theme;
-  $$('.theme-toggle').forEach(button => {
-    button.setAttribute('aria-pressed', String(theme === 'dark'));
-    button.setAttribute('aria-label', theme === 'dark' ? t('Светла тема') : t('Тъмна тема'));
-  });
-}
-applyTheme(storedTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-$$('.theme-toggle').forEach(button => button.addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  try{ localStorage.setItem(THEME_KEY, next); }catch{ /* частен прозорец */ }
-}));
-
 /* ---------- горната лента ---------- */
 const header = $('.site-header');
 if(header && header.classList.contains('on-dark')){
