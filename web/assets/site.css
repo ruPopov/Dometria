@@ -313,7 +313,9 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 .section-head h2,.split h2,.feature h2{font:600 var(--fs-2xl)/1.15 var(--font-display);letter-spacing:-.02em}
 .section-head p,.split-intro p{margin-top:var(--s-3);font-size:var(--fs-lg);line-height:1.55;color:var(--text-2)}
 .section-head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-5);max-width:none}
-.section-head-row > div{max-width:42rem}
+.section-head-row > div{max-width:none;min-width:0}
+.section-head-row p{max-width:42rem}
+@media (min-width:861px){ .section-head-row h2{white-space:nowrap} }
 .section-head-center{margin-inline:auto;text-align:center}
 .section-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);margin-top:var(--s-6);color:var(--text-2);font-size:var(--fs-sm)}
 
