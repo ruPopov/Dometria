@@ -316,6 +316,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 .section-head-row > div{max-width:none;min-width:0}
 .section-head-row p{max-width:42rem}
 @media (min-width:861px){ .section-head-row h2{white-space:nowrap} }
+@media (min-width:1280px){ .section-head-row p{max-width:none;white-space:nowrap} }
 .section-head-center{max-width:none;margin-inline:auto;text-align:center}
 @media (min-width:1000px){ .section-head-center p{white-space:nowrap} }
 .section-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5);margin-top:var(--s-6);color:var(--text-2);font-size:var(--fs-sm)}
