@@ -47,31 +47,43 @@
 </header>
 
 <main id="main">
-  <header class="wrap page-head">
+  <header class="wrap cat-head">
     <h1>Каталог</h1>
-    <p>Продуктите, с които се обзавеждат плановете. Цената и размерите са от магазина, а до всеки размер пише откъде е.</p>
+    <p>Мебелите, осветлението и декорацията, с които се обзавеждат плановете — всяко с цена, размери и връзка към магазина.</p>
   </header>
 
-  <section class="wrap" aria-label="Продукти">
-    <form class="filters" id="filters" role="search" onsubmit="return false">
-      <label class="field">Търсене
-        <input class="input" type="search" id="q" placeholder="Например: диван, лампа, JYSK" autocomplete="off"></label>
-      <label class="field">Вид
-        <select class="select" id="category"><option value="">Всички видове</option></select></label>
-      <label class="field">Магазин
-        <select class="select" id="shop"><option value="">Всички магазини</option></select></label>
-      <label class="field">Стил
-        <select class="select" id="style"><option value="">Всички стилове</option>
+  <section class="wrap cat" aria-label="Продукти">
+    <form class="cat-tools" id="filters" role="search" onsubmit="return false">
+      <label class="cat-search">
+        <span class="sr-only">Търсене в каталога</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" type="search" id="q" placeholder="Търси диван, лампа, JYSK…" autocomplete="off">
+      </label>
+      <label class="cat-select"><span class="sr-only">Стил</span>
+        <select class="select" id="style"><option value="">Всеки стил</option>
           <option value="modern">Модерен</option><option value="nordic">Скандинавски</option>
           <option value="classic">Класически</option></select></label>
+      <label class="cat-select"><span class="sr-only">Магазин</span>
+        <select class="select" id="shop"><option value="">Всички магазини</option></select></label>
     </form>
-    <div class="filters-foot">
-      <p id="count" aria-live="polite">Зареждане…</p>
-      <button class="btn btn-ghost btn-sm" type="button" id="clear" hidden>Изчисти филтрите</button>
+
+    <!-- стаите с брой; в избрана стая — и видовете в нея (catalog.js). Лентата остава под менюто при превъртане. -->
+    <div class="cat-bar">
+      <div class="cat-groups" id="groups" role="group" aria-label="Стая"></div>
+      <div class="cat-kinds" id="kinds" role="group" aria-label="Вид" hidden></div>
     </div>
-    <ul class="catalog-grid" id="grid" aria-busy="true">
-      <li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li>
-    </ul>
+
+    <div class="cat-status">
+      <p><span id="count" aria-live="polite">Зареждане…</span>
+        <button class="cat-clear" type="button" id="clear" hidden>Изчисти филтрите</button></p>
+      <label class="cat-sort"><span>Подреди</span>
+        <select class="select" id="sort"><option value="">по стаи</option>
+          <option value="price">най-ниска цена</option><option value="-price">най-висока цена</option></select></label>
+    </div>
+
+    <div class="cat-results" id="grid" aria-busy="true">
+      <ul class="catalog-grid"><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li><li class="card-skeleton"></li></ul>
+    </div>
   </section>
 </main>
 

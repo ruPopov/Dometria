@@ -497,5 +497,13 @@
  "смени": "change",
  "Качвате чертежа, потвърждавате площта и тавана — останалото става само, обикновено за около три минути.": "Upload the plan, confirm the area and ceiling height — the rest happens on its own, usually in about three minutes.",
  "Качете чертежа на жилището — след няколко минути ще го разгледате обзаведен в 3D, с истински мебели и цени.": "Upload your floor plan — a few minutes later you can walk through it furnished in 3D, with real furniture and prices.",
- "Качи първия чертеж": "Upload your first plan"
+ "Качи първия чертеж": "Upload your first plan",
+ "Мебелите, осветлението и декорацията, с които се обзавеждат плановете — всяко с цена, размери и връзка към магазина.": "The furniture, lighting and decor used to furnish the plans — each with its price, size and a link to the shop.",
+ "Подреди": "Sort",
+ "Стая": "Room",
+ "Търси диван, лампа, JYSK…": "Search sofa, lamp, JYSK…",
+ "най-висока цена": "highest price",
+ "най-ниска цена": "lowest price",
+ "по стаи": "by room",
+ "Всеки стил": "All styles"
 }
