@@ -12,7 +12,7 @@ export async function pricing(section){
   const money = v => euro(v, Math.round(v * 100) % 100 ? 2 : 0);
   // годишната цена — от pricing.json (yearly), иначе месечната × 12 с отстъпката
   const yearly = p => p.yearly ?? p.monthly * 12 * (1 - data.yearly_discount);
-  // кой е влязъл и на какъв план е — за „Текущ план" и за бележката под цените
+  // кой е влязъл и на какъв план е — за „Текущ план"
   let status = {configured: false, plan: null};
   try{ status = await (await fetch('/api/billing/status')).json(); }catch{ /* без сървър — само плановете */ }
 
@@ -47,8 +47,8 @@ export async function pricing(section){
   }));
 
   const note = $('#pr-note', section);
-  const say = (message, error = false) => { note.textContent = message; note.classList.toggle('is-error', error); };
-  if(status.configured) say(t('Плащането е през Creem — с карта, Apple Pay или Google Pay. Абонаментът се спира по всяко време.'));
+  // под цените няма постоянен текст — само съобщение, ако нещо не стане
+  const say = (message, error = false) => { note.textContent = message; note.classList.toggle('is-error', error); note.hidden = !message; };
 
   section.addEventListener('click', async event => {
     const portal = event.target.closest('[data-portal]');
