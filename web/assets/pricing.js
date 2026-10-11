@@ -24,16 +24,28 @@ export async function pricing(section){
     return `<button type="button" class="btn ${p.popular ? 'btn-primary' : 'btn-secondary'}" data-plan="${text(p.id)}">${text(p.cta)}</button>`;
   }
 
+  // колко получавате: лентата е по логаритъм, иначе 2 от 150 не се вижда
+  const most = Math.max(...data.plans.map(p => p.limit));
+  const fill = p => Math.max(4, Math.round(Math.log(p.limit + 1) / Math.log(most + 1) * 100));
+
   function render(){
-    $('#pr-cards', section).innerHTML = data.plans.map(p => {
+    $('#pr-cards', section).innerHTML = data.plans.map((p, i) => {
       const year = cycle === 'year' && p.monthly;
       const perMonth = year ? Math.floor(yearly(p) / 12 * 100) / 100 : p.monthly;
+      const prev = data.plans[i - 1];
+      const more = prev && p.limit > prev.limit
+        ? t('{пъти}× повече от „{план}“', {пъти: Math.round(p.limit / prev.limit), план: prev.name}) : t('колкото да пробвате');
+      const unit = p.monthly ? t('≈ {сума} за генериране', {сума: euro(perMonth / p.limit, 2)}) : t('Без карта, без срок');
+      const features = p.features.filter(f => !f.startsWith(String(p.limit)));     // числото е в лентата
       return `<article class="plan${p.popular ? ' is-popular' : ''}">
-        <header><h3>${text(p.name)}</h3>${p.popular ? `<span class="plan-tag">${text(t('Препоръчваме'))}</span>` : ''}</header>
+        ${p.popular ? `<span class="plan-tag">${text(t('Препоръчваме'))}</span>` : ''}
+        <h3>${text(p.name)}</h3>
         <p class="plan-price"><b>${money(perMonth)}</b><span>${p.monthly ? (year ? text(t('на месец, при годишно плащане')) : text(t('на месец'))) : text(t('завинаги'))}</span></p>
+        <p class="plan-unit">${text(unit)}</p>
         <p class="plan-year">${year ? text(t('{годишно} на година — {по_малко} по-малко', {годишно: money(yearly(p)), по_малко: money(p.monthly * 12 - yearly(p))})) : ''}</p>
+        <div class="plan-meter"><span><b>${p.limit}</b>${text(t('генерирания на месец'))}</span><i style="--fill:${fill(p)}%"></i><small>${text(more)}</small></div>
         <p class="plan-blurb">${text(p.blurb)}</p>
-        <ul>${p.features.map(f => `<li>${text(f)}</li>`).join('')}</ul>
+        <ul>${features.map(f => `<li>${text(f)}</li>`).join('')}</ul>
         ${button(p)}
       </article>`;
     }).join('');

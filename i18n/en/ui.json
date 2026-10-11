@@ -219,5 +219,10 @@
  "Опитайте с друга дума или махнете някой от филтрите.": "Try a different word or remove one of the filters.",
  "Няма снимка": "No photo",
  "Опитай пак": "Try again",
- "Въведете валиден имейл адрес — например ime@primer.bg.": "Enter a valid email address — for example name@example.com."
+ "Въведете валиден имейл адрес — например ime@primer.bg.": "Enter a valid email address — for example name@example.com.",
+ "{пъти}× повече от „{план}“": "{пъти}× more than {план}",
+ "≈ {сума} за генериране": "≈ {сума} per generation",
+ "Без карта, без срок": "No card, no time limit",
+ "генерирания на месец": "generations a month",
+ "колкото да пробвате": "enough to try it out"
 }
