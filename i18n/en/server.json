@@ -210,5 +210,11 @@
  "С този код планът е безплатен — не е нужно плащане.": "With this code the plan is free — no payment needed.",
  "грешен подпис": "invalid signature",
  "лошо известие": "invalid notification",
- "150 генерирания на месец — 5× повече от Про": "150 generations a month — 5× more than Pro"
+ "150 генерирания на месец — 5× повече от Про": "150 generations a month — 5× more than Pro",
+ "Връзката с Discord не е настроена.": "The Discord link is not set up.",
+ "Линкът не е валиден — натиснете „Verify“ в Discord отново.": "This link is not valid — press “Verify” in Discord again.",
+ "Линкът изтече — натиснете „Verify“ в Discord отново.": "This link has expired — press “Verify” in Discord again.",
+ "Ботът в Discord отказа — опитайте отново.": "The Discord bot refused — please try again.",
+ "Ботът в Discord не отговаря — опитайте след малко.": "The Discord bot is not responding — try again in a moment.",
+ "Не сте в Discord сървъра на Dometria — влезте в него и опитайте отново.": "You are not in the Dometria Discord server — join it and try again."
 }

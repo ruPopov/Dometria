@@ -100,6 +100,18 @@ def test_google_с_ключове(база, monkeypatch):
         auth.finish({"state": state, "code": "c"})
 
 
+def test_таблото_на_поддомейн_дели_бисквитката(monkeypatch):
+    адреси = {"ARCHISTUDIO_PUBLIC_URL": "https://dometria.app", "ARCHISTUDIO_APP_URL": "https://app.dometria.app/"}
+    monkeypatch.setattr(auth, "_env", lambda name: адреси.get(name, ""))
+    assert auth.cookie_domain("app.dometria.app") == auth.cookie_domain("dometria.app:443") == "dometria.app"
+    assert auth.cookie_domain("192.168.100.74:8090") is None        # в домашната мрежа — само за адреса
+    assert auth._callback() == "https://app.dometria.app/auth/google/callback"
+    assert "; Domain=dometria.app" in auth.cookie("x", True, "dometria.app")
+    assert "Domain" not in auth.cookie("x", True) and "Domain" not in auth.clear_cookie(True)
+    адреси["ARCHISTUDIO_APP_URL"] = "https://studio.drug.example"    # не е поддомейн на сайта
+    assert auth.cookie_domain("studio.drug.example") is None
+
+
 # --- през сървъра ---------------------------------------------------------------
 
 @pytest.fixture

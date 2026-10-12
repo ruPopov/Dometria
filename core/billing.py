@@ -44,7 +44,7 @@ from core import auth
 СПРЕНИ = {"expired", "unpaid", "paused"}
 ТЕЧЕ = {"active", "trialing", "past_due", "paused"}  # ще таксува пак — профилът не се трие
 # Cloudflare пред Creem спира „Python-urllib“ (грешка 1010) — представяме се сами
-USER_AGENT = "ArchiStudio/1.0 (+https://archistudio.rpcrest.eu)"
+USER_AGENT = "Dometria/1.0 (+https://dometria.app)"
 
 
 class BillingError(Exception):
@@ -182,7 +182,8 @@ def checkout_url(user_id: int, email: str, plan_id: str, cycle: str, discount_co
     if cycle not in ("month", "year"):
         raise BillingError("непознат период")
     product = product_for(plan_id, cycle)
-    public = _env("ARCHISTUDIO_PUBLIC_URL").rstrip("/")
+    # след плащането — обратно в таблото (на поддомейна му, ако е отделно)
+    public = (_env("ARCHISTUDIO_APP_URL") or _env("ARCHISTUDIO_PUBLIC_URL")).rstrip("/")
     reply = _call("POST", "/checkouts", {
         "product_id": product,
         "request_id": f"u{user_id}-{plan_id}-{cycle}-{int(time.time())}",

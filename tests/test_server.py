@@ -107,12 +107,12 @@ def изчакай(port, ид, срок=120):
 # --- страници и данни ---------------------------------------------------------
 
 @pytest.mark.parametrize("path, title", [
-    ("/", "ArchiStudio — От план до 3D апартамент"),
-    ("/catalog", "Каталог — ArchiStudio"),
-    ("/upload", "Започни с план — ArchiStudio"),
-    ("/login", "Вход — ArchiStudio"),
-    ("/privacy", "Политика за поверителност — ArchiStudio"),
-    ("/terms", "Общи условия — ArchiStudio"),
+    ("/", "Dometria — От план до 3D апартамент"),
+    ("/catalog", "Каталог — Dometria"),
+    ("/upload", "Започни с план — Dometria"),
+    ("/login", "Вход — Dometria"),
+    ("/privacy", "Политика за поверителност — Dometria"),
+    ("/terms", "Общи условия — Dometria"),
 ])
 def test_страниците_се_отварят(сървър, path, title):
     status, headers, тяло = заявка(сървър, "GET", path, headers=dict(ВЛЯЗЪЛ) if path == "/upload" else None)
@@ -648,7 +648,7 @@ def test_сайтът_е_на_английски_по_подразбиране(�
     отговор = conn.getresponse()
     тяло = отговор.read().decode("utf-8")
     assert отговор.status == 200 and отговор.getheader("Vary") == "Cookie"
-    assert '<html lang="en"' in тяло and "<title>ArchiStudio — From floor plan to 3D apartment</title>" in тяло
+    assert '<html lang="en"' in тяло and "<title>Dometria — From floor plan to 3D apartment</title>" in тяло
     assert "Как работи" not in тяло and ">How it works<" in тяло
     # ?lang=bg — на български и запомнено в бисквитка
     conn.request("GET", "/?lang=bg")
@@ -707,7 +707,7 @@ def test_страницата_за_плащане_иска_профил_и_па�
     код, заглавки, _ = заявка(сървър, "GET", "/checkout?plan=max&cycle=year")
     assert код == 302 and заглавки["Location"] == "/login?next=/checkout%3Fplan%3Dmax%26cycle%3Dyear"
     код, _, тяло = заявка(сървър, "GET", "/checkout?plan=max", headers=dict(ВЛЯЗЪЛ))
-    assert код == 200 and "<title>Плащане — ArchiStudio</title>" in тяло.decode("utf-8")
+    assert код == 200 and "<title>Плащане — Dometria</title>" in тяло.decode("utf-8")
     assert "co-creem" in тяло.decode("utf-8")
 
 
@@ -739,3 +739,38 @@ def test_creem_без_ключове_казва_че_не_е_включено(с
     # известие без верен подпис не минава
     assert заявка(сървър, "POST", "/api/billing/webhook", b'{"eventType": "subscription.active"}',
                   {"Content-Type": "application/json", "creem-signature": "0" * 64})[0] == 401
+
+
+def test_таблото_на_свой_поддомейн(сървър, monkeypatch):
+    """ARCHISTUDIO_APP_URL: страниците на таблото са на app.…, тези на сайта — на
+    сайта; входът там дава бисквитка за целия домейн, а логото води към сайта."""
+    from core import auth
+
+    адреси = {"ARCHISTUDIO_PUBLIC_URL": "https://dometria.app", "ARCHISTUDIO_APP_URL": "https://app.dometria.app"}
+    monkeypatch.setattr(auth, "_env", lambda name: адреси.get(name, ""))
+    сайт, табло = {"Host": "dometria.app"}, {"Host": "app.dometria.app"}
+    for path in ("/upload", "/login?next=/checkout", "/checkout?plan=pro&cycle=year", "/auth/google"):
+        status, headers, _ = заявка(сървър, "GET", path, headers=сайт)
+        assert status == 302 and headers["Location"] == "https://app.dometria.app" + path
+    assert заявка(сървър, "GET", "/", headers=сайт)[0] == 200
+    status, headers, _ = заявка(сървър, "GET", "/", headers=табло)
+    assert status == 302 and headers["Location"] == "/upload"
+    status, headers, _ = заявка(сървър, "GET", "/pricing", headers=табло)
+    assert status == 302 and headers["Location"] == "https://dometria.app/pricing"
+    assert заявка(сървър, "GET", "/pricing", headers=сайт)[1]["Location"] == "/#ceni"
+    # таблото е на поддомейна, а логото му води към началната страница на сайта
+    status, _, тяло = заявка(сървър, "GET", "/upload", headers={**табло, **ВЛЯЗЪЛ})
+    assert status == 200 and 'href="https://dometria.app/"' in тяло.decode("utf-8")
+    assert заявка(сървър, "GET", "/api/site", headers=табло)[0] == 200
+    # входът на поддомейна — бисквитката е за целия домейн
+    status, headers, _ = заявка(сървър, "POST", "/api/auth/login", headers={**табло, "Content-Type": "application/json"},
+                                body=json.dumps({"email": "proba@primer.bg", "password": "parola-za-proba"}))
+    assert status == 200 and "; Domain=dometria.app" in headers["Set-Cookie"]
+    # езикът — и той за целия домейн; страницата казва домейна на JS-а
+    status, headers, тяло = заявка(сървър, "GET", "/?lang=bg", headers=сайт)
+    assert status == 200 and "lang=bg" in headers["Set-Cookie"] and "; Domain=dometria.app" in headers["Set-Cookie"]
+    assert 'data-cookie-domain="dometria.app"' in тяло.decode("utf-8")
+    # по адреса в домашната мрежа — всичко на едно място, бисквитката е само за него
+    assert заявка(сървър, "GET", "/upload", headers=ВЛЯЗЪЛ)[0] == 200
+    status, headers, тяло = заявка(сървър, "GET", "/?lang=bg")
+    assert "Domain" not in headers["Set-Cookie"] and "data-cookie-domain" not in тяло.decode("utf-8")
