@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""АрхиСтудио като уеб приложение.
+"""Dometria като уеб приложение.
 
     python server.py                 # http://127.0.0.1:8000
     python server.py --port 8080 --no-open
@@ -35,6 +35,9 @@
     /auth/google        входът през Google и връщането оттам
     /api/plans/<id>     състоянието на обработката
     /api/my/plans       таблото: плановете на влезлия профил; POST …/<id>/delete, retry, cancel
+    /discord            верификацията в Discord (линкът от бота); GET /api/discord/preview — кой Discord профил;
+                        POST /api/discord/verify — ролята по плана
+    admin.<домейна>     админ панелът (core/admin_web.py, web/admin)
 """
 from __future__ import annotations
 
@@ -75,14 +78,20 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
-            "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html"}
-САМО_С_ПРОФИЛ = {"/upload", "/checkout"}
+            "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html", "/discord": "discord.html"}
+САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
     "/styles": "/#stilove",
     "/materials": "/demo/viewer.html?tab=materials",
     "/lighting": "/demo/viewer.html?time=night&tab=light",
+    "/pricing": "/#ceni",
 }
+# Таблото може да е на свой поддомейн (ARCHISTUDIO_APP_URL, например
+# app.dometria.app): страниците му са там, а тези на сайта — на
+# ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
+ТАБЛОТО = ("/upload", "/login", "/checkout", "/plans", "/auth", "/discord")
+САЙТЪТ = {"/catalog", "/privacy", "/terms", *ПРЕНАСОЧВАНИЯ}
 
 
 # --- обработката на чертеж -----------------------------------------------------
@@ -101,6 +110,13 @@ def auth_plan(номер: int | None) -> str | None:
     from core import auth
 
     return auth.usage(номер)["plan"] if номер is not None else None
+
+
+def discord_linked(номер: int | None) -> bool:
+    """Вързан ли е профилът с Discord сървъра — за поканата в таблото."""
+    from core import discord
+
+    return discord.is_linked(номер)
 
 
 def ключ_за(платен: bool) -> str | None:
@@ -434,7 +450,7 @@ def от_изхода(папка: Path, път: str) -> Path | None:
 
 def направи_обработчик(данни: Данни, опашка: Опашка, dev: bool = False):
     class Обработчик(http.server.BaseHTTPRequestHandler):
-        server_version = "ArchiStudio"
+        server_version = "Dometria"
 
         def log_message(self, fmt, *args):     # само грешките — тихо като build.py
             if args and str(args[1])[:1] in "45":
@@ -555,6 +571,28 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._грешка(400, "лоша заявка")
             return self._грешка(404, "няма такъв адрес")
 
+        def _discord(self) -> None:
+            """„Верифицирай“ от /discord — ролята в Discord по плана (core/discord.py)."""
+            from core import discord
+
+            if not self._същият_сайт():
+                return self._грешка(403, "заявката не е от този сайт")
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            тяло = self._тяло(4 * 1024)
+            if тяло is None:
+                return None
+            try:
+                данни_ = json.loads(тяло)
+                if not isinstance(данни_, dict):
+                    raise ValueError
+                return self._json(discord.verify(номер, данни_.get("t")))
+            except discord.DiscordError as error:
+                return self._грешка(error.code, str(error))
+            except ValueError:
+                return self._грешка(400, "лоша заявка")
+
         def _моите(self) -> None:
             номер = self._номер()
             if номер is None:
@@ -618,6 +656,64 @@ def направи_обработчик(данни: Данни, опашка: О
             я изхвърля и входът не държи."""
             return self.headers.get("X-Forwarded-Proto") == "https"
 
+        def _хост(self) -> str:
+            return self.headers.get("Host", "").split(":")[0].lower()
+
+        def _домейн(self) -> str | None:
+            """Домейнът на бисквитката, ако таблото е на поддомейн на сайта."""
+            from core import auth
+
+            return auth.cookie_domain(self._хост())
+
+        def _изчисти(self) -> list[str]:
+            """Изходът трие бисквитката за целия домейн и тази само за адреса
+            (от вход, преди таблото да е на поддомейн)."""
+            from core import auth
+
+            домейн = self._домейн()
+            return [auth.clear_cookie(self._защитена(), домейн)] + ([auth.clear_cookie(self._защитена())] if домейн else [])
+
+        def _езикът(self, език: str) -> list[str]:
+            """Бисквитката за езика — за целия домейн, ако таблото е на поддомейн
+            (изборът на сайта важи и в таблото); старата само за адреса се трие,
+            иначе браузърът праща нея първа."""
+            from core import i18n
+
+            домейн = self._домейн()
+            бисквитка = f"{i18n.COOKIE}={език}; Path=/; Max-Age=31536000; SameSite=Lax"
+            if not домейн:
+                return [бисквитка]
+            return [f"{i18n.COOKIE}=; Path=/; Max-Age=0; SameSite=Lax", f"{бисквитка}; Domain={домейн}"]
+
+        def _другаде(self, път: str, адрес) -> str | None:
+            """Таблото на свой поддомейн: страниците му се пренасочват там, тези на
+            сайта — към сайта, а app.…/ отваря таблото."""
+            from core import auth
+
+            таблото, сайтът = auth.app_url(), auth.site_url()
+            хост_т, хост_с = urlparse(таблото).hostname, urlparse(сайтът).hostname
+            if not хост_т or not хост_с or хост_т == хост_с:
+                return None
+            заявка = "?" + адрес.query if адрес.query else ""
+            if self._хост() == хост_с and any(път == p or път.startswith(p + "/") for p in ТАБЛОТО):
+                return таблото + адрес.path + заявка
+            if self._хост() == хост_т:
+                if път == "/":
+                    return "/upload" + заявка
+                if път in САЙТЪТ:
+                    return сайтът + адрес.path + заявка
+            return None
+
+        def _към_сайта(self, тяло: bytes) -> bytes:
+            """На поддомейна на таблото логото и „/#…“ водят към началната страница на сайта."""
+            from core import auth
+
+            таблото = auth.app_url()
+            if not таблото or self._хост() != urlparse(таблото).hostname:
+                return тяло
+            сайтът = auth.site_url().encode()
+            return re.sub(rb'href="(/(?:#[^"]*)?)"', lambda m: b'href="' + сайтът + m.group(1) + b'"', тяло)
+
         def _същият_сайт(self) -> bool:
             """POST към /api/auth/* само от нашите страници: Origin (ако го има)
             трябва да е същият хост, а тялото — JSON (обикновена форма от чужд
@@ -635,7 +731,7 @@ def направи_обработчик(данни: Данни, опашка: О
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(тяло)))
             self.send_header("Cache-Control", "no-store")
-            self.send_header("Set-Cookie", auth.cookie(знак, self._защитена()))
+            self.send_header("Set-Cookie", auth.cookie(знак, self._защитена(), self._домейн()))
             self.end_headers()
             self.wfile.write(тяло)
 
@@ -655,7 +751,7 @@ def направи_обработчик(данни: Данни, опашка: О
                     сега = auth.usage(self._номер())
                     профил = {**профил, "plan": сега["plan"], "plan_name": сега["plan_name"],
                               "limit": сега["limit"], "used": сега["used"], "plan_until": сега["until"],
-                              "resets": сега["resets"]}
+                              "resets": сега["resets"], "discord": discord_linked(self._номер())}
                 return self._json({"user": профил})
             if път == "/api/auth/providers":
                 return self._json(auth.providers())
@@ -686,7 +782,7 @@ def направи_обработчик(данни: Данни, опашка: О
             try:
                 if път.endswith("/callback"):
                     _, знак, напред = auth.finish(параметри)
-                    return self._пренасочи(напред, auth.cookie(знак, self._защитена()))
+                    return self._пренасочи(напред, auth.cookie(знак, self._защитена(), self._домейн()))
                 return self._пренасочи(auth.start_url(параметри.get("next")))
             except auth.AuthError as error:
                 return self._към_входа(str(error))
@@ -705,7 +801,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", "2")
-                self.send_header("Set-Cookie", auth.clear_cookie(self._защитена()))
+                for бисквитка in self._изчисти():
+                    self.send_header("Set-Cookie", бисквитка)
                 self.end_headers()
                 self.wfile.write(тяло)
                 return None
@@ -799,7 +896,8 @@ def направи_обработчик(данни: Данни, опашка: О
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", "2")
-            self.send_header("Set-Cookie", auth.clear_cookie(self._защитена()))
+            for бисквитка in self._изчисти():
+                self.send_header("Set-Cookie", бисквитка)
             self.end_headers()
             self.wfile.write(b"{}")
 
@@ -832,6 +930,10 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.end_headers()
                 return
             тяло = i18n.page(път, език) if страница else път.read_bytes()
+            if страница and път.suffix == ".html":
+                тяло = self._към_сайта(тяло)
+                if домейн := self._домейн():         # за езика от JS (assets/i18n.js → setLang)
+                    тяло = тяло.replace(b"<html", f'<html data-cookie-domain="{домейн}"'.encode(), 1)
             self.send_response(200)
             self.send_header("Content-Type", вид)
             self.send_header("Content-Length", str(len(тяло)))
@@ -841,7 +943,8 @@ def направи_обработчик(данни: Данни, опашка: О
             if страница:
                 self.send_header("Vary", "Cookie")
                 if заявен in i18n.LANGS:          # ?lang=bg — и за следващите страници
-                    self.send_header("Set-Cookie", f"{i18n.COOKIE}={заявен}; Path=/; Max-Age=31536000; SameSite=Lax")
+                    for бисквитка in self._езикът(заявен):
+                        self.send_header("Set-Cookie", бисквитка)
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(тяло)
@@ -863,9 +966,16 @@ def направи_обработчик(данни: Данни, опашка: О
             self.do_GET()
 
         def do_GET(self):
+            from core import admin_web
+
+            if admin_web.is_admin_host(self):              # admin.<домейна> — админ панелът
+                return admin_web.handle(self)
             адрес = urlparse(self.path)
             път = адрес.path.rstrip("/") or "/"
 
+            другаде = self._другаде(път, адрес)
+            if другаде:
+                return self._пренасочи(другаде)
             if път in САМО_С_ПРОФИЛ and not self._профил():
                 from urllib.parse import quote
 
@@ -957,6 +1067,15 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._json({"products": каталог(данни.каталог()), "categories": видове})
             if път == "/api/my/plans":
                 return self._моите()
+            if път == "/api/discord/preview":                  # кой Discord профил свързва линкът
+                from core import discord
+
+                if self._номер() is None:
+                    return self._грешка(401, "влезте в профила си")
+                try:
+                    return self._json(discord.preview(parse_qs(адрес.query).get("t", [None])[0]))
+                except discord.DiscordError as error:
+                    return self._грешка(error.code, str(error))
             if път.startswith("/api/plans/"):
                 ид = път.rsplit("/", 1)[-1]
                 работа = опашка.вземи(ид) if ИД.match(ид) else None
@@ -969,6 +1088,10 @@ def направи_обработчик(данни: Данни, опашка: О
 
         # --- POST
         def do_POST(self):
+            from core import admin_web
+
+            if admin_web.is_admin_host(self):
+                return admin_web.handle(self)
             адрес = urlparse(self.path)
             параметри = {k: v[0] for k, v in parse_qs(адрес.query).items()}
             if адрес.path == "/api/plans":
@@ -985,6 +1108,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._auth_post(адрес.path)
             if адрес.path.startswith("/api/billing/"):
                 return self._плащане(адрес.path)
+            if адрес.path == "/api/discord/verify":
+                return self._discord()
             if адрес.path == "/api/dev/render" and self._вътрешен():
                 return self._кадър(параметри)
             if self._вътрешен() and адрес.path.startswith("/api/ingest/"):
@@ -1104,7 +1229,7 @@ def пусни(port: int = 8000, отвори: bool = True, dev: bool = False, h
     else:
         raise SystemExit(f"няма свободен порт между {port} и {port + 19}")
     адрес = f"http://{'127.0.0.1' if host in ('0.0.0.0', '') else host}:{сървър.server_port}/"
-    print(f"  АрхиСтудио: {адрес}" + ("   (режим за кадри: --dev)" if dev else ""), flush=True)
+    print(f"  Dometria: {адрес}" + ("   (режим за кадри: --dev)" if dev else ""), flush=True)
     if отвори:
         import webbrowser
 
@@ -1116,7 +1241,7 @@ def пусни(port: int = 8000, отвори: bool = True, dev: bool = False, h
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="АрхиСтудио — уеб приложението")
+    parser = argparse.ArgumentParser(description="Dometria — уеб приложението")
     parser.add_argument("--host", default="127.0.0.1",
                         help="на кой адрес да слуша; 0.0.0.0 — и от домашната мрежа")
     parser.add_argument("--port", type=int, default=8000)

@@ -15,6 +15,8 @@
 обменен на сървъра. Работи, щом в `.env` са ключовете:
 
     ARCHISTUDIO_PUBLIC_URL=https://…           адресът, на който сайтът се вижда (HTTPS)
+    ARCHISTUDIO_APP_URL=https://app.…          таблото на свой поддомейн (по желание);
+                                               Google връща там: <адресът>/auth/google/callback
     GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=…
 
 Без тях бутонът казва, че входът още не е настроен — не се преструва.
@@ -90,6 +92,11 @@ def _db(path: Path | None = None) -> sqlite3.Connection:
             con.execute("ALTER TABLE users ADD COLUMN avatar REAL")
         if "prefs" not in колони:
             con.execute("ALTER TABLE users ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
+        if "bonus" not in колони:                # подарени генерирания (add_bonus) — не изтичат с месеца
+            con.execute("ALTER TABLE users ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0")
+        if "kind" not in {r["name"] for r in con.execute("PRAGMA table_info(usage_log)")}:
+            # gen — от месечния лимит; bonus — от подарените; admin — отнето от администратор
+            con.execute("ALTER TABLE usage_log ADD COLUMN kind TEXT NOT NULL DEFAULT 'gen'")
     return con
 
 
@@ -126,18 +133,28 @@ def _month_start(now: float | None = None) -> float:
     return time.mktime((t.tm_year, t.tm_mon, 1, 0, 0, 0, 0, 0, -1))
 
 
+def _month_counts(con, user_id: int) -> tuple[int, int]:
+    """(от месечния лимит, от подарените) — генериранията този месец."""
+    редове = dict(con.execute("SELECT kind = 'bonus', COUNT(*) FROM usage_log WHERE user_id = ? AND at >= ? GROUP BY 1",
+                              (user_id, _month_start())).fetchall())
+    return редове.get(0, 0), редове.get(1, 0)
+
+
 def usage(user_id: int, path: Path | None = None) -> dict:
-    """Планът на профила, лимитът му и колко е използвано този месец."""
+    """Планът на профила, лимитът му и колко е използвано този месец.
+    Подарените генерирания (bonus) се добавят към лимита и не изтичат с месеца:
+    limit = лимитът на плана + останалите подарени + подарените, ползвани този месец."""
     with _db(path) as con:
-        row = con.execute("SELECT plan, plan_until FROM users WHERE id = ?", (user_id,)).fetchone()
+        row = con.execute("SELECT plan, plan_until, bonus FROM users WHERE id = ?", (user_id,)).fetchone()
         if row and row["plan_until"] and row["plan_until"] < time.time():     # промо планът изтече
             con.execute("UPDATE users SET plan = 'free', plan_until = NULL WHERE id = ?", (user_id,))
-            row = con.execute("SELECT plan, plan_until FROM users WHERE id = ?", (user_id,)).fetchone()
-        used = con.execute("SELECT COUNT(*) FROM usage_log WHERE user_id = ? AND at >= ?",
-                           (user_id, _month_start())).fetchone()[0]
+            row = con.execute("SELECT plan, plan_until, bonus FROM users WHERE id = ?", (user_id,)).fetchone()
+        от_плана, от_бонуса = _month_counts(con, user_id)
     plan_id = row["plan"] if row else "free"
     plan = next((p for p in pricing()["plans"] if p["id"] == plan_id), pricing()["plans"][0])
-    return {"plan": plan["id"], "plan_name": plan["name"], "limit": plan["limit"], "used": used,
+    бонус = row["bonus"] if row else 0
+    return {"plan": plan["id"], "plan_name": plan["name"], "limit": plan["limit"] + бонус + от_бонуса,
+            "used": от_плана + от_бонуса, "plan_limit": plan["limit"], "bonus": бонус,
             "until": row["plan_until"] if row else None, "resets": _next_month_start()}
 
 
@@ -150,25 +167,66 @@ def _next_month_start(now: float | None = None) -> float:
 def usage_history(user_id: int, limit: int = 30, path: Path | None = None) -> list[dict]:
     """Последните генерирания — кога и на кой план."""
     with _db(path) as con:
-        rows = con.execute("SELECT plan_id, at FROM usage_log WHERE user_id = ? ORDER BY at DESC LIMIT ?",
-                           (user_id, limit)).fetchall()
+        rows = con.execute("SELECT plan_id, at FROM usage_log WHERE user_id = ? AND kind != 'admin' "
+                           "ORDER BY at DESC LIMIT ?", (user_id, limit)).fetchall()
     return [{"plan": r["plan_id"], "at": r["at"]} for r in rows]
 
 
 def record_generation(user_id: int, plan_id: str, path: Path | None = None) -> dict:
-    """Записва едно генериране, ако месечният лимит на плана позволява."""
+    """Записва едно генериране: първо от месечния лимит на плана, после от подарените."""
     сега = usage(user_id, path)
     with _db(path) as con:
         con.execute("BEGIN IMMEDIATE")              # двама наведнъж не минават над лимита
-        used = con.execute("SELECT COUNT(*) FROM usage_log WHERE user_id = ? AND at >= ?",
-                           (user_id, _month_start())).fetchone()[0]
-        if used >= сега["limit"]:
+        от_плана, от_бонуса = _month_counts(con, user_id)
+        бонус = con.execute("SELECT bonus FROM users WHERE id = ?", (user_id,)).fetchone()
+        бонус = бонус[0] if бонус else 0
+        if от_плана < сега["plan_limit"]:
+            вид = "gen"
+        elif бонус > 0:
+            вид = "bonus"
+            con.execute("UPDATE users SET bonus = bonus - 1 WHERE id = ?", (user_id,))
+        else:
             con.rollback()
             raise AuthError(f"Използвахте {сега['limit']} от {сега['limit']} генерирания на план „{сега['plan_name']}“ "
                             "за този месец. Вижте плановете: /#ceni", 402)
-        con.execute("INSERT INTO usage_log(user_id, plan_id, at) VALUES(?, ?, ?)", (user_id, plan_id, time.time()))
+        con.execute("INSERT INTO usage_log(user_id, plan_id, at, kind) VALUES(?, ?, ?, ?)",
+                    (user_id, plan_id, time.time(), вид))
         con.commit()
-    return {**сега, "used": used + 1}
+    return usage(user_id, path)
+
+
+def add_bonus(user_id: int, count: int, path: Path | None = None) -> dict:
+    """Подарява генерирания (над месечния лимит, без срок)."""
+    if count < 1:
+        raise AuthError("броят трябва да е положителен")
+    with _db(path) as con:
+        if con.execute("UPDATE users SET bonus = bonus + ? WHERE id = ?", (count, user_id)).rowcount == 0:
+            raise AuthError("няма такъв профил", 404)
+    return usage(user_id, path)
+
+
+def take_generations(user_id: int, count: int, path: Path | None = None) -> tuple[int, dict]:
+    """Отнема генерирания: първо от подарените, после от оставащите за месеца
+    (записват се като използвани, вид admin — не се виждат в историята).
+    Връща колко са отнети наистина (не повече от наличните) и плана след това."""
+    if count < 1:
+        raise AuthError("броят трябва да е положителен")
+    сега = usage(user_id, path)
+    with _db(path) as con:
+        con.execute("BEGIN IMMEDIATE")
+        ред = con.execute("SELECT bonus FROM users WHERE id = ?", (user_id,)).fetchone()
+        if ред is None:
+            con.rollback()
+            raise AuthError("няма такъв профил", 404)
+        от_бонуса = min(count, ред[0])
+        con.execute("UPDATE users SET bonus = bonus - ? WHERE id = ?", (от_бонуса, user_id))
+        от_плана, _ = _month_counts(con, user_id)
+        от_месеца = min(count - от_бонуса, max(0, сега["plan_limit"] - от_плана))
+        сега_ = time.time()
+        con.executemany("INSERT INTO usage_log(user_id, plan_id, at, kind) VALUES(?, 'admin', ?, 'admin')",
+                        [(user_id, сега_)] * от_месеца)
+        con.commit()
+    return от_бонуса + от_месеца, usage(user_id, path)
 
 
 def set_plan(user_id: int, plan_id: str, path: Path | None = None, until: float | None = None) -> None:
@@ -406,13 +464,14 @@ def token_from_cookie(header: str | None) -> str | None:
     return None
 
 
-def cookie(token: str, secure: bool) -> str:
+def cookie(token: str, secure: bool, domain: str | None = None) -> str:
     return (f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_DAYS * 86400}"
-            + ("; Secure" if secure else ""))
+            + ("; Secure" if secure else "") + (f"; Domain={domain}" if domain else ""))
 
 
-def clear_cookie(secure: bool) -> str:
-    return f"{COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + ("; Secure" if secure else "")
+def clear_cookie(secure: bool, domain: str | None = None) -> str:
+    return (f"{COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + ("; Secure" if secure else "")
+            + (f"; Domain={domain}" if domain else ""))
 
 
 def safe_next(target: str | None) -> str:
@@ -430,6 +489,28 @@ def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
 
 
+def site_url() -> str:
+    return _env("ARCHISTUDIO_PUBLIC_URL").rstrip("/")
+
+
+def app_url() -> str:
+    """Адресът на таблото (ARCHISTUDIO_APP_URL, например https://app.dometria.app);
+    празно — таблото е на адреса на сайта."""
+    return _env("ARCHISTUDIO_APP_URL").rstrip("/")
+
+
+def cookie_domain(host: str) -> str | None:
+    """Таблото на поддомейн на сайта → бисквитката е за целия домейн, иначе
+    началната страница не знае, че сте влезли. Само за заявка към този домейн —
+    по адрес в домашната мрежа бисквитката остава за самия адрес."""
+    site = urllib.parse.urlparse(site_url()).hostname or ""
+    app = urllib.parse.urlparse(app_url()).hostname or ""
+    host = host.split(":")[0].lower()
+    if site and app.endswith("." + site) and (host == site or host.endswith("." + site)):
+        return site
+    return None
+
+
 def providers() -> dict:
     """Настроен ли е входът с Google. Без публичен HTTPS адрес не тръгва."""
     return {"google": bool(_env("ARCHISTUDIO_PUBLIC_URL") and _env("GOOGLE_CLIENT_ID")
@@ -437,7 +518,7 @@ def providers() -> dict:
 
 
 def _callback() -> str:
-    return _env("ARCHISTUDIO_PUBLIC_URL").rstrip("/") + "/auth/google/callback"
+    return (app_url() or site_url()) + "/auth/google/callback"
 
 
 def _remember_state(next_: str, verifier: str) -> str:

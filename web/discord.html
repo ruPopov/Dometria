@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discord — Dometria</title>
+<meta name="description" content="Верификация в Discord сървъра на Dometria — роля според плана ви.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0a22">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/discord.css">
+</head>
+<body class="dv">
+<a class="skip" href="#dv-main">Към съдържанието</a>
+
+<!-- Верификацията в Discord — като лист от архитектурен чертеж: двата
+     профила са два „обекта“, а връзката между тях — размерна линия. Ботът
+     праща личен линк /discord?t=…; тук се вижда кой Discord профил (от бота,
+     /api/discord/preview) и кой профил в Dometria се свързват, каква роля ще
+     има и какво отключва. „Верифицирай“ → /api/discord/verify (core/discord.py). -->
+<div class="dv-sky" aria-hidden="true"></div>
+
+<header class="dv-top">
+  <a class="dv-logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+  <span class="dv-tag">Discord</span>
+  <a class="dv-back" href="/">Към сайта<svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+</header>
+
+<main class="dv-main" id="dv-main" data-state="loading" data-plan="free">
+  <section class="dv-sheet" aria-labelledby="dv-title">
+    <i class="dv-corner tl" aria-hidden="true"></i><i class="dv-corner tr" aria-hidden="true"></i>
+    <i class="dv-corner bl" aria-hidden="true"></i><i class="dv-corner br" aria-hidden="true"></i>
+
+    <header class="dv-head">
+      <p class="dv-kicker"><span>Лист 01</span><span>Верификация</span></p>
+      <h1 id="dv-title" class="dv-title">Свържи <em class="dc">Discord</em> с <em class="dm">Dometria</em></h1>
+      <p class="dv-lead">Един клик — и ролята ти в сървъра следва плана ти. Смениш ли плана, ролята се сменя сама.</p>
+    </header>
+
+    <!-- двата обекта и размерната линия между тях -->
+    <div class="dv-bridge">
+      <figure class="dv-node dv-node-dc">
+        <div class="dv-frame">
+          <img id="dv-dc-avatar" alt="" hidden>
+          <svg class="dv-fallback" viewBox="0 0 24 24" aria-hidden="true"><use href="#dv-discord"/></svg>
+          <span class="dv-badge dc" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#dv-discord"/></svg></span>
+        </div>
+        <figcaption>
+          <b id="dv-dc-name">Твоят Discord</b>
+          <span id="dv-dc-user">профилът от линка</span>
+        </figcaption>
+      </figure>
+
+      <div class="dv-link" aria-hidden="true">
+        <svg viewBox="0 0 200 40" preserveAspectRatio="none">
+          <path class="dv-ext" d="M1 6V34M199 6V34"/>
+          <path class="dv-dim" d="M1 20H199"/>
+          <path class="dv-arrow" d="M1 20l9-5v10zM199 20l-9-5v10z"/>
+        </svg>
+        <span class="dv-pulse"></span>
+        <span class="dv-label" id="dv-link-label">свързване</span>
+      </div>
+
+      <figure class="dv-node dv-node-dm">
+        <div class="dv-frame">
+          <img id="dv-dm-avatar" alt="" hidden>
+          <span class="dv-initials" id="dv-dm-initials" aria-hidden="true">D</span>
+          <span class="dv-badge dm" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="/assets/icons.svg#logo"/></svg></span>
+        </div>
+        <figcaption>
+          <b id="dv-dm-name">Профил в Dometria</b>
+          <span id="dv-dm-mail">…</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <!-- ролята и какво отключва -->
+    <div class="dv-grid">
+      <div class="dv-role">
+        <p class="dv-cap">Ще получиш роля</p>
+        <p class="dv-chip" id="dv-chip"><span id="dv-chip-icon">🆓</span><b id="dv-chip-name">Free</b></p>
+        <p class="dv-plan">План в Dometria: <b id="dv-plan-name">…</b></p>
+        <p class="dv-now" id="dv-now" hidden></p>
+      </div>
+      <ul class="dv-unlocks">
+        <li class="on"><i aria-hidden="true"></i><span><b>Общите канали</b> — чат, медия, събития и гласови стаи</span></li>
+        <li data-paid><i aria-hidden="true"></i><span><b>💎 Premium</b> — premium-chat, showcase и Premium Lounge</span></li>
+        <li data-paid><i aria-hidden="true"></i><span><b>Бърза помощ</b> — priority-support с предимство</span></li>
+        <li data-paid><i aria-hidden="true"></i><span><b>Ранен достъп</b> — новините в premium-news първи</span></li>
+      </ul>
+    </div>
+    <a class="dv-upsell" href="/#ceni" id="dv-upsell"><span>Вземи <b>Про</b> и отключи 💎 Premium</span><svg aria-hidden="true"><use href="/assets/icons.svg#arrow"/></svg></a>
+
+    <!-- действието -->
+    <div class="dv-act">
+      <button class="dv-go" type="button" id="dv-go">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dv-discord"/></svg>
+        <span>Верифицирай</span><i class="dv-spin" aria-hidden="true"></i>
+      </button>
+      <p class="dv-meta">
+        <span class="dv-timer" id="dv-timer" hidden>Линкът е валиден още <b id="dv-left">15:00</b></span>
+        <button class="dv-switch" type="button" id="dv-switch">Не си ти? Влез с друг профил</button>
+      </p>
+      <div class="dv-error" id="dv-error" role="alert" hidden>
+        <p id="dv-error-text"></p>
+        <a class="dv-error-go" id="dv-invite" href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer" hidden>Влез в Discord сървъра</a>
+      </div>
+    </div>
+
+    <!-- готово: печатът -->
+    <div class="dv-done" id="dv-done" aria-live="polite">
+      <div class="dv-stamp" aria-hidden="true"><span>Верифициран</span><small id="dv-stamp-role">Free</small></div>
+      <h2 class="dv-done-title">Готово — добре дошъл!</h2>
+      <p class="dv-done-text" id="dv-done-text"></p>
+      <div class="dv-done-act">
+        <a class="dv-go" id="dv-open" href="https://discord.com/app"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dv-discord"/></svg><span>Към Discord</span></a>
+        <a class="dv-ghost" href="/upload">Към Dometria</a>
+      </div>
+    </div>
+
+    <!-- изтекъл или липсващ линк -->
+    <div class="dv-expired">
+      <h2>Линкът изтече</h2>
+      <p>От съображения за сигурност всеки линк важи 15 минути. Натисни <b>Verify</b> в канала ✅┃verify — ще получиш нов.</p>
+      <a class="dv-go" href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dv-discord"/></svg><span>Отвори Discord</span></a>
+    </div>
+
+    <footer class="dv-titleblock" aria-hidden="true">
+      <span><em>Проект</em>Dometria × Discord</span>
+      <span><em>Лист</em>01 / 01</span>
+      <span><em>Мащаб</em>1 : 1</span>
+      <span><em>Дата</em><b id="dv-date">—</b></span>
+    </footer>
+  </section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Discord: Simple Icons, CC0 -->
+  <symbol id="dv-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></symbol>
+</svg>
+
+<script type="module" src="/assets/discord.js"></script>
+</body>
+</html>

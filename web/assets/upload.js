@@ -11,6 +11,7 @@
                          предпочитания, акаунт                          */
 import {$, $$, api, euro, locale, number, t, text} from './site.js';
 import {lang, setLang} from './i18n.js';
+import {desktopNotice, isPhone} from './desktop.js';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -448,7 +449,7 @@ wizard.addEventListener('submit', async event => {
     if(error.status === 401) return location.assign('/login?next=/upload');
     if(error.status === 402){                       // месечният лимит на плана — към плановете
       const box = $('#form-error');
-      box.innerHTML = `${text(error.message.replace(/\s*(Вижте плановете|See the plans):.*$/, ''))} <a href="/#ceni">${text(t('Вижте плановете →'))}</a>`;
+      box.innerHTML = `${text(error.message.replace(/\s*(Вижте плановете|See the plans):.*$/, ''))} <a href="/pricing">${text(t('Вижте плановете →'))}</a>`;
       box.hidden = false;
     }else fail('#form-error', error.message);
   }finally{
@@ -545,6 +546,12 @@ function paintPlan(job){
 /* =================== 3D огледът — вътре в таблото =================== */
 function open3d(id){
   if(!/^[0-9a-f]{12}$/.test(id)){ location.hash = '#planove'; return; }
+  if(isPhone()){                    // огледът е тежък и е за компютър — на телефон остава планът
+    desktopNotice({url: `${location.origin}/upload#3d/${id}`});
+    history.replaceState(null, '', '#plan/' + id);
+    route();
+    return;
+  }
   const plan = plans.find(p => p.id === id);
   // без стил в адреса — предпочитаният от настройките, ако планът го има
   const liked = me?.prefs?.style;
@@ -717,7 +724,7 @@ async function loadUsage(){
   $('#set-plan-blurb').textContent = plan.blurb || '';
   $('#set-plan-features').innerHTML = (plan.features || []).map(f => `<li>${text(f)}</li>`).join('');
   $('#set-plan-change').textContent = u.plan === 'free' ? t('Надгради плана') : t('Смени плана');
-  $('#set-plan-change').href = u.plan === 'max' ? '/#ceni' : `/checkout?plan=${u.plan === 'pro' ? 'max' : 'pro'}`;
+  $('#set-plan-change').href = u.plan === 'max' ? '/pricing' : `/checkout?plan=${u.plan === 'pro' ? 'max' : 'pro'}`;
   $('#set-usage-count').textContent = t('{използвани} от {лимит}', {използвани: u.used, лимит: u.limit});
   $('#set-usage-bar').style.setProperty('--p', Math.min(100, u.used / u.limit * 100) + '%');
   $('#set-usage-bar').parentElement.classList.toggle('full', u.used >= u.limit);
