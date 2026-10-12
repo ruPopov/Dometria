@@ -23,7 +23,6 @@
 .auth-home{position:absolute;top:var(--s-5);left:var(--gutter);display:inline-flex;align-items:center;gap:var(--s-2);
   height:32px;padding:0 var(--s-3) 0 var(--s-2);border-radius:var(--r-md);color:var(--a-muted);text-decoration:none;font-size:var(--fs-sm);
   transition:color .15s,background-color .15s}
-.auth-home svg{width:16px;height:16px;transform:rotate(180deg)}
 .auth-home:hover{color:var(--a-ink);background:rgba(255,255,255,.06)}
 .auth-lang{position:absolute;top:var(--s-5);right:var(--gutter);z-index:2;color:var(--a-ink)}
 .auth-card{width:100%;max-width:400px}
