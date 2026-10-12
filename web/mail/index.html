@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0820">
+<title>Dometria Mail</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/mail.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="app" id="app">
+  <aside class="rail" id="rail" aria-label="Папки">
+    <a class="brand" href="#/INBOX"><img src="/favicon.svg" alt=""><span>Dometria</span><small>Mail</small></a>
+    <button class="compose" id="compose" type="button" title="Ново писмо (C)"></button>
+    <nav aria-label="Папки"><ul class="folders" id="folders"><li aria-hidden="true" style="display:contents"><i class="pill" id="pill"></i></li></ul></nav>
+    <div class="rail-foot">
+      <i class="dot-ok" id="dot" aria-hidden="true"></i>
+      <div class="who"><b id="box">support@dometria.app</b><small id="boxState">Свързване…</small></div>
+      <button class="ic small" type="button" data-open="settings" data-tip="Настройки" aria-label="Настройки"></button>
+    </div>
+  </aside>
+
+  <header class="top">
+    <button class="ic menu-btn" id="menuBtn" type="button" aria-label="Папки"></button>
+    <form class="search" id="searchForm" role="search">
+      <span id="searchIcon"></span>
+      <input id="q" type="search" placeholder="Търси в пощата" autocomplete="off" spellcheck="false" aria-label="Търсене в пощата">
+      <kbd title="Клавиш за търсене">/</kbd>
+    </form>
+    <div class="top-actions">
+      <button class="ic hide-m" type="button" id="refreshBtn" data-tip="Обнови" aria-label="Обнови"></button>
+      <button class="ic hide-m" type="button" data-open="help" data-tip="Клавиши  ?" aria-label="Клавиши"></button>
+      <button class="ic hide-m" type="button" data-open="settings" data-tip="Настройки" aria-label="Настройки"></button>
+      <button class="avatar-btn" type="button" id="meBtn" aria-label="Профил"><span class="av me" id="meAv">D</span></button>
+    </div>
+  </header>
+
+  <main class="mailbox">
+    <section class="pane list-pane" id="listPane" aria-label="Писма">
+      <div class="bar" id="listBar"></div>
+      <div class="chips" id="chips" role="group" aria-label="Филтър"></div>
+      <div id="notes"></div>
+      <ul class="list" id="list" aria-label="Писмата"></ul>
+    </section>
+    <section class="pane read" id="readPane" aria-label="Писмо">
+      <div class="welcome" id="welcome">
+        <div>
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 200 150">
+              <defs><linearGradient id="wg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#a796ff"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs>
+              <ellipse cx="100" cy="138" rx="62" ry="7" fill="rgba(0,0,0,.35)"/>
+              <rect x="38" y="40" width="124" height="86" rx="14" fill="url(#wg)"/>
+              <path d="M44 50 100 92l56-42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+              <rect x="64" y="14" width="72" height="44" rx="8" fill="#f3f0ff" transform="rotate(-6 100 36)"/>
+              <path d="M76 30h40M76 40h28" stroke="#a796ff" stroke-width="4" stroke-linecap="round" transform="rotate(-6 100 36)"/>
+              <circle cx="160" cy="34" r="5" fill="#f7c948"/><circle cx="30" cy="70" r="3" fill="#a796ff"/><circle cx="176" cy="96" r="3" fill="#56c58b"/>
+            </svg>
+          </div>
+          <b id="welcomeTitle">Изберете писмо</b>
+          <p id="welcomeText">Тук ще се отвори. Ново писмо — бутонът горе вляво или клавиш <kbd>C</kbd>.</p>
+          <div class="keys"><span><kbd>J</kbd><kbd>K</kbd> надолу/нагоре</span><span><kbd>E</kbd> архив</span><span><kbd>R</kbd> отговор</span><span><kbd>?</kbd> всички</span></div>
+        </div>
+      </div>
+      <div class="reader" id="reader" hidden></div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" id="fab" type="button" aria-label="Ново писмо"></button>
+<div class="composers" id="composers"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog">
+    <div class="dlg-head"><h3 id="settingsTitle">Настройки</h3><button class="ic" value="cancel" aria-label="Затвори" data-icon="x"></button></div>
+    <div class="dlg-body">
+      <label>Името в „От“<input type="text" id="setName" maxlength="80" autocomplete="off"></label>
+      <label>Подпис<div class="sig-edit" id="setSig" contenteditable="true" role="textbox" aria-multiline="true"></div></label>
+      <label class="switch">Известие на компютъра за ново писмо<input type="checkbox" id="setNotify"></label>
+    </div>
+    <div class="dlg-foot"><button class="btn ghost" value="cancel">Отказ</button><button class="btn primary" value="save" id="setSave">Запази</button></div>
+  </form>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dlg-head"><h3 id="helpTitle">Клавиши</h3><button class="ic" type="button" data-close aria-label="Затвори" data-icon="x"></button></div>
+  <div class="keys-grid">
+    <div>Ново писмо<kbd>C</kbd></div><div>Търсене<kbd>/</kbd></div>
+    <div>Следващо / предишно<span><kbd>J</kbd> <kbd>K</kbd></span></div><div>Отвори<kbd>Enter</kbd></div>
+    <div>Обратно към списъка<kbd>U</kbd></div><div>Избери<kbd>X</kbd></div>
+    <div>Архив<kbd>E</kbd></div><div>Изтрий<kbd>#</kbd></div>
+    <div>Спам<kbd>!</kbd></div><div>Звезда<kbd>S</kbd></div>
+    <div>Отговор<kbd>R</kbd></div><div>Отговор на всички<kbd>A</kbd></div>
+    <div>Препрати<kbd>F</kbd></div><div>Прочетено / непрочетено<span><kbd>⇧I</kbd> <kbd>⇧U</kbd></span></div>
+    <div>Към входящи / изпратени<span><kbd>G</kbd> <kbd>I</kbd> · <kbd>G</kbd> <kbd>T</kbd></span></div><div>Изпрати (в писмото)<span><kbd>Ctrl</kbd> <kbd>Enter</kbd></span></div>
+  </div>
+</dialog>
+
+<script type="module" src="/assets/mail.js"></script>
+</body>
+</html>

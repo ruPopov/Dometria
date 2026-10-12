@@ -18,3 +18,6 @@ pytest>=8.0
 # JavaScript;
 # след инсталиране — `playwright install chromium`
 playwright>=1.63
+
+# Пощата (mail.<домейна>): безопасен HTML на чужди писма
+nh3>=0.2.18
