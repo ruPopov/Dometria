@@ -268,7 +268,19 @@
   #product .price{margin:10px 18px 0;font-size:22px;font-weight:600;letter-spacing:-.02em;
                   font-variant-numeric:tabular-nums}
   #product .price.unknown{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
-  #product .shop{color:var(--muted);font-size:12px}
+  /* не .shop — това е прозорецът на каталога (position:fixed) и застъпваше цената */
+  #product .pshop{margin-top:2px;color:var(--muted);font-size:12px}
+  /* смяната с друг продукт от същия вид */
+  #product .swap{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin-top:12px;padding:6px;
+                 border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);transition:opacity .2s}
+  #product .swap[hidden]{display:none}
+  #product .swap button{width:36px;height:36px;border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);
+                        font-size:20px;line-height:1;cursor:pointer}
+  #product .swap button:hover{opacity:.9}
+  #product .swap div{text-align:center;line-height:1.25}
+  #product .swap b{display:block;font-size:12.5px;font-weight:600}
+  #product .swap span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  #product .swap.busy{opacity:.55;pointer-events:none}
   #product a.buy{display:block;margin-top:12px;padding:10px 12px;border-radius:12px;
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px;font-weight:500}
@@ -487,7 +499,7 @@
 
 <header>
   <div>
-    <div class="eyebrow"><a id="siteLink" href="/" hidden>← ArchiStudio</a>
+    <div class="eyebrow"><a id="siteLink" href="/" hidden>← Dometria</a>
       <span>Обем по изходни материали · версия 01</span></div>
     <h1 id="title">3D модел на апартамент</h1>
   </div>
@@ -660,9 +672,14 @@
     <div class="dims" id="productDims"></div>
     <div class="badge" id="productMatch"></div>
     <div class="price" id="productPrice"></div>
-    <div class="shop" id="productShop"></div>
+    <div class="pshop" id="productShop"></div>
     <a class="buy" id="productLink" target="_blank" rel="noopener noreferrer">Отвори в магазина</a>
     <a class="buy second" id="productGoogle" target="_blank" rel="noopener noreferrer">Намери в Google</a>
+    <div class="swap" id="productSwap" hidden>
+      <button type="button" id="swapPrev" aria-label="Предишен вариант">‹</button>
+      <div><b>Друг вариант</b><span id="swapInfo"></span></div>
+      <button type="button" id="swapNext" aria-label="Следващ вариант">›</button>
+    </div>
     <button class="remove" id="productRemove" type="button">Махни от апартамента</button>
     <div class="found" id="productFound"></div>
     <div class="shops" id="productShops"></div>
@@ -671,7 +688,7 @@
 
   <div id="pv" hidden>
     <div class="pv-top">
-      <div class="pv-brand"><b>ArchiStudio</b><span id="pvTitle"></span></div>
+      <div class="pv-brand"><b>Dometria</b><span id="pvTitle"></span></div>
       <div class="pv-actions">
         <div class="pv-seg" id="pvStyles" role="group" aria-label="Стил"></div>
         <div class="pv-seg" id="pvDecor" role="group" aria-label="Декор">
@@ -708,6 +725,7 @@ import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.j
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
 import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece} from './furniture.js';
+import {alternatives, around, carry, placeFor, restsOn} from './swap.js';
 import {loadLibrary, dressWalls, floorMaps, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
 import {World} from './world.js';
@@ -717,6 +735,17 @@ import {Probes} from './probes.js';
    без сървъра на сайта (python -m http.server) огледът е на български. */
 const {t: tr, lang} = await import('/assets/i18n.js').catch(() => ({
   t: (s, v) => v ? String(s).replace(/\{([^{}\s]+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : String(s), lang: 'bg'}));
+
+/* Отворен направо на телефон: огледът е за компютър — съобщението, и моделът
+   изобщо не се зарежда (вграден в сайта или при заснемане — както винаги). */
+{
+  const q = new URLSearchParams(location.search);
+  const desk = !q.has('embed') && !q.has('capture') ? await import('/assets/desktop.js').catch(() => null) : null;
+  if(desk?.isPhone()){
+    desk.desktopNotice({page: true});
+    await new Promise(() => {});
+  }
+}
 
 const STYLE_NAMES = {modern: tr('Модерен'), classic: tr('Класически'), nordic: tr('Скандинавски')};
 const EYE_HEIGHT = 1.6, BODY_RADIUS = 0.32, WALK_SPEED = 2.6, RUN_SPEED = 5.0;
@@ -746,6 +775,8 @@ const QA_CAPTURE = PARAMS.get('capture') === 'qa';
 const SCRUB_CAPTURE = PARAMS.get('capture') === 'scrub';
 // ?capture=tour — обиколката за началото, заснета веднъж (web/assets/renders/tour/)
 const TOUR_CAPTURE = PARAMS.get('capture') === 'tour';
+// &q=0.93 — качеството на WebP при заснемане (иначе е според вида кадър)
+const CAPTURE_Q = Math.min(1, parseFloat(PARAMS.get('q')) || 0);
 if(EMBED || CAPTURE) document.documentElement.classList.add('embed');
 // През сайта (server.py) огледът е под /demo/ или /plans/ — връзка назад
 if(/^\/(demo|plans)\//.test(location.pathname) && window.top === window) el('siteLink').hidden = false;   // в таблото (iframe) — без връзка навън
@@ -1595,6 +1626,11 @@ Promise.all([
   if(parts.walls) dressWalls(parts.walls.material);
   if(PARAMS.get('debug') === 'scene')
     window.dbg = {parts, scene, renderer, camera, THREE, windowLights, key, hemi, occlusion, draw, orbit};
+  // ?film=1 — за заснемане на видео: камерата и действията, които потребителят има в интерфейса
+  if(PARAMS.get('film') === '1')
+    window.film = {THREE, camera, orbit, scene, renderer, draw, look, applyLook, setMode, goToCamera, findCamera,
+                   select, deselect, switchStyle, changeTime, setDecorLevel, setPresent, swapPiece,
+                   furniturePieces, presets, get mode(){ return mode; }, get meta(){ return meta; }};
 
   const largest = meta.rooms.reduce((a, b) => (b.area_m2 > a.area_m2 ? b : a), meta.rooms[0]);
   if(largest) spawn.set(largest.label[0], EYE_HEIGHT, largest.label[2]);
@@ -2080,10 +2116,117 @@ el('cartNote').addEventListener('click', event => {
   if(!event.target.closest('[data-undo]')) return;
   const piece = undoStack.pop();
   if(!piece) return;
-  furnitureGroup.add(piece);
-  furnishingChanged();
+  if(piece.swap){                                   // сменен: новият излиза, старият и нещата върху него се връщат
+    if(picked === piece.added) deselect();
+    furnitureGroup.remove(piece.added);
+    furnitureGroup.add(piece.removed);
+    piece.riders.forEach(([rider, at]) => rider.position.copy(at));
+    furnishingChanged();
+    select(piece.removed);
+  }else{
+    furnitureGroup.add(piece);
+    furnishingChanged();
+  }
   note(esc(tr('Върнато.')));
 });
+
+/* ---------- смяна на избрания предмет с друг от същия вид ----------
+   Другите продукти от вида в каталога, подред по цена; „‹ ›“ ги слагат на
+   мястото на избрания (swap.js смята къде застава новият). Който не се
+   побира — влиза в стена или в друга мебел — се прескача. Нещата върху
+   стария (възглавници, ваза) отиват върху новия. „Върни“ слага стария. */
+let swapBusy = false;
+const wallRay = new THREE.Raycaster();
+function wallDistance(x, y, z, dx, dz){
+  if(!parts.walls) return Infinity;
+  wallRay.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize());
+  return wallRay.intersectObject(parts.walls, true)[0]?.distance ?? Infinity;
+}
+/* Рамката на разположението: средата в план, посоката, размерът, дъното —
+   с това, с което гледащият го е преместил или завъртял. */
+function frameOf(piece){
+  const entry = piece.userData.entry, home = piece.userData.home;
+  const [w, d, h] = (entry.size_mm || [500, 500, 500]).map(v => v / 1000);
+  return {x: entry.position[0] + piece.position.x - home.position.x,
+          z: entry.position[2] + piece.position.z - home.position.z,
+          yaw: THREE.MathUtils.degToRad(entry.yaw_deg || 0) + piece.rotation.y - home.rotationY,
+          w, d, h, bottom: entry.position[1] || 0};
+}
+const boxOfPiece = piece => {
+  const box = new THREE.Box3().setFromObject(piece);
+  return {min: box.min.toArray(), max: box.max.toArray()};
+};
+async function updateSwap(entry){
+  const row = el('productSwap');
+  row.hidden = true;
+  if(!entry || entry.decor || !await loadShopProducts()) return;
+  if(picked?.userData.entry !== entry) return;            // междувременно е избран друг
+  const {list, index} = alternatives(shopProducts, entry);
+  if(list.length < 2) return;
+  el('swapInfo').textContent = index >= 0
+    ? tr('{номер} от {брой}', {номер: index + 1, брой: list.length})
+    : tr('{брой} в каталога', {брой: list.length});
+  row.hidden = false;
+}
+async function swapPiece(dir){
+  if(swapBusy || !picked || picked.userData.entry?.decor || !shopProducts) return;
+  const piece = picked, entry = piece.userData.entry;
+  const old = frameOf(piece);
+  const riders = [], obstacles = [];
+  furnitureGroup.children.forEach(other => {
+    if(other === piece) return;
+    const box = boxOfPiece(other);
+    if(restsOn(old, box)) riders.push({piece: other, box});
+    else if(!other.userData.entry?.decor) obstacles.push(box);
+  });
+  const {list, index} = alternatives(shopProducts, entry);
+  swapBusy = true;
+  el('productSwap').classList.add('busy');
+  try{
+    for(const k of around(list.length, index, dir)){
+      const product = list[k];
+      const [w, d, h] = (product.size_mm || []).map(v => v / 1000);
+      if(!w || !d || !h) continue;
+      const spot = placeFor({old, size: {w, d, h}, distance: wallDistance, obstacles, ceiling: meta.ceiling_m || 2.6});
+      if(spot.reason) continue;
+      if(!entryCache.has(product.id)){
+        const reply = await fetch('/api/catalogue/entry/' + encodeURIComponent(product.id));
+        if(!reply.ok) continue;
+        entryCache.set(product.id, await reply.json());
+      }
+      const fresh = entryCache.get(product.id);
+      const next = await makePiece({...fresh, node: `Добавен__${Date.now().toString(36)}${addCounter++}__${fresh.item_id}`,
+                                    room: entry.room, position: [spot.x, spot.bottom, spot.z],
+                                    yaw_deg: THREE.MathUtils.radToDeg(old.yaw)}, currentStyle);
+      next.userData.added = true;
+      const moved = riders.map(({piece: rider}) => [rider, rider.position.clone()]);
+      const placed = {x: spot.x, z: spot.z, yaw: old.yaw, w, d, h, bottom: spot.bottom};
+      riders.forEach(({piece: rider, box}) => {
+        const cx = (box.min[0] + box.max[0]) / 2, cz = (box.min[2] + box.max[2]) / 2;
+        const at = carry(old, placed, {x: cx, y: box.min[1], z: cz});
+        rider.position.x += at.x - cx;
+        rider.position.y += at.y - box.min[1];
+        rider.position.z += at.z - cz;
+      });
+      deselect();
+      furnitureGroup.remove(piece);
+      furnitureGroup.add(next);
+      undoStack.push({swap: true, removed: piece, added: next, riders: moved});
+      furnishingChanged();
+      select(next);
+      note(`${esc(tr('Сменено: {име}', {име: product.name}))} <button type="button" data-undo>${tr('Върни')}</button>`);
+      return;
+    }
+    note(esc(tr('Няма друг вариант, който да се побере тук.')));
+  }catch{
+    note(esc(tr('Вариантът не се зареди — опитайте пак.')));
+  }finally{
+    swapBusy = false;
+    el('productSwap').classList.remove('busy');
+  }
+}
+el('swapPrev').addEventListener('click', () => swapPiece(-1));
+el('swapNext').addEventListener('click', () => swapPiece(1));
 
 /* Нов предмет в стаята: в средата ѝ, малко встрани, ако там вече има
    добавени; окаченото — на височината си. Мести се после с „Мести“. */
@@ -2333,7 +2476,7 @@ function buildDecorList(style){
   const decor = style.decor || [];
   if(!decor.length) return;
   const heading = document.createElement('h4');
-  heading.textContent = tr('Декор ArchiStudio · без цена');
+  heading.textContent = tr('Декор Dometria · без цена');
   list.appendChild(heading);
   decor.forEach(entry => {
     const row = document.createElement('button');
@@ -2381,6 +2524,7 @@ function select(piece){
   selection.visible = !presenting;
   showProduct(piece.userData.entry);
   markCatalogueRow(piece.name);
+  updateSwap(piece.userData.entry);
 }
 
 function deselect(){
@@ -2433,7 +2577,7 @@ function showProduct(entry){
     googleEl.href = product.google_url || '';
   }else if(entry.decor){
     // декорът не е продукт: казва се ясно, не се показва цена, която няма
-    priceEl.textContent = tr('Декор ArchiStudio');
+    priceEl.textContent = tr('Декор Dometria');
     priceEl.className = 'price unknown';
     shopEl.textContent = tr('не е продукт от магазин — само за визуализацията');
   }else{
@@ -2757,6 +2901,9 @@ async function captureShots(){
   if(only) shots.splice(0, shots.length, ...shots.filter(s => only.includes(s.name)));
 
   renderer.setPixelRatio(1);
+  // &scale=2 — по-големи кадри (напр. за видео); &set=… — в свой набор, не върху кадрите на сайта
+  const scale = Math.max(1, Math.min(3, parseFloat(PARAMS.get('scale')) || 1));
+  const into = PARAMS.get('set') ? '&set=' + PARAMS.get('set') : '';
   const saved = [];
   for(const shot of shots){
     if(!shot.camera && !shot.dir && !shot.walk && !presets[shot.view]){
@@ -2766,7 +2913,7 @@ async function captureShots(){
     await switchStyle(shot.style);
     night = shot.night;
     applyTime();
-    renderer.setSize(shot.w, shot.h, false);
+    renderer.setSize(Math.round(shot.w * scale), Math.round(shot.h * scale), false);
     camera.aspect = shot.w / shot.h;
     camera.updateProjectionMatrix();
     if(shot.dusk) applyDusk();
@@ -2806,8 +2953,8 @@ async function captureShots(){
     settleProbes();
     await nextFrames(28);
     draw();
-    const blob = await (await fetch(renderer.domElement.toDataURL('image/webp', 0.86))).blob();
-    const reply = await fetch('/api/dev/render?name=' + shot.name, {method: 'POST', body: blob});
+    const blob = await (await fetch(renderer.domElement.toDataURL('image/webp', CAPTURE_Q || 0.86))).blob();
+    const reply = await fetch('/api/dev/render?name=' + shot.name + into, {method: 'POST', body: blob});
     saved.push(shot.name + ':' + reply.status);
   }
   document.title = 'Кадрите: ' + saved.join(' ');
@@ -3070,7 +3217,7 @@ async function captureTour(){
     if(fresh) settleProbes();
     await nextFrames(fresh ? 24 : 3);
     draw();
-    const blob = await (await fetch(renderer.domElement.toDataURL('image/webp', 0.78))).blob();
+    const blob = await (await fetch(renderer.domElement.toDataURL('image/webp', CAPTURE_Q || 0.78))).blob();
     // &set=tour-en — английската скица (страницата е отворена с ?lang=en)
     const reply = await fetch('/api/dev/render?set=' + (PARAMS.get('set') || 'tour') + '&name=f-' + pad(i + 1), {method: 'POST', body: blob});
     if(!reply.ok) bad.push(i + ':' + reply.status);
