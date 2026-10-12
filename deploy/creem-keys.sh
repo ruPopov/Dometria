@@ -7,7 +7,7 @@
 #
 # Пуска се в истински терминал (ssh -t …), за да може да пита.
 # API ключът е от Creem → Settings → Developers → API keys; тайната на
-# известията — от Developers → Webhooks (адрес: https://archistudio.rpcrest.eu/api/billing/webhook).
+# известията — от Developers → Webhooks (адрес: https://dometria.app/api/billing/webhook).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ -t 0 ]] || { echo "Пуснете го в терминал: ssh -t rumen@192.168.100.74 'cd ~/archistudio && ./deploy/creem-keys.sh'"; exit 1; }

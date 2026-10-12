@@ -20,6 +20,8 @@ const ROOMS_FROM = 0.30, ROOM_SPAN = 0.12, NIGHT_FROM = 0.78;
 const EDGES = [0.30, 0.42, 0.54, 0.66, 0.78];       // смяна отгоре ↔ вътре и между стаите
 const WINDOW = 6;                                   // кадри в паметта напред и назад (~13 × 5,8 MB)
 const WIDE = 1000;
+// кадрите вдясно от текста: на компютър и на легнал телефон
+const SIDE = matchMedia(`(min-width: ${WIDE}px), (orientation: landscape) and (max-height: 520px)`);
 
 export function tour(section){
   const stage = $('.tour-stage', section);
@@ -150,8 +152,18 @@ export function tour(section){
     const r = section.getBoundingClientRect();
     p = clamp(-r.top / Math.max(1, section.offsetHeight - innerHeight));
     // отгоре кадърът стои вдясно от текста
-    const left = innerWidth >= WIDE ? $('.tour-copy-col', section).getBoundingClientRect().right + 16 : 0;
+    const left = SIDE.matches ? $('.tour-copy-col', section).getBoundingClientRect().right + 16 : 0;
     section.style.setProperty('--frames-left', left + 'px');
+  }
+  // на изправен телефон кадрите заемат точно мястото над текста — каквато и да е
+  // височината на екрана (лентите на браузъра я изяждат), не се застъпват с него
+  function fitFrames(){
+    if(SIDE.matches){ section.style.removeProperty('--frames-h'); return; }
+    const active = [hero, ...beats].find(el => el.classList.contains('on'));
+    if(!active) return;
+    const top = active.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 68;
+    section.style.setProperty('--frames-h', Math.round(Math.max(innerHeight * 0.22, top - head - 16)) + 'px');
   }
   let queued = false;
   const onScroll = () => {
@@ -161,6 +173,7 @@ export function tour(section){
       queued = false;
       measure();
       updateCopy();
+      fitFrames();
       const i = Math.min(frameCount - 1, Math.round(p * (frameCount - 1)));
       if(i !== current){ current = i; keepNear(i); }
       draw();

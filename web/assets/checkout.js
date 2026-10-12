@@ -43,7 +43,7 @@ function render(){
   const цена = Math.round(priceOf(p) * 100) / 100;
   const promo = state.promo;
   const отстъпка = promo ? (promo.free ? цена : Math.round(цена * promo.percent) / 100) : 0;
-  $('#co-line-name').textContent = `ArchiStudio ${p.name} — ${state.cycle === 'year' ? t('годишно') : t('месечно')}`;
+  $('#co-line-name').textContent = `Dometria ${p.name} — ${state.cycle === 'year' ? t('годишно') : t('месечно')}`;
   $('#co-line-price').textContent = money(цена);
   $('#co-discount-row').hidden = !promo;
   if(promo){

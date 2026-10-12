@@ -14,7 +14,7 @@
 2. **API ключ:** Creem → Settings → Developers → API keys. В **Test mode** ключът е
    `creem_test_…` и вижда само тестовите продукти; истинският е `creem_…`.
 3. **Известия:** Developers → Webhooks → Add endpoint:
-   - адрес `https://archistudio.rpcrest.eu/api/billing/webhook`
+   - адрес `https://dometria.app/api/billing/webhook`
    - събития: всички (ползват се `checkout.completed` и `subscription.*`)
    - тайната за подписа — `whsec_…`.
 4. **На сървъра** (в терминал, защото пита):
@@ -22,7 +22,7 @@
    или `… ./deploy/creem-keys.sh --live` (истински плащания). Ключът и тайната не се виждат на
    екрана и отиват в `.env`; после `python -m tools.creem_products --fix` проверява
    продуктите в Creem (цена, период, ДДС; разместените ID-та подрежда) и сайтът се
-   рестартира. `https://archistudio.rpcrest.eu/api/billing/status` трябва да върне
+   рестартира. `https://dometria.app/api/billing/status` трябва да върне
    `"configured": true`.
 5. **Проба:** в Test mode на `/checkout` → „Към плащането“ → тестова карта на Creem
    (`4242 4242 4242 4242`, бъдеща дата, произволен CVC) → връщане в таблото с включен план.
