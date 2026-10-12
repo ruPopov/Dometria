@@ -49,7 +49,7 @@ def подредено(project, catalogue, data):
 # --- каталогът -------------------------------------------------------------------
 
 def test_декорът_не_е_продукт(data):
-    """Декор ArchiStudio: без цена, без адрес — нищо измислено."""
+    """Декор Dometria: без цена, без адрес — нищо измислено."""
     ids = [a["id"] for a in data["assets"]]
     assert len(ids) == len(set(ids))
     for a in data["assets"]:
@@ -244,5 +244,5 @@ def test_огледът_има_нивата_на_декора():
     for ниво in ("Минимален", "Стандартен", "Премиум", "Лукс"):
         assert ниво in текст
     assert "...(style.decor || [])" in текст
-    assert "Декор ArchiStudio" in текст
+    assert "Декор Dometria" in текст
     assert "'table_lamp'" in текст              # настолната лампа свети нощем

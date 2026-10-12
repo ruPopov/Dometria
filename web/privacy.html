@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Политика за поверителност — ArchiStudio</title>
-<meta name="description" content="Как ArchiStudio обработва и защитава личните данни на потребителите, включително при вход с Google (Google Sign-In / OAuth 2.0).">
+<title>Политика за поверителност — Dometria</title>
+<meta name="description" content="Как Dometria обработва и защитава личните данни на потребителите, включително при вход с Google (Google Sign-In / OAuth 2.0).">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://archistudio.rpcrest.eu/privacy">
+<link rel="canonical" href="https://dometria.app/privacy">
 <style>
   :root{color-scheme:dark;
     --bg:#120d2e; --paper:#1b1445; --ink:#f3eeff; --ink-2:#d0c8ef; --muted:#9d95c2;
@@ -88,29 +88,41 @@
   }
 </style>
 <style>
-  .lang-link{margin-right:18px;font-weight:600;letter-spacing:.06em}
-  html[lang="en"] .lang-link[data-lang="en"],html[lang="bg"] .lang-link[data-lang="bg"]{display:none}
+  /* EN | БГ — същият превключвател като в лентата на сайта */
+  .top nav{display:flex;align-items:center;gap:18px}
+  .lang-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;height:32px;padding:3px;
+    border:1px solid rgba(167,150,255,.22);border-radius:8px;background:rgba(255,255,255,.05)}
+  .lang-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:6px;background:#6e55ff;
+    box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .35s cubic-bezier(.2,0,0,1)}
+  html[lang="bg"] .lang-thumb{transform:translateX(100%)}
+  .top nav .lang-switch a{position:relative;z-index:1;display:grid;place-items:center;min-width:34px;padding:0 9px;border-radius:6px;
+    color:var(--ink);opacity:.62;font-size:13px;font-weight:600;letter-spacing:.04em}
+  .top nav .lang-switch a:hover{opacity:.95}
+  html[lang="en"] .lang-switch a[data-lang="en"],html[lang="bg"] .lang-switch a[data-lang="bg"]{color:#fff;opacity:1;pointer-events:none}
+  /* социалните мрежи във футъра */
+  footer .social{display:flex;gap:10px;margin:0;padding:0;list-style:none}
+  footer .social a{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--ink-2)}
+  footer .social a:hover{color:#fff;background:#6e55ff;border-color:transparent}
+  footer .social svg{width:16px;height:16px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="https://archistudio.rpcrest.eu/">
-      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 19 20 7l14 12"/><path d="M10 16v15h20V16"/><path d="M4 34h32"/><path d="M16 31v-7h8v7"/>
-      </svg>
-      ArchiStudio
+    <a class="brand" href="/">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 11 L87 42 V87 H13 V42 Z" fill="#6e55ff" stroke="#6e55ff" stroke-width="14" stroke-linejoin="round"/><g transform="translate(25.37 86) scale(0.0585)" fill="#ffffff"><path d="M575.6009521484375 0.0 549.401123046875 -214.4000244140625 584.40087890625 -283.7999267578125 549.8011474609375 -372.199462890625 597.8009033203125 -770.0H809.7977294921875L750.998046875 -301.1995849609375L787.19775390625 0.0ZM619.6007080078125 -285.39990234375Q606.00048828125 -194.5999755859375 564.7003784179688 -126.70001220703125Q523.4002685546875 -58.800048828125 459.500244140625 -21.2000732421875Q395.6002197265625 16.39990234375 314.80029296875 16.39990234375Q231.2003173828125 16.39990234375 167.50030517578125 -21.40008544921875Q103.80029296875 -59.2000732421875 68.10028076171875 -127.4000244140625Q32.4002685546875 -195.5999755859375 32.4002685546875 -285.39990234375Q32.4002685546875 -376.1998291015625 68.10028076171875 -444.19976806640625Q103.80029296875 -512.19970703125 167.50030517578125 -549.9996948242188Q231.2003173828125 -587.7996826171875 314.80029296875 -587.7996826171875Q395.6002197265625 -587.7996826171875 459.500244140625 -550.4996948242188Q523.4002685546875 -513.19970703125 565.2003784179688 -445.499755859375Q607.00048828125 -377.7998046875 619.6007080078125 -285.39990234375ZM238.7972412109375 -285.39990234375Q238.7972412109375 -242.79931640625 256.2974853515625 -210.098876953125Q273.7977294921875 -177.3984375 304.89813232421875 -158.59820556640625Q335.99853515625 -139.7979736328125 376.3990478515625 -139.7979736328125Q417.799560546875 -139.7979736328125 454.7999267578125 -158.59820556640625Q491.80029296875 -177.3984375 520.1005859375 -210.098876953125Q548.40087890625 -242.79931640625 562.201171875 -285.39990234375Q548.40087890625 -328.00048828125 520.1005859375 -361.00091552734375Q491.80029296875 -394.0013427734375 454.7999267578125 -412.80157470703125Q417.799560546875 -431.601806640625 376.3990478515625 -431.601806640625Q335.99853515625 -431.601806640625 304.89813232421875 -412.80157470703125Q273.7977294921875 -394.0013427734375 256.2974853515625 -361.00091552734375Q238.7972412109375 -328.00048828125 238.7972412109375 -285.39990234375Z"/></g></svg>
+      dometria
     </a>
-    <nav><a class="lang-link" href="?lang=bg" lang="bg" data-lang="bg">БГ</a><a class="lang-link" href="?lang=en" lang="en" data-lang="en">EN</a><a href="https://archistudio.rpcrest.eu/">← Към сайта</a></nav>
+    <nav><div class="lang-switch"><span class="lang-thumb" aria-hidden="true"></span><a href="?lang=en" lang="en" data-lang="en">EN</a><a href="?lang=bg" lang="bg" data-lang="bg">БГ</a></div><a href="/">← Към сайта</a></nav>
   </div>
 </header>
 
 <main>
   <div class="wrap hero">
     <h1>Политика за поверителност</h1>
-    <p class="lead">Тази политика обяснява какви лични данни обработва ArchiStudio, когато използвате
-      уеб приложението на адрес <a href="https://archistudio.rpcrest.eu/">archistudio.rpcrest.eu</a>,
+    <p class="lead">Тази политика обяснява какви лични данни обработва Dometria, когато използвате
+      уеб приложението на адрес <a href="/">dometria.app</a>,
       включително при вход с профил в Google, защо ги обработваме и какви права имате.</p>
     <p class="updated">Последна актуализация: <time datetime="2026-10-08">8 октомври 2026 г.</time></p>
   </div>
@@ -136,8 +148,8 @@
     <article>
       <section id="administrator">
         <h2><span>1.</span> Администратор и контакт</h2>
-        <p>Администратор на личните данни, обработвани чрез уеб приложението ArchiStudio
-          (<a href="https://archistudio.rpcrest.eu/">https://archistudio.rpcrest.eu/</a>), е екипът на ArchiStudio.</p>
+        <p>Администратор на личните данни, обработвани чрез уеб приложението Dometria
+          (<a href="/">https://dometria.app/</a>), е екипът на Dometria.</p>
         <p>За всички въпроси, свързани с поверителността и личните данни, можете да се свържете с нас на
           <a href="mailto:rumen.b.popov@gmail.com">rumen.b.popov@gmail.com</a>.</p>
       </section>
@@ -180,7 +192,7 @@
             <tr><td>Имейл, име, Google account ID</td><td>Създаване на профил, вход в него и разпознаването ви при следващо влизане.</td></tr>
             <tr><td>Отпечатък на паролата</td><td>Проверка на паролата при вход с имейл.</td></tr>
             <tr><td>Профилна снимка, предпочитания</td><td>Да ви покажем профила и да тръгва всеки нов план с вашите настройки.</td></tr>
-            <tr><td>Качени планове</td><td>Разчитане на плана и създаване на 3D модел на жилището с обзавеждане — основната услуга на ArchiStudio.</td></tr>
+            <tr><td>Качени планове</td><td>Разчитане на плана и създаване на 3D модел на жилището с обзавеждане — основната услуга на Dometria.</td></tr>
             <tr><td>Бисквитка за сесия</td><td>Да останете вписани, докато използвате приложението.</td></tr>
             <tr><td>Технически данни</td><td>Сигурност, защита от злоупотреби (напр. ограничаване на повторни неуспешни опити за вход) и отстраняване на грешки.</td></tr>
           </tbody>
@@ -193,32 +205,32 @@
 
       <section id="google">
         <h2><span>4.</span> Google Sign-In / Google OAuth</h2>
-        <p>ArchiStudio предлага вход с профил в Google чрез протокола OAuth 2.0 / OpenID Connect. Когато изберете
+        <p>Dometria предлага вход с профил в Google чрез протокола OAuth 2.0 / OpenID Connect. Когато изберете
           „Продължи с Google“, се пренасочвате към страница на Google, където сами избирате профила си и потвърждавате
           достъпа. Google ни връща само основните данни за удостоверяване, описани в <a href="#danni">раздел 2</a>.</p>
         <ul>
-          <li>Използваме данните от Google единствено за вход и за поддържане на профила ви в ArchiStudio.</li>
+          <li>Използваме данните от Google единствено за вход и за поддържане на профила ви в Dometria.</li>
           <li>Не получаваме достъп до вашия Gmail, Google Drive, контакти, календар или други услуги на Google.</li>
           <li>Не публикуваме нищо от ваше име.</li>
           <li>Не прехвърляме данните, получени от Google, на трети страни, освен ако това не се изисква по закон.</li>
         </ul>
-        <p>Използването и прехвърлянето на информация, получена от Google API, от ArchiStudio отговаря на
+        <p>Използването и прехвърлянето на информация, получена от Google API, от Dometria отговаря на
           <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>,
           включително на изискванията за ограничена употреба (Limited Use).</p>
-        <p class="note">Можете по всяко време да оттеглите достъпа на ArchiStudio до профила си в Google от
+        <p class="note">Можете по всяко време да оттеглите достъпа на Dometria до профила си в Google от
           <a href="https://myaccount.google.com/permissions" rel="noopener">настройките за сигурност на профила в Google</a>.
-          Това не изтрива автоматично профила ви в ArchiStudio — за изтриване вижте <a href="#iztrivane">раздел 8</a>.</p>
+          Това не изтрива автоматично профила ви в Dometria — за изтриване вижте <a href="#iztrivane">раздел 8</a>.</p>
       </section>
 
       <section id="zashtita">
         <h2><span>5.</span> Съхранение и защита</h2>
         <ul>
-          <li>Данните се съхраняват на сървъра, на който работи ArchiStudio.</li>
+          <li>Данните се съхраняват на сървъра, на който работи Dometria.</li>
           <li>Връзката с приложението е защитена с HTTPS (TLS).</li>
           <li>Паролите се пазят само като отпечатък (scrypt); в базата данни ключът за сесията също се пази само като отпечатък (SHA-256).</li>
           <li>Бисквитката за сесия е недостъпна за скриптове в страницата (HttpOnly) и се изпраща само по защитена връзка.</li>
           <li>Повторни неуспешни опити за вход от един адрес се ограничават временно.</li>
-          <li>Достъп до сървъра има само администраторът на ArchiStudio.</li>
+          <li>Достъп до сървъра има само администраторът на Dometria.</li>
         </ul>
         <h3>Срок на съхранение</h3>
         <ul>
@@ -241,7 +253,7 @@
             името или идентификатора на профила ви.</li>
           <li><strong>Creem (плащане)</strong> — абонаментите се продават през Creem (creem.io), който е търговецът по сделката:
             обработва плащането, начислява ДДС и издава фактурата. При абонамент имейлът и номерът на профила ви се подават на Creem;
-            данните на картата въвеждате на страницата на Creem и ArchiStudio не ги вижда. Пазим само номерата на абонамента и на
+            данните на картата въвеждате на страницата на Creem и Dometria не ги вижда. Пазим само номерата на абонамента и на
             клиента в Creem, за да знаем кой план е платен.</li>
           <li><strong>По закон</strong> — когато това се изисква от приложимото законодателство или от компетентен орган.</li>
         </ul>
@@ -274,8 +286,8 @@
           на използването. Ако имате платен абонамент, първо го прекратете от „Абонамент и плащания“.</p>
         <p>Можете и да поискате изтриването по имейл:</p>
         <ul>
-          <li>изпратете имейл до <a href="mailto:rumen.b.popov@gmail.com?subject=%D0%98%D0%B7%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%20%D0%B2%20ArchiStudio">rumen.b.popov@gmail.com</a>
-            с тема „Изтриване на профил в ArchiStudio“;</li>
+          <li>изпратете имейл до <a href="mailto:rumen.b.popov@gmail.com?subject=%D0%98%D0%B7%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%20%D0%B2%20Dometria">rumen.b.popov@gmail.com</a>
+            с тема „Изтриване на профил в Dometria“;</li>
           <li>пишете от имейл адреса, с който е регистриран профилът (или посочете този адрес, ако пишете от друг);</li>
           <li>ще изтрием профила и сесиите за вход и ще ви потвърдим с имейл;</li>
           <li>ако искате да изтрием и качен план, посочете номера му — той е в адреса на страницата с резултата
@@ -283,12 +295,12 @@
         </ul>
         <p>Изтриването се извършва без неоправдано забавяне, обичайно до 30 дни. Данни могат да бъдат запазени по-дълго само ако
           това се изисква по закон.</p>
-        <a class="mail" href="mailto:rumen.b.popov@gmail.com?subject=%D0%98%D0%B7%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%20%D0%B2%20ArchiStudio">Поискай изтриване</a>
+        <a class="mail" href="mailto:rumen.b.popov@gmail.com?subject=%D0%98%D0%B7%D1%82%D1%80%D0%B8%D0%B2%D0%B0%D0%BD%D0%B5%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D1%84%D0%B8%D0%BB%20%D0%B2%20Dometria">Поискай изтриване</a>
       </section>
 
       <section id="biskvitki">
         <h2><span>9.</span> Бисквитки и технически данни</h2>
-        <p>ArchiStudio използва само необходимото за работата си. Не използваме рекламни бисквитки и бисквитки за проследяване
+        <p>Dometria използва само необходимото за работата си. Не използваме рекламни бисквитки и бисквитки за проследяване
           от трети страни, нито инструменти за анализ на посещенията.</p>
         <table class="table">
           <thead><tr><th>Име / вид</th><th>За какво</th><th>Срок</th></tr></thead>
@@ -320,8 +332,14 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 ArchiStudio. Всички права запазени.</span>
-    <span><a href="https://archistudio.rpcrest.eu/">archistudio.rpcrest.eu</a> · <a href="https://archistudio.rpcrest.eu/privacy">Политика за поверителност</a> · <a href="https://archistudio.rpcrest.eu/terms">Общи условия</a></span>
+    <span>© 2026 Dometria. Всички права запазени.</span>
+    <ul class="social">
+      <li><a href="https://www.youtube.com/@dometria-app" target="_blank" rel="noopener noreferrer me" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="/assets/icons.svg#youtube"/></svg></a></li>
+      <li><a href="https://www.tiktok.com/@dometria_" target="_blank" rel="noopener noreferrer me" aria-label="TikTok" title="TikTok"><svg aria-hidden="true"><use href="/assets/icons.svg#tiktok"/></svg></a></li>
+      <li><a href="https://www.instagram.com/_dometria" target="_blank" rel="noopener noreferrer me" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="/assets/icons.svg#instagram"/></svg></a></li>
+      <li><a href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg></a></li>
+    </ul>
+    <span><a href="/">dometria.app</a> · <a href="/privacy">Политика за поверителност</a> · <a href="/terms">Общи условия</a></span>
   </div>
 </footer>
 

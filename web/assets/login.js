@@ -9,7 +9,7 @@
    се движи само целият слой, с CSS transform (видеокартата, без
    прерисуване). */
 import {$, $$, api, reducedMotion, t} from './site.js';
-import {langButton} from './i18n.js';
+import {langSwitch} from './i18n.js';
 
 const params = new URLSearchParams(location.search);
 const next = (n => n && n.startsWith('/') && !n.startsWith('//') ? n : '/upload')(params.get('next'));
@@ -202,4 +202,4 @@ $$('.auth-provider').forEach(wireGoogle);
 if(params.get('error')) fail(start, params.get('error').slice(0, 160));
 
 // езикът — горе вдясно, до „Начало“
-$('.auth-home')?.after(langButton('lang-toggle auth-lang'));
+$('.auth-home')?.after(langSwitch('auth-lang'));

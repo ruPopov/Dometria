@@ -11,7 +11,7 @@ from core import promo
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Промо кодове на ArchiStudio")
+    parser = argparse.ArgumentParser(description="Промо кодове на Dometria")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     add = sub.add_parser("add")

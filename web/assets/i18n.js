@@ -33,23 +33,51 @@ function nameOf(key){
   return null;
 }
 
-/* Смяната — бисквитка за година и наново зареждане (сървърът превежда). */
+/* Смяната — бисквитка за година и наново зареждане (сървърът превежда). Когато
+   таблото е на поддомейн, сървърът казва общия домейн (<html data-cookie-domain>):
+   бисквитката е за него, а старата само за този адрес се трие. */
 export function setLang(next){
-  document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`;
+  const domain = document.documentElement.dataset.cookieDomain;
+  if(domain) document.cookie = 'lang=; path=/; max-age=0; samesite=lax';
+  document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax` + (domain ? `; domain=${domain}` : '');
   location.reload();
 }
 export const LANG_NAMES = {en: 'English', bg: 'Български'};
 
-/* Бутонът в лентата: показва другия език — „БГ“ или „EN“. */
-export function langButton(className = 'lang-toggle'){
-  const other = lang === 'en' ? 'bg' : 'en';
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = className;
-  button.lang = other;
-  button.textContent = other === 'bg' ? 'БГ' : 'EN';
-  button.title = other === 'bg' ? 'Български' : 'English';
-  button.setAttribute('aria-label', other === 'bg' ? 'Смени езика на български' : 'Switch to English');
-  button.addEventListener('click', () => setLang(other));
-  return button;
+/* Превключвателят в лентата: EN | БГ един до друг, под избрания е плъзгащо се
+   хапче (по „Segmented Control“ на Halaska UI от 21st.dev, MIT). Щракването
+   първо мести хапчето, после сменя езика; стрелките също го местят. */
+export function langSwitch(className = ''){
+  const box = document.createElement('div');
+  box.className = `lang-switch ${className}`.trim();
+  box.dataset.lang = lang;
+  box.setAttribute('role', 'radiogroup');
+  box.setAttribute('aria-label', lang === 'bg' ? 'Език' : 'Language');
+  box.innerHTML = '<span class="lang-thumb" aria-hidden="true"></span>';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(const code of ['en', 'bg']){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.lang = code;
+    button.textContent = code === 'bg' ? 'БГ' : 'EN';
+    button.title = LANG_NAMES[code];
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', String(code === lang));
+    button.tabIndex = code === lang ? 0 : -1;
+    button.addEventListener('click', () => {
+      if(box.dataset.lang === code) return;
+      box.dataset.lang = code;
+      for(const b of box.querySelectorAll('button')) b.setAttribute('aria-checked', String(b === button));
+      setTimeout(() => setLang(code), still ? 0 : 280);
+    });
+    box.append(button);
+  }
+  box.addEventListener('keydown', event => {
+    if(!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const other = box.querySelector(`button:not([lang="${box.dataset.lang}"])`);
+    other.focus();
+    other.click();
+  });
+  return box;
 }

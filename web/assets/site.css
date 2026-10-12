@@ -48,7 +48,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* АрхиСтудио — общите стилове на сайта.
+/* Dometria — общите стилове на сайта.
 
    Една система за всички страници: цветове (Electric Indigo + Soft Lilac),
    шрифтов мащаб, отстояния, закръгляния, бутони и полета. Таблото, входът и
@@ -185,10 +185,21 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
   height:2px;border-radius:2px;background:currentColor}
 .nav-links:has(a.active) a[aria-current="page"]:not(.active)::after{display:none}
 .nav-tools{display:flex;align-items:center;gap:var(--s-3)}
-.lang-toggle{height:32px;min-width:38px;padding:0 8px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);
-  border-radius:var(--r-sm);background:transparent;color:inherit;font:600 var(--fs-xs)/1 var(--font-sans);letter-spacing:.04em;cursor:pointer;
-  transition:border-color .15s}
-.lang-toggle:hover{border-color:currentColor}
+/* EN | БГ — по „Segmented Control“ на Halaska UI (21st.dev, MIT): хапчето е половината
+   писта и при БГ се измества с цялата си ширина */
+.lang-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;align-items:stretch;height:32px;padding:3px;
+  border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:var(--r-md);
+  background:color-mix(in srgb,currentColor 6%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lang-switch button{position:relative;z-index:1;min-width:34px;padding:0 9px;border:0;border-radius:var(--r-sm);background:transparent;
+  color:inherit;opacity:.62;font:600 var(--fs-xs)/1 var(--font-sans);letter-spacing:.04em;cursor:pointer;
+  transition:opacity .25s cubic-bezier(.4,0,.2,1),color .25s cubic-bezier(.4,0,.2,1)}
+.lang-switch button:hover{opacity:.95}
+.lang-switch button[aria-checked="true"]{opacity:1;color:var(--on-primary);cursor:default}
+.lang-switch button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.lang-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:var(--r-sm);background:var(--primary);
+  box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .35s cubic-bezier(.2,0,0,1)}
+.lang-switch[data-lang="bg"] .lang-thumb{transform:translateX(100%)}
+@media (prefers-reduced-motion:reduce){.lang-thumb,.lang-switch button{transition:none}}
 .nav-account{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);
   border-radius:var(--r-md);color:inherit;text-decoration:none;font-size:var(--fs-sm);font-weight:600;transition:border-color .15s}
 .nav-account:hover{border-color:currentColor}
@@ -295,13 +306,42 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
   .tour-hero,.tour-beat{top:auto;bottom:0;transform:translateY(8px)}
   .tour-hero.on,.tour-beat.on{transform:none}
   .tour-shade{background:linear-gradient(0deg,rgba(var(--shade-rgb),.95) 0%,rgba(var(--shade-rgb),.65) 42%,rgba(var(--shade-rgb),0) 64%)}
-  .tour-frames{left:0;width:100%;top:6svh;height:44svh}
+  .tour-frames{left:0;width:100%;top:calc(var(--header-h) + 8px);height:var(--frames-h,44svh);   /* tour.js: мястото над текста */
+    transition:height .35s ease,opacity .15s linear}
   .tour-inside .tour-frames{top:0;height:100%}
   .tour h1{font-size:clamp(1.75rem,7.4vw,2.375rem)}
   .tour h2{font-size:clamp(1.5rem,6.6vw,2rem)}
   .tour-lead,.tour-beat > p:not(.tour-step):not(.tour-room){font-size:var(--fs-md)}
   .tour-actions .btn{flex:1 1 auto}
   .tour-products,.tour-scroll,.tour-pins{display:none}     /* планът е малък — точките се застъпват */
+}
+/* нисък изправен телефон (лентите на браузъра): по-сбит текст — да остане място за кадъра */
+@media (max-width:999px) and (max-height:760px) and (orientation:portrait){
+  .tour h1{font-size:clamp(1.55rem,6.6vw,2.05rem)}
+  .tour h2{font-size:clamp(1.35rem,6vw,1.75rem)}
+  .tour-lead,.tour-beat > p:not(.tour-step):not(.tour-room){margin-top:var(--s-3);font-size:var(--fs-sm);line-height:1.5}
+  .tour-for{display:none}
+  .tour-actions{margin-top:var(--s-4)}
+  .tour-step{margin-bottom:var(--s-3)}
+  .tour-room{margin-top:var(--s-3)}
+  .tour-copy{padding-bottom:var(--s-4)}
+}
+/* легнал телефон: текстът отляво, кадрите отдясно — като на компютър, по-сбито */
+@media (max-width:999px) and (orientation:landscape) and (max-height:520px){
+  .tour-copy{align-items:center;padding:var(--header-h) 0 0}
+  .tour-copy-col{width:min(26rem,50vw);height:calc(100svh - var(--header-h) - 16px);min-height:0}
+  .tour-hero,.tour-beat{top:50%;bottom:auto;transform:translateY(-46%)}
+  .tour-hero.on,.tour-beat.on{transform:translateY(-50%)}
+  .tour-frames{top:var(--header-h);height:calc(100% - var(--header-h));left:var(--frames-left,0);width:calc(100% - var(--frames-left,0px))}
+  .tour-inside .tour-frames{top:0;height:100%;left:0;width:100%}
+  .tour-shade{background:linear-gradient(90deg,rgba(var(--shade-rgb),.9) 0%,rgba(var(--shade-rgb),.6) 42%,rgba(var(--shade-rgb),0) 64%)}
+  .tour h1{font-size:clamp(1.25rem,3.4vw,1.6rem)}
+  .tour h2{font-size:clamp(1.15rem,3vw,1.45rem)}
+  .tour-lead,.tour-beat > p:not(.tour-step):not(.tour-room){margin-top:var(--s-2);font-size:var(--fs-sm);line-height:1.45}
+  .tour-for{display:none}
+  .tour-actions{margin-top:var(--s-3)}
+  .tour-step{margin-bottom:var(--s-2)}
+  .tour-room{margin-top:var(--s-3)}
 }
 
 /* ---------- 7. секциите на началната страница ----------
@@ -457,6 +497,11 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 .footer-top > div p{max-width:22rem;margin-top:var(--s-3)}
 .footer-col h2{margin-bottom:var(--s-3);font:600 var(--fs-xs)/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--on-dark-3)}
 .footer-col ul{display:grid;gap:var(--s-2);margin:0;padding:0;list-style:none}
+.footer-social{display:flex;gap:var(--s-2);margin:var(--s-4) 0 0;padding:0;list-style:none}
+.site-footer .footer-social a{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(255,255,255,.14);
+  border-radius:50%;color:var(--on-dark-2);transition:color .15s,background .15s,border-color .15s}
+.site-footer .footer-social a:hover{color:#fff;background:var(--primary);border-color:transparent;text-decoration:none}
+.footer-social svg{width:18px;height:18px}
 .site-footer a{color:var(--on-dark-2);text-decoration:none}
 .site-footer a:hover{color:var(--on-dark);text-decoration:underline;text-underline-offset:3px}
 .footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-7);padding-top:var(--s-4);

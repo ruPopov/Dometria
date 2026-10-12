@@ -3,7 +3,7 @@
 Обзавеждането (`core.furnish`) слага мебелите и продуктите с цени. Декорът
 е слоят отгоре — книги, свещи, вази с клонки, възглавници, растения,
 картини, кърпи — предметите, по които стаята се чете като обитавана. Те не
-са продукти от магазин (`data/decor.json`, „декор ArchiStudio") и не влизат
+са продукти от магазин (`data/decor.json`, „декор Dometria") и не влизат
 в сметката, в проверките на подредбата и в осветеността.
 
 Нищо не се разпилява случайно. Всеки предмет има **мястото си**:
@@ -1044,7 +1044,7 @@ def for_viewer(decor: list[Decor], room_names: dict, style: str, data: dict | No
             "size_mm": [round(v) for v in d.size_mm],
             "material": asset.get("material"),
             "source": asset["source"],
-            "credit": "декор ArchiStudio — построен в Blender по размерите си; не е продукт от магазин",
+            "credit": "декор Dometria — построен в Blender по размерите си; не е продукт от магазин",
             "product": None,
             "options": [],
         })

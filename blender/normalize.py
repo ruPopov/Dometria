@@ -1,4 +1,4 @@
-"""Нормализира външен 3D модел за АрхиСтудио — пуска се в Blender без екран.
+"""Нормализира външен 3D модел за Dometria — пуска се в Blender без екран.
 
     blender --background --python blender/normalize.py -- \\
         --in model.glb --out product.glb --lod1 product.lod1.glb --lod2 product.lod2.glb \\

@@ -1,13 +1,16 @@
-/* АрхиСтудио — общото за всички страници на сайта:
+/* Dometria — общото за всички страници на сайта:
    тема, меню за телефон, лентата при превъртане, появата на секциите
    и помощниците за данните. Без библиотеки — както и огледът. */
-import {t, lang, locale, langButton} from './i18n.js';
+import {t, lang, locale, langSwitch} from './i18n.js';
+import {guard3dLinks} from './desktop.js';
 export {t, lang, locale};
 
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+guard3dLinks();                 // на телефон линковете към 3D огледа казват да се отвори на компютър
 
 /* Сума в евро: по български „2 249 €“, по английски „€2,249“. */
 export function euro(value, digits = 0){
@@ -125,7 +128,7 @@ $$('[data-year]').forEach(el => { el.textContent = String(new Date().getFullYear
    таблото. Бутонът „Започни с план“ е в страницата, не в лентата. */
 const navTools = $(".nav-tools");
 if(navTools){
-  navTools.insertBefore(langButton(), navTools.firstChild);
+  navTools.insertBefore(langSwitch(), navTools.firstChild);
   const menuBtn = $(".menu-btn", navTools);
   if(!document.body.classList.contains("auth-page")) api("/api/auth/me").then(({user}) => {
     if(!user){
