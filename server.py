@@ -38,6 +38,7 @@
     /discord            верификацията в Discord (линкът от бота); GET /api/discord/preview — кой Discord профил;
                         POST /api/discord/verify — ролята по плана
     admin.<домейна>     админ панелът (core/admin_web.py, web/admin)
+    mail.<домейна>      пощата support@ (core/mail_web.py, core/webmail.py, web/mail)
 """
 from __future__ import annotations
 
@@ -966,10 +967,12 @@ def направи_обработчик(данни: Данни, опашка: О
             self.do_GET()
 
         def do_GET(self):
-            from core import admin_web
+            from core import admin_web, mail_web
 
             if admin_web.is_admin_host(self):              # admin.<домейна> — админ панелът
                 return admin_web.handle(self)
+            if mail_web.is_mail_host(self):                # mail.<домейна> — пощата
+                return mail_web.handle(self)
             адрес = urlparse(self.path)
             път = адрес.path.rstrip("/") or "/"
 
@@ -1088,10 +1091,12 @@ def направи_обработчик(данни: Данни, опашка: О
 
         # --- POST
         def do_POST(self):
-            from core import admin_web
+            from core import admin_web, mail_web
 
             if admin_web.is_admin_host(self):
                 return admin_web.handle(self)
+            if mail_web.is_mail_host(self):
+                return mail_web.handle(self)
             адрес = urlparse(self.path)
             параметри = {k: v[0] for k, v in parse_qs(адрес.query).items()}
             if адрес.path == "/api/plans":
