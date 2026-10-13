@@ -9,6 +9,10 @@
 * **кеш** — страницата се пази `CACHE_TTL_S` и повторният анализ не тропа
   по магазина.
 
+Само адреси в интернет (core/netguard.py) — и при пренасочване, и в
+браузъра: студиото е на публичен адрес и не бива да чете сървъра или
+мрежата у дома.
+
 Браузър (Playwright) се пуска само ако страницата в суров вид не обявява
 продукт — сайтове, които строят всичко с JavaScript. Той не натиска
 бутони за съгласие, не влиза в профили и не решава CAPTCHA: ако
@@ -27,6 +31,7 @@ import urllib.robotparser
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.netguard import open_public, public_url
 from tools.find_products import UA
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -78,7 +83,7 @@ def allowed_by_robots(url: str) -> bool:
         try:
             _изчакай(host)
             req = urllib.request.Request(f"{parts.scheme}://{host}/robots.txt", headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            with open_public(req, TIMEOUT_S) as r:
                 rp.parse(r.read(200_000).decode("utf-8", "ignore").splitlines())
         except (urllib.error.URLError, OSError, ValueError):
             rp = None
@@ -110,6 +115,8 @@ def fetch_page(url: str, use_cache: bool = True) -> Page:
     """Страницата в суров вид — с robots.txt, пауза, повторен опит и кеш."""
     if not url.startswith(("http://", "https://")):
         return Page(url, status="error:адресът трябва да е http(s)")
+    if not public_url(url):
+        return Page(url, status="error:вътрешен адрес — само магазини в интернет")
     if use_cache and (cached := _from_cache(url, "http")):
         return cached
     if not allowed_by_robots(url):
@@ -120,7 +127,7 @@ def fetch_page(url: str, use_cache: bool = True) -> Page:
     for attempt in range(RETRIES + 1):
         _изчакай(host)
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+            with open_public(request, TIMEOUT_S) as response:
                 html = response.read(MAX_BYTES).decode("utf-8", "ignore")
                 page = Page(url, html, "ok", "http")
                 _to_cache(page, "http")
@@ -151,6 +158,8 @@ def render_page(url: str, use_cache: bool = True, wait_ms: int = 2500) -> Page:
         return cached
     if not browser_available():
         return Page(url, status="error:няма Playwright (pip install playwright && playwright install chromium)")
+    if not public_url(url):
+        return Page(url, status="error:вътрешен адрес — само магазини в интернет")
     if not allowed_by_robots(url):
         return Page(url, status="robots")
     from playwright.sync_api import sync_playwright
@@ -176,6 +185,19 @@ def render_page(url: str, use_cache: bool = True, wait_ms: int = 2500) -> Page:
                         pass
 
             page.on("response", събери)
+            # и страницата не стига до вътрешни адреси (скриптове, снимки, пренасочване)
+            публични: dict[str, bool] = {}
+
+            def пусни(route):
+                адрес = route.request.url
+                if адрес.startswith(("data:", "blob:")):
+                    return route.continue_()
+                име = urllib.parse.urlparse(адрес).netloc.lower()
+                if име not in публични:
+                    публични[име] = public_url(адрес)
+                return route.continue_() if публични[име] else route.abort()
+
+            page.route("**/*", пусни)
             отговор = page.goto(url, wait_until="domcontentloaded", timeout=TIMEOUT_S * 1000)
             if отговор is not None and отговор.status >= 400:
                 browser.close()

@@ -40,6 +40,7 @@
                         POST /api/discord/verify — ролята по плана
     admin.<домейна>     админ панелът (core/admin_web.py, web/admin)
     mail.<домейна>      пощата support@ (core/mail_web.py, core/webmail.py, web/mail)
+    studio.<домейна>    Dometria Studio — вносът на продукти по адрес (core/studio_web.py, web/studio)
 """
 from __future__ import annotations
 
@@ -505,7 +506,7 @@ def направи_обработчик(данни: Данни, опашка: О
             return напред.split(",")[-1].strip() if отвътре and напред else адрес_
 
         def _вътрешен(self) -> bool:
-            """Инструментите за --dev (вносът в каталога, кадрите) — само отвътре:
+            """Инструментите за --dev (кадрите за сайта) — само отвътре:
             заявка направо от домашната мрежа, не през публичния HTTPS адрес
             (Apache отпред добавя X-Forwarded-For)."""
             import ipaddress
@@ -1010,12 +1011,14 @@ def направи_обработчик(данни: Данни, опашка: О
             self.do_GET()
 
         def do_GET(self):
-            from core import admin_web, mail_web
+            from core import admin_web, mail_web, studio_web
 
             if admin_web.is_admin_host(self):              # admin.<домейна> — админ панелът
                 return admin_web.handle(self)
             if mail_web.is_mail_host(self):                # mail.<домейна> — пощата
                 return mail_web.handle(self)
+            if studio_web.is_studio_host(self):            # studio.<домейна> — вносът на продукти
+                return studio_web.handle(self)
             адрес = urlparse(self.path)
             път = адрес.path.rstrip("/") or "/"
 
@@ -1053,14 +1056,6 @@ def направи_обработчик(данни: Данни, опашка: О
                 return
             if път.startswith("/api/auth/") or път.startswith("/auth/"):
                 return self._auth_get(път, {k: v[0] for k, v in parse_qs(адрес.query).items()})
-            # вътрешният инструмент „Добави продукт" пише в каталога — само с --dev
-            if self._вътрешен() and път == "/add-product":
-                return self._файл(WEB / "add-product.html")
-            if self._вътрешен() and път.startswith("/api/ingest"):
-                from core.ingest import web as внос
-
-                код, отговор = внос.get(път)
-                return self._файл(отговор) if isinstance(отговор, Path) else self._json(отговор, код)
             if път in ПРЕНАСОЧВАНИЯ:
                 return self._пренасочи(ПРЕНАСОЧВАНИЯ[път])
             if път.startswith("/assets/"):
@@ -1134,12 +1129,14 @@ def направи_обработчик(данни: Данни, опашка: О
 
         # --- POST
         def do_POST(self):
-            from core import admin_web, mail_web
+            from core import admin_web, mail_web, studio_web
 
             if admin_web.is_admin_host(self):
                 return admin_web.handle(self)
             if mail_web.is_mail_host(self):
                 return mail_web.handle(self)
+            if studio_web.is_studio_host(self):
+                return studio_web.handle(self)
             адрес = urlparse(self.path)
             параметри = {k: v[0] for k, v in parse_qs(адрес.query).items()}
             if адрес.path == "/api/plans":
@@ -1160,14 +1157,6 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._discord()
             if адрес.path == "/api/dev/render" and self._вътрешен():
                 return self._кадър(параметри)
-            if self._вътрешен() and адрес.path.startswith("/api/ingest/"):
-                from core.ingest import web as внос
-
-                тяло = self._тяло(64 * 1024)
-                if тяло is None:
-                    return None
-                код, отговор = внос.post(адрес.path, тяло)
-                return self._json(отговор, код)
             return self._грешка(404, "няма такъв адрес")
 
         def _тяло(self, предел: int) -> bytes | None:

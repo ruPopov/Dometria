@@ -133,8 +133,9 @@ WebP 256×256, без EXIF, в `var/avatars/` — вижда я само соб�
 **Навън — на HTTPS.** Отпред стои Apache от сървъра със сертификат от Let's
 Encrypt (`deploy/apache-archistudio.conf`); веднъж, след като домейнът
 сочи към сървъра: `sudo ./deploy/https.sh dometria.app www.dometria.app`.
-Инструментите на `--dev` (вносът в каталога, кадрите) отговарят само на
-заявки направо от домашната мрежа — през публичния адрес ги няма.
+Инструментите на `--dev` (кадрите за сайта) отговарят само на заявки направо
+от домашната мрежа — през публичния адрес ги няма. Вносът на продукти е в
+Dometria Studio (`studio.<домейна>`, с вход от админ панела).
 
 **Таблото на свой поддомейн.** С `ARCHISTUDIO_APP_URL=https://app.dometria.app` в `.env`
 таблото, входът, плащането и плановете (`/upload`, `/login`, `/checkout`, `/plans/…`,
@@ -861,15 +862,21 @@ python -m core.lighting --style modern --cove -v
 Ако за вида няма строител, виж [`docs/modeli.md`](docs/modeli.md), раздел
 „Как се добавя нов вид" — седем стъпки, всяка с точното място в кода.
 
-### Внос по адрес: „Добави продукт"
+### Внос по адрес: Dometria Studio
 
 Същото, но от край до край и с преглед: адрес → име, цена, размери (с
 източник и увереност), снимки, материал, цвят и вид → 3D модел в
 истинските размери → изгледи и доклад (габарит, силует, цвят) →
 одобрение от човек → ред в каталога.
 
+Страницата е **https://studio.dometria.app** (`core/studio_web.py`,
+`web/studio`): вход с профила от админ панела, отделна бисквитка. Чете само
+адреси в интернет (`core/netguard.py` — не сървъра и мрежата у дома, и при
+пренасочване), Blender строи по един модел наведнъж. Поддомейнът — веднъж:
+запис A `studio` към адреса на сървъра в Cloudflare („DNS only“), после
+`sudo ./deploy/https.sh studio.dometria.app`.
+
 ```bash
-.venv/bin/python server.py --dev          # страницата: http://localhost:8000/add-product
 .venv/bin/python -m tools.ingest analyze <адрес>
 .venv/bin/python -m tools.ingest generate <id>
 .venv/bin/python -m tools.ingest approve <id> --styles modern nordic

@@ -242,12 +242,10 @@ def decide(name: str, breadcrumbs: list[str] | None = None, declared: str = "", 
     decision.category = най
     decision.confidence = round(сбор[най] / общо * max(v.confidence for v in votes if v.category == най), 3)
     decision.source = "+".join(v.source for v in votes if v.category == най)
-    if съмнение:
-        decision.notes.append(
-            "съмнение: " + "; ".join(filter(None, [
-                f"в името има няколко вида ({', '.join(видове_в_името)})" if len(видове_в_името) > 1 else "",
-                "гласовете се разминават" if несъгласие else "",
-                "; ".join(decision.implausible)])))
+    причини = [f"в името има няколко вида ({', '.join(видове_в_името)})" if len(видове_в_името) > 1 else "",
+               "гласовете се разминават" if несъгласие else "", "; ".join(filter(None, decision.implausible))]
+    if съмнение and any(причини):                # без празно „съмнение: “ — само с причината
+        decision.notes.append("съмнение: " + "; ".join(filter(None, причини)))
     return decision
 
 
