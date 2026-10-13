@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Изходящата поща — през Resend (smtp.resend.com), не направо от сървъра.
+# Писмата от @dometria.app — през Resend (smtp.resend.com), не направо от сървъра.
+# Останалите домейни на сървъра (planty-care.eu…) не се пипат: Resend приема
+# само потвърдени домейни, а те не са.
 #
 #     sudo bash deploy/mail-relay.sh           пита API ключа на Resend и пренастройва Postfix
 #     sudo bash deploy/mail-relay.sh --undo    връща настройките отпреди скрипта
@@ -16,12 +18,12 @@ set -euo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "Пусни го със sudo: sudo bash $0"; exit 1; }
 BACKUP=/root/mail-relay-backup
-FILES=(/etc/postfix/main.cf /etc/postfix/sasl_passwd)
+FILES=(/etc/postfix/main.cf /etc/postfix/sasl_passwd /etc/postfix/sender_relay /etc/postfix/tls_policy)
 
 if [ "${1:-}" = "--undo" ]; then
   [ -d "$BACKUP" ] || { echo "Няма резервно копие в $BACKUP"; exit 1; }
   for f in "${FILES[@]}"; do [ -e "$BACKUP/$(basename "$f")" ] && cp -a "$BACKUP/$(basename "$f")" "$f"; done
-  postmap /etc/postfix/sasl_passwd 2>/dev/null || true
+  for f in sasl_passwd sender_relay tls_policy; do [ -e /etc/postfix/$f ] && postmap /etc/postfix/$f; done
   postfix check && systemctl reload postfix
   echo "Настройките са върнати отпреди скрипта."
   exit 0
@@ -45,20 +47,27 @@ if [ ! -d "$BACKUP" ]; then
   for f in "${FILES[@]}"; do [ -e "$f" ] && cp -a "$f" "$BACKUP/"; done
   echo "Резервно копие: $BACKUP"
 fi
-rollback(){ echo "Нещо не е наред — връщам настройките."; for f in "${FILES[@]}"; do [ -e "$BACKUP/$(basename "$f")" ] && cp -a "$BACKUP/$(basename "$f")" "$f"; done; postmap /etc/postfix/sasl_passwd 2>/dev/null || true; systemctl reload postfix || true; }
+rollback(){
+  echo "Нещо не е наред — връщам настройките."
+  for f in "${FILES[@]}"; do [ -e "$BACKUP/$(basename "$f")" ] && cp -a "$BACKUP/$(basename "$f")" "$f"; done
+  for f in sasl_passwd sender_relay tls_policy; do [ -e /etc/postfix/$f ] && postmap /etc/postfix/$f; done
+  systemctl reload postfix || true
+}
 trap rollback ERR
 
 umask 077
 printf '[smtp.resend.com]:587 resend:%s\n' "$key" > /etc/postfix/sasl_passwd
 chmod 600 /etc/postfix/sasl_passwd
-postmap /etc/postfix/sasl_passwd
-postconf -e 'relayhost = [smtp.resend.com]:587' 'smtp_sasl_auth_enable = yes' \
-            'smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd' 'smtp_sasl_security_options = noanonymous' \
-            'smtp_tls_security_level = encrypt'
+echo '@dometria.app [smtp.resend.com]:587' > /etc/postfix/sender_relay      # само писмата от @dometria.app
+echo '[smtp.resend.com]:587 encrypt' > /etc/postfix/tls_policy              # до Resend — само шифровано
+for f in sasl_passwd sender_relay tls_policy; do postmap /etc/postfix/$f; done
+postconf -e 'relayhost =' 'sender_dependent_relayhost_maps = hash:/etc/postfix/sender_relay' \
+            'smtp_sasl_auth_enable = yes' 'smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd' \
+            'smtp_sasl_security_options = noanonymous' \
+            'smtp_tls_policy_maps = hash:/etc/postfix/tls_policy' 'smtp_tls_security_level = may'
 postfix check
 systemctl reload postfix
 trap - ERR
 echo
-echo "Готово: изходящата поща минава през Resend."
-echo "Писмата от support@dometria.app (и „Забравена парола“) вече стигат до abv.bg, Gmail и т.н."
-echo "Ако сървърът праща и от planty-care.eu — и той трябва да е добавен като домейн в Resend."
+echo "Готово: писмата от @dometria.app минават през Resend."
+echo "support@dometria.app и „Забравена парола“ вече стигат до abv.bg, Gmail, Outlook и т.н."
