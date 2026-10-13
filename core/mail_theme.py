@@ -7,7 +7,8 @@
 Имейл програмите не са браузъри: Outlook не разбира CSS оформление, Gmail реже
 част от <style>. Затова всичко е таблици със стиловете в самите тагове; <style>
 горе е само за телефона (по-тесни полета) и за програмите, които го четат.
-Логата са PNG на сайта (/assets/email/) — SVG не се показва в Gmail.
+Логата и иконките на профилите (сайт, Discord, Instagram, TikTok, YouTube) са
+PNG на сайта (/assets/email/) — SVG не се показва в Gmail.
 Текстът над всичко (preheader) е скрит: той е редът, който програмата показва
 под темата в списъка — иначе там излиза „dometria.app“ от шапката.
 """
@@ -77,6 +78,16 @@ def _document(subject: str, inner: str, background: str) -> str:
 </html>"""
 
 
+def _social_row(social, site: str, size: int) -> str:
+    """Иконките на профилите — в индигови кръгчета; без снимки се чете името им."""
+    клетки = "".join(
+        f'<td style="padding:0 {8 if size > 26 else 6}px 0 0"><a href="{htmlmod.escape(url)}" title="{htmlmod.escape(име)}" style="text-decoration:none">'
+        f'<img src="{site}/assets/email/ic-{ключ}.png" width="{size}" height="{size}" alt="{htmlmod.escape(име)}" '
+        f'style="display:block;border:0;width:{size}px;height:{size}px;font:600 11px/{size}px {FONT};color:{ACCENT}"></a></td>'
+        for ключ, име, url in social if url)
+    return f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>{клетки}</tr></table>' if клетки else ""
+
+
 def _signature_block(*, name: str, signature: str, address: str, site: str, mark: bool) -> str:
     знак = (f'<td valign="top" style="padding:2px 14px 0 0"><img src="{site}/assets/email/mark.png" width="40" height="40" alt="" '
             f'style="display:block;border:0;width:40px;height:40px"></td>') if mark else ""
@@ -89,9 +100,8 @@ def _signature_block(*, name: str, signature: str, address: str, site: str, mark
 </td></tr></table>"""
 
 
-def _dometria(body, *, subject, name, signature, address, site, discord, preview):
+def _dometria(body, *, subject, name, signature, address, site, social, preview):
     подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=True)
-    discord_link = f' &nbsp;·&nbsp; <a href="{discord}" style="color:{ACCENT};text-decoration:none">Discord</a>' if discord else ""
     inner = f"""{_preheader(preview)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eefb" style="background:#f1eefb">
 <tr><td class="outer" align="center" style="padding:32px 12px 40px">
@@ -111,10 +121,11 @@ def _dometria(body, *, subject, name, signature, address, site, discord, preview
 {подпис}
 </td></tr></table>
 </td></tr>
-<tr><td class="px" bgcolor="#faf9ff" style="background:#faf9ff;border-top:1px solid {LINE};padding:18px 36px 22px;font:12px/1.65 {FONT};color:#8e87b9">
-<b style="color:{ACCENT}">Dometria</b> — от чертеж до обзаведен 3D апартамент<br>
-<a href="{site}" style="color:{ACCENT};text-decoration:none">{htmlmod.escape(site.split('://')[-1])}</a>{discord_link}
- &nbsp;·&nbsp; <a href="mailto:{address}" style="color:{ACCENT};text-decoration:none">{address}</a>
+<tr><td class="px" bgcolor="#faf9ff" style="background:#faf9ff;border-top:1px solid {LINE};padding:22px 36px 24px;font:12px/1.65 {FONT};color:#8e87b9">
+{_social_row(social, site, 30)}
+<div style="margin-top:14px"><b style="color:{ACCENT}">Dometria</b> — от чертеж до обзаведен 3D апартамент</div>
+<div><a href="{site}" style="color:{ACCENT};text-decoration:none">{htmlmod.escape(site.split('://')[-1])}</a>
+ &nbsp;·&nbsp; <a href="mailto:{address}" style="color:{ACCENT};text-decoration:none">{address}</a></div>
 </td></tr>
 </table>
 </td></tr>
@@ -122,7 +133,7 @@ def _dometria(body, *, subject, name, signature, address, site, discord, preview
     return _document(subject, inner, "#f1eefb")
 
 
-def _light(body, *, subject, name, signature, address, site, discord, preview):
+def _light(body, *, subject, name, signature, address, site, social, preview):
     подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=False)
     inner = f"""{_preheader(preview)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff">
@@ -135,8 +146,11 @@ def _light(body, *, subject, name, signature, address, site, discord, preview):
 {_inline(body)}
 </td></tr>
 <tr><td class="px" style="padding:8px 8px 22px">{подпис}</td></tr>
-<tr><td class="px" style="border-top:1px solid {LINE};padding:14px 8px 0;font:12px/1.6 {FONT};color:#8e87b9">
-Dometria · <a href="{site}" style="color:#8e87b9">{htmlmod.escape(site.split('://')[-1])}</a>
+<tr><td class="px" style="border-top:1px solid {LINE};padding:16px 8px 0;font:12px/1.6 {FONT};color:#8e87b9">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle" style="font:12px/1.6 {FONT};color:#8e87b9">Dometria · <a href="{site}" style="color:#8e87b9">{htmlmod.escape(site.split('://')[-1])}</a></td>
+<td valign="middle" align="right">{_social_row(social, site, 24)}</td>
+</tr></table>
 </td></tr>
 </table>
 </td></tr>
@@ -144,7 +158,7 @@ Dometria · <a href="{site}" style="color:#8e87b9">{htmlmod.escape(site.split(':
     return _document(subject, inner, "#ffffff")
 
 
-def _plain(body, *, subject, name, signature, address, site, discord, preview):
+def _plain(body, *, subject, name, signature, address, site, social, preview):
     return (f'<div style="font:14px/1.6 {FONT};color:{INK}">{_inline(body)}</div>')
 
 
@@ -152,8 +166,9 @@ _RENDER = {"dometria": _dometria, "light": _light, "plain": _plain}
 
 
 def render(theme: str, body: str, *, subject: str, name: str, signature: str, address: str, site: str,
-           discord: str = "", preview: str = "") -> str:
-    """Писмото за получателя: тялото (вече изчистено) в рамката на темата."""
+           social: list[tuple[str, str, str]] = (), preview: str = "") -> str:
+    """Писмото за получателя: тялото (вече изчистено) в рамката на темата.
+    social — (ключ, име, адрес): site, discord, instagram, tiktok, youtube."""
     return _RENDER.get(theme, _RENDER[DEFAULT])(body, subject=subject, name=name, signature=signature,
-                                                 address=address, site=site.rstrip("/"), discord=discord,
+                                                 address=address, site=site.rstrip("/"), social=list(social),
                                                  preview=preview)

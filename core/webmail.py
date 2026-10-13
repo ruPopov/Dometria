@@ -75,8 +75,13 @@ def site() -> str:
     return auth.site_url() or "https://dometria.app"
 
 
-def discord() -> str:
-    return _env("MAIL_DISCORD", "https://discord.gg/BhPX8GyD2b")
+def social() -> list[tuple[str, str, str]]:
+    """Профилите в долната част на писмата — същите като в долната част на сайта."""
+    return [("site", "Сайт", site()),
+            ("discord", "Discord", _env("MAIL_DISCORD", "https://discord.gg/BhPX8GyD2b")),
+            ("instagram", "Instagram", _env("MAIL_INSTAGRAM", "https://www.instagram.com/_dometria")),
+            ("tiktok", "TikTok", _env("MAIL_TIKTOK", "https://www.tiktok.com/@dometria_")),
+            ("youtube", "YouTube", _env("MAIL_YOUTUBE", "https://www.youtube.com/@dometria-app"))]
 
 
 def configured() -> bool:
@@ -348,7 +353,7 @@ def compose(data: dict, *, extra: list[tuple[bytes, str, str]] = (), draft: bool
         msg.set_content(текст or " ")
         msg.add_alternative(mail_theme.render(тема, html, subject=тема_на_писмото, name=настройки["name"],
                                               signature=настройки["signature"], address=address(), site=site(),
-                                              discord=discord(), preview=to_text(html)), subtype="html")
+                                              social=social(), preview=to_text(html)), subtype="html")
 
     общо = 0
     файлове = list(extra)
