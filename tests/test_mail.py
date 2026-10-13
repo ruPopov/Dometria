@@ -116,6 +116,34 @@ def test_пращане_с_копие_скрито_копие_и_файл(кут
     assert кутия.listing("INBOX")["messages"][0]["answered"]
 
 
+def test_писмото_излиза_в_темата(кутия, monkeypatch):
+    """Получателят вижда писмото в рамката на темата: логото, подписът, връзките."""
+    monkeypatch.setenv("ARCHISTUDIO_PUBLIC_URL", "https://dometria.app")
+    webmail.save_settings({"name": "Dometria", "signature": "<p>Екипът на Dometria</p>", "theme": "dometria"})
+    кутия.send({"to": ["a@primer.bg"], "subject": "Добре дошли", "html": "<p>Здравейте, <a href='https://dometria.app'>влезте</a>.</p>"})
+    msg = кутия.sent[0][0]
+    html = msg.get_body(("html",)).get_content()
+    текст = msg.get_body(("plain",)).get_content()
+    assert "https://dometria.app/assets/email/logo-on-indigo.png" in html and "Екипът на Dometria" in html
+    assert "<title>Добре дошли</title>" in html and "Здравейте, влезте." in html.split("</div>")[0]   # скритият ред за прегледа
+    assert 'style="color:#5b3df5' in html                       # стиловете са в таговете — за Gmail и Outlook
+    assert "-- \nDometria\nЕкипът на Dometria\nsupport@dometria.app" in текст
+    кутия.send({"to": ["a@primer.bg"], "subject": "Кратко", "html": "<p>Да.</p>", "theme": "plain"})
+    обикновено = кутия.sent[1][0].get_body(("html",)).get_content()
+    assert "<table" not in обикновено and "Да." in обикновено
+    # в „Изпратени“ логото се вижда веднага — то е от нашия сайт, не следи никого
+    копие = кутия.message("Sent", int(кутия.listing("Sent")["messages"][1]["uid"]))
+    assert "logo-on-indigo.png" in копие["html"] and копие["remote_images"] == 0
+    assert "Добре дошли" not in копие["html"]                    # <title> не излиза като текст над писмото
+
+
+def test_черновата_пази_темата_без_рамката(кутия):
+    uid = кутия.save_draft({"to": ["a@primer.bg"], "subject": "Чернова", "html": "<p>Текст</p>", "theme": "light"})
+    чернова = кутия.message("Drafts", uid)
+    assert чернова["theme"] == "light" and "<table" not in чернова["html"]
+    assert webmail.save_settings({"theme": "zla-tema"})["theme"] == "dometria"      # непозната тема не се приема
+
+
 def test_грешен_адрес_и_без_получател(кутия):
     with pytest.raises(webmail.MailError):
         кутия.send({"to": ["не е адрес"], "subject": "x", "html": "x"})

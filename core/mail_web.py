@@ -32,6 +32,7 @@ from core.admin_web import _asset, _ip, _redirect
 
 WEB = auth.ROOT / "web" / "mail"
 FONTS = auth.ROOT / "web" / "assets" / "fonts"
+EMAIL = auth.ROOT / "web" / "assets" / "email"
 BRAND = {"/favicon.svg": auth.ROOT / "web" / "assets" / "favicon.svg"}
 COOKIE = "dm_mail"
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; "
@@ -146,6 +147,8 @@ def _get(h, път: str, параметри: dict, кой: dict | None) -> None:
         return _file(h, _asset(WEB / "assets", път[8:]))
     if път.startswith("/fonts/"):
         return _file(h, _asset(FONTS, път[7:]))
+    if път.startswith("/email/"):                        # логата на темите — за прегледа в новото писмо
+        return _file(h, _asset(EMAIL, път[7:]))
     if път in BRAND:
         return _file(h, BRAND[път])
     if път == "/login":
