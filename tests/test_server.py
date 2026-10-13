@@ -254,16 +254,17 @@ def test_извън_папките_нищо_не_се_дава(сървър, pat
 
 
 def test_вътрешните_инструменти_не_се_виждат_отвън(tmp_path):
-    """С --dev вносът и кадрите са за домашната мрежа; през публичния адрес
-    (Apache отпред слага X-Forwarded-For) ги няма."""
+    """С --dev кадрите са за домашната мрежа; през публичния адрес (Apache
+    отпред слага X-Forwarded-For) ги няма. Вносът на продукти е в студиото
+    (studio.<домейна>, с вход) — старата страница го няма никъде."""
     httpd = server.http.server.ThreadingHTTPServer(
         ("127.0.0.1", 0), server.направи_обработчик(server.Данни(брой_тестове=False), server.Опашка(), dev=True))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
         port = httpd.server_port
-        assert заявка(port, "GET", "/add-product")[0] == 200
+        assert заявка(port, "GET", "/add-product")[0] == 404
+        assert заявка(port, "GET", "/api/ingest")[0] == 404
         отвън = {"X-Forwarded-For": "203.0.113.5", "X-Forwarded-Proto": "https"}
-        assert заявка(port, "GET", "/add-product", headers=отвън)[0] == 404
         assert заявка(port, "GET", "/api/ingest/overview", headers=отвън)[0] == 404
         assert заявка(port, "POST", "/api/dev/render?name=x", body=b"RIFF0000WEBP", headers=отвън)[0] == 404
     finally:

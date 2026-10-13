@@ -1,17 +1,18 @@
-"""Адресите на страницата „Добави продукт" — само при `server.py --dev`.
+"""Данните на Dometria Studio (studio.<домейна>, core/studio_web.py) —
+вносът пише в каталога, затова е само за администраторите.
 
-Вносът пише в каталога, затова е вътрешен инструмент: без ``--dev``
-сървърът не го показва.
+Пътищата се четат по място (api/<нещо>/<id>/…), затова и двата вида адреси
+работят; файловете на продукта излизат като /api/products/<id>/file/<път>.
 
-    GET  /api/ingest                    история, видове, какво е налично
-    GET  /api/ingest/<id>               записът (пътищата — като адреси)
-    GET  /api/ingest/<id>/file/<път>    снимка, изглед или модел от папката на продукта
-    POST /api/ingest/analyze            {"url": …}
-    POST /api/ingest/<id>/edit          {"fields": {…}}
-    POST /api/ingest/<id>/confirm       размерите са верни
-    POST /api/ingest/<id>/generate      {"builder"?, "parts"?} — във фонов поток
-    POST /api/ingest/<id>/approve       {"styles": […], "accept_low_confidence": bool}
-    POST /api/ingest/<id>/reject
+    GET  /api/ingest                      история, видове, какво е налично
+    GET  /api/products/<id>               записът (пътищата — като адреси)
+    GET  /api/products/<id>/file/<път>    снимка, изглед или модел от папката на продукта
+    POST /api/ingest/analyze              {"url": …} — само адреси в интернет
+    POST /api/products/<id>/edit          {"fields": {…}}
+    POST /api/products/<id>/confirm       размерите са верни
+    POST /api/products/<id>/generate      {"method"?, "overrides"?} — във фонов поток, по един наведнъж
+    POST /api/products/<id>/approve       {"styles": […], "category", "accept_low_confidence": bool}
+    POST /api/products/<id>/reject
 """
 from __future__ import annotations
 
@@ -23,6 +24,8 @@ from core.ingest import pipeline
 from core.ingest.record import ID, PRODUCTS, ProductRecord
 
 _работещи: set[str] = set()
+_чакащи: list[str] = []                    # чакат Blender — по един модел наведнъж
+_blender = threading.Lock()
 
 
 def _url(rec_id: str, path: str) -> str:
@@ -32,7 +35,7 @@ def _url(rec_id: str, path: str) -> str:
         rel = Path(path).resolve().relative_to((PRODUCTS / rec_id).resolve())
     except ValueError:
         return ""
-    return f"/api/ingest/{rec_id}/file/{rel.as_posix()}"
+    return f"/api/products/{rec_id}/file/{rel.as_posix()}"
 
 
 def за_страницата(rec: ProductRecord) -> dict:
@@ -46,6 +49,7 @@ def за_страницата(rec: ProductRecord) -> dict:
     if d.get("validation"):
         d["validation"]["preview_urls"] = {k: _url(rec.id, v) for k, v in d["validation"]["previews"].items()}
     d["busy"] = rec.id in _работещи
+    d["queued"] = _чакащи.index(rec.id) + 1 if rec.id in _чакащи else 0
     d["low_confidence_limit"] = pipeline.LOW_CONFIDENCE
     return d
 
@@ -59,7 +63,12 @@ def overview() -> dict:
 
     image_ok, image_why = ImageTo3DProvider().available()
     вид = sorted(all_categories())
-    return {"history": pipeline.history(), "categories": вид, "mvp": sorted(MVP),
+    история = pipeline.history()
+    for ред in история:                         # снимката до името в списъка
+        ред["thumb"] = _url(ред["id"], ред.pop("image", "")) or ред.pop("image_url", "")
+        ред.pop("image_url", None)
+        ред["busy"] = ред["id"] in _работещи
+    return {"history": история, "categories": вид, "mvp": sorted(MVP),
             "category_names": {k: category_name(k) for k in вид},
             "custom_categories": [k for k in вид if k not in builtin_categories()],
             "methods": pipeline.METHODS,
@@ -80,14 +89,20 @@ def file_of(rec_id: str, rel: str) -> Path | None:
 
 
 def _генерирай(rec_id: str, options: dict) -> None:
+    _чакащи.append(rec_id)
     try:
-        pipeline.generate(rec_id, **options)
+        with _blender:                          # Blender е тежък — и сайтът го ползва за плановете
+            _чакащи.remove(rec_id)
+            pipeline.generate(rec_id, **options)
     finally:
+        if rec_id in _чакащи:
+            _чакащи.remove(rec_id)
         _работещи.discard(rec_id)
 
 
-def post(path: str, body: bytes) -> tuple[int, dict]:
-    """(код, отговор) за POST. Грешката на човека е 400 с обяснение."""
+def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
+    """(код, отговор) за POST. Грешката на човека е 400 с обяснение;
+    кой — имейлът на администратора (в историята на одобрение и отказ)."""
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -98,6 +113,10 @@ def post(path: str, body: bytes) -> tuple[int, dict]:
             url = str(data.get("url", "")).strip()
             if not url.startswith(("http://", "https://")):
                 return 400, {"error": "постави адрес на продукт (http/https)"}
+            from core.netguard import public_url
+
+            if not public_url(url):
+                return 400, {"error": "това не е адрес на магазин в интернет"}
             return 200, за_страницата(pipeline.analyze(url, use_cache=not data.get("fresh")))
         if len(parts) != 4 or not ID.match(parts[2]):
             return 404, {"error": "няма такъв адрес"}
@@ -122,12 +141,16 @@ def post(path: str, body: bytes) -> tuple[int, dict]:
             rec.status = "GENERATING"
             return 202, за_страницата(rec)
         if action == "approve":
-            return 200, за_страницата(pipeline.approve(rec_id, list(data.get("styles") or []),
-                                                        bool(data.get("accept_low_confidence")),
-                                                        category=data.get("category") or None,
-                                                        category_name=data.get("category_name") or None))
+            rec = pipeline.approve(rec_id, list(data.get("styles") or []), bool(data.get("accept_low_confidence")),
+                                   category=data.get("category") or None,
+                                   category_name=data.get("category_name") or None)
+            if кой:
+                rec.history[-1].note += f" · одобрен от {кой}"
+                rec.save()
+            return 200, за_страницата(rec)
         if action == "reject":
-            return 200, за_страницата(pipeline.reject(rec_id, str(data.get("why", ""))))
+            причина = str(data.get("why", "")).strip()[:300]
+            return 200, за_страницата(pipeline.reject(rec_id, причина or (f"отказан от {кой}" if кой else "")))
     except FileNotFoundError:
         return 404, {"error": "няма такъв продукт"}
     except (ValueError, KeyError) as error:

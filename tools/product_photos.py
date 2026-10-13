@@ -106,8 +106,10 @@ def candidates(html: str, page_url: str) -> list[str]:
 
 def fetch(url: str, timeout: int = 20, limit: int = 8_000_000) -> bytes | None:
     try:
+        from core.netguard import open_public        # само адреси в интернет — и при пренасочване
+
         request = urllib.request.Request(safe_url(url), headers={"User-Agent": UA})
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with open_public(request, timeout) as response:
             return response.read(limit)
     except (urllib.error.URLError, OSError, ValueError):
         return None

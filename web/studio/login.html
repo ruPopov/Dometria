@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0820">
+<title>Вход — Dometria Studio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main class="login">
+  <section class="login-card" id="card">
+    <div class="login-mark"><svg aria-hidden="true"><use href="/icons.svg#logo"/></svg></div>
+    <h1>Dometria <em>Studio</em></h1>
+    <p class="sub">Продукти в каталога</p>
+    <form id="form" novalidate>
+      <label class="field">
+        <input id="email" name="email" type="email" autocomplete="username" placeholder=" " required spellcheck="false">
+        <span>Имейл</span>
+      </label>
+      <label class="field">
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder=" " required>
+        <span>Парола</span>
+        <button class="eye" type="button" id="eye" aria-label="Покажи паролата">
+          <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </label>
+      <button class="btn primary" type="submit" id="go"><span>Влез</span><i class="spin"></i></button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <p class="foot">Вход с профила от админ панела · сесията важи 12 часа</p>
+  </section>
+</main>
+
+<script type="module" src="/assets/login.js"></script>
+</body>
+</html>

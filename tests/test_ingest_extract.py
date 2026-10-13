@@ -77,12 +77,16 @@ def test_най_големият_вариант_на_снимката():
     assert collect_urls(html, "https://s.example/", []) == [("https://s.example/a/1600/1600/pic.jpg", "gallery")]
 
 
-def test_свалянето_отсява_малките_и_повторенията(tmp_path):
+def test_свалянето_отсява_малките_и_повторенията(tmp_path, monkeypatch):
     """Миниатюра, същият кадър в друг размер и снимка в стая: остават
     packshot-ът (основен) и стаята; изрязаният силует е PNG с прозрачност."""
     from PIL import Image, ImageDraw
 
+    from core.ingest import images
     from core.ingest.images import cut_out, download_images
+
+    # истинското сваляне чете само адреси в интернет (core/netguard.py) — тук снимките са файлове
+    monkeypatch.setattr(images, "fetch", lambda url, *a, **k: Path(url.removeprefix("file://")).read_bytes())
 
     def packshot(size):
         img = Image.new("RGB", (size, size), (250, 250, 250))
