@@ -311,7 +311,7 @@ async function renderDash(view) {
     </div>
     <div class="grid duo stagger">
       <div class="card" style="--i:6"><h2>Генерирания<small>последните 30 дни</small></h2><div class="chart" id="ch-gens"></div></div>
-      <div class="card" style="--i:7"><h2>Последна активност<small><a href="#/activity">всичко →</a></small></h2><div id="feed">${feedItems(s.activity)}</div></div>
+      <div class="card" style="--i:7"><h2>Последна активност<small><a href="#/activity">всичко</a></small></h2><div id="feed">${feedItems(s.activity)}</div></div>
     </div>`;
   $$('.spark-line', view).forEach(drawLine);
   setKpis(s, null);
@@ -486,7 +486,7 @@ function renderUser(u, fresh = true) {
     busy(btn, true);
     try {
       const n = await post(`/api/users/${u.id}/plan`, { plan, seconds: plan === 'free' ? 0 : secs });
-      toast(`${PLANS[n.plan].icon} ${n.email} → ${PLANS[n.plan].site}${n.until ? ` до ${fmtDate(n.until)}` : ''}`);
+      toast(`${PLANS[n.plan].icon} ${n.email} — ${PLANS[n.plan].site}${n.until ? ` до ${fmtDate(n.until)}` : ''}`);
       renderUser(n, false); refreshUsers();
     } catch (er) { toast(er.message, 'bad'); busy(btn, false); }
   });

@@ -449,7 +449,7 @@ wizard.addEventListener('submit', async event => {
     if(error.status === 401) return location.assign('/login?next=/upload');
     if(error.status === 402){                       // месечният лимит на плана — към плановете
       const box = $('#form-error');
-      box.innerHTML = `${text(error.message.replace(/\s*(Вижте плановете|See the plans):.*$/, ''))} <a href="/pricing">${text(t('Вижте плановете →'))}</a>`;
+      box.innerHTML = `${text(error.message.replace(/\s*(Вижте плановете|See the plans):.*$/, ''))} <a href="/pricing">${text(t('Вижте плановете'))}</a>`;
       box.hidden = false;
     }else fail('#form-error', error.message);
   }finally{
