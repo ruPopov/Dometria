@@ -8,7 +8,7 @@ auth.hash_password) в admin_users, сесиите — в admin_sessions (паз
 Добавяне или нова парола (паролата идва от стандартния вход, не от командния ред):
     echo 'парола' | python -m core.admin add ime@primer.bg
 
-Действията от панела (план, генерирания, Discord) се записват в admin_audit.
+Действията от панела (план, генерирания, Discord, изтриване) се записват в admin_audit.
 """
 from __future__ import annotations
 
@@ -221,6 +221,8 @@ def users(q: str = "", plan: str = "", offset: int = 0, limit: int = 25) -> dict
 
 
 def user(user_id: int) -> dict:
+    from core import billing
+
     with _db() as con:
         r = con.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         if r is None:
@@ -237,6 +239,7 @@ def user(user_id: int) -> dict:
             "created_at": r["created_at"], "providers": [p for p, k in (("парола", "password"), ("Google", "google_sub")) if r[k]],
             "sessions": sessions, **_plan_row(user_id),
             "subscription": dict(sub) if sub else None,
+            "paid_active": billing.is_active(dict(sub) if sub else None),     # тогава не се трие
             "discord": dict(link) if link else None,
             "discord_user": _discord_user(link["discord_id"]) if link else None,
             "history": [{"job": h["plan_id"], "at": h["at"], "kind": h["kind"]} for h in history],
@@ -297,6 +300,26 @@ def unlink_discord(admin: dict, user_id: int) -> dict:
     return user(user_id)
 
 
+def delete_user(admin: dict, user_id: int, confirm: str, remove) -> dict:
+    """Изтрива профила завинаги. confirm — имейлът му (срещу грешен клик);
+    remove(user_id) → брой изтрити планове: server.py, който знае папките им
+    (там е и самото триене — auth.delete_account). Не и при течащ платен
+    абонамент — Creem ще продължи да таксува човека."""
+    from core import billing
+
+    профил = user(user_id)
+    if (confirm or "").strip().lower() != профил["email"].lower():
+        raise AdminError("Напиши имейла на профила, за да потвърдиш.")
+    if billing.is_active(billing.subscription(user_id)):
+        raise AdminError("Има течащ платен абонамент — първо го прекрати в Creem, иначе ще продължи да се таксува.", 409)
+    try:
+        планове = remove(user_id)
+    except auth.AuthError as error:
+        raise AdminError(str(error), error.code)
+    _audit(admin, "delete", user_id, email=профил["email"], plans=планове)
+    return {"ok": True, "email": профил["email"], "plans": планове}
+
+
 # --- активността --------------------------------------------------------------------
 
 def activity(limit: int = 60, kind: str = "") -> list[dict]:
@@ -312,8 +335,10 @@ def activity(limit: int = 60, kind: str = "") -> list[dict]:
             text = {"plan": lambda: f"План → {имена.get(d.get('plan'), d.get('plan'))}"
                             + (f" до {time.strftime('%d.%m.%Y', time.localtime(d['until']))}" if d.get("until") else ""),
                     "generations": lambda: f"{'+' if d.get('change', 0) > 0 else ''}{d.get('change')} генерирания",
-                    "unlink": lambda: "Развързан Discord"}.get(r["action"], lambda: r["action"])()
-            events.append({"type": r["action"], "at": r["at"], "user_id": r["user_id"], "text": text, "by": r["admin"]})
+                    "unlink": lambda: "Развързан Discord",
+                    "delete": lambda: "Изтрит профил"}.get(r["action"], lambda: r["action"])()
+            events.append({"type": r["action"], "at": r["at"], "user_id": r["user_id"], "text": text, "by": r["admin"],
+                           **({"email": d.get("email"), "gone": True} if r["action"] == "delete" else {})})
         if _has(con, "admin_grants"):
             for r in con.execute("SELECT * FROM admin_grants ORDER BY at DESC LIMIT ?", (limit,)):
                 до = f" до {time.strftime('%d.%m.%Y', time.localtime(r['until']))}" if r["until"] else ""
@@ -334,7 +359,7 @@ def activity(limit: int = 60, kind: str = "") -> list[dict]:
         events = [e for e in events if e["type"] == kind]
     events.sort(key=lambda e: e["at"] or 0, reverse=True)
     for e in events[:limit]:
-        e["email"] = emails.get(e["user_id"])
+        e["email"] = emails.get(e["user_id"]) or e.get("email")      # изтритите — от журнала
     return events[:limit]
 
 

@@ -71,3 +71,52 @@ def test_данните_и_действията(база):
     видове = [e["type"] for e in admin.user(1)["events"]]
     assert видове.count("generations") == 2 and "plan" in видове and "signup" in видове
     assert all(e["email"] for e in admin.activity())
+
+
+def test_изтриване_на_профил(база, monkeypatch):
+    from core import billing, discord, password_reset
+
+    auth.register("ana@primer.bg", "dulga-parola-1", "Ана")
+    auth.register("bob@primer.bg", "dulga-parola-1")
+    кой = admin.admin_for(admin.login("shef@primer.bg", "dulga-admin-parola", "1.1.1.1")[1])
+    with discord._db() as con:
+        con.execute("INSERT INTO discord_links(discord_id, user_id, at) VALUES('123', 1, ?)", (time.time(),))
+    monkeypatch.setattr(password_reset, "_send", lambda *a: None)
+    password_reset._sent.clear()
+    password_reset.request("ana@primer.bg", "1.1.1.1")
+    with billing._db() as con:
+        con.execute("INSERT INTO billing(user_id, plan, status) VALUES(2, 'pro', 'active')")
+
+    изтрити = []
+
+    def махни(номер):                                  # вместо server.py: плановете и профилът
+        изтрити.append(номер)
+        auth.delete_account(номер)
+        return 2
+
+    with pytest.raises(admin.AdminError):              # имейлът не е на този профил
+        admin.delete_user(кой, 1, "bob@primer.bg", махни)
+    assert admin.user(2)["paid_active"] is True and admin.user(1)["paid_active"] is False
+    with pytest.raises(admin.AdminError) as грешка:   # течащ абонамент — Creem ще таксува
+        admin.delete_user(кой, 2, "bob@primer.bg", махни)
+    assert грешка.value.code == 409 and изтрити == []
+
+    assert admin.delete_user(кой, 1, " ANA@primer.bg ", махни) == {"ok": True, "email": "ana@primer.bg", "plans": 2}
+    assert изтрити == [1]
+    with pytest.raises(admin.AdminError):
+        admin.user(1)
+    with auth._db() as con:                            # и връзката с Discord, и връзките за нова парола
+        assert con.execute("SELECT COUNT(*) FROM discord_links").fetchone()[0] == 0
+        assert con.execute("SELECT COUNT(*) FROM password_resets").fetchone()[0] == 0
+    събитие = next(e for e in admin.activity() if e["type"] == "delete")
+    assert събитие["email"] == "ana@primer.bg" and събитие["gone"] and събитие["by"] == "shef@primer.bg"
+
+    with billing._db() as con:
+        con.execute("UPDATE billing SET status = 'canceled' WHERE user_id = 2")
+
+    def заето(номер):
+        raise auth.AuthError("Един от плановете още се генерира — спрете го и опитайте пак.", 409)
+
+    with pytest.raises(admin.AdminError) as грешка:   # план се генерира — профилът остава
+        admin.delete_user(кой, 2, "bob@primer.bg", заето)
+    assert грешка.value.code == 409 and admin.user(2)["email"] == "bob@primer.bg"

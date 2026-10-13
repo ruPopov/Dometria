@@ -8,6 +8,7 @@
     GET  /api/users?q=&plan=&offset=, /api/users/<id>
     POST /api/login, /api/logout, /api/logout-all, /api/password
     POST /api/users/<id>/plan {plan, seconds} · /generations {change} · /unlink
+         /api/users/<id>/delete {confirm: имейлът} — профилът и плановете му (server.py)
 
 Защита: бисквитка само за този адрес (HttpOnly, SameSite=Strict, Secure през
 HTTPS), POST само с JSON от същия адрес, CSP без чужди скриптове, без iframe.
@@ -211,4 +212,9 @@ def _post(h, път: str, кой: dict | None) -> None:
             return _json(h, admin.generations(кой, номер, промяна))
         if действие == "unlink":
             return _json(h, admin.unlink_discord(кой, номер))
+        if действие == "delete":
+            изтрий = getattr(h, "изтрий_профил", None)                 # плановете ги знае server.py
+            if изтрий is None:
+                return _error(h, 503, "изтриването не е достъпно")
+            return _json(h, admin.delete_user(кой, номер, str(данни.get("confirm", "")), изтрий))
     return _error(h, 404, "няма такъв адрес")

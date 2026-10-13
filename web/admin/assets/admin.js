@@ -22,6 +22,7 @@ const EVENTS = {
   billing: { icon: 'i-card', c: '#8d96ff', label: 'Абонаменти' },
   discord: { icon: 'i-link', c: '#8d96ff', label: 'Discord' },
   unlink: { icon: 'i-link', c: 'var(--bad)', label: 'Развързан' },
+  delete: { icon: 'i-trash', c: 'var(--bad)', label: 'Изтрити' },
 };
 
 /* ---------- помощни ---------- */
@@ -229,7 +230,8 @@ function feedItems(events, { withDays = false } = {}) {
         head = `<li class="dayhead" style="display:block;padding:14px 8px 6px;color:var(--ink-3);font:500 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase">${diff === 0 ? 'Днес' : diff === 1 ? 'Вчера' : esc(fmtDate(e.at))}</li>`;
       }
     }
-    return `${head}<li class="${e.user_id ? 'who' : ''}" data-user="${e.user_id || ''}" style="--c:${ev.c};animation:rise .5s var(--ease) both;animation-delay:${Math.min(k, 20) * 30}ms">
+    const open = e.user_id && !e.gone;                    // изтритият профил вече не се отваря
+    return `${head}<li class="${open ? 'who' : ''}" data-user="${open ? e.user_id : ''}" style="--c:${ev.c};animation:rise .5s var(--ease) both;animation-delay:${Math.min(k, 20) * 30}ms">
       <span class="ic">${icon(ev.icon)}</span>
       <div><b>${esc(e.text)}</b><span>${esc(e.email || '—')}${e.by ? ` · от ${esc(e.by)}` : ''}</span></div>
       <time datetime="${new Date(e.at * 1000).toISOString()}" title="${esc(new Date(e.at * 1000).toLocaleString('bg-BG'))}">${esc(rel(e.at))}</time></li>`;
@@ -469,6 +471,10 @@ function renderUser(u, fresh = true) {
         ${u.discord ? discordCard(u) : '<p style="margin:0;color:var(--ink-3)">Не е вързан — човекът натиска „Verify“ в Discord.</p>'}</section>
       <section style="--i:5"><h4>История</h4>${history.length ? `<ul class="timeline">${history.map((h) => `<li style="--c:${h.c}"><b>${esc(h.text)}</b><span>${esc(rel(h.at))}${h.sub ? ` · ${esc(h.sub)}` : ''}</span></li>`).join('')}</ul>`
         : '<p style="margin:0;color:var(--ink-3)">Още няма история.</p>'}</section>
+      <section class="danger-zone" style="--i:6"><h4>${icon('i-trash')}Изтриване на профила</h4>
+        <p>Завинаги: профилът, плановете с 3D огледите, сесиите, историята, снимката и връзката с Discord.</p>
+        ${u.paid_active ? `<p class="note">Има течащ платен абонамент (${esc(sub?.status || '')}). Първо го прекрати в Creem — иначе ще продължи да се таксува.</p>` : ''}
+        <button class="btn danger" type="button" id="del-user" ${u.paid_active ? 'disabled' : ''}>${icon('i-trash')}<span>Изтрий профила</span></button></section>
     </div>`;
   if (!fresh) $$('section', d).forEach((s) => { s.style.animation = 'none'; });
   requestAnimationFrame(() => requestAnimationFrame(() => { const fg = $('.ring .fg', d); fg.setAttribute('stroke-dashoffset', fg.dataset.off); }));
@@ -516,6 +522,65 @@ function renderUser(u, fresh = true) {
     busy(btn, true);
     try { const r = await post(`/api/users/${u.id}/unlink`); toast(`Discord е развързан от ${r.email}`); renderUser(r, false); refreshUsers(); }
     catch (er) { toast(er.message, 'bad'); busy(btn, false); }
+  });
+  $('#del-user').addEventListener('click', async () => {
+    const r = await deleteBox(u);
+    if (!r) return;
+    closeDrawer();
+    toast(`Профилът ${r.email} е изтрит${r.plans ? ` · ${r.plans} ${r.plans === 1 ? 'план' : 'плана'}` : ''}`);
+    refreshUsers();
+    if (current === 'dash') { current = null; route(); }
+  });
+}
+
+/* Изтриването: прозорец, в който се пише имейлът — бутонът светва, щом съвпадне.
+   Заявката е оттук, за да остане прозорецът при грешка (план се генерира, абонамент). */
+function deleteBox(u) {
+  return new Promise((resolve) => {
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = `<div class="box del" role="alertdialog" aria-modal="true" aria-labelledby="del-t" aria-describedby="del-d">
+      <span class="del-ic">${icon('i-trash')}</span>
+      <h3 id="del-t">Изтрий профила?</h3>
+      <p id="del-d">${pfp(u)}<span><b>${esc(u.name)}</b>${esc(u.email)}</span></p>
+      <ul class="del-list"><li>плановете и 3D огледите им</li><li>сесиите — излиза навсякъде</li><li>историята и снимката</li>${u.discord ? '<li>връзката с Discord — ролите падат до 5 мин</li>' : ''}</ul>
+      <label class="field"><input id="del-in" type="text" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false"><span>Напиши имейла, за да потвърдиш</span></label>
+      <p class="del-err" role="alert" hidden></p>
+      <div class="row-btns"><button class="btn" type="button" data-a="no">Откажи</button>
+        <button class="btn danger" type="button" data-a="yes" disabled>${icon('i-trash')}<span>Изтрий завинаги</span></button></div></div>`;
+    const box = $('.box', m), input = $('#del-in', m), yes = $('[data-a="yes"]', m), err = $('.del-err', m);
+    const match = () => input.value.trim().toLowerCase() === u.email.toLowerCase();
+    let working = false;
+    const done = (v) => { removeEventListener('keydown', onKey, true); m.classList.add('out'); setTimeout(() => m.remove(), 200); resolve(v); };
+    const go = async () => {
+      if (!match() || working) return;
+      working = true;
+      busy(yes, true);
+      err.hidden = true;
+      try { done(await post(`/api/users/${u.id}/delete`, { confirm: input.value.trim() })); }
+      catch (er) {
+        working = false;
+        busy(yes, false);
+        err.textContent = er.message;
+        err.hidden = false;
+        box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      }
+    };
+    function onKey(e) {
+      if (e.key === 'Escape' && !working) { e.stopPropagation(); done(null); }
+      if (e.key === 'Enter' && document.activeElement === input) { e.preventDefault(); go(); }
+    }
+    input.addEventListener('input', () => { yes.disabled = !match(); box.classList.toggle('ready', match()); });
+    m.addEventListener('click', (e) => {
+      if (working) return;
+      if (e.target === m) return done(null);
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'no') done(null);
+      if (a === 'yes') go();
+    });
+    addEventListener('keydown', onKey, true);
+    document.body.append(m);
+    input.focus();
   });
 }
 function discordCard(u) {
@@ -596,7 +661,9 @@ $('#logout').addEventListener('click', async () => { await post('/api/logout').c
   clock(); setInterval(clock, 30000);
   try {
     me = await api('/api/me');
-    $('#me-email').textContent = me.email;
+    const [local, domain] = me.email.split('@');            // на два реда — иначе не се събира в картата
+    $('#me-email').innerHTML = `${esc(local)}<span>@${esc(domain || '')}</span>`;
+    $('#me-email').title = me.email;
     $('#me-ava').textContent = initials(me.email);
     $('#me-ava').style.setProperty('--h', hue(me.email));
   } catch { return; }

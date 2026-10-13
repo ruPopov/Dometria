@@ -871,7 +871,6 @@ def направи_обработчик(данни: Данни, опашка: О
             """Настройките на профила: име и предпочитания, снимка, изход от
             всички устройства, изтриване на профила."""
             import base64
-            import shutil
 
             from core import auth, billing
 
@@ -911,18 +910,29 @@ def направи_обработчик(данни: Данни, опашка: О
                 абонамент = billing.subscription(номер)
                 if billing.is_active(абонамент):
                     return self._грешка(409, "Първо прекратете абонамента от „Абонамент и плащания“.")
-                мои = [р for р in (опашка.вземи(п.parent.name) for п in PLANS_DIR.glob("*/status.json"))
-                       if р is not None and р.собственик == номер] if PLANS_DIR.exists() else []
-                if any(р.етап not in КРАЙНИ for р in мои):
-                    return self._грешка(409, "Един от плановете още се генерира — спрете го и опитайте пак.")
-                for р in мои:
-                    shutil.rmtree(р.папка, ignore_errors=True)
-                    опашка.забрави(р.id)
-                auth.delete_account(номер)
-                sys.stderr.write(f"  изтрит профил {номер} ({len(мои)} плана)\n")
+                self.изтрий_профил(номер)
                 return self._изход_json()
             except auth.AuthError as error:
                 return self._грешка(error.code, str(error))
+
+        def изтрий_профил(self, номер: int) -> int:
+            """Профилът и плановете му — от настройките в таблото и от админ панела
+            (core/admin_web.py). Връща колко плана са изтрити; AuthError 409, ако
+            някой още се генерира. Абонаментът се проверява преди това."""
+            import shutil
+
+            from core import auth
+
+            мои = [р for р in (опашка.вземи(п.parent.name) for п in PLANS_DIR.glob("*/status.json"))
+                   if р is not None and р.собственик == номер] if PLANS_DIR.exists() else []
+            if any(р.етап not in КРАЙНИ for р in мои):
+                raise auth.AuthError("Един от плановете още се генерира — спрете го и опитайте пак.", 409)
+            for р in мои:
+                shutil.rmtree(р.папка, ignore_errors=True)
+                опашка.забрави(р.id)
+            auth.delete_account(номер)
+            sys.stderr.write(f"  изтрит профил {номер} ({len(мои)} плана)\n")
+            return len(мои)
 
         def _изход_json(self) -> None:
             from core import auth
