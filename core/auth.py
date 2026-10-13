@@ -323,14 +323,15 @@ def logout_all(user_id: int, path: Path | None = None) -> int:
 
 
 def delete_account(user_id: int, path: Path | None = None) -> None:
-    """Профилът, сесиите, историята и снимката. Плановете се трият от
-    сървъра (той знае папките им); използваните промо кодове остават, за да
-    не се взимат наново с нов профил."""
+    """Профилът, сесиите, историята, снимката, връзката с Discord и връзките
+    за нова парола. Плановете се трият от сървъра (той знае папките им);
+    използваните промо кодове остават, за да не се взимат наново с нов профил."""
     with _db(path) as con:
         con.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
         con.execute("DELETE FROM usage_log WHERE user_id = ?", (user_id,))
-        if con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'billing'").fetchone():
-            con.execute("DELETE FROM billing WHERE user_id = ?", (user_id,))
+        for таблица in ("billing", "discord_links", "password_resets"):    # външните ключове не са включени в SQLite
+            if con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (таблица,)).fetchone():
+                con.execute(f"DELETE FROM {таблица} WHERE user_id = ?", (user_id,))
         con.execute("DELETE FROM users WHERE id = ?", (user_id,))
     avatar_path(user_id).unlink(missing_ok=True)
 

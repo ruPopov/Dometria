@@ -126,8 +126,10 @@ a.btn{text-decoration:none}
   box-shadow:0 10px 30px -12px rgba(123,99,255,.7);transition:transform .45s var(--spring),opacity .3s}
 .side-foot{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .side-foot .who{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}
-.side-foot .who b{display:block;overflow:hidden;font-size:.84rem;text-overflow:ellipsis;white-space:nowrap}
-.side-foot .who small{color:var(--ink-3);font:500 .68rem/1 var(--mono)}
+.side-foot .who-text{flex:1;min-width:0}
+.side-foot .who b{display:block;overflow:hidden;font-size:.84rem;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+.side-foot .who b span{display:block;overflow:hidden;color:var(--ink-2);font-weight:500;font-size:.78rem;text-overflow:ellipsis}
+.side-foot .who small{display:block;margin-top:6px;color:var(--ink-3);font:500 .68rem/1 var(--mono)}
 .side-foot .btn{width:100%}
 .ava{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;font:600 .82rem/1 var(--display);color:#fff;
   background:linear-gradient(140deg,hsl(var(--h,260) 70% 62%),hsl(calc(var(--h,260) + 40) 70% 42%));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
@@ -317,6 +319,12 @@ img.ava{object-fit:cover;background:#151138}
 .timeline b{font-size:.88rem}
 .timeline span{display:block;color:var(--ink-3);font:500 .72rem/1.4 var(--mono)}
 .note{margin:8px 0 0;padding:10px 12px;border:1px solid rgba(245,197,66,.3);border-radius:12px;background:rgba(245,197,66,.07);color:#ffe3a1;font-size:.82rem}
+.danger-zone{padding:16px;border:1px solid rgba(255,138,122,.24);border-radius:16px;background:linear-gradient(160deg,rgba(255,138,122,.08),rgba(255,138,122,.015) 60%)}
+.danger-zone h4{display:flex;align-items:center;gap:8px;color:#ffb3a7}
+.danger-zone h4 svg{width:14px;height:14px}
+.danger-zone>p{margin:0 0 12px;color:var(--ink-2);font-size:.84rem;line-height:1.55}
+.danger-zone>.note{margin:0 0 12px}
+.danger-zone .btn{width:100%}
 
 /* --- прозорче за потвърждение и известия ---------------------------------------- */
 .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(5,4,18,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s forwards}
@@ -324,6 +332,28 @@ img.ava{object-fit:cover;background:#151138}
 .modal h3{margin:0 0 8px;font:600 1.15rem/1.25 var(--display)}
 .modal p{margin:0 0 20px;color:var(--ink-2)}
 @keyframes pop{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+.modal.out{animation:fadeout .2s forwards}
+@keyframes fadeout{to{opacity:0}}
+.modal .box.shake{animation:shake .45s var(--ease)}
+/* изтриване на профил: пише се имейлът, бутонът светва */
+.modal .box.del{max-width:430px}
+.del-ic{display:grid;place-items:center;width:52px;height:52px;margin-bottom:16px;border-radius:16px;background:rgba(255,138,122,.12);color:#ff9d8f;
+  animation:bob 2.6s ease-in-out infinite}
+.del-ic svg{width:24px;height:24px}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-5deg)}}
+.del #del-d{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.del #del-d>span{display:grid;min-width:0;color:var(--ink-3);font-size:.82rem}
+.del #del-d b{overflow:hidden;color:var(--ink);font-size:.92rem;text-overflow:ellipsis;white-space:nowrap}
+.del-list{display:grid;gap:6px;margin:0 0 18px;padding:0;list-style:none;color:var(--ink-2);font-size:.84rem}
+.del-list li{position:relative;padding-left:18px}
+.del-list li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:#ff8a7a}
+.del .field{margin-bottom:12px}
+.del.ready .field input{border-color:rgba(255,138,122,.7);box-shadow:0 0 0 4px rgba(255,138,122,.16)}
+.del.ready .field input+span{color:#ffb3a7}
+.modal .del-err{margin:-2px 0 12px;padding:9px 12px;border-radius:10px;background:rgba(255,138,122,.1);color:#ffc4ba;font-size:.82rem}
+.del .row-btns .btn{padding:0 14px;white-space:nowrap}
+.del [data-a="yes"]{flex:1.6}
+.del [data-a="yes"]:not([disabled]){border-color:transparent;background:linear-gradient(110deg,#e5533f,#ff7a63);color:#fff;box-shadow:0 12px 28px -12px rgba(255,100,80,.8)}
 .toasts{position:fixed;right:20px;bottom:20px;z-index:70;display:grid;gap:10px;width:min(360px,calc(100vw - 40px))}
 .toast{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;overflow:hidden;border:1px solid var(--line-2);border-radius:16px;
   background:rgba(20,16,52,.96);box-shadow:0 24px 50px -20px rgba(0,0,0,.8);animation:toastIn .5s var(--spring) both}

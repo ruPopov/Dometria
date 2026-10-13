@@ -639,6 +639,34 @@ def test_настройките_на_профила(сървър, tmp_path, monk
     assert not (server.PLANS_DIR / ид).exists()
 
 
+def test_админът_трие_профил_с_плановете(сървър, monkeypatch):
+    """admin.<домейна>: POST /api/users/<id>/delete — профилът и плановете му
+    (server.py знае папките), само с имейла за потвърждение."""
+    from core import admin, auth
+
+    _, знак = auth.register("za-admina@primer.bg", "parola-za-proba")
+    _, _, тяло = заявка(сървър, "POST", "/api/plans", body=png(),
+                        headers={"Content-Type": "image/png", "Cookie": f"{auth.COOKIE}={знак}"})
+    ид = json.loads(тяло)["id"]
+    изчакай(сървър, ид)
+    номер = auth.user_id_for(знак)
+
+    monkeypatch.setattr(auth, "_env", lambda name: {"ARCHISTUDIO_PUBLIC_URL": "https://dometria.test"}.get(name, ""))
+    admin.set_admin("shef@primer.bg", "dulga-admin-parola")
+    панел = {"Host": "admin.dometria.test", "Content-Type": "application/json"}
+    код, заглавки, _ = заявка(сървър, "POST", "/api/login",
+                              json.dumps({"email": "shef@primer.bg", "password": "dulga-admin-parola"}).encode(), панел)
+    assert код == 200
+    панел["Cookie"] = заглавки["Set-Cookie"].split(";")[0]
+    пост = lambda данни_: заявка(сървър, "POST", f"/api/users/{номер}/delete", json.dumps(данни_).encode(), панел)
+    assert пост({"confirm": "drug@primer.bg"})[0] == 400
+    assert (server.PLANS_DIR / ид).exists()
+    код, _, тяло = пост({"confirm": "za-admina@primer.bg"})
+    assert код == 200 and json.loads(тяло) == {"ok": True, "email": "za-admina@primer.bg", "plans": 1}
+    assert auth.email_status("za-admina@primer.bg")["exists"] is False and auth.user_for(знак) is None
+    assert not (server.PLANS_DIR / ид).exists()
+    assert пост({"confirm": "za-admina@primer.bg"})[0] == 404
+
 
 # --- езикът -------------------------------------------------------------------
 
