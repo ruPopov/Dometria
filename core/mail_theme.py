@@ -1,0 +1,159 @@
+"""Темите на писмата от пощата (core/webmail.py) — как изглежда писмото у получателя.
+
+    dometria   индигова шапка с логото, бял лист, подпис със знака, долна част с връзки
+    light      бяло писмо, малко лого и тънка индигова линия, кратка долна част
+    plain      само текстът (подписът е в него, като в обикновено писмо)
+
+Имейл програмите не са браузъри: Outlook не разбира CSS оформление, Gmail реже
+част от <style>. Затова всичко е таблици със стиловете в самите тагове; <style>
+горе е само за телефона (по-тесни полета) и за програмите, които го четат.
+Логата са PNG на сайта (/assets/email/) — SVG не се показва в Gmail.
+Текстът над всичко (preheader) е скрит: той е редът, който програмата показва
+под темата в списъка — иначе там излиза „dometria.app“ от шапката.
+"""
+from __future__ import annotations
+
+import html as htmlmod
+import re
+
+THEMES = {"dometria": "Dometria", "light": "Светла", "plain": "Без тема"}
+DEFAULT = "dometria"
+FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
+INK, MUTED, ACCENT, LINE = "#1c1446", "#6e6790", "#5b3df5", "#ebe7f7"
+
+
+def _inline(body: str) -> str:
+    """Стиловете в самите тагове — за програмите, които махат <style>."""
+    правила = {
+        "a": f"color:{ACCENT};text-decoration:underline",
+        "p": "margin:0 0 14px",
+        "blockquote": f"margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #d9d2f7;color:#55507a",
+        "ul": "margin:0 0 14px;padding-left:22px", "ol": "margin:0 0 14px;padding-left:22px",
+        "li": "margin:0 0 4px", "h1": f"margin:0 0 12px;font-size:22px;color:{INK}", "h2": f"margin:0 0 10px;font-size:18px;color:{INK}",
+        "img": "max-width:100%;height:auto;border:0",
+    }
+
+    def таг(m: re.Match) -> str:
+        име, атрибути = m.group(1), m.group(2) or ""
+        стил = правила[име.lower()]
+        if re.search(r'\sstyle="', атрибути):
+            атрибути = re.sub(r'\sstyle="', f' style="{стил};', атрибути, count=1)
+        else:
+            атрибути = f' style="{стил}"' + атрибути
+        return f"<{име}{атрибути}>"
+    return re.sub(r"<(a|p|blockquote|ul|ol|li|h1|h2|img)(\s[^>]*)?>", таг, body, flags=re.I)
+
+
+def _preheader(text: str) -> str:
+    text = htmlmod.escape(re.sub(r"\s+", " ", text).strip()[:140])
+    # невидимите знаци след текста не пускат долната част на писмото в прегледа
+    return (f'<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff">'
+            f'{text}{"&#847;&zwnj;&nbsp;" * 60}</div>')
+
+
+def _document(subject: str, inner: str, background: str) -> str:
+    return f"""<!doctype html>
+<html lang="bg" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
+<title>{htmlmod.escape(subject)}</title>
+<style>
+  a{{color:{ACCENT}}}
+  blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #d9d2f7;color:#55507a}}
+  @media (max-width:620px){{
+    .px{{padding-left:22px !important;padding-right:22px !important}}
+    .card{{border-radius:0 !important}}
+    .outer{{padding:0 !important}}
+  }}
+</style>
+</head>
+<body style="margin:0;padding:0;background:{background};-webkit-text-size-adjust:100%">
+{inner}
+</body>
+</html>"""
+
+
+def _signature_block(*, name: str, signature: str, address: str, site: str, mark: bool) -> str:
+    знак = (f'<td valign="top" style="padding:2px 14px 0 0"><img src="{site}/assets/email/mark.png" width="40" height="40" alt="" '
+            f'style="display:block;border:0;width:40px;height:40px"></td>') if mark else ""
+    # абзаците в подписа — без отстъпа на тялото, иначе адресът отива далеч
+    подпис = f'<div style="margin-top:2px">{_inline(signature).replace("margin:0 0 14px", "margin:0")}</div>' if signature.strip() else ""
+    return f"""<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>{знак}
+<td valign="top" style="font:14px/1.5 {FONT};color:#55507a">
+<div style="font-weight:700;color:{INK}">{htmlmod.escape(name)}</div>{подпис}
+<div style="margin-top:2px"><a href="mailto:{address}" style="color:{ACCENT};text-decoration:none">{address}</a></div>
+</td></tr></table>"""
+
+
+def _dometria(body, *, subject, name, signature, address, site, discord, preview):
+    подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=True)
+    discord_link = f' &nbsp;·&nbsp; <a href="{discord}" style="color:{ACCENT};text-decoration:none">Discord</a>' if discord else ""
+    inner = f"""{_preheader(preview)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eefb" style="background:#f1eefb">
+<tr><td class="outer" align="center" style="padding:32px 12px 40px">
+<table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(28,20,70,.45)">
+<tr><td class="px" bgcolor="{ACCENT}" style="background:{ACCENT};background-image:linear-gradient(120deg,#4a2ee0 0%,#6e55ff 55%,#9b78ff 100%);padding:24px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle"><a href="{site}" style="text-decoration:none"><img src="{site}/assets/email/logo-on-indigo.png" width="168" height="30" alt="Dometria"
+ style="display:block;border:0;width:168px;height:30px;color:#ffffff;font:700 22px/30px {FONT}"></a></td>
+<td valign="middle" align="right" style="font:600 12px/1 {FONT};letter-spacing:.06em;color:#e5deff">{htmlmod.escape(site.split('://')[-1])}</td>
+</tr></table>
+</td></tr>
+<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;padding:34px 36px 10px;font:15px/1.65 {FONT};color:{INK}">
+{_inline(body)}
+</td></tr>
+<tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;padding:10px 36px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid {LINE};padding-top:20px">
+{подпис}
+</td></tr></table>
+</td></tr>
+<tr><td class="px" bgcolor="#faf9ff" style="background:#faf9ff;border-top:1px solid {LINE};padding:18px 36px 22px;font:12px/1.65 {FONT};color:#8e87b9">
+<b style="color:{ACCENT}">Dometria</b> — от чертеж до обзаведен 3D апартамент<br>
+<a href="{site}" style="color:{ACCENT};text-decoration:none">{htmlmod.escape(site.split('://')[-1])}</a>{discord_link}
+ &nbsp;·&nbsp; <a href="mailto:{address}" style="color:{ACCENT};text-decoration:none">{address}</a>
+</td></tr>
+</table>
+</td></tr>
+</table>"""
+    return _document(subject, inner, "#f1eefb")
+
+
+def _light(body, *, subject, name, signature, address, site, discord, preview):
+    подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=False)
+    inner = f"""{_preheader(preview)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff">
+<tr><td class="outer" align="center" style="padding:28px 12px 36px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
+<tr><td style="height:3px;line-height:3px;font-size:0;background:{ACCENT};border-radius:3px">&nbsp;</td></tr>
+<tr><td class="px" style="padding:22px 8px 6px"><a href="{site}" style="text-decoration:none"><img src="{site}/assets/email/logo.png" width="135" height="24" alt="Dometria"
+ style="display:block;border:0;width:135px;height:24px;color:{INK};font:700 18px/24px {FONT}"></a></td></tr>
+<tr><td class="px" style="padding:20px 8px 8px;font:15px/1.65 {FONT};color:{INK}">
+{_inline(body)}
+</td></tr>
+<tr><td class="px" style="padding:8px 8px 22px">{подпис}</td></tr>
+<tr><td class="px" style="border-top:1px solid {LINE};padding:14px 8px 0;font:12px/1.6 {FONT};color:#8e87b9">
+Dometria · <a href="{site}" style="color:#8e87b9">{htmlmod.escape(site.split('://')[-1])}</a>
+</td></tr>
+</table>
+</td></tr>
+</table>"""
+    return _document(subject, inner, "#ffffff")
+
+
+def _plain(body, *, subject, name, signature, address, site, discord, preview):
+    return (f'<div style="font:14px/1.6 {FONT};color:{INK}">{_inline(body)}</div>')
+
+
+_RENDER = {"dometria": _dometria, "light": _light, "plain": _plain}
+
+
+def render(theme: str, body: str, *, subject: str, name: str, signature: str, address: str, site: str,
+           discord: str = "", preview: str = "") -> str:
+    """Писмото за получателя: тялото (вече изчистено) в рамката на темата."""
+    return _RENDER.get(theme, _RENDER[DEFAULT])(body, subject=subject, name=name, signature=signature,
+                                                 address=address, site=site.rstrip("/"), discord=discord,
+                                                 preview=preview)

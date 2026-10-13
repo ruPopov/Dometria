@@ -40,7 +40,7 @@ from urllib.parse import quote
 
 import nh3
 
-from core import auth
+from core import auth, mail_theme
 
 FOLDERS = [("INBOX", "inbox", "Входящи"), ("Sent", "sent", "Изпратени"), ("Drafts", "drafts", "Чернови"),
            ("Archive", "archive", "Архив"), ("Junk", "junk", "Спам"), ("Trash", "trash", "Кошче")]
@@ -69,6 +69,14 @@ def address() -> str:
 
 def sender_name() -> str:
     return _env("MAIL_NAME", "Dometria")
+
+
+def site() -> str:
+    return auth.site_url() or "https://dometria.app"
+
+
+def discord() -> str:
+    return _env("MAIL_DISCORD", "https://discord.gg/BhPX8GyD2b")
 
 
 def configured() -> bool:
@@ -209,6 +217,8 @@ def clean(html: str, *, images: bool = True, cid: dict[str, str] | None = None) 
             if стойност.lower().startswith("cid:"):
                 return (cid or {}).get(стойност[4:].strip("<>"))
             if стойност.lower().startswith(("http:", "https:", "//")):
+                if стойност.startswith(site().rstrip("/") + "/assets/email/"):
+                    return стойност                                # логата на темите — от нашия сайт
                 if not images:
                     махнати += 1
                     return None
@@ -223,6 +233,7 @@ def clean(html: str, *, images: bool = True, cid: dict[str, str] | None = None) 
     чист = nh3.clean(html, tags=TAGS, attributes=ATTRIBUTES, attribute_filter=филтър,
                      url_schemes={"http", "https", "mailto", "tel", "cid", "data"},
                      link_rel="noopener noreferrer nofollow",
+                     clean_content_tags={"script", "style", "title"},     # заглавието на документа не е текст на писмото
                      set_tag_attribute_values={"a": {"target": "_blank"}},
                      filter_style_properties=STYLES)
     return чист, махнати
@@ -268,6 +279,7 @@ def detail(raw: bytes, *, folder: str, uid: int, flags: set[str], arrived: float
         "attachments": прикачени,
         "message_id": _header(msg, "Message-ID"), "references": _header(msg, "References"),
         "in_reply_to": _header(msg, "In-Reply-To"),
+        "theme": _header(msg, "X-Dometria-Theme") if _header(msg, "X-Dometria-Theme") in mail_theme.THEMES else "",
         "seen": True, "flagged": "\\Flagged" in flags, "answered": "\\Answered" in flags,
         "draft": folder == "Drafts" or "\\Draft" in flags,
     }
@@ -304,7 +316,7 @@ def compose(data: dict, *, extra: list[tuple[bytes, str, str]] = (), draft: bool
         raise MailError("Добавете поне един получател.")
     if len(всички) > MAX_RECIPIENTS:
         raise MailError(f"Най-много {MAX_RECIPIENTS} получатели в едно писмо.")
-    тема = re.sub(r"[\r\n]+", " ", str(data.get("subject") or "")).strip()[:300]
+    тема_на_писмото = re.sub(r"[\r\n]+", " ", str(data.get("subject") or "")).strip()[:300]
     html = str(data.get("html") or "")
     if len(html) > 2_000_000:
         raise MailError("Текстът е твърде дълъг.")
@@ -315,16 +327,28 @@ def compose(data: dict, *, extra: list[tuple[bytes, str, str]] = (), draft: bool
     for заглавие, хора in (("To", до), ("Cc", копие), ("Bcc", скрито)):
         if хора:
             msg[заглавие] = ", ".join(formataddr(х) for х in хора)
-    msg["Subject"] = тема
+    msg["Subject"] = тема_на_писмото
     msg["Date"] = format_datetime(time_now())
     msg["Message-ID"] = make_msgid(domain=address().split("@")[1])
     for заглавие, ключ in (("In-Reply-To", "in_reply_to"), ("References", "references")):
         стойност = re.sub(r"[\r\n]+", " ", str(data.get(ключ) or "")).strip()
         if стойност:
             msg[заглавие] = стойност[:2000]
-    msg.set_content(to_text(html) or " ")
-    msg.add_alternative('<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:14px;'
-                        f'line-height:1.55;color:#1c1446">{html}</div>', subtype="html")
+    настройки = settings()
+    тема = str(data.get("theme") or "")
+    тема = тема if тема in mail_theme.THEMES else настройки["theme"]
+    текст = to_text(html)
+    if draft:                                     # черновата — само тялото, рамката се слага при пращане
+        msg["X-Dometria-Theme"] = тема
+        msg.set_content(текст or " ")
+        msg.add_alternative(html or "<p></p>", subtype="html")
+    else:
+        if тема != "plain":                       # в темите подписът е в рамката, не в тялото
+            текст += f"\n\n-- \n{настройки['name']}\n" + (to_text(настройки["signature"]) + "\n" if настройки["signature"] else "") + address()
+        msg.set_content(текст or " ")
+        msg.add_alternative(mail_theme.render(тема, html, subject=тема_на_писмото, name=настройки["name"],
+                                              signature=настройки["signature"], address=address(), site=site(),
+                                              discord=discord(), preview=to_text(html)), subtype="html")
 
     общо = 0
     файлове = list(extra)
@@ -834,21 +858,33 @@ def store() -> Store:
         return _store
 
 
-# --- настройки (подпис, име) — в базата на сайта ---------------------------------
+# --- настройки (подпис, име, тема) — в базата на сайта ---------------------------
+
+def _settings_table(con) -> None:
+    con.execute("CREATE TABLE IF NOT EXISTS mail_settings(id INTEGER PRIMARY KEY CHECK(id = 1), name TEXT, signature TEXT)")
+    if "theme" not in {r[1] for r in con.execute("PRAGMA table_info(mail_settings)")}:
+        con.execute("ALTER TABLE mail_settings ADD COLUMN theme TEXT")
+
 
 def settings() -> dict:
     with auth._db() as con:
-        con.execute("CREATE TABLE IF NOT EXISTS mail_settings(id INTEGER PRIMARY KEY CHECK(id = 1), name TEXT, signature TEXT)")
-        ред = con.execute("SELECT name, signature FROM mail_settings WHERE id = 1").fetchone()
+        _settings_table(con)
+        ред = con.execute("SELECT name, signature, theme FROM mail_settings WHERE id = 1").fetchone()
+    тема = ред["theme"] if ред and ред["theme"] in mail_theme.THEMES else mail_theme.DEFAULT
     return {"name": (ред["name"] if ред and ред["name"] else sender_name()),
-            "signature": (ред["signature"] if ред else "") or "", "address": address()}
+            "signature": (ред["signature"] if ред else "") or "", "theme": тема, "address": address(),
+            "themes": mail_theme.THEMES}
 
 
 def save_settings(data: dict) -> dict:
     име = re.sub(r"[\r\n<>\"]", "", str(data.get("name") or "")).strip()[:80]
     подпис, _ = clean(str(data.get("signature") or "")[:20000])
+    тема = str(data.get("theme") or "")
     with auth._db() as con:
-        con.execute("CREATE TABLE IF NOT EXISTS mail_settings(id INTEGER PRIMARY KEY CHECK(id = 1), name TEXT, signature TEXT)")
-        con.execute("INSERT INTO mail_settings(id, name, signature) VALUES(1, ?, ?) "
-                    "ON CONFLICT(id) DO UPDATE SET name = excluded.name, signature = excluded.signature", (име, подпис))
+        _settings_table(con)
+        стара = con.execute("SELECT theme FROM mail_settings WHERE id = 1").fetchone()
+        тема = тема if тема in mail_theme.THEMES else (стара["theme"] if стара and стара["theme"] else mail_theme.DEFAULT)
+        con.execute("INSERT INTO mail_settings(id, name, signature, theme) VALUES(1, ?, ?, ?) "
+                    "ON CONFLICT(id) DO UPDATE SET name = excluded.name, signature = excluded.signature, theme = excluded.theme",
+                    (име, подпис, тема))
     return settings()

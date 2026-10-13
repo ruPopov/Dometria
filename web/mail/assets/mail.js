@@ -57,6 +57,8 @@ const ICONS = {
   restore: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
   inboxIn: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5H8M16 5h2.5L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/><path d="M12 3v8M9 8l3 3 3-3"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.9-.8 1.9-1.8 0-.9-.7-1.4-.7-2.3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.1"/><circle cx="10" cy="7.5" r="1.1"/><circle cx="14.5" cy="7.5" r="1.1"/>',
+  chevUp: '<path d="m6 15 6-6 6 6"/>',
 };
 const icon = (name, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 const CHECK = '<i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
@@ -483,6 +485,29 @@ function stepMessage(dir){
   if(S.list[i]) go(S.folder, S.list[i].id, true);
 }
 
+/* --- темите на писмата ---------------------------------------------------------------
+   Получателят вижда писмото в рамката на темата (core/mail_theme.py); тук листът
+   под текста показва същото — шапка, подпис, долна част. */
+const THEMES = [['dometria', 'Dometria', 'Шапка с логото, подпис и връзки'], ['light', 'Светла', 'Бяло писмо с малко лого'],
+                ['plain', 'Без тема', 'Само текстът и подписът']];
+const themeName = id => (THEMES.find(t => t[0] === id) || THEMES[0])[1];
+const themeCards = (on, attr) => THEMES.map(([id, име, описание]) => `<button class="tcard${id === on ? ' on' : ''}" type="button" ${attr}="${id}" role="menuitemradio" aria-checked="${id === on}">
+    <i class="mini ${id}" aria-hidden="true"><b></b><u></u><u></u><s></s></i><span><b>${име}</b><small>${описание}</small></span>${icon('check', 'i ok')}</button>`).join('');
+function sheetParts(theme){
+  const me = S.me || {}, домейн = (me.address || 'support@dometria.app').split('@')[1];
+  const подпис = me.signature ? `<div class="s-text">${me.signature}</div>` : '';
+  if(theme === 'dometria') return {
+    head: `<img src="/email/logo-on-indigo.png" alt="Dometria" width="134" height="24"><span>${esc(домейн)}</span>`,
+    sig: `<img src="/email/mark.png" alt="" width="34" height="34"><div><b>${esc(me.name || 'Dometria')}</b>${подпис}<a>${esc(me.address || '')}</a></div>`,
+    foot: `<b>Dometria</b> — от чертеж до обзаведен 3D апартамент<br><span>${esc(домейн)} · Discord · ${esc(me.address || '')}</span>`};
+  if(theme === 'light') return {
+    head: `<img src="/email/logo.png" alt="Dometria" width="112" height="20">`,
+    sig: `<div><b>${esc(me.name || 'Dometria')}</b>${подпис}<a>${esc(me.address || '')}</a></div>`,
+    foot: `Dometria · ${esc(домейн)}`};
+  return {head: '', sig: '', foot: ''};
+}
+const sigHtml = sig => `<div class="sig">-- <br>${sig}</div>`;
+
 /* --- новото писмо ------------------------------------------------------------------- */
 const composers = new Set();
 const EMAIL = /^[^@\s<>,;"]+@[^@\s<>,;"]+\.[^@\s<>,;"]+$/;
@@ -530,20 +555,31 @@ class Composer {
           ${[['insertUnorderedList', 'ul', 'Списък'], ['insertOrderedList', 'ol', 'Номериран списък'], ['blockquote', 'quote', 'Цитат'], ['link', 'link', 'Връзка'], ['removeFormat', 'eraser', 'Без форматиране']]
             .map(([c, ic, t]) => `<button class="ic" type="button" data-cmd="${c}" data-tip="${t}" aria-label="${t}">${icon(ic)}</button>`).join('')}
         </div>
-        <div class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст на писмото" data-placeholder="Напишете писмото…"></div>
-        ${this.quote ? `<button class="quote-toggle" type="button" data-act="showQuote" title="Покажи цитираното писмо">···</button>` : ''}
+        <div class="sheet"><div class="sheet-card">
+          <div class="sheet-head" aria-hidden="true"></div>
+          <div class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Текст на писмото" data-placeholder="Напишете писмото…"></div>
+          ${this.quote ? `<button class="quote-toggle" type="button" data-act="showQuote" title="Покажи цитираното писмо">···</button>` : ''}
+          <div class="sheet-sig" aria-hidden="true"></div>
+          <div class="sheet-foot" aria-hidden="true"></div>
+        </div></div>
         <div class="attach"></div>
       </div>
       <footer class="cw-foot">
         <button class="btn primary send" type="button" data-act="send">Изпрати${icon('send', 'i plane')}</button>
         <label class="ic" data-tip="Прикачи файл" aria-label="Прикачи файл">${icon('clip')}<input type="file" multiple hidden></label>
+        <div class="theme-pick"><button class="theme-btn" type="button" data-act="themeMenu" aria-haspopup="menu" aria-expanded="false" title="Тема на писмото">
+          ${icon('palette')}<span class="tname"></span>${icon('chevUp', 'i chev')}</button></div>
         <span class="grow"></span>
         <button class="ic" type="button" data-act="discard" data-tip="Изхвърли" aria-label="Изхвърли">${icon('trash')}</button>
       </footer>`;
     this.subject = $('.subject', el);
     this.editor = $('.editor', el);
     this.subject.value = init.subject || '';
-    this.editor.innerHTML = (init.html || '') + (init.signature ? `<br><br><div class="sig">-- <br>${init.signature}</div>` : '');
+    this.signature = init.signature || '';
+    this.theme = THEMES.some(t => t[0] === init.theme) ? init.theme : (S.me?.theme || 'dometria');
+    this.editor.innerHTML = init.html || '';
+    if(this.theme === 'plain' && this.signature) this.placeSig(init.sigAt);
+    this.applyTheme(this.theme, false);
     this.fields = {};
     for(const name of ['to', 'cc', 'bcc']) this.fields[name] = new PeopleField($(`[data-field="${name}"] .people`, el), init[name] || [], () => this.changed());
     if(init.cc?.length) this.show('cc');
@@ -569,6 +605,7 @@ class Composer {
       else if(a === 'close') this.close();
       else if(a === 'discard') this.discard();
       else if(a === 'send') this.send();
+      else if(a === 'themeMenu') this.themeMenu(t);
       else if(a === 'showCc') this.show('cc', true);
       else if(a === 'showBcc') this.show('bcc', true);
       else if(a === 'showQuote'){ this.editor.insertAdjacentHTML('beforeend', `<div class="quoted">${this.quote}</div>`); this.quote = ''; t.remove(); this.changed(); }
@@ -595,6 +632,46 @@ class Composer {
       $$('*', doc.body).forEach(n => [...n.attributes].forEach(a => { if(!['href', 'src', 'alt'].includes(a.name)) n.removeAttribute(a.name); }));
       document.execCommand('insertHTML', false, doc.body.innerHTML);
     });
+  }
+  /* подписът в самото писмо — само без тема; в темите е в рамката */
+  placeSig(at = 'end'){
+    if(!this.signature || $('.sig', this.editor)) return;
+    if(at === 'start') this.editor.insertAdjacentHTML('afterbegin', `<br>${sigHtml(this.signature)}`);
+    else this.editor.insertAdjacentHTML('beforeend', `<br><br>${sigHtml(this.signature)}`);
+  }
+  applyTheme(theme, animate = true){
+    this.theme = theme;
+    const card = $('.sheet-card', this.el), parts = sheetParts(theme);
+    $('.sheet', this.el).dataset.theme = theme;
+    $('.sheet-head', this.el).innerHTML = parts.head;
+    $('.sheet-sig', this.el).innerHTML = parts.sig;
+    $('.sheet-foot', this.el).innerHTML = parts.foot;
+    $('.tname', this.el).textContent = themeName(theme);
+    if(theme === 'plain') this.placeSig(this.init.sigAt);
+    else $$('.sig', this.editor).forEach(n => { const prev = n.previousSibling; n.remove(); if(prev?.nodeName === 'BR') prev.remove(); });
+    if(animate){ card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap'); }
+  }
+  themeMenu(button){
+    const host = button.parentElement;
+    const open = $('.theme-pop', host);
+    if(open){ open.remove(); button.setAttribute('aria-expanded', 'false'); return; }
+    const pop = document.createElement('div');
+    pop.className = 'theme-pop';
+    pop.setAttribute('role', 'menu');
+    pop.innerHTML = `<p>Как ще изглежда писмото</p>${themeCards(this.theme, 'data-pick')}`;
+    pop.addEventListener('click', e => {
+      const b = e.target.closest('[data-pick]');
+      if(!b) return;
+      e.stopPropagation();
+      this.applyTheme(b.dataset.pick);
+      this.changed();
+      pop.remove();
+      button.setAttribute('aria-expanded', 'false');
+      this.state(`Тема: ${themeName(b.dataset.pick)}`);
+    });
+    host.append(pop);
+    button.setAttribute('aria-expanded', 'true');
+    setTimeout(() => addEventListener('click', e => { if(!host.contains(e.target)){ pop.remove(); button.setAttribute('aria-expanded', 'false'); } }, {once: true}));
   }
   show(name, focus = false){
     $(`[data-field="${name}"]`, this.el).hidden = false;
@@ -657,7 +734,7 @@ class Composer {
     return {to: this.fields.to.values(), cc: this.fields.cc.values(), bcc: this.fields.bcc.values(), subject: this.subject.value, html: this.html(),
             attachments: this.files.filter(f => f.data !== null).map(({name, type, data}) => ({name, type, data})),
             in_reply_to: init.in_reply_to || '', references: init.references || '', reply_to_id: init.reply_to_id || '',
-            forward: init.forward || '', forward_parts: this.forwardParts.map(p => p.part), draft_uid: this.draftUid};
+            forward: init.forward || '', forward_parts: this.forwardParts.map(p => p.part), draft_uid: this.draftUid, theme: this.theme};
   }
   empty(){ const d = this.data(); return !d.to.length && !d.cc.length && !d.subject.trim() && !this.editor.textContent.trim() && !d.attachments.length; }
   changed(){
@@ -716,7 +793,7 @@ class Composer {
     this.el.classList.add('sending');
     setTimeout(() => this.el.remove(), 560);
     const reopen = () => new Composer({...this.init, title: this.init.title, to: d.to.map(parseAddress), cc: d.cc.map(parseAddress), bcc: d.bcc.map(parseAddress),
-                                       subject: d.subject, html: this.editor.innerHTML, quote: this.quote, signature: '', draft_uid: this.draftUid,
+                                       subject: d.subject, html: this.editor.innerHTML, quote: this.quote, signature: this.signature, theme: this.theme, draft_uid: this.draftUid,
                                        forward_parts: this.forwardParts, files: this.files});
     let отменено = false;
     const t = toast('Изпращане…', {iconName: 'send', ms: UNDO_MS, action: {label: 'Отмени', run: () => { отменено = true; reopen(); }}});
@@ -820,7 +897,8 @@ async function openDraft(id){
   try{
     const d = await api(`/api/message?id=${encodeURIComponent(id)}`);
     for(const c of composers) if(c.draftUid === d.uid){ c.el.classList.remove('min'); c.focusEditor(); return; }
-    new Composer({title: d.subject || 'Чернова', to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, html: d.html, draft_uid: d.uid, focus: 'editor'});
+    new Composer({title: d.subject || 'Чернова', to: d.to, cc: d.cc, bcc: d.bcc, subject: d.subject, html: d.html, draft_uid: d.uid, focus: 'editor',
+                  theme: d.theme, signature: S.me?.signature || ''});
   }catch(error){ toast(error.message, {kind: 'bad', iconName: 'spam'}); }
 }
 function compose(kind = 'new'){
@@ -834,7 +912,8 @@ function compose(kind = 'new'){
   if(kind === 'forward'){
     const глава = `<div>---------- Препратено писмо ----------<br>От: ${esc(nameOf(d.from))} &lt;${esc(d.from.address)}&gt;<br>Дата: ${esc(longDate(d.date))}<br>` +
                   `Тема: ${esc(тема)}<br>До: ${esc(d.to.map(formatPerson).join(', '))}</div><br>`;
-    return new Composer({title: 'Препращане: ' + тема, subject: /^fwd?:/i.test(тема) ? тема : 'Fwd: ' + тема, html: `<br>${sig ? `<br><div class="sig">-- <br>${sig}</div>` : ''}<br>${глава}${d.html}`,
+    return new Composer({title: 'Препращане: ' + тема, subject: /^fwd?:/i.test(тема) ? тема : 'Fwd: ' + тема, html: `<br><br>${глава}${d.html}`,
+                         signature: sig, sigAt: 'start',
                          forward: d.id, forward_parts: d.attachments.map(a => ({part: a.part, name: a.name, size: a.size}))});
   }
   const до = d.reply_to.length ? d.reply_to : [d.from];
@@ -1066,6 +1145,7 @@ function openDialog(name){
     $('#setName').value = S.me?.name || '';
     $('#setSig').innerHTML = S.me?.signature || '';
     $('#setNotify').checked = localStorage.getItem('mail-notify') === '1' && window.Notification?.permission === 'granted';
+    $('#setTheme').innerHTML = themeCards(S.me?.theme || 'dometria', 'data-default-theme');
   }
   dlg.showModal();
 }
@@ -1075,12 +1155,18 @@ $('#settings').addEventListener('close', async () => {
   if(want && window.Notification && Notification.permission !== 'granted') await Notification.requestPermission();
   localStorage.setItem('mail-notify', want && window.Notification?.permission === 'granted' ? '1' : '0');
   try{
-    const saved = await post('/api/settings', {name: $('#setName').value, signature: $('#setSig').innerHTML});
+    const тема = $('#setTheme .tcard.on')?.dataset.defaultTheme || S.me?.theme;
+    const saved = await post('/api/settings', {name: $('#setName').value, signature: $('#setSig').innerHTML, theme: тема});
     Object.assign(S.me, saved);
     toast('Настройките са запазени');
   }catch(error){ toast(error.message, {kind: 'bad', iconName: 'spam'}); }
 });
 $$('[data-icon]').forEach(b => { b.innerHTML = icon(b.dataset.icon); });
+$('#setTheme').addEventListener('click', event => {
+  const b = event.target.closest('[data-default-theme]');
+  if(!b) return;
+  $$('#setTheme .tcard').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-checked', String(c === b)); });
+});
 
 /* клавиши, като в Gmail */
 let gPending = false;
