@@ -18,11 +18,16 @@ read -rsp "Паролата на кутията (не се вижда): " passwo
 
 # по IMAP, преди да се запише — грешна парола не стига до .env
 MAIL_USER="$user" MAIL_PASSWORD="$password" .venv/bin/python - <<'PY' || { echo "Кутията не прие паролата — нищо не е записано."; exit 1; }
-import os, ssl
+import imaplib, os, ssl, sys
 from core.webmail import _IMAP
 _IMAP.tls_name = os.environ.get("MAIL_TLS_NAME", "planty-care.eu")
-imap = _IMAP("127.0.0.1", 993, ssl_context=ssl.create_default_context(), timeout=15)
-imap.login(os.environ["MAIL_USER"], os.environ["MAIL_PASSWORD"])
+try:
+    imap = _IMAP("127.0.0.1", 993, ssl_context=ssl.create_default_context(), timeout=15)
+    imap.login(os.environ["MAIL_USER"], os.environ["MAIL_PASSWORD"])
+except imaplib.IMAP4.error:
+    sys.exit("Грешна парола за " + os.environ["MAIL_USER"] + " (ако не я помните: sudo passwd " + os.environ["MAIL_USER"] + ").")
+except (OSError, ssl.SSLError) as error:
+    sys.exit(f"Пощенският сървър не отговаря: {error}")
 _, data = imap.status("INBOX", "(MESSAGES UNSEEN)")
 print("Кутията отговаря:", data[0].decode())
 imap.logout()
