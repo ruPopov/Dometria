@@ -73,6 +73,45 @@ def test_писмо_с_файл_и_вградена_снимка():
     assert ред["snippet"] == "Ето офертата." and ред["attachments"] and ред["seen"]
 
 
+def test_върнатото_писмо_показва_причината_не_оригинала():
+    """Отказът носи оригинала като приложение — показва се обяснението и защо."""
+    from email.message import EmailMessage as M
+    оригинал = M()
+    оригинал["Subject"] = "Нова парола"
+    оригинал.set_content("текст")
+    оригинал.add_alternative("<h1>Нова парола</h1>", subtype="html")
+    отказ = M()
+    отказ["From"] = "MAILER-DAEMON@planty-care.eu"
+    отказ["Subject"] = "Undelivered Mail Returned to Sender"
+    отказ.set_content("This is the mail system at host planty-care.eu.\n\nI'm sorry to have to inform you...")
+    отказ.make_mixed()
+    отказ.set_param("report-type", "delivery-status")
+    отказ.set_type("multipart/report")
+    доклад = M()
+    доклад.set_type("message/delivery-status")
+    блок1, блок2 = M(), M()
+    блок1["Reporting-MTA"] = "dns; planty-care.eu"
+    блок2["Final-Recipient"] = "rfc822; ana@abv.bg"
+    блок2["Action"] = "failed"
+    блок2["Status"] = "5.7.1"
+    блок2["Diagnostic-Code"] = "smtp; 550 5.7.1 Service unavailable; client [37.63.122.228] blocked using zen.ni.bg"
+    доклад.set_payload([блок1, блок2])
+    отказ.attach(доклад)
+    приложено = M()
+    приложено.set_type("message/rfc822")
+    приложено.set_payload([оригинал])
+    отказ.attach(приложено)
+    raw = отказ.as_bytes(policy=email.policy.SMTP)
+    d = webmail.detail(raw, folder="INBOX", uid=9, flags=set(), arrived=0)
+    assert "This is the mail system" in d["html"] and "Нова парола</h1>" not in d["html"]
+    assert d["bounce"][0]["recipient"] == "ana@abv.bg" and d["bounce"][0]["status"] == "5.7.1"
+    assert "черен списък" in d["bounce"][0]["explain"]
+    файл = d["attachments"][0]
+    assert файл["type"] == "message/rfc822" and файл["name"].endswith(".eml")
+    приложеното = email.message_from_bytes(webmail.attachment(raw, файл["part"])[0], policy=email.policy.default)
+    assert приложеното["Subject"] == "Нова парола"                  # .eml е самото оригинално писмо
+
+
 def test_писмо_само_с_текст_става_четим_html():
     html = webmail.text_to_html("Вижте https://dometria.app/?a=1&b=2\n> цитат <script>")
     assert '<a href="https://dometria.app/?a=1&amp;b=2"' in html and '<span class="q">&gt; цитат &lt;script&gt;</span>' in html

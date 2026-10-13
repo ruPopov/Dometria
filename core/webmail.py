@@ -116,7 +116,22 @@ def _date(msg: Message, fallback: float) -> float:
         return fallback
 
 
+def _parts(part: Message):
+    """Частите на писмото по ред — без вътрешността на приложени писма
+    (message/rfc822): върнатото писмо носи оригинала, а той не е текстът на отказа."""
+    yield part
+    if part.get_content_type() == "message/rfc822":
+        return
+    if part.is_multipart():
+        for вътре in part.get_payload():
+            yield from _parts(вътре)
+
+
 def _payload(part: Message) -> bytes:
+    if part.get_content_type() == "message/rfc822":            # приложено писмо — цялото, като .eml
+        вътре = part.get_payload()
+        вътре = вътре[0] if isinstance(вътре, list) and вътре else вътре
+        return вътре.as_bytes() if isinstance(вътре, Message) else b""
     try:
         данни = part.get_payload(decode=True)
     except Exception:
@@ -134,6 +149,8 @@ def _text(part: Message) -> str:
 
 
 def _is_attachment(part: Message) -> bool:
+    if part.get_content_type() == "message/rfc822":
+        return True
     if part.is_multipart():
         return False
     disposition = (part.get_content_disposition() or "").lower()
@@ -144,7 +161,7 @@ def _is_attachment(part: Message) -> bool:
 def _bodies(msg: Message) -> tuple[str, str]:
     """(текст, html) — първите, които не са прикачени файлове."""
     текст = html = ""
-    for part in msg.walk():
+    for part in _parts(msg):
         if part.is_multipart() or _is_attachment(part):
             continue
         вид = part.get_content_type()
@@ -253,16 +270,50 @@ def text_to_html(текст: str) -> str:
     return '<div class="plain">' + "<br>".join(редове) + "</div>"
 
 
+# причината на човешки език — по кода в отказа
+ПРИЧИНИ = [
+    (r"blocked using|spamhaus|zen\.|blacklist|block ?list|listed", "Пощенският сървър на получателя отказва писма от адреса на "
+     "нашия сървър — той е в черен списък (Spamhaus). Писмата трябва да минават през услуга за изпращане."),
+    (r"user unknown|no such user|does not exist|unknown user|mailbox unavailable|5\.1\.1", "Такъв адрес няма — проверете дали е написан правилно."),
+    (r"mailbox full|quota|over quota|5\.2\.2", "Пощенската кутия на получателя е пълна."),
+    (r"PTR|reverse|rdns", "Получателят иска обратен DNS (PTR) за адреса на нашия сървър."),
+    (r"SPF|DKIM|DMARC|authenticat", "Получателят не прие подписа на писмото (SPF/DKIM/DMARC)."),
+    (r"timed out|connection refused|deferred|try again", "Сървърът на получателя не отговаря — ще се опита пак."),
+]
+
+
+def bounce(msg: Message) -> list[dict]:
+    """Писмо „недоставено“ (multipart/report): до кого, какво стана и защо."""
+    if msg.get_content_type() != "multipart/report":
+        return []
+    out = []
+    for part in _parts(msg):
+        if part.get_content_type() != "message/delivery-status":
+            continue
+        for блок in part.get_payload() if isinstance(part.get_payload(), list) else []:
+            действие = str(блок.get("Action", "")).strip().lower()
+            if not блок.get("Final-Recipient") or действие not in ("failed", "delayed"):
+                continue
+            код = re.sub(r"\s+", " ", str(блок.get("Diagnostic-Code", ""))).strip()
+            код = re.sub(r"^\s*smtp;\s*", "", код, flags=re.I)
+            разбираемо = next((текст for шаблон, текст in ПРИЧИНИ if re.search(шаблон, код, re.I)), "")
+            out.append({"recipient": str(блок.get("Final-Recipient")).split(";")[-1].strip(),
+                        "action": действие, "status": str(блок.get("Status", "")).strip(),
+                        "reason": код[:500], "explain": разбираемо})
+    return out
+
+
 def detail(raw: bytes, *, folder: str, uid: int, flags: set[str], arrived: float, images: bool = False) -> dict:
     """Цялото писмо за четене: хората, безопасният HTML, прикачените файлове."""
     msg = _parse(raw)
     прикачени, cid = [], {}
     ид = quote(f"{folder}/{uid}", safe="/")
-    for номер, part in enumerate(msg.walk()):
+    for номер, part in enumerate(_parts(msg)):
         if not _is_attachment(part):
             continue
         данни = _payload(part)
-        име = part.get_filename() or ("снимка" if part.get_content_maintype() == "image" else "файл")
+        име = part.get_filename() or ("снимка" if part.get_content_maintype() == "image" else
+                                      "оригиналното-писмо.eml" if part.get_content_type() == "message/rfc822" else "файл")
         адрес = f"/api/attachment?id={ид}&part={номер}"
         content_id = str(part.get("Content-ID", "")).strip().strip("<>")
         вграден = bool(content_id) and (part.get_content_disposition() or "inline") == "inline"
@@ -285,15 +336,17 @@ def detail(raw: bytes, *, folder: str, uid: int, flags: set[str], arrived: float
         "message_id": _header(msg, "Message-ID"), "references": _header(msg, "References"),
         "in_reply_to": _header(msg, "In-Reply-To"),
         "theme": _header(msg, "X-Dometria-Theme") if _header(msg, "X-Dometria-Theme") in mail_theme.THEMES else "",
+        "bounce": bounce(msg),
         "seen": True, "flagged": "\\Flagged" in flags, "answered": "\\Answered" in flags,
         "draft": folder == "Drafts" or "\\Draft" in flags,
     }
 
 
 def attachment(raw: bytes, part: int) -> tuple[bytes, str, str]:
-    for номер, p in enumerate(_parse(raw).walk()):
+    for номер, p in enumerate(_parts(_parse(raw))):
         if номер == part and _is_attachment(p):
-            return _payload(p), p.get_filename() or "file", p.get_content_type()
+            име = p.get_filename() or ("original.eml" if p.get_content_type() == "message/rfc822" else "file")
+            return _payload(p), име, p.get_content_type()
     raise MailError("няма такъв файл", 404)
 
 
@@ -505,7 +558,7 @@ class Store:
             папка, _, uid = str(data["forward"]).partition("/")
             raw = self.raw(папка, int(uid))
             оставени = {int(p) for p in data.get("forward_parts") or []}
-            for номер, part in enumerate(_parse(raw).walk()):
+            for номер, part in enumerate(_parts(_parse(raw))):
                 if номер in оставени and _is_attachment(part):
                     допълнителни.append((_payload(part), part.get_filename() or "file", part.get_content_type()))
         msg, получатели = compose(data, extra=допълнителни)

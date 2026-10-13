@@ -451,6 +451,8 @@ function renderMessage(d){
       <div class="from">${avatar(d.from, 'av big')}
         <div class="names"><b>${esc(nameOf(d.from))}</b><span class="addr">&lt;${esc(d.from.address)}&gt;</span><span class="to" title="${esc(до)}">${до}</span></div>
         <div class="when">${esc(longDate(d.date))}<small>${esc(ago(d.date))}</small></div></div>
+      ${(d.bounce || []).map(b => `<div class="notice bad">${icon('spam')}<div><b>${b.action === 'delayed' ? 'Още не е доставено до' : 'Не е доставено до'} ${esc(b.recipient)}</b>
+        ${b.explain ? `<p>${esc(b.explain)}</p>` : ''}<small>${esc(b.status ? b.status + ' · ' : '')}${esc(b.reason)}</small></div></div>`).join('')}
       ${d.remote_images ? `<div class="notice">${icon('shield')}<span>Снимките от чужди адреси са скрити, за да не разбере подателят кога сте отворили писмото.</span>
         <button class="btn small" type="button" data-act="images">Покажи снимките</button></div>` : ''}
       <div class="paper"><iframe title="Съдържанието на писмото" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe></div>
