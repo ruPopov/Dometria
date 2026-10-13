@@ -97,7 +97,7 @@ def letter(*, email: str, name: str, url: str, lang: str = "bg") -> tuple[str, s
              f'<td bgcolor="#5b3df5" style="border-radius:12px;background:#5b3df5;background-image:linear-gradient(110deg,#4a2ee0,#6e55ff 55%,#8f6bff);'
              f'box-shadow:0 10px 24px -12px rgba(91,61,245,.9)">'
              f'<a href="{адрес}" target="_blank" style="display:inline-block;padding:15px 30px;border-radius:12px;font:700 15px/1 '
-             f'{mail_theme.FONT};color:#ffffff;text-decoration:none;letter-spacing:.01em">{т["button"]} &rarr;</a></td></tr></table>')
+             f'{mail_theme.FONT};color:#ffffff;text-decoration:none;letter-spacing:.01em">{т["button"]}</a></td></tr></table>')
     тяло = (f'<h1>{т["title"]}</h1><p>{поздрав}</p><p>{т["lead"].format(имейл=htmlmod.escape(email))}</p>{бутон}'
             f'<p style="color:#6e6790;font-size:13px;line-height:1.6">{т["note"]}</p>'
             f'<p style="margin-top:18px;color:#8e87b9;font-size:12px;line-height:1.6">{т["fallback"]}<br>'

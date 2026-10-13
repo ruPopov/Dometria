@@ -31,7 +31,7 @@ function card(joined){
   a.innerHTML = `<span class="dci-card-ic">${DISCORD}</span>
     <span class="dci-card-text"><b>${text(joined ? t('Остана една стъпка') : t('Общността на Dometria'))}</b>
       <small>${text(joined ? t('Натисни „Verify“ в канала verify') : t('Гивеуеи, помощ и роля по плана'))}</small></span>
-    <span class="dci-card-go">${text(joined ? t('Отвори Discord') : t('Влез в Discord'))} →</span>`;
+    <span class="dci-card-go">${text(joined ? t('Отвори Discord') : t('Влез в Discord'))}</span>`;
   const account = $('.dash-account');
   account?.parentNode.insertBefore(a, account);
 }
