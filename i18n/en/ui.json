@@ -263,5 +263,8 @@
  "Твоят глас": "Your voice",
  "анкети за новите функции": "polls on new features",
  "Може би по-късно": "Maybe later",
- "След като влезеш, натисни „Verify“ в канала verify — ролята ти идва сама.": "Once you join, press “Verify” in the verify channel — your role comes automatically."
+ "След като влезеш, натисни „Verify“ в канала verify — ролята ти идва сама.": "Once you join, press “Verify” in the verify channel — your role comes automatically.",
+ "Изпрати отново": "Send again",
+ "Изпрати отново след {сек} с": "Send again in {сек} s",
+ "Изпратихме го отново.": "Sent it again."
 }

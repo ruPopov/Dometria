@@ -16,7 +16,7 @@ const next = (n => n && n.startsWith('/') && !n.startsWith('//') ? n : '/upload'
 
 // --- стъпките -----------------------------------------------------------------
 const steps = $('.auth-steps');
-const order = ['start', 'login', 'register', 'provider', 'done'];
+const order = ['start', 'login', 'sent', 'register', 'provider', 'done'];
 let current = $('.auth-step.on');
 let email = '';
 
@@ -141,6 +141,56 @@ loginForm.addEventListener('submit', async event => {
     busy(loginForm, false);
   }
 });
+
+// 2г. забравена парола — писмо с връзка (core/password_reset.py); „Изпрати отново“ след минута
+const sent = $('.auth-step[data-step="sent"]');
+const resend = $('[data-resend]', sent);
+let wait = null;
+function cooldown(seconds = 60){
+  clearInterval(wait);
+  let left = seconds;
+  const tick = () => {
+    resend.disabled = left > 0;
+    $('span', resend).textContent = left > 0 ? t('Изпрати отново след {сек} с', {сек: left}) : t('Изпрати отново');
+    if(left-- <= 0) clearInterval(wait);
+  };
+  tick();
+  wait = setInterval(tick, 1000);
+}
+async function forgot(button, form){
+  button.classList.add('busy');
+  button.disabled = true;
+  try{
+    await post('/api/auth/forgot', {email});
+    return true;
+  }catch(error){
+    fail(form, error.message);
+    return false;
+  }finally{
+    button.classList.remove('busy');
+    button.disabled = false;
+  }
+}
+$('[data-forgot]').addEventListener('click', async event => {
+  clear(loginForm);
+  if(await forgot(event.currentTarget, loginForm)){
+    $('[data-resent]', sent).hidden = true;
+    sent.classList.remove('play'); void sent.offsetWidth; sent.classList.add('play');
+    go('sent');
+    cooldown();
+  }
+});
+resend.addEventListener('click', async () => {
+  clear(sent);
+  if(await forgot(resend, sent)){
+    const ok = $('[data-resent]', sent);
+    ok.textContent = t('Изпратихме го отново.');
+    ok.hidden = false;
+    sent.classList.remove('play'); void sent.offsetWidth; sent.classList.add('play');
+    cooldown();
+  }
+});
+$('[data-back-login]', sent).addEventListener('click', () => go('login'));
 
 // 2б. регистрация
 const registerForm = $('.auth-step[data-step="register"]');

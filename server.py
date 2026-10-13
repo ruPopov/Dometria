@@ -31,7 +31,8 @@
     /api/pricing        плановете (data/pricing.json) — за цените на началната страница
     /api/billing/…      плащането през Creem: checkout, confirm, portal (POST), webhook (от Creem), status
     /api/plans          POST: качване на чертеж (с профил)
-    /api/auth/…         профилът: me, providers, check, register, login, logout
+    /api/auth/…         профилът: me, providers, check, register, login, logout;
+                        забравена парола — forgot (писмо), reset (GET ?t= проверка, POST нова парола)
     /auth/google        входът през Google и връщането оттам
     /api/plans/<id>     състоянието на обработката
     /api/my/plans       таблото: плановете на влезлия профил; POST …/<id>/delete, retry, cancel
@@ -79,7 +80,8 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
-            "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html", "/discord": "discord.html"}
+            "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html", "/discord": "discord.html",
+            "/reset": "reset.html"}
 САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
@@ -91,7 +93,7 @@ mimetypes.add_type("image/webp", ".webp")
 # Таблото може да е на свой поддомейн (ARCHISTUDIO_APP_URL, например
 # app.dometria.app): страниците му са там, а тези на сайта — на
 # ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
-ТАБЛОТО = ("/upload", "/login", "/checkout", "/plans", "/auth", "/discord")
+ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord")
 САЙТЪТ = {"/catalog", "/privacy", "/terms", *ПРЕНАСОЧВАНИЯ}
 
 
@@ -488,6 +490,20 @@ def направи_обработчик(данни: Данни, опашка: О
             self.send_header("Content-Length", "0")
             self.end_headers()
 
+        def _клиент(self) -> str:
+            """Адресът на човека: зад Apache връзката е от 127.0.0.1, а истинският
+            адрес е последният в X-Forwarded-For (него го слага самият Apache).
+            Без това ограничението на опитите за вход важеше за всички наведнъж."""
+            import ipaddress
+
+            адрес_ = self.client_address[0]
+            напред = self.headers.get("X-Forwarded-For", "")
+            try:
+                отвътре = ipaddress.ip_address(адрес_).is_loopback
+            except ValueError:
+                отвътре = False
+            return напред.split(",")[-1].strip() if отвътре and напред else адрес_
+
         def _вътрешен(self) -> bool:
             """Инструментите за --dev (вносът в каталога, кадрите) — само отвътре:
             заявка направо от домашната мрежа, не през публичния HTTPS адрес
@@ -756,6 +772,13 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._json({"user": профил})
             if път == "/api/auth/providers":
                 return self._json(auth.providers())
+            if път == "/api/auth/reset":                     # важи ли връзката от писмото
+                from core import password_reset
+
+                try:
+                    return self._json(password_reset.check(параметри.get("t", "")))
+                except auth.AuthError as error:
+                    return self._грешка(error.code, str(error))
             if път == "/api/auth/avatar":                  # само своята снимка
                 номер = self._номер()
                 if номер is None or not auth.avatar_path(номер).exists():
@@ -818,8 +841,18 @@ def направи_обработчик(данни: Данни, опашка: О
                     raise ValueError
             except ValueError:
                 return self._грешка(400, "лоша заявка")
-            ip = self.client_address[0]
+            ip = self._клиент()
             try:
+                if път == "/api/auth/forgot":                # забравена парола — писмо с връзка
+                    from core import password_reset
+
+                    password_reset.request(str(данни_.get("email", "")), ip, self._език())
+                    return self._json({"ok": True})
+                if път == "/api/auth/reset":                 # новата парола — и влизане
+                    from core import password_reset
+
+                    профил, знак = password_reset.reset(str(данни_.get("t", "")), str(данни_.get("password", "")))
+                    return self._вход_json(профил, знак)
                 if път == "/api/auth/check":
                     auth._throttle(ip)
                     return self._json(auth.email_status(str(данни_.get("email", ""))))
