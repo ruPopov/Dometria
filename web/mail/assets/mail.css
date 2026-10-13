@@ -344,7 +344,10 @@ kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 
 .sheet[data-theme=light] .sheet-sig{border-top:0;padding-top:4px}
 .sheet-foot{padding:12px 22px 14px;background:#faf9ff;border-top:1px solid #ebe7f7;color:#8e87b9;font-size:11.5px;line-height:1.6;flex:none}
 .sheet-foot b{color:#5b3df5}
-.sheet[data-theme=light] .sheet-foot{margin:0 22px;padding:10px 0 16px;background:none}
+.sheet[data-theme=light] .sheet-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 22px;padding:10px 0 16px;background:none}
+.sheet-foot .soc{display:flex;gap:7px;margin-bottom:8px}
+.sheet[data-theme=light] .sheet-foot .soc{gap:5px;margin:0}
+.sheet-foot .soc img{display:block;border-radius:50%}
 .theme-pick{position:relative}
 .theme-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 10px 0 9px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink-2);
   font-size:12.5px;font-weight:600;transition:all .2s var(--ease)}

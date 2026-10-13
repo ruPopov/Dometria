@@ -499,13 +499,15 @@ function sheetParts(theme){
   if(theme === 'dometria') return {
     head: `<img src="/email/logo-on-indigo.png" alt="Dometria" width="134" height="24"><span>${esc(домейн)}</span>`,
     sig: `<img src="/email/mark.png" alt="" width="34" height="34"><div><b>${esc(me.name || 'Dometria')}</b>${подпис}<a>${esc(me.address || '')}</a></div>`,
-    foot: `<b>Dometria</b> — от чертеж до обзаведен 3D апартамент<br><span>${esc(домейн)} · Discord · ${esc(me.address || '')}</span>`};
+    foot: `${socialRow(26)}<div><b>Dometria</b> — от чертеж до обзаведен 3D апартамент</div><span>${esc(домейн)} · ${esc(me.address || '')}</span>`};
   if(theme === 'light') return {
     head: `<img src="/email/logo.png" alt="Dometria" width="112" height="20">`,
     sig: `<div><b>${esc(me.name || 'Dometria')}</b>${подпис}<a>${esc(me.address || '')}</a></div>`,
-    foot: `Dometria · ${esc(домейн)}`};
+    foot: `<span>Dometria · ${esc(домейн)}</span>${socialRow(20)}`};
   return {head: '', sig: '', foot: ''};
 }
+const SOCIAL = [['site', 'Сайт'], ['discord', 'Discord'], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']];
+const socialRow = size => `<span class="soc">${SOCIAL.map(([k, n]) => `<img src="/email/ic-${k}.png" alt="${n}" title="${n}" width="${size}" height="${size}">`).join('')}</span>`;
 const sigHtml = sig => `<div class="sig">-- <br>${sig}</div>`;
 
 /* --- новото писмо ------------------------------------------------------------------- */

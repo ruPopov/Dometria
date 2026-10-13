@@ -127,6 +127,9 @@ def test_писмото_излиза_в_темата(кутия, monkeypatch):
     assert "https://dometria.app/assets/email/logo-on-indigo.png" in html and "Екипът на Dometria" in html
     assert "<title>Добре дошли</title>" in html and "Здравейте, влезте." in html.split("</div>")[0]   # скритият ред за прегледа
     assert 'style="color:#5b3df5' in html                       # стиловете са в таговете — за Gmail и Outlook
+    for профил in ("ic-site.png", "ic-discord.png", "ic-instagram.png", "ic-tiktok.png", "ic-youtube.png",
+                   "https://www.instagram.com/_dometria", "https://www.tiktok.com/@dometria_", "https://www.youtube.com/@dometria-app"):
+        assert профил in html, профил                           # иконките на профилите долу
     assert "-- \nDometria\nЕкипът на Dometria\nsupport@dometria.app" in текст
     кутия.send({"to": ["a@primer.bg"], "subject": "Кратко", "html": "<p>Да.</p>", "theme": "plain"})
     обикновено = кутия.sent[1][0].get_body(("html",)).get_content()
