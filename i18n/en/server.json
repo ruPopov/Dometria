@@ -216,5 +216,9 @@
  "Линкът изтече — натиснете „Verify“ в Discord отново.": "This link has expired — press “Verify” in Discord again.",
  "Ботът в Discord отказа — опитайте отново.": "The Discord bot refused — please try again.",
  "Ботът в Discord не отговаря — опитайте след малко.": "The Discord bot is not responding — try again in a moment.",
- "Не сте в Discord сървъра на Dometria — влезте в него и опитайте отново.": "You are not in the Dometria Discord server — join it and try again."
+ "Не сте в Discord сървъра на Dometria — влезте в него и опитайте отново.": "You are not in the Dometria Discord server — join it and try again.",
+ "Твърде много опити. Опитайте отново след малко.": "Too many attempts. Please try again in a little while.",
+ "Писмото не тръгна — опитайте пак след малко.": "The email couldn’t be sent — please try again shortly.",
+ "Връзката не е пълна — отворете я от писмото още веднъж.": "The link is incomplete — open it from the email again.",
+ "Връзката е изтекла или вече е използвана — поискайте нова.": "This link has expired or was already used — request a new one."
 }

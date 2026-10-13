@@ -30,7 +30,7 @@ def _inline(body: str) -> str:
         "p": "margin:0 0 14px",
         "blockquote": f"margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #d9d2f7;color:#55507a",
         "ul": "margin:0 0 14px;padding-left:22px", "ol": "margin:0 0 14px;padding-left:22px",
-        "li": "margin:0 0 4px", "h1": f"margin:0 0 12px;font-size:22px;color:{INK}", "h2": f"margin:0 0 10px;font-size:18px;color:{INK}",
+        "li": "margin:0 0 4px", "h1": f"margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.01em;color:{INK}", "h2": f"margin:0 0 10px;font-size:18px;color:{INK}",
         "img": "max-width:100%;height:auto;border:0",
     }
 
@@ -52,9 +52,12 @@ def _preheader(text: str) -> str:
             f'{text}{"&#847;&zwnj;&nbsp;" * 60}</div>')
 
 
-def _document(subject: str, inner: str, background: str) -> str:
+TAGLINE = {"bg": "от чертеж до обзаведен 3D апартамент", "en": "from floor plan to a furnished 3D home"}
+
+
+def _document(subject: str, inner: str, background: str, lang: str = "bg") -> str:
     return f"""<!doctype html>
-<html lang="bg" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="{lang}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -100,7 +103,7 @@ def _signature_block(*, name: str, signature: str, address: str, site: str, mark
 </td></tr></table>"""
 
 
-def _dometria(body, *, subject, name, signature, address, site, social, preview):
+def _dometria(body, *, subject, name, signature, address, site, social, preview, lang):
     подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=True)
     inner = f"""{_preheader(preview)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eefb" style="background:#f1eefb">
@@ -123,17 +126,17 @@ def _dometria(body, *, subject, name, signature, address, site, social, preview)
 </td></tr>
 <tr><td class="px" bgcolor="#faf9ff" style="background:#faf9ff;border-top:1px solid {LINE};padding:22px 36px 24px;font:12px/1.65 {FONT};color:#8e87b9">
 {_social_row(social, site, 30)}
-<div style="margin-top:14px"><b style="color:{ACCENT}">Dometria</b> — от чертеж до обзаведен 3D апартамент</div>
+<div style="margin-top:14px"><b style="color:{ACCENT}">Dometria</b> — {TAGLINE.get(lang, TAGLINE["bg"])}</div>
 <div><a href="{site}" style="color:{ACCENT};text-decoration:none">{htmlmod.escape(site.split('://')[-1])}</a>
  &nbsp;·&nbsp; <a href="mailto:{address}" style="color:{ACCENT};text-decoration:none">{address}</a></div>
 </td></tr>
 </table>
 </td></tr>
 </table>"""
-    return _document(subject, inner, "#f1eefb")
+    return _document(subject, inner, "#f1eefb", lang)
 
 
-def _light(body, *, subject, name, signature, address, site, social, preview):
+def _light(body, *, subject, name, signature, address, site, social, preview, lang):
     подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=False)
     inner = f"""{_preheader(preview)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff">
@@ -155,10 +158,10 @@ def _light(body, *, subject, name, signature, address, site, social, preview):
 </table>
 </td></tr>
 </table>"""
-    return _document(subject, inner, "#ffffff")
+    return _document(subject, inner, "#ffffff", lang)
 
 
-def _plain(body, *, subject, name, signature, address, site, social, preview):
+def _plain(body, *, subject, name, signature, address, site, social, preview, lang):
     return (f'<div style="font:14px/1.6 {FONT};color:{INK}">{_inline(body)}</div>')
 
 
@@ -166,9 +169,9 @@ _RENDER = {"dometria": _dometria, "light": _light, "plain": _plain}
 
 
 def render(theme: str, body: str, *, subject: str, name: str, signature: str, address: str, site: str,
-           social: list[tuple[str, str, str]] = (), preview: str = "") -> str:
+           social: list[tuple[str, str, str]] = (), preview: str = "", lang: str = "bg") -> str:
     """Писмото за получателя: тялото (вече изчистено) в рамката на темата.
     social — (ключ, име, адрес): site, discord, instagram, tiktok, youtube."""
     return _RENDER.get(theme, _RENDER[DEFAULT])(body, subject=subject, name=name, signature=signature,
                                                  address=address, site=site.rstrip("/"), social=list(social),
-                                                 preview=preview)
+                                                 preview=preview, lang=lang)

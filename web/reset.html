@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нова парола — Dometria</title>
+<meta name="description" content="Задайте нова парола за профила си в Dometria.">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/login.css">
+</head>
+<body class="auth-page">
+<a class="skip" href="#auth-main">Към формата</a>
+
+<main class="auth" id="auth-main">
+  <!-- отляво: кадър от примерния апартамент -->
+  <aside class="auth-side" aria-hidden="true">
+    <img class="auth-photo" src="/assets/renders/style-nordic.webp" alt="" width="1200" height="900">
+    <a class="auth-logo" href="/" tabindex="-1">
+      <svg><use href="/assets/icons.svg#logo"/></svg><span>dometria</span>
+    </a>
+    <div class="auth-claim">
+      <p class="auth-big">Качете чертежа. Разгледайте дома в 3D.</p>
+      <p class="auth-small">С профил плановете ви се пазят — връщате се към тях, когато решите, и сменяте стила и материалите.</p>
+    </div>
+  </aside>
+
+  <!-- отдясно: новата парола (web/assets/reset.js, core/password_reset.py) -->
+  <section class="auth-main">
+    <a class="auth-home" href="/login">Към входа</a>
+
+    <div class="auth-card">
+      <a class="auth-logo auth-logo-mobile" href="/">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span>
+      </a>
+
+      <div class="auth-steps" aria-live="polite">
+        <!-- 1. проверка на връзката -->
+        <div class="auth-step on" data-step="wait">
+          <div class="auth-wait"><i></i><span>Проверяваме връзката…</span></div>
+        </div>
+
+        <!-- 2. новата парола -->
+        <form class="auth-step" data-step="form" novalidate hidden>
+          <header class="auth-head">
+            <h1>Нова парола</h1>
+            <p>За профила <b class="auth-plain-email" data-email></b></p>
+          </header>
+          <div class="auth-group">
+            <label class="auth-label" for="reset-password">Нова парола</label>
+            <div class="auth-field">
+              <input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" required
+                     aria-describedby="reset-hint reset-error">
+              <button class="auth-eye" type="button" aria-label="Покажи паролата" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="auth-eye-slash" d="M4 4l16 16"/></svg>
+            </button>
+            </div>
+            <div class="auth-meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+            <p class="auth-hint" id="reset-hint">Поне 8 знака. След смяната излизате от всички други устройства.</p>
+          </div>
+          <button class="auth-submit" type="submit">
+            <span>Запази новата парола</span><i class="auth-spin"></i>
+          </button>
+          <p class="auth-error" id="reset-error" role="alert" hidden></p>
+        </form>
+
+        <!-- 3. връзката не важи -->
+        <div class="auth-step auth-sent" data-step="invalid" hidden>
+          <div class="auth-bad-link" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/><path d="M4 4l16 16"/></svg></div>
+          <header class="auth-head">
+            <h1>Връзката не важи</h1>
+            <p data-invalid>Връзката е изтекла или вече е използвана — поискайте нова.</p>
+          </header>
+          <a class="auth-submit" href="/login">Поискай нова връзка</a>
+        </div>
+
+        <!-- 4. готово -->
+        <div class="auth-step auth-done" data-step="done" hidden>
+          <svg class="auth-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+          <h1>Паролата е сменена</h1>
+          <p>Влизаме в профила ви…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/assets/reset.js"></script>
+</body>
+</html>

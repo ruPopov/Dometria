@@ -77,11 +77,32 @@
             </button>
             </div>
           </div>
+          <div class="auth-row"><button class="auth-forgot" type="button" data-forgot>Забравена парола?</button></div>
           <button class="auth-submit" type="submit">
             <span>Влез</span><i class="auth-spin"></i>
           </button>
           <p class="auth-error" id="login-error" role="alert" hidden></p>
         </form>
+
+        <!-- 2г. забравена парола: писмото е тръгнало -->
+        <div class="auth-step auth-sent" data-step="sent" hidden>
+          <svg class="auth-mail" viewBox="0 0 120 96" aria-hidden="true">
+            <ellipse class="m-shadow" cx="60" cy="90" rx="34" ry="4"/>
+            <rect class="m-back" x="14" y="30" width="92" height="56" rx="10"/>
+            <g class="m-letter"><rect x="26" y="8" width="68" height="58" rx="6"/><path d="M36 22h40M36 32h48M36 42h30"/></g>
+            <path class="m-front" d="M14 40 60 66l46-26v36a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z"/>
+            <g class="m-badge"><circle cx="98" cy="30" r="13"/><path d="m92 30 4.2 4.2L104 26"/></g>
+          </svg>
+          <header class="auth-head">
+            <h1>Проверете пощата си</h1>
+            <p>Ако има профил с <b data-email></b>, ще получите писмо с връзка за нова парола. Връзката важи 60 минути.</p>
+          </header>
+          <p class="auth-hint auth-sent-hint">Не идва? Погледнете и в „Спам“ или „Промоции“.</p>
+          <button class="auth-submit auth-ghost" type="button" data-resend><span>Изпрати отново</span><i class="auth-spin"></i></button>
+          <p class="auth-ok" data-resent role="status" hidden></p>
+          <p class="auth-error" role="alert" hidden></p>
+          <button class="auth-link" type="button" data-back-login>Назад към входа</button>
+        </div>
 
         <!-- 2б. нов: регистрация -->
         <form class="auth-step" data-step="register" novalidate hidden>
