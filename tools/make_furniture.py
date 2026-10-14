@@ -79,6 +79,7 @@ from core.dims import dims_from_name                         # noqa: E402
     "curtain": ("curtain", 0),
     "blind": ("blind", 0),
     "downlight": ("downlight", 0),
+    "track": ("track", 0), "track_spot": ("track_spot", 0),
     "bed": ("bed", 0),
     # кухнята: мивка за вграждане, смесител и уредите
     "kitchen_sink": ("kitchen_sink", 0),
@@ -298,7 +299,8 @@ def размери(item) -> tuple[tuple[float, float, float] | None, str]:
           "kitchen_sink": "none", "faucet": "none", "fridge": "none", "stove": "none",
           "hood": "none", "television": "none",
           "tray": "none", "bowl": "none", "sconce": "none",
-          "curtain": "none", "blind": "none", "downlight": "none"}
+          "curtain": "none", "blind": "none", "downlight": "none",
+          "track": "none", "track_spot": "none"}
 
 # как се чете пред човек на какво стъпва мебелта
 СТЪПВАНЕ = {"metal": "на метална рамка", "plinth": "на цокъл",

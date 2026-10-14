@@ -325,6 +325,14 @@
     "basin_faucet": {
       "q": "смесител за умивалник",
       "group": "sanitary"
+    },
+    "track": {
+      "q": "релса за осветление",
+      "group": "lighting"
+    },
+    "track_spot": {
+      "q": "спот за релса",
+      "group": "lighting"
     }
   }
 }

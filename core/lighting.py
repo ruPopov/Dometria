@@ -63,7 +63,7 @@ from core.schema import Project
 ОТРАЖЕНИЕ = 0.5          # светли стени и таван; тъмни биха били 0.3
 ПОДДРЪЖКА = 0.8          # потокът пада с праха и стареенето
 
-СВЕТЯТ = {"ceiling_lamp", "floor_lamp", "sconce", "downlight"}
+СВЕТЯТ = {"ceiling_lamp", "floor_lamp", "sconce", "downlight", "track_spot"}
 ПЛОТ = "kitchen_run"          # по него се мери кухнята
 ГОРЕН = "kitchen_upper"       # под него е лентата за плота
 ЛЕНТА_ОТ_РЪБА_MM = 40.0       # лентата е в профил, до предния ръб отдолу
@@ -190,6 +190,9 @@ def източници(catalogue: Catalogue, placements: list[Placement],
         височина = item.height_mm * p.scale_z
         if item.category == "downlight":
             z, разпределение = p.elevation_mm, "надолу"
+        elif item.category == "track_spot":
+            # насочен към стената: на пода стига отразено от нея, не пряко
+            z, разпределение = p.elevation_mm, "нагоре"
         elif item.category == "ceiling_lamp":
             # крушката е в долната част на абажура
             z, разпределение = p.elevation_mm + височина * 0.3, "всички"

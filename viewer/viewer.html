@@ -979,6 +979,12 @@ function placeLamp(light, piece){
       light.userData.strip.position.y += 0.003;
       light.userData.strip.rotation.y = piece.rotation.y;
     }
+  }else if(kind === 'track_spot'){
+    // от лещата напред и надолу към стената, както е наведено тялото (40°)
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
+    light.position.set(c.x, box.min.y + 0.02, c.z).addScaledVector(forward, 0.04);
+    light.target.position.copy(light.position).addScaledVector(forward, 0.9);
+    light.target.position.y -= 0.9 / Math.tan(Math.PI * 40 / 180);
   }else if(kind === 'ceiling_lamp'){
     // в абажура, не по кабела: висящата лампа е висока колкото кабела си
     light.position.set(c.x, box.min.y + Math.min(h * 0.3, 0.12), c.z);
@@ -1003,7 +1009,7 @@ function lightTheLamps(){
     const entry = piece.userData.entry;
     // огледалото с LED е продукт със свой източник — светлина пред лицето
     const ledMirror = entry?.category === 'mirror' && /LED/i.test(entry.name || '');
-    if(!entry || !(ledMirror || ['ceiling_lamp','floor_lamp','sconce','downlight','kitchen_upper','table_lamp'].includes(entry.category))) return;
+    if(!entry || !(ledMirror || ['ceiling_lamp','floor_lamp','sconce','downlight','kitchen_upper','table_lamp','track_spot'].includes(entry.category))) return;
     const spec = lampSpec(entry);
     if(entry.category === 'kitchen_upper' && !spec) return;
     // настолната лампа от декора: 450 lm, топла — в сметката за осветеността не влиза
@@ -1021,6 +1027,10 @@ function lightTheLamps(){
       lampGroup.add(strip);
     }else if(entry.category === 'downlight'){
       light = new THREE.SpotLight(colour, lumens / Math.PI * NIGHT_SCALE, 0, Math.PI / 2.6, 0.9, 2);
+      lampGroup.add(light.target);
+    }else if(entry.category === 'track_spot'){
+      // тесен сноп към стената — по ламелите остават светли петна, както вечер
+      light = new THREE.SpotLight(colour, lumens / Math.PI * NIGHT_SCALE * 1.4, 0, Math.PI / 8, 0.55, 2);
       lampGroup.add(light.target);
     }else{
       light = new THREE.PointLight(colour, lumens / (4 * Math.PI) * NIGHT_SCALE, 0, 2);
@@ -1184,7 +1194,7 @@ function collectGlowing(){
   };
   furnitureGroup.children.forEach(piece => {
     // лампата не пази сянка от собствената си светлина — крушката е вътре в абажура
-    if(['ceiling_lamp','floor_lamp','sconce','downlight','table_lamp'].includes(piece.userData.entry?.category)){
+    if(['ceiling_lamp','floor_lamp','sconce','downlight','table_lamp','track','track_spot'].includes(piece.userData.entry?.category)){
       piece.traverse(node => { if(node.isMesh) node.castShadow = false; });
     }
     piece.traverse(add);
@@ -1391,7 +1401,7 @@ function updateCeilingParts(){
   // стаите. Както в разрез, таванните тела се показват само при разходка;
   // светлината им остава.
   furnitureGroup.children.forEach(piece => {
-    if(piece.userData.entry?.category === 'downlight') piece.visible = walking;
+    if(['downlight', 'track', 'track_spot'].includes(piece.userData.entry?.category)) piece.visible = walking;
   });
   // нишата е част от тавана: отгоре, без тавана, тя висеше като рамка над стаите
   if(parts.cove) parts.cove.visible = cove && walking;
@@ -1406,7 +1416,7 @@ function updateCeilingParts(){
   if(parts.islandHalo) parts.islandHalo.visible = floating && night && walking;
   // луните под острова са в самия остров — по-ниско с колкото е спуснат
   furnitureGroup.children.forEach(piece => {
-    if(piece.userData.entry?.category !== 'downlight') return;
+    if(!['downlight', 'track', 'track_spot'].includes(piece.userData.entry?.category)) return;
     piece.userData.baseY ??= piece.position.y;
     const inside = floating && Object.values(ceiling.islands || {}).some(ring => insideRing(ring, piece.position.x, piece.position.z));
     piece.position.y = piece.userData.baseY - (inside ? ceiling.drop_m : 0);
