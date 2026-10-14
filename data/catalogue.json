@@ -5313,6 +5313,529 @@
         "frame": "canvas",
         "pieces": 1
       }
+    },
+    {
+      "id": "ceiling_lamp-eglo-isidro",
+      "name": "LED пендел Eglo Isidro 79,5 см, черен",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-eglo-isidro",
+      "natural_mm": [
+        795.0,
+        60.0,
+        1100.0
+      ],
+      "size_mm": [
+        795,
+        60,
+        1100
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "role": "dining",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-pendel-eglo-isidro/p/127322",
+        "name": "LED пендел Eglo Isidro",
+        "price": 125.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "lumens": 3850,
+      "kelvin": 3000,
+      "watts": 27
+    },
+    {
+      "id": "ceiling_lamp-vito-finesse",
+      "name": "LED пендел Vito Finesse Ø60 см, черен",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-vito-finesse",
+      "natural_mm": [
+        600.0,
+        600.0,
+        1094.0
+      ],
+      "size_mm": [
+        600,
+        600,
+        1100
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "role": "statement",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-pendel-vito-finesse/p/174151",
+        "name": "LED пендел Vito Finesse",
+        "price": 89.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "lumens": 4800,
+      "kelvin": 3000,
+      "watts": 40
+    },
+    {
+      "id": "ceiling_lamp-just-light-lago",
+      "name": "LED плафон Just Light Lago Ø40 см, бял",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-just-light-lago",
+      "natural_mm": [
+        400.0,
+        400.0,
+        70.0
+      ],
+      "size_mm": [
+        400,
+        400,
+        70
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-plafon-just-light-lago-14296-16/p/162116",
+        "name": "LED плафон Just Light Lago 14296-16",
+        "price": 35.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "lumens": 2700,
+      "kelvin": 3000,
+      "watts": 20
+    },
+    {
+      "id": "sconce-searchlight-x-conical",
+      "name": "Аплик Searchlight Х-Conical 1хЕ14, черен",
+      "category": "sconce",
+      "model": "photo:sconce-searchlight-x-conical",
+      "natural_mm": [
+        110.0,
+        210.0,
+        280.0
+      ],
+      "size_mm": [
+        110,
+        210,
+        280
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "role": "bedside",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/aplik-searchlight-h-conical/p/169271",
+        "name": "Аплик Searchlight Х-Conical",
+        "price": 19.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E14"
+    },
+    {
+      "id": "sconce-rabalux-nivaro",
+      "name": "LED аплик Rabalux Nivaro Ø6х52 см, черен",
+      "category": "sconce",
+      "model": "photo:sconce-rabalux-nivaro",
+      "natural_mm": [
+        60.0,
+        60.0,
+        520.0
+      ],
+      "size_mm": [
+        60,
+        60,
+        520
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "role": "accent",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-aplik-rabalux-nivaro/p/163966",
+        "name": "LED аплик Rabalux Nivaro",
+        "price": 34.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "lumens": 540,
+      "kelvin": 3000,
+      "watts": 6
+    },
+    {
+      "id": "ceiling_lamp-searchlight-meadow",
+      "name": "Пендел Searchlight Meadow Ø35 см, ратан",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-searchlight-meadow",
+      "natural_mm": [
+        350.0,
+        350.0,
+        1000.0
+      ],
+      "size_mm": [
+        350,
+        350,
+        1000
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "role": "dining",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/pendel-searchlight-meadow/p/169274",
+        "name": "Пендел Searchlight Meadow",
+        "price": 35.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "ceiling_lamp-eglo-siruela",
+      "name": "Пендел Eglo Siruela 80х60 см, палмови листа, ратан",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-eglo-siruela",
+      "natural_mm": [
+        800.0,
+        600.0,
+        1097.4
+      ],
+      "size_mm": [
+        800,
+        600,
+        1100
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "role": "statement",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/pendel-eglo-siruela/p/155220",
+        "name": "Пендел Eglo Siruela",
+        "price": 92.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "ceiling_lamp-just-light-mio",
+      "name": "LED плафон Just Light Mio Ø38,5 см, бежов с дърво",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-just-light-mio",
+      "natural_mm": [
+        385.0,
+        385.0,
+        75.0
+      ],
+      "size_mm": [
+        385,
+        385,
+        75
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-plafon-just-light-mio-14277-39/p/162133",
+        "name": "LED плафон Just Light Mio 14277-39",
+        "price": 34.55,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "lumens": 2700,
+      "kelvin": 3000,
+      "watts": 20
+    },
+    {
+      "id": "sconce-brilliant-wimea",
+      "name": "Аплик Brilliant Wimea 23х12х26 см, дърво",
+      "category": "sconce",
+      "model": "photo:sconce-brilliant-wimea",
+      "natural_mm": [
+        230.0,
+        117.5,
+        260.0
+      ],
+      "size_mm": [
+        230,
+        120,
+        260
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "role": "accent",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/aplik-brilliant-wimea/p/140403",
+        "name": "Аплик Brilliant Wimea",
+        "price": 24.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "sconce-woody",
+      "name": "Аплик Woody 1хЕ27, дърво",
+      "category": "sconce",
+      "model": "photo:sconce-woody",
+      "natural_mm": [
+        95.0,
+        160.0,
+        200.0
+      ],
+      "size_mm": [
+        95,
+        160,
+        200
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "role": "bedside",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/aplik-woody-e27/p/146284",
+        "name": "Аплик Woody E27",
+        "price": 25.55,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "ceiling_lamp-aca-thetis",
+      "name": "Пендел Aca Lighting Thetis 6хЕ27, 100х120 см, месинг",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-aca-thetis",
+      "natural_mm": [
+        1000.0,
+        157.1,
+        1184.3
+      ],
+      "size_mm": [
+        1000,
+        160,
+        1200
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "role": "dining",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/pendel-aca-lightning-thetis/p/109041",
+        "name": "Пендел Aca Lightning Thetis",
+        "price": 145.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "ceiling_lamp-aca-karpathia",
+      "name": "Полилей Aca Lighting Karpathia 5хЕ14, Ø57х103 см, крем",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-aca-karpathia",
+      "natural_mm": [
+        528.9,
+        549.0,
+        1030.0
+      ],
+      "size_mm": [
+        550,
+        550,
+        1030
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "role": "statement",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/poliley-aca-lighting-karpathia/p/107325",
+        "name": "Полилей Aca Lighting Karpathia",
+        "price": 115.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E14"
+    },
+    {
+      "id": "ceiling_lamp-brilliant-teddy",
+      "name": "Плафон Brilliant Teddy 3хЕ27, Ø45х23 см, бежов плат",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-brilliant-teddy",
+      "natural_mm": [
+        450.0,
+        450.0,
+        220.0
+      ],
+      "size_mm": [
+        450,
+        450,
+        230
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic",
+        "nordic"
+      ],
+      "role": "flush",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/plafon-brilliant-teddy/p/169531",
+        "name": "Плафон Brilliant Teddy",
+        "price": 33.55,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "sconce-globo-robby",
+      "name": "Спот Globo Robby 1хGU10, златист",
+      "category": "sconce",
+      "model": "photo:sconce-globo-robby",
+      "natural_mm": [
+        70.0,
+        99.5,
+        98.3
+      ],
+      "size_mm": [
+        70,
+        100,
+        100
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "role": "bedside",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/spot-globo-robby-1/p/143907",
+        "name": "Спот Globo Robby 1",
+        "price": 17.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "GU10"
+    },
+    {
+      "id": "sconce-smarter-verner",
+      "name": "Аплик Smarter Verner 1хЕ27, кафяв мат",
+      "category": "sconce",
+      "model": "photo:sconce-smarter-verner",
+      "natural_mm": [
+        208.0,
+        260.0,
+        187.1
+      ],
+      "size_mm": [
+        210,
+        260,
+        180
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "role": "accent",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/aplik-smarter-verner/p/139983",
+        "name": "Аплик Smarter Verner",
+        "price": 29.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "socket": "E27"
+    },
+    {
+      "id": "ceiling_lamp-vivalux-nebula",
+      "name": "LED плафон Vivalux Nebula Ø30 см, бял",
+      "category": "ceiling_lamp",
+      "model": "photo:ceiling_lamp-vivalux-nebula",
+      "natural_mm": [
+        300.0,
+        300.0,
+        17.0
+      ],
+      "size_mm": [
+        300,
+        300,
+        17
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "role": "flush",
+      "lumens": 1620,
+      "kelvin": 3000,
+      "watts": 24,
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-plafon-vivalux-nebula/p/139120",
+        "name": "LED плафон Vivalux Nebula",
+        "price": 27.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
     }
   ]
 }

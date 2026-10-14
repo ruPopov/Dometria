@@ -2754,6 +2754,380 @@ def аплик(width: float, depth: float, height: float, parts: int = 0,
 
 
 
+# --- лампите: висящи, полилеи, плафони и аплици --------------------------
+#
+# Всяко тяло е по снимката на продукта, в обявените размери. Обявената
+# височина на висящите е с кабела; колко висят, решава таванът. Отдолу на
+# всяко е светещата част (`свети=True`) — нощем огледът я пали, а
+# светлината идва от точка в нея (viewer: placeLamp).
+
+ЧЕРНО = (0.07, 0.07, 0.08)
+МЕСИНГ = (0.74, 0.56, 0.30)
+РАТАН = (0.74, 0.60, 0.42)
+ОПАЛ = (0.97, 0.96, 0.93)
+
+
+def _таванна_основа(name: str, диаметър: float, горе: float, цвят, вид="метал"):
+    """Розетката на тавана — от нея висят кабелите."""
+    основа = цилиндър(name, диаметър, 22.0, (0, 0, горе - 11.0), страни=32)
+    материал(основа, цвят, roughness=0.35, metallic=0.6 if вид == "метал" else 0.0, вид=вид)
+    return основа
+
+
+def _кабел(name: str, от, до, дебелина: float = 3.0, цвят=ЧЕРНО):
+    кабел = тръба_по_път(name, [от, до], дебелина / 2, страни=8)
+    материал(кабел, цвят, roughness=0.5, вид="лак")
+    return кабел
+
+
+def висяща_линейна(width: float, depth: float, height: float, parts: int = 0,
+                   photo: str | None = None, цвят=None, детайл=None,
+                   legs: str = "none", вариант: str | None = None):
+    """Линейна над трапезата (Eglo Isidro): тясна черна летва с опален
+    дифузьор отдолу, на два кабела към дълга розетка на тавана."""
+    цвят = цвят or ЧЕРНО
+    летва_в = min(45.0, height * 0.06)
+    части = []
+    летва = кутия("летва", (width, depth, летва_в), (0, 0, летва_в / 2 + 4.0), bevel_mm=3.0)
+    материал(летва, цвят, roughness=0.4, metallic=0.6, вид="метал")
+    части.append(летва)
+    светло = кутия("дифузьор", (width - 16.0, depth - 14.0, 4.0), (0, 0, 2.0), bevel_mm=0.0)
+    материал(светло, ОПАЛ, roughness=0.4, свети=True, вид="абажур")
+    части.append(светло)
+    розетка = кутия("розетка", (width * 0.55, depth, 22.0), (0, 0, height - 11.0), bevel_mm=3.0)
+    материал(розетка, цвят, roughness=0.4, metallic=0.6, вид="метал")
+    части.append(розетка)
+    for x in (-width * 0.27, width * 0.27):
+        части.append(_кабел("кабел", (x, 0, летва_в + 4.0), (x, 0, height - 22.0), 2.0))
+    return слей(части, "линейна")
+
+
+def висящ_пръстен(width: float, depth: float, height: float, parts: int = 0,
+                  photo: str | None = None, цвят=None, детайл=None,
+                  legs: str = "none", вариант: str | None = None):
+    """LED пръстен (Vito Finesse): черен обръч с опална ивица отдолу, на три
+    тънки кабела."""
+    цвят = цвят or ЧЕРНО
+    R, r = width / 2 - 25.0, 25.0
+    части = []
+    bpy.ops.mesh.primitive_torus_add(major_radius=R * М, minor_radius=r * М,
+                                     major_segments=96, minor_segments=16,
+                                     location=(0, 0, (r * 0.7 + 6.0) * М))
+    обръч = bpy.context.object
+    обръч.name = "обръч"
+    обръч.scale = (1.0, 1.0, 0.7)
+    bpy.ops.object.transform_apply(scale=True)
+    for f in обръч.data.polygons:
+        f.use_smooth = True
+    материал(обръч, цвят, roughness=0.35, metallic=0.6, вид="метал")
+    части.append(обръч)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R * М, minor_radius=r * 0.62 * М,
+                                     major_segments=96, minor_segments=12,
+                                     location=(0, 0, (r * 0.62 + 2.0) * М))
+    ивица = bpy.context.object
+    ивица.name = "ивица"
+    ивица.scale = (1.0, 1.0, 0.35)
+    bpy.ops.object.transform_apply(scale=True)
+    материал(ивица, ОПАЛ, roughness=0.4, свети=True, вид="абажур")
+    части.append(ивица)
+    части.append(_таванна_основа("розетка", 120.0, height, цвят))
+    for к in range(3):
+        a = к * 2 * math.pi / 3
+        части.append(_кабел("кабел", (math.cos(a) * R, math.sin(a) * R, r * 1.3),
+                             (math.cos(a) * 50.0, math.sin(a) * 50.0, height - 22.0), 1.6))
+    return слей(части, "пръстен")
+
+
+def плафон(width: float, depth: float, height: float, parts: int = 0,
+           photo: str | None = None, цвят=None, детайл=None,
+           legs: str = "none", вариант: str | None = None):
+    """Плосък LED плафон: тяло с обла опална леща отдолу; при „дърво“ — с
+    дървен ръб (Just Light Mio), иначе бял (Just Light Lago)."""
+    R = width / 2
+    части = []
+    ръб_цвят = (0.70, 0.53, 0.36) if вариант == "дърво" else (0.95, 0.95, 0.94)
+    тяло = въртеливо("тяло", [(0.0, height * 0.35), (R - 2, height * 0.35), (R, height * 0.45),
+                             (R, height - 4), (R - 4, height), (0.0, height)], страни=64)
+    материал(тяло, ръб_цвят, roughness=0.55 if вариант == "дърво" else 0.4,
+             вид="дърво" if вариант == "дърво" else "лак")
+    части.append(тяло)
+    леща = въртеливо("леща", [(0.0, 0.0), (R * 0.6, 2.0), (R * 0.9, height * 0.2),
+                              (R * 0.93, height * 0.36), (0.0, height * 0.36)], страни=64)
+    материал(леща, ОПАЛ, roughness=0.35, свети=True, вид="абажур")
+    части.append(леща)
+    return слей(части, "плафон")
+
+
+def плафон_барабан(width: float, depth: float, height: float, parts: int = 0,
+                   photo: str | None = None, цвят=None, детайл=None,
+                   legs: str = "none", вариант: str | None = None):
+    """Тъканен барабан до тавана (Brilliant Teddy): платът свети, отдолу —
+    тънък опален диск."""
+    цвят = цвят or (0.90, 0.86, 0.78)
+    части = []
+    барабан = отворен_абажур("барабан", width, height - 10.0, 10.0, "барабан", стена=2.0)
+    материал(барабан, цвят, roughness=0.9, свети=True, вид="абажур")
+    части.append(барабан)
+    капак = цилиндър("капак", width - 6.0, 6.0, (0, 0, height - 3.0), страни=48)
+    материал(капак, (0.95, 0.95, 0.94), roughness=0.5, вид="лак")
+    части.append(капак)
+    диск = цилиндър("диск", width * 0.94, 2.0, (0, 0, 14.0), страни=48)
+    материал(диск, ОПАЛ, roughness=0.4, свети=True, alpha=1.0, вид="абажур")
+    части.append(диск)
+    return слей(части, "плафон")
+
+
+def висящ_цилиндър(width: float, depth: float, height: float, parts: int = 0,
+                   photo: str | None = None, цвят=None, детайл=None,
+                   legs: str = "none", вариант: str | None = None):
+    """Плетен цилиндър от ратан (Searchlight Meadow) с крушка в него."""
+    сянка_в = min(width * 0.85, height * 0.4)
+    части = []
+    сянка = отворен_абажур("абажур", width, сянка_в, 0.0, "барабан", стена=4.0)
+    материал(сянка, РАТАН, roughness=0.8, вид="бамбук")
+    части.append(сянка)
+    горе = въртеливо("капаче", [(0.0, сянка_в - 4), (width / 2 - 2, сянка_в - 4),
+                               (width / 2 - 2, сянка_в), (0.0, сянка_в + 30)], страни=40)
+    материал(горе, РАТАН, roughness=0.8, вид="бамбук")
+    части.append(горе)
+    части.append(крушка("крушка", min(90.0, width * 0.26), (0, 0, сянка_в * 0.45)))
+    части.append(_таванна_основа("розетка", 100.0, height, ЧЕРНО))
+    части.append(_кабел("кабел", (0, 0, сянка_в + 28), (0, 0, height - 22.0), 4.0))
+    return слей(части, "цилиндър")
+
+
+def палмов_лист(width: float, depth: float, height: float, parts: int = 0,
+                photo: str | None = None, цвят=None, детайл=None,
+                legs: str = "none", вариант: str | None = None):
+    """Висяща от палмови листа (Eglo Siruela): плоски изтеглени листа около
+    центъра, леко увиснали; отдолу — крушката."""
+    import bmesh
+
+    части = []
+    листа = 12
+    # листата увисват; най-ниският връх е на дъното на модела
+    основа_z = (width / 2) * 0.32 + 6.0
+    for к in range(листа):
+        # по осите — цели листа (те дават обявените 80 × 60), между тях — по-къси
+        a = к * 2 * math.pi / листа + (0.0 if к % 3 == 0 else 0.06)
+        # радиусът на елипсата 80 × 60 в тази посока
+        елипса = 1.0 / math.sqrt((math.cos(a) / (width / 2)) ** 2 + (math.sin(a) / (depth / 2)) ** 2)
+        дълъг = елипса * (1.0 if к % 3 == 0 else 0.93)
+        bm = bmesh.new()
+        стъпки, ред = 14, []
+        for i in range(стъпки + 1):
+            t = i / стъпки
+            ш = math.sin(math.pi * min(1.0, t * 1.05)) ** 0.8 * дълъг * 0.18
+            увисване = -t * t * дълъг * 0.32
+            for страна in (-1, 1):
+                ред.append(bm.verts.new((t * дълъг * М, страна * ш * М, (увисване + основа_z) * М)))
+        bm.verts.ensure_lookup_table()
+        for i in range(стъпки):
+            a0, b0, a1, b1 = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
+            bm.faces.new((bm.verts[a0], bm.verts[a1], bm.verts[b1], bm.verts[b0]))
+        мрежа = bpy.data.meshes.new("лист")
+        bm.to_mesh(мрежа)
+        bm.free()
+        лист = bpy.data.objects.new("лист", мрежа)
+        bpy.context.collection.objects.link(лист)
+        плът = лист.modifiers.new("плът", "SOLIDIFY")
+        плът.thickness = 4.0 * М
+        лист.rotation_euler = (0, 0, a)
+        bpy.context.view_layer.objects.active = лист
+        лист.select_set(True)
+        bpy.ops.object.transform_apply(rotation=True)
+        материал(лист, РАТАН, roughness=0.8, вид="бамбук")
+        части.append(лист)
+    части.append(въртеливо("център", [(0.0, основа_z - 30.0), (70.0, основа_z - 10.0),
+                                       (40.0, основа_z + 30.0), (0.0, основа_z + 40.0)], страни=24))
+    материал(части[-1], РАТАН, roughness=0.8, вид="бамбук")
+    части.append(крушка("крушка", 90.0, (0, 0, основа_z - 30.0)))
+    части.append(_таванна_основа("розетка", 100.0, height, ЧЕРНО))
+    части.append(_кабел("кабел", (0, 0, основа_z + 40.0), (0, 0, height - 22.0), 4.0))
+    return слей(части, "палма")
+
+
+def полилей_кълба(width: float, depth: float, height: float, parts: int = 6,
+                  photo: str | None = None, цвят=None, детайл=None,
+                  legs: str = "none", вариант: str | None = None):
+    """Месингов клон с опални кълба (Aca Thetis): хоризонтален прът, кълбата
+    — над и под него, на два пръта от тавана."""
+    цвят = цвят or МЕСИНГ
+    брой = max(3, parts or 6)
+    кълбо = min(170.0, width / (брой + 1) * 1.1)
+    ос = кълбо * 1.35
+    части = []
+    прът = тръба_по_път("прът", [(-width / 2 + кълбо / 2, 0, ос), (width / 2 - кълбо / 2, 0, ос)], 7.0, 16)
+    материал(прът, цвят, roughness=0.3, metallic=0.85, вид="метал")
+    части.append(прът)
+    for к in range(брой):
+        x = -width / 2 + кълбо / 2 + к * (width - кълбо) / (брой - 1)
+        z = ос + (кълбо * 0.75 if к % 2 else -кълбо * 0.75)
+        части.append(_кабел("рамо", (x, 0, ос), (x, 0, z + (-кълбо / 2 if к % 2 else кълбо / 2)), 9.0, цвят))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=14, radius=кълбо / 2 * М,
+                                             location=(x * М, 0, z * М))
+        топка = bpy.context.object
+        for f in топка.data.polygons:
+            f.use_smooth = True
+        материал(топка, ОПАЛ, roughness=0.3, свети=True, вид="абажур")
+        части.append(топка)
+    for x in (-width * 0.3, width * 0.3):
+        части.append(_кабел("окачване", (x, 0, ос), (x * 0.25, 0, height - 22.0), 6.0, цвят))
+    части.append(_таванна_основа("розетка", 130.0, height, цвят))
+    return слей(части, "полилей")
+
+
+def полилей_абажури(width: float, depth: float, height: float, parts: int = 5,
+                    photo: str | None = None, цвят=None, детайл=None,
+                    legs: str = "none", вариант: str | None = None):
+    """Класически полилей (Aca Karpathia): колона, извити рамена и кремави
+    абажури — пресечени конуси от плат, които светят."""
+    цвят = цвят or (0.91, 0.88, 0.80)
+    брой = max(3, parts or 5)
+    R = width / 2
+    абажур_д, абажур_в = min(140.0, R * 0.5), min(115.0, R * 0.42)
+    рамо_в = 140.0
+    части = []
+    # всичко е от дъното на колоната (z = 0) нагоре; веригата стига тавана
+    колона = въртеливо("колона", [(0.0, 0.0), (40.0, 0.0), (55.0, 50.0), (30.0, 110.0),
+                                  (22.0, 210.0), (30.0, 240.0), (14.0, 300.0), (0.0, 310.0)], страни=28)
+    материал(колона, цвят, roughness=0.4, metallic=0.4, вид="метал")
+    части.append(колона)
+    for к in range(брой):
+        a = к * 2 * math.pi / брой
+        c, s_ = math.cos(a), math.sin(a)
+        r_край = R - абажур_д / 2
+        път = [(c * 40, s_ * 40, 60.0), (c * r_край * 0.45, s_ * r_край * 0.45, 30.0),
+               (c * r_край * 0.85, s_ * r_край * 0.85, 55.0), (c * r_край, s_ * r_край, 105.0)]
+        рамо = тръба_по_път("рамо", път, 6.0, 12)
+        материал(рамо, цвят, roughness=0.4, metallic=0.4, вид="метал")
+        части.append(рамо)
+        чашка = цилиндър("чашка", 36.0, 30.0, (c * r_край, s_ * r_край, 120.0), страни=16)
+        материал(чашка, цвят, roughness=0.4, metallic=0.4, вид="метал")
+        части.append(чашка)
+        абажур = въртеливо("абажур", [(абажур_д / 2, 0.0), (абажур_д * 0.32, абажур_в),
+                                      (абажур_д * 0.32 - 2, абажур_в), (абажур_д / 2 - 2, 0.0)], страни=32)
+        абажур.location = (c * r_край * М, s_ * r_край * М, рамо_в * М)
+        bpy.context.view_layer.objects.active = абажур
+        абажур.select_set(True)
+        bpy.ops.object.transform_apply(location=True)
+        материал(абажур, (0.93, 0.89, 0.80), roughness=0.9, свети=True, вид="абажур")
+        части.append(абажур)
+        части.append(крушка("крушка", 40.0, (c * r_край, s_ * r_край, рамо_в + абажур_в * 0.35)))
+    части.append(_кабел("верига", (0, 0, 310.0), (0, 0, height - 22.0), 8.0, цвят))
+    части.append(_таванна_основа("розетка", 120.0, height, цвят))
+    return слей(части, "полилей")
+
+
+def аплик_рамо(width: float, depth: float, height: float, parts: int = 0,
+               photo: str | None = None, цвят=None, детайл=None,
+               legs: str = "none", вариант: str | None = None):
+    """Аплик с рамо и конус (Searchlight X-Conical, Smarter Verner): кръгла
+    основа на стената, рамо напред и конус, който свети надолу — за четене."""
+    цвят = цвят or ЧЕРНО
+    конус_д = min(width, depth * 0.8)
+    конус_в = min(height * 0.6, конус_д * 1.05)
+    гръб = -depth / 2
+    основа_д = min(width, 90.0, height * 0.45)
+    рамо_z = height - основа_д / 2
+    напред = depth / 2 - конус_д / 2
+    части = []
+    основа = цилиндър("основа", основа_д, 14.0, (0, гръб + 7.0, рамо_z), страни=32)
+    завърти(основа, around_x=90)
+    материал(основа, цвят, roughness=0.4, metallic=0.6, вид="метал")
+    части.append(основа)
+    части.append(_кабел("рамо", (0, гръб + 14.0, рамо_z), (0, напред, рамо_z), 10.0, цвят))
+    части.append(_кабел("шия", (0, напред, рамо_z), (0, напред, конус_в), 8.0, цвят))
+    конус = въртеливо("конус", [(конус_д / 2, 0.0), (конус_д * 0.16, конус_в),
+                                (конус_д * 0.16 - 1.5, конус_в), (конус_д / 2 - 1.5, 0.0)], страни=36)
+    конус.location = (0, напред * М, 0)
+    bpy.context.view_layer.objects.active = конус
+    конус.select_set(True)
+    bpy.ops.object.transform_apply(location=True)
+    материал(конус, цвят, roughness=0.45, metallic=0.6, вид="метал")
+    части.append(конус)
+    части.append(крушка("крушка", конус_д * 0.38, (0, напред, конус_в * 0.3)))
+    return слей(части, "аплик")
+
+
+def аплик_тръба(width: float, depth: float, height: float, parts: int = 0,
+                photo: str | None = None, цвят=None, детайл=None,
+                legs: str = "none", вариант: str | None = None):
+    """Тръба на стената (Rabalux Nivaro): светлината излиза нагоре и надолу."""
+    цвят = цвят or ЧЕРНО
+    части = []
+    тръба = цилиндър("тръба", width, height - 6.0, (0, 0, height / 2), страни=32)
+    материал(тръба, цвят, roughness=0.45, metallic=0.5, вид="метал")
+    части.append(тръба)
+    for z in (1.5, height - 1.5):
+        капаче = цилиндър("светло", width * 0.8, 3.0, (0, 0, z), страни=24)
+        материал(капаче, ОПАЛ, roughness=0.3, свети=True, вид="абажур")
+        части.append(капаче)
+    стойка = кутия("стойка", (20.0, depth / 2, 40.0), (0, -depth / 4, height / 2), bevel_mm=1.0)
+    материал(стойка, цвят, roughness=0.45, metallic=0.5, вид="метал")
+    части.append(стойка)
+    return слей(части, "аплик")
+
+
+def аплик_ламели(width: float, depth: float, height: float, parts: int = 0,
+                 photo: str | None = None, цвят=None, детайл=None,
+                 legs: str = "none", вариант: str | None = None):
+    """Полукръг от отвесни дървени летвички (Brilliant Wimea) — между тях
+    прозира крушката."""
+    цвят = цвят or (0.78, 0.63, 0.45)
+    части = []
+    гръб = -depth / 2
+    плоча = кутия("плоча", (width, 8.0, height), (0, гръб + 4.0, height / 2), bevel_mm=1.0)
+    материал(плоча, цвят, roughness=0.6, вид="дърво")
+    части.append(плоча)
+    летви = 15
+    for к in range(летви):
+        a = math.pi * (к + 0.5) / летви
+        x, y = -math.cos(a) * (width / 2 - 8), гръб + 8.0 + math.sin(a) * (depth - 14.0)
+        летва = кутия("летва", (12.0, 7.0, height - 8.0), (0, 0, height / 2), bevel_mm=1.0)
+        # около себе си, после на мястото — иначе крайните излитат напред
+        летва.rotation_euler = (0, 0, -math.cos(a) * 1.2)
+        летва.location = (x * М, y * М, 0)
+        материал(летва, цвят, roughness=0.6, вид="дърво")
+        части.append(летва)
+    части.append(крушка("крушка", 70.0, (0, гръб + depth * 0.45, height / 2)))
+    return слей(части, "аплик")
+
+
+def аплик_крушка(width: float, depth: float, height: float, parts: int = 0,
+                 photo: str | None = None, цвят=None, детайл=None,
+                 legs: str = "none", вариант: str | None = None):
+    """Дървена летва на стената с черна фасонка и гола крушка (Woody)."""
+    части = []
+    гръб = -depth / 2
+    летва = кутия("летва", (42.0, 28.0, height), (0, гръб + 14.0, height / 2), bevel_mm=3.0)
+    материал(летва, (0.66, 0.50, 0.33), roughness=0.6, вид="дърво")
+    части.append(летва)
+    части.append(_кабел("рамо", (0, гръб + 28.0, height * 0.55), (0, depth / 2 - 60.0, height * 0.55), 22.0, ЧЕРНО))
+    части.append(крушка("крушка", min(width, 95.0), (0, depth / 2 - min(width, 95.0) / 2, height * 0.55)))
+    return слей(части, "аплик")
+
+
+def аплик_спот(width: float, depth: float, height: float, parts: int = 0,
+               photo: str | None = None, цвят=None, детайл=None,
+               legs: str = "none", вариант: str | None = None):
+    """Малък спот на стената (Globo Robby): кръгла основа, късо рамо и
+    цилиндър, наведен напред-надолу — за четене до леглото."""
+    цвят = цвят or МЕСИНГ
+    части = []
+    гръб = -depth / 2
+    основа = цилиндър("основа", min(width, 70.0), 12.0, (0, гръб + 6.0, height - min(width, 70.0) / 2), страни=28)
+    завърти(основа, around_x=90)
+    материал(основа, цвят, roughness=0.3, metallic=0.85, вид="метал")
+    части.append(основа)
+    тяло = цилиндър("тяло", width * 0.85, depth * 0.7, (0, гръб + 12.0 + depth * 0.35, height * 0.45), страни=28)
+    завърти(тяло, around_x=60)
+    материал(тяло, цвят, roughness=0.3, metallic=0.85, вид="метал")
+    части.append(тяло)
+    части.append(крушка("крушка", width * 0.5, (0, depth / 2 - 18.0, height * 0.28)))
+    return слей(части, "аплик")
+
+
 def завеса(width: float, depth: float, height: float, parts: int = 0,
            photo: str | None = None, цвят=None, детайл=None,
            legs: str = "none"):
@@ -5580,6 +5954,13 @@ def силует_по_снимки(width: float, depth: float, height: float, pa
           "kitchen_drawers": partial(кухненски_модул, чекмеджета=True),
           "cushion": възглавница, "throw": одеяло, "tray": поднос,
           "bowl": купа, "sconce": аплик,
+          "lamp_linear": висяща_линейна, "lamp_ring": висящ_пръстен,
+          "plafond": плафон, "plafond_wood": partial(плафон, вариант="дърво"),
+          "plafond_drum": плафон_барабан, "lamp_cylinder": висящ_цилиндър,
+          "lamp_palm": палмов_лист, "chandelier_globes": полилей_кълба,
+          "chandelier_shades": полилей_абажури, "sconce_arm": аплик_рамо,
+          "sconce_tube": аплик_тръба, "sconce_slats": аплик_ламели,
+          "sconce_bulb": аплик_крушка, "sconce_spot": аплик_спот,
           "curtain": завеса, "blind": щора, "downlight": луна,
           **ВИДОВЕ_ДЕКОР, **ВИДОВЕ_БАНЯ, "wardrobe_photo": гардероб_по_снимка,
           "case_spec": корпус_по_описание, "assembly": сглобка_по_описание,

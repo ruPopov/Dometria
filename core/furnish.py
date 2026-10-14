@@ -469,6 +469,7 @@ def wall_segments(polygon: Polygon, open_edges=None) -> list[WallSegment]:
 ЗАСТЪП_MM = 120.0
 
 КАРТИНА_ЛУФТ_MM = 400.0
+ВИСЯЩА_НАД_ГЛАВАТА_MM = 1950.0
 КАРТИНА_ОТ_ПРОЗОРЕЦ_MM = 650.0
 
 # От тази ширина картината виси сама, не в редица; истинските картини
@@ -1534,9 +1535,39 @@ class RoomFurnisher:
         """Окачва на тавана **над** друг предмет, не в центъра на стаята."""
         anchor = self.by_category.get(category)
         if anchor is None:
-            return self.ceiling(item, ceiling_mm)
-        return self.commit(item, anchor.centre_mm, 0,
-                           elevation=ceiling_mm - item.height_mm)
+            # без трапеза няма и лампа за нея — иначе отива в средата на
+            # тавана, до полилея на хола
+            return None if category == "dining_table" else self.ceiling(item, ceiling_mm)
+        # линейната лампа следва дългата страна на масата
+        основа = self.catalogue.get(anchor.item_id)
+        дълга = основа.depth_mm > основа.width_mm
+        завъртане = anchor.rotation_deg + (90.0 if дълга else 0.0)
+        # над трапезата — ниско (75 см над масата), над холната маса и
+        # леглото — над главата: кабелът се скъсява, частта над тавана не се вижда
+        долу = ceiling_mm - item.height_mm
+        if category != "dining_table":
+            долу = max(долу, min(ВИСЯЩА_НАД_ГЛАВАТА_MM, ceiling_mm - item.height_mm * 0.35))
+        линейна = item.width_mm > 1.5 * item.depth_mm
+        дължина = max(основа.width_mm, основа.depth_mm)
+        if category == "dining_table" and not линейна and item.width_mm <= 450.0 and дължина >= 1100.0:
+            # малките висящи — по две над дългата маса, по оста ѝ
+            ъгъл = math.radians(завъртане)
+            стъпка = min(дължина * 0.3, 450.0)
+            места = [(anchor.centre_mm[0] + math.cos(ъгъл) * знак * стъпка,
+                      anchor.centre_mm[1] + math.sin(ъгъл) * знак * стъпка) for знак in (-1, 1)]
+            завъртания = [0.0, 0.0]
+        else:
+            места, завъртания = [anchor.centre_mm], [завъртане if линейна else 0.0]
+        # две лампи над две близки маси не се преплитат: тогава — следващата
+        for c, r in zip(места, завъртания):
+            следа = _footprint(item, c, r)
+            for p in self.placements:
+                друг = self.catalogue.get(p.item_id)
+                if друг.category == "ceiling_lamp" and следа.buffer(100.0).intersects(p.footprint) \
+                        and p.elevation_mm < долу + item.height_mm and долу < p.elevation_mm + друг.height_mm:
+                    return None
+        поставени = [self.commit(item, c, r, elevation=долу) for c, r in zip(места, завъртания)]
+        return поставени if len(поставени) > 1 else поставени[0]
 
     def ceiling_grid(self, item: Item, ceiling_mm: float) -> list[Placement]:
         """Луни в тавана — колкото трябват, за да стигне стаята нормата.
@@ -2177,6 +2208,14 @@ def _кандидати(catalogue: Catalogue, category: str, style: str, sources
         # в килера и банята — отворени рафтове, дори от друг стил: скрин с
         # чекмеджета в килера не е организирано съхранение
         кандидати.sort(key=lambda i: not отворен_стелаж(i))
+    if category in ("ceiling_lamp", "sconce") and rule in ("over", "flanking"):
+        # всяко място — своята лампа: над трапезата висяща или полилей, в
+        # хола централна, над леглото плафон; до леглото — за четене
+        котва = argument[0] if isinstance(argument, tuple) else argument
+        роля = {"dining_table": "dining", "coffee_table": "statement", "bed": "flush" if
+                category == "ceiling_lamp" else "bedside", "sofa": "accent"}.get(котва)
+        if роля:
+            кандидати.sort(key=lambda i: (style not in i.styles, getattr(i, "role", None) != роля))
     if category == "wall_art" and rule == "row_on_wall":
         # над дивана и леглото — голямото платно на стила, малките рамки после
         кандидати.sort(key=lambda i: (style not in i.styles, -i.width_mm * i.height_mm))

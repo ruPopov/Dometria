@@ -267,6 +267,9 @@ class Item(BaseModel):
     watts: float | None = Field(default=None, gt=0)
     # само за картините: жанр, палитра, рамка и брой части
     art: Art | None = None
+    # за кое място е лампата: над трапезата, централна в хола, до тавана в
+    # спалнята, за четене до леглото, украса до дивана
+    role: Literal["dining", "statement", "flush", "bedside", "accent"] | None = None
 
     @field_validator("category")
     @classmethod

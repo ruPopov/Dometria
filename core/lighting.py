@@ -133,6 +133,14 @@ class Стая:
         }
 
 
+def брой_крушки(име: str) -> int:
+    """„До 6х40 W, 6хЕ27“ → 6; латиница и кирилица, „x“, „х“ и „×“."""
+    import re
+
+    намерено = re.search(r"(\d+)\s*[xх×]\s*(?:[EЕ]\s*\d{2}|G\s*9|GU\s*10)", име, re.I)
+    return max(1, int(намерено.group(1))) if намерено else 1
+
+
 def поток_на(item: Item, настройки: dict) -> tuple[float, str, int | None]:
     """Колко лумена дава тялото и откъде се знае.
 
@@ -145,7 +153,14 @@ def поток_на(item: Item, настройки: dict) -> tuple[float, str, i
     цокъл = item.socket or настройки["default_socket"].get(item.category)
     if цокъл and цокъл in настройки["bulbs"]:
         крушка = настройки["bulbs"][цокъл]
-        return float(крушка["lumens"]), f"крушка {цокъл}: {крушка['name']}", крушка.get("kelvin")
+        # полилеят с „6хЕ27“ свети с шест крушки, не с една — и с по-меки
+        брой = брой_крушки(item.name)
+        мека = брой >= 3 or getattr(item, "role", None) in ("bedside", "accent")
+        if мека and цокъл in настройки.get("bulbs_decorative", {}):
+            крушка = настройки["bulbs_decorative"][цокъл]
+        return (float(крушка["lumens"]) * брой,
+                f"{брой} × крушка {цокъл}: {крушка['name']}" if брой > 1 else f"крушка {цокъл}: {крушка['name']}",
+                крушка.get("kelvin"))
     if item.watts:
         return (item.watts * настройки["integrated_lm_per_w"],
                 f"оценка: {item.watts:g} W × {настройки['integrated_lm_per_w']} lm/W",
