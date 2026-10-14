@@ -607,6 +607,103 @@ def build_cladding(project: Project) -> tuple:
     return облицовка, ламели
 
 
+# --- гърбът на кухнята -------------------------------------------------------
+#
+# Между плота и горните шкафове стената е за пръски — затова в проектите
+# там винаги има плочка, обикновено същата като в банята (мрамор с гланц
+# или сатен). Гърбът зависи от мебелите: върви зад долните модули и
+# печката, от горния ръб на плота до дъното на горните шкафове (без тях —
+# 60 см), и не минава през прозорец или врата. Хладилникът е висок — зад
+# него няма гръб.
+ГРЪБ_ЗАД = {"kitchen_run", "stove"}
+ГРЪБ_БЕЗ_ГОРНИ_MM = 600.0
+ГРЪБ_ПРОЦЕП_MM = 120.0        # по-малка пролука между модулите се запълва
+ГРЪБ_ОТ_СТЕНАТА_MM = 4.0      # плочката е върху мазилката
+
+
+def гръб_на_плота(project: Project, catalogue, placements) -> list[dict]:
+    """Участъците на гърба: [{room, a, b, inward, bottom, top}] в мм, в плана.
+
+    `a` и `b` са по лицето на стената (с ГРЪБ_ОТ_СТЕНАТА_MM навътре), `bottom`
+    и `top` — височини от пода."""
+    from core.furnish import wall_segments
+
+    стаи = {r.room_id: r for r in detect_rooms(project)}
+    по_стена: dict[tuple, dict] = {}
+    for p in placements:
+        item = catalogue.get(p.item_id)
+        if item is None or item.category not in ГРЪБ_ЗАД or p.room_id not in стаи:
+            continue
+        стая = стаи[p.room_id]
+        ъгъл = math.radians(p.rotation_deg)
+        напред = (-math.sin(ъгъл), math.cos(ъгъл))
+        дясно = (math.cos(ъгъл), math.sin(ъгъл))
+        гръб = (p.centre_mm[0] - напред[0] * item.depth_mm / 2, p.centre_mm[1] - напред[1] * item.depth_mm / 2)
+        стена = min((s for s in wall_segments(стая.polygon, стая.open_edges)
+                     if s.inward[0] * напред[0] + s.inward[1] * напред[1] > 0.95),
+                    key=lambda s: LineString([s.start, s.end]).distance(Point(гръб)), default=None)
+        if стена is None or LineString([стена.start, стена.end]).distance(Point(гръб)) > 200.0:
+            continue                      # модулът не е до стена — островът няма гръб
+        краища = sorted(стена.project((гръб[0] + дясно[0] * знак * item.width_mm / 2,
+                                       гръб[1] + дясно[1] * знак * item.width_mm / 2)) for знак in (-1, 1))
+        ключ = (p.room_id, tuple(round(v) for v in стена.start), tuple(round(v) for v in стена.end))
+        ред = по_стена.setdefault(ключ, {"стена": стена, "room": p.room_id, "парчета": [], "плот": 0.0})
+        ред["парчета"].append((max(0.0, краища[0]), min(стена.length, краища[1])))
+        ред["плот"] = max(ред["плот"], p.elevation_mm + item.height_mm * p.scale_z)
+
+    out = []
+    for ред in по_стена.values():
+        стена = ред["стена"]
+        линия = LineString([стена.start, стена.end])
+        долу = ред["плот"]
+        горни = [p.elevation_mm for p in placements
+                 if p.room_id == ред["room"] and catalogue.get(p.item_id) is not None
+                 and catalogue.get(p.item_id).category == "kitchen_upper"
+                 and p.footprint is not None and p.footprint.distance(линия) < 200.0]
+        горе = min(горни) if горни else долу + ГРЪБ_БЕЗ_ГОРНИ_MM
+        горе = min(горе, project.ceiling_mm)
+        if горе - долу < 150.0:
+            continue
+        # пролуките между модулите — запълнени; отворите — изрязани
+        слети = []
+        for от, до in sorted(ред["парчета"]):
+            if слети and от - слети[-1][1] < ГРЪБ_ПРОЦЕП_MM:
+                слети[-1][1] = max(слети[-1][1], до)
+            else:
+                слети.append([от, до])
+        дупки = []
+        for wall in project.walls:
+            for o in project.openings_of(wall.id):
+                if o.sill_mm >= горе or min(o.top_mm, project.wall_height(wall)) <= долу:
+                    continue
+                следа = opening_footprint(wall, o, CUT_MARGIN_MM)
+                if следа.distance(линия) > 30.0:
+                    continue
+                точки = [стена.project(c) for c in следа.exterior.coords]
+                дупки.append((min(точки) - 20.0, max(точки) + 20.0))
+        for от, до in слети:
+            парчета = [(от, до)]
+            for д_от, д_до in дупки:
+                парчета = [q for a, b in парчета
+                           for q in ((a, min(b, д_от)), (max(a, д_до), b)) if q[1] - q[0] > 1.0]
+            for a, b in парчета:
+                if b - a < 150.0:
+                    continue
+                out.append({"room": ред["room"],
+                            "a": стена.at(a, ГРЪБ_ОТ_СТЕНАТА_MM), "b": стена.at(b, ГРЪБ_ОТ_СТЕНАТА_MM),
+                            "inward": стена.inward, "bottom": долу, "top": горе})
+    return out
+
+
+def гръб_за_огледа(участъци: list[dict]) -> list[dict]:
+    """Същите участъци в координатите на glTF (метри, Y нагоре, Z = −y)."""
+    return [{"room": у["room"],
+             "a": [у["a"][0] / 1000.0, -у["a"][1] / 1000.0],
+             "b": [у["b"][0] / 1000.0, -у["b"][1] / 1000.0],
+             "inward": [у["inward"][0], -у["inward"][1]],
+             "bottom": у["bottom"] / 1000.0, "top": у["top"] / 1000.0} for у in участъци]
+
+
 def cladding_footprints(project: Project) -> dict[str, Polygon]:
     """Отпечатъкът на облицовката (плоскост + летви) във всяка стая.
 

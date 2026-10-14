@@ -1117,6 +1117,7 @@ function reflectSurfaces(){
   const rooms = new Map();
   (parts.roomFloors || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
   (parts.bathTiles || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
+  (parts.backsplash || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
   rooms.forEach((all, roomId) => {
     // собствено отражение само за лъскавите: иначе губят общата околна
     // светлина и потъмняват (матовите плочки в банята)
@@ -1568,6 +1569,9 @@ let meta = null, presets = {}, modelSphere = null, modelBox = null, floorSize = 
 let world = null;              // небето и градът отвън (viewer/world.js)
 let furnitureGroup = new THREE.Group();
 scene.add(furnitureGroup);
+// гърбът на кухнята — плочката между плота и горните шкафове; върви с мебелите
+const splashGroup = new THREE.Group();
+scene.add(splashGroup);
 let colliders = [], spawn = new THREE.Vector3(), picked = null, currentStyle = null;
 
 function viewFor({dir, margin, fov: lens}){
@@ -1844,9 +1848,11 @@ async function switchStyle(name){
   if(!floorChosen && стилов && [...el('floorSelect').options].some(o => o.value === стилов)) el('floorSelect').value = стилов;
   if(el('floorSelect').value) setFloor(el('floorSelect').value);
   dressBath();
+  buildBacksplash();
   loadingEl.style.display = 'none';
 
   furnitureGroup.visible = el('t-furniture').checked;
+  splashGroup.visible = furnitureGroup.visible;
   scene.add(furnitureGroup);
   collectGlowing();
   lightTheLamps();
@@ -3726,6 +3732,7 @@ bind('t-cut', on => {
 });
 bind('t-furniture', on => {
   furnitureGroup.visible = on;
+  splashGroup.visible = on;
   if(!on) deselect();
 });
 
@@ -3856,6 +3863,36 @@ function dressTile(material, tile, wall){
   material.color.set(tile.colour || '#ffffff');
   material.needsUpdate = true;
 }
+/* Гърбът на кухнята (meta.styles[стил].backsplash): участъци по стената зад
+   плота, от горния ръб на плота до горните шкафове. UV — в метри, v = 1 − h
+   като при стените от trimesh, за да стъпи `dressTile` на същите редове. */
+function buildBacksplash(){
+  splashGroup.children.forEach(m => { m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); });
+  splashGroup.clear();
+  parts.backsplash = [];
+  const splash = meta?.styles?.[currentStyle]?.backsplash;
+  if(!splash?.panels?.length || !splash.tile) return;
+  const material = new THREE.MeshStandardMaterial({color: splash.tile.colour || '#ffffff'});
+  splash.panels.forEach(({room, a, b, inward, bottom, top}) => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const position = [a[0], bottom, a[1], b[0], bottom, b[1], b[0], top, b[1], a[0], top, a[1]];
+    const uv = [0, 1 - bottom, length, 1 - bottom, length, 1 - top, 0, 1 - top];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(Array(4).fill([inward[0], 0, inward[1]]).flat(), 3));
+    // лицето — към стаята: обходът се обръща, ако гледа към стената
+    const facing = (b[0] - a[0]) * inward[1] - (b[1] - a[1]) * inward[0];
+    geometry.setIndex(facing > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+    const node = new THREE.Mesh(geometry, material.clone());
+    node.receiveShadow = true;
+    dressTile(node.material, splash.tile, true);
+    splashGroup.add(node);
+    parts.backsplash.push({node, room});
+  });
+  material.dispose();
+}
+
 function dressBath(){
   const bath = meta?.bath;
   if(!bath) return;
@@ -3869,7 +3906,7 @@ function dressBath(){
 }
 function showBathInfo(){
   const rooms = Object.entries(meta?.bath || {});
-  el('bathField').hidden = !rooms.length;
+  el('bathField').hidden = !rooms.length && !meta?.styles?.[currentStyle]?.backsplash?.panels?.length;
   const line = (label, tile) => {
     if(!tile) return '';
     const p = tile.product;
@@ -3877,10 +3914,11 @@ function showBathInfo(){
     const link = p ? ' · <a href="' + p.url + '" target="_blank" rel="noopener noreferrer">' + p.shop + '</a>' : '';
     return label + ': ' + tr(tile.name) + cost + link + '<br>';
   };
+  const splash = meta?.styles?.[currentStyle]?.backsplash;
   el('bathInfo').innerHTML = rooms.map(([, b]) => {
     const s = b.styles?.[currentStyle] || {};
     return line(tr('Стени'), s.wall) + line(tr('Под'), s.floor);
-  }).join('');
+  }).join('') + line(tr('Гръб на кухнята'), splash?.panels?.length ? splash.tile : null);
 }
 
 /* Настилката се купува на квадратен метър, затова цената ѝ се умножава по

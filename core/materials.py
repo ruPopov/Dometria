@@ -140,26 +140,40 @@ def текстура_за(плочка: Floor) -> str:
     return "tiles"
 
 
+def _плочка_за_огледа(плочка: Floor | None, площ: float) -> dict | None:
+    """Плочката с цената за площта и 10 % резерв — за огледа."""
+    if плочка is None:
+        return None
+    product = плочка.product
+    return {
+        "id": плочка.id, "name": плочка.name, "spec": плочка.spec, "colour": плочка.colour,
+        "look": плочка.look, "finish": плочка.finish, "tile_mm": плочка.tile_mm, "texture": текстура_за(плочка),
+        "area_m2": площ,
+        "product": None if product is None else {
+            "shop": product.shop, "url": product.url, "name": product.name,
+            "price_per_m2": product.price_per_m2, "currency": product.currency,
+            "symbol": product.symbol,
+            "checked_on": product.checked_on.isoformat() if product.checked_on else None,
+            "total": round(product.price_per_m2 * площ * РЕЗЕРВ_ПЛОЧКИ, 2),
+        },
+    }
+
+
+def backsplash_for_viewer(materials: Materials, panels: list[dict], style: str) -> dict:
+    """Гърбът на кухнята: участъците (в glTF) и плочката — стенната плочка на
+    банята в същия стил, както в проектите, с цената за площта."""
+    площ = round(sum(((p["b"][0] - p["a"][0]) ** 2 + (p["b"][1] - p["a"][1]) ** 2) ** 0.5
+                     * (p["top"] - p["bottom"]) for p in panels), 2)
+    плочка = next((f for f in materials.bath if f.kind == "tile_wall" and style in f.styles), None)
+    return {"panels": panels, "area_m2": площ,
+            "tile": _плочка_за_огледа(плочка, площ) if panels else None}
+
+
 def bath_for_viewer(materials: Materials, areas: dict[str, dict[str, float]],
                     styles: list[str]) -> dict:
     """Плочките на всяка баня по стил: една за стените, една за пода, с
     цената за площта (стените без отворите) и 10 % резерв."""
-    def ред(плочка: Floor | None, площ: float) -> dict | None:
-        if плочка is None:
-            return None
-        product = плочка.product
-        return {
-            "id": плочка.id, "name": плочка.name, "spec": плочка.spec, "colour": плочка.colour,
-            "look": плочка.look, "finish": плочка.finish, "tile_mm": плочка.tile_mm, "texture": текстура_за(плочка),
-            "area_m2": площ,
-            "product": None if product is None else {
-                "shop": product.shop, "url": product.url, "name": product.name,
-                "price_per_m2": product.price_per_m2, "currency": product.currency,
-                "symbol": product.symbol,
-                "checked_on": product.checked_on.isoformat() if product.checked_on else None,
-                "total": round(product.price_per_m2 * площ * РЕЗЕРВ_ПЛОЧКИ, 2),
-            },
-        }
+    ред = _плочка_за_огледа
 
     out = {}
     for room_id, площи in areas.items():
