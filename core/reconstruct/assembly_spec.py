@@ -19,6 +19,10 @@
                      извита облегалка
         profile      затворен контур отстрани (y, z), изтеглен по ширината
         tube         тръба по път (x, y, z) — метална рамка, извит крак
+        body         плътно извито тяло: контурът отстрани (y, z), отгоре (x, y)
+                     и по желание отпред (x, z) — пресечени и заоблени
+                     (`core.reconstruct.assembly.body_mesh`): керамика (тоалетна,
+                     мивка, вана), заоблени тапицирани тела, табуретки, лампи
 
 Точките на band/profile/tube са дялове 0..1 от кутията на частта.
 
@@ -44,7 +48,8 @@ Material = Literal["wood", "painted", "fabric", "velvet", "boucle", "linen", "le
 
 class Part(BaseModel):
     name: str = Field(description="какво е: седалка, лява облегалка, крак отпред вляво, плот…")
-    shape: Literal["box", "rounded_box", "soft_box", "cylinder", "cone", "sphere", "case", "band", "profile", "tube"]
+    shape: Literal["box", "rounded_box", "soft_box", "cylinder", "cone", "sphere", "case", "band", "profile", "tube",
+                   "body"]
     x_mm: float = Field(description="центърът по ширината, от левия край (гледано отпред)")
     y_mm: float = Field(description="центърът по дълбочината, от гърба (0) към лицето")
     z_mm: float = Field(description="долният край на частта, от пода")
@@ -61,6 +66,10 @@ class Part(BaseModel):
         "band: средната линия [y, z]; profile: затвореният контур [y, z]; tube: пътят [x, y, z] — "
         "дялове 0..1 от кутията на частта (x: 0 ляво → 1 дясно; y: 0 гръб → 1 лице; z: 0 долу → 1 горе)"))
     thickness_mm: float = Field(0, ge=0, description="band: дебелината на плочата; tube: диаметърът")
+    top_points: list[list[float]] = Field(default_factory=list, description=(
+        "само за body: затвореният контур ОТГОРЕ [x, y] — дялове 0..1 (x: 0 ляво → 1 дясно; y: 0 гръб → 1 лице)"))
+    front_points: list[list[float]] = Field(default_factory=list, description=(
+        "само за body, по желание: затвореният контур ОТПРЕД [x, z] — дялове 0..1 (z: 0 долу → 1 горе)"))
 
 
 class AssemblySpec(BaseModel):

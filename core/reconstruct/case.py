@@ -68,8 +68,11 @@ def _png(img) -> bytes:
     return buf.getvalue()
 
 
-def _ask(parts: list, schema, key_parts: list, provider=None, cache_dir: Path | None = None) -> dict:
-    """Въпрос към Gemini с кеш и резервни модели (като при вида)."""
+def _ask(parts: list, schema, key_parts: list, provider=None, cache_dir: Path | None = None,
+         леки: bool = True) -> dict:
+    """Въпрос към Gemini с кеш и резервни модели (като при вида). `леки=False` —
+    без „lite“ моделите: съдията там е твърде снизходителен (72 % за кутия с
+    ъгли срещу овална тоалетна) — по-добре без съдия, отколкото с него."""
     from core.ingest.product_type import _providers
     from providers.base import Cache
 
@@ -77,7 +80,8 @@ def _ask(parts: list, schema, key_parts: list, provider=None, cache_dir: Path | 
     key = cache.key(*key_parts)
     if (hit := cache.get(key)) is not None:
         return hit | {"cached": True}
-    доставчици = [("подаден", provider)] if provider is not None else _providers()
+    доставчици = ([("подаден", provider)] if provider is not None
+                  else [(m, d) for m, d in _providers() if леки or "lite" not in m])
     raw, model, последна = None, "", None
     for model, доставчик in доставчици:
         for опит in range(2):
@@ -94,7 +98,8 @@ def _ask(parts: list, schema, key_parts: list, provider=None, cache_dir: Path | 
     if raw is None:
         raise последна or RuntimeError("Gemini не отговори")
     answer = schema.model_validate_json(raw).model_dump() | {"model": model}
-    cache.put(key, answer)
+    if "lite" not in model:              # резервният отговор не се пази — следващия път пита по-силния
+        cache.put(key, answer)
     return answer | {"cached": False}
 
 
@@ -153,7 +158,7 @@ class CaseReconstructor:
                               "части_на_комплекта": parts or None}, ensure_ascii=False)
         imgs = [Path(p).read_bytes() for p in image_paths[:3]]
         answer = _ask([self.describe_prompt, payload, *imgs], self.spec_cls,
-                      [f"{self.cache_tag}-describe-v1", self.describe_prompt, payload, *imgs], self.provider, self.cache_dir)
+                      [f"{self.cache_tag}-describe-v2", self.describe_prompt, payload, *imgs], self.provider, self.cache_dir)
         meta = {k: answer.pop(k) for k in ("model", "cached") if k in answer}
         return self.spec_cls.model_validate(answer), meta
 

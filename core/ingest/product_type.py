@@ -138,7 +138,7 @@ def words_in_name(name: str) -> list[tuple[int, str, str]]:
 
 
 # основният модел на проекта, после по-леките — при претоварване (503)
-РЕЗЕРВНИ_МОДЕЛИ = ("gemini-3.5-flash-lite", "gemini-2.5-flash")
+РЕЗЕРВНИ_МОДЕЛИ = ("gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite")
 
 
 def _providers():
@@ -146,7 +146,7 @@ def _providers():
 
     from providers.base import get_provider
 
-    основен = os.environ.get("ARCHISTUDIO_MODEL", "gemini-3.5-flash")
+    основен = os.environ.get("ARCHISTUDIO_MODEL", "gemini-3.8-flash")
     for model in (основен, *РЕЗЕРВНИ_МОДЕЛИ):
         yield model, get_provider("google", model=model)
 
