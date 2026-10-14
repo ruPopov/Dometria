@@ -77,7 +77,12 @@
   "parquet": {
    "file": "под-parquet.webp",
    "rh": "под-parquet-рх.webp",
-   "meters": 2.0
+   "meters": 2.4
+  },
+  "herring": {
+   "file": "под-herring.webp",
+   "rh": "под-herring-рх.webp",
+   "meters": 2.291025971044414
   },
   "tiles": {
    "file": "под-tiles.webp",

@@ -318,6 +318,51 @@ function dress(source, seed, style){
  * Стените: боядисана мазилка — почти равна, с много ниска вълна.
  * Тристранно в координатите на обвивката (метри).
  */
+/* Скритият LED профил над ламелите: топло сияние от горния ръб надолу —
+   денем едва личи, вечер облива ламелите (`setLedGlow` от времето на деня). */
+export const LED_GLOW = {value: 0.15};
+const LED_COLOUR = new THREE.Color(1.0, 0.72, 0.42);   // 2700 K
+
+/* Ламелите на акцентната стена: истински дъб с жилка по дължината (отвесно)
+   и сиянието на LED профила; дъното — тъмен акустичен филц, само със сиянието. */
+export function dressSlats(material, {top, wood = true}){
+  const entry = manifest?.materials?.['дърво'];
+  const uniforms = {
+    archiMap: {value: entry ? texture(entry.file) : null},
+    archiScale: {value: entry ? entry.meters : 1},
+    archiOffset: {value: new THREE.Vector3(0.41, 0.07, 0.73)},
+    archiAmp: {value: wood && entry ? 1.1 : 0.0},
+    archiRoughAmp: {value: wood ? 0.6 : 0.0},
+    archiBump: {value: wood ? 0.25 : 0.0},
+    archiSwap: {value: 1},
+    archiGlow: LED_GLOW,
+    archiGlowTop: {value: top},
+    archiGlowFall: {value: 0.7},
+    archiGlowColour: {value: LED_COLOUR},
+  };
+  if(!entry) return;
+  triplanar(material, uniforms);
+  const base = material.onBeforeCompile;
+  material.onBeforeCompile = shader => {
+    base(shader);
+    // височината — в света (метри от пода), не в координатите на облицовката
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vArchiWorldY;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvArchiWorldY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vArchiWorldY;\nuniform float archiGlow;\n' +
+               'uniform float archiGlowTop;\nuniform float archiGlowFall;\nuniform vec3 archiGlowColour;')
+      .replace('#include <emissivemap_fragment>',
+               '#include <emissivemap_fragment>\n' +
+               // профил под тавана и профил при пода — панелът „плава“, както в проектите
+               'float archiLed = exp(-max(archiGlowTop - vArchiWorldY, 0.0) / archiGlowFall)\n' +
+               '               + 0.85 * exp(-max(vArchiWorldY, 0.0) / 0.32);\n' +
+               'totalEmissiveRadiance += archiGlowColour * archiGlow * archiLed * diffuseColor.rgb * 2.4;');
+  };
+  material.customProgramCacheKey = () => 'archi-slats-' + (wood ? 'wood' : 'felt');
+  material.needsUpdate = true;
+}
+
 export function dressWalls(material){
   if(!manifest?.materials?.['мазилка']) return;
   const entry = manifest.materials['мазилка'];
