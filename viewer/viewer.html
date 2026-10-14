@@ -725,7 +725,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
 import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece} from './furniture.js';
 import {alternatives, around, carry, placeFor, restsOn} from './swap.js';
-import {loadLibrary, dressWalls, floorMaps, whenTexturesReady} from './materials.js';
+import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
 import {World} from './world.js';
 import {Probes} from './probes.js';
@@ -1221,6 +1221,7 @@ function setTimeParams(value){
   });
   windowLights.visible = windowLightOn() && p.sky > 0.02;
   lampGroup.children.forEach(l => { if(l.isLight) l.intensity = (l.userData.full ?? l.intensity) * p.lamps; });
+  LED_GLOW.value = 0.15 + 0.85 * p.lamps;          // скритият LED над ламелите — вечер свети
   lampGroup.visible = p.lamps > 0.01;
   /* Сенките на небето през прозорците и тези на лампите заедно не се
      побират в текстурите на видеокартата — шейдърът не се свързва и
@@ -1804,6 +1805,9 @@ async function switchStyle(name){
   await applyEdits(name);                 // добавеното и махнатото от каталога
   // стените и подът в тона на стила — докато човек не избере свои
   if(!wallChosen) paintWalls(STYLE_WALL[name] || WALL_COLOURS[0], false);
+  // подът по стила, докато човекът не е избрал свой: класическият — рибена кост
+  const стилов = STYLE_FLOOR[name];
+  if(!floorChosen && стилов && [...el('floorSelect').options].some(o => o.value === стилов)) el('floorSelect').value = стилов;
   if(el('floorSelect').value) setFloor(el('floorSelect').value);
   dressBath();
   loadingEl.style.display = 'none';
@@ -3697,9 +3701,12 @@ const WALL_COLOURS = ['#d6d2cb', '#efece6', '#c9cec4', '#b9a89a', '#8f9a8c', '#6
    с натурален дъб, скандинавският — почти бяло с избелен дъб, класическият
    — кремаво с топъл, по-тъмен дъб. Архитектурата не се мени. */
 const STYLE_WALL = {modern: '#dcd6cd', nordic: '#efede8', classic: '#e8dfcf'};
-const STYLE_OAK = {modern: [0.70, 0.54, 0.37], nordic: [0.80, 0.69, 0.55], classic: [0.56, 0.39, 0.25]};
-const BASE_OAK = [0.74, 0.60, 0.43];    // тонът на текстурата (tools/make_textures.ДЪБ)
-let wallChosen = false;
+// дъбът по стила: модерен — естествен светъл (не оранжев), скандинавски — с бяло
+// масло, класически — опушен; както в днешните проекти с „топъл минимализъм“
+const STYLE_OAK = {modern: [0.74, 0.62, 0.47], nordic: [0.85, 0.77, 0.64], classic: [0.50, 0.36, 0.25]};
+const BASE_OAK = [0.71, 0.58, 0.42];    // средният тон на текстурата (tools/make_textures.ДЪБ_ЕСТЕСТВЕН)
+const STYLE_FLOOR = {modern: 'parquet', nordic: 'parquet', classic: 'herring'};
+let wallChosen = false, floorChosen = false;
 
 function floorTint(kind){
   if(kind !== 'parquet' && kind !== 'herring') return new THREE.Color(1, 1, 1);
@@ -3862,12 +3869,20 @@ function setCladding(id){
   if(parts.cladding){
     parts.cladding.visible = kind !== 'paint';
     parts.cladding.material = parts.cladding.material.clone();
-    parts.cladding.material.color.set(kind === 'slats' ? shade(colour, 0.55) : colour);
+    // зад ламелите — тъмен акустичен филц, както при днешните ламелни панели;
+    // само той получава сиянието на LED профила
+    parts.cladding.material.color.set(kind === 'slats' ? '#1f1d1b' : colour);
+    if(kind === 'slats'){
+      parts.cladding.material.roughness = 1.0;
+      dressSlats(parts.cladding.material, {top: meta.ceiling_m, wood: false});
+    }
   }
   if(parts.slats){
     parts.slats.visible = kind === 'slats';
     parts.slats.material = parts.slats.material.clone();
     parts.slats.material.color.set(colour);
+    parts.slats.material.roughness = 0.62;              // дъб с масло — мек отблясък
+    dressSlats(parts.slats.material, {top: meta.ceiling_m});
   }
   showCladdingInfo(id);
   scheduleProbes();
@@ -4003,9 +4018,9 @@ function buildMaterialPanel(){
   cards(el('floorCards'), select, (floors.length ? floors : FLOORS).map(floor => ({
     id: floor.id, name: tr(floor.name), image: floorThumb(floor.id),
     price: floor.product ? `${money(floor.product.total)} ${floor.product.symbol}` : tr('без цена')})),
-    id => setFloor(id));
+    id => { floorChosen = true; setFloor(id); });
   setFloor(select.value);
-  select.addEventListener('change', e => setFloor(e.target.value));
+  select.addEventListener('change', e => { floorChosen = true; setFloor(e.target.value); });
   el('wallColor').addEventListener('input', e => paintWalls(e.target.value));
 }
 
