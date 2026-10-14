@@ -13,16 +13,72 @@ import {loadLibrary, dressPiece} from './materials.js';
 const loader = new GLTFLoader();
 const cache = new Map();   // адрес → обещание за заредения модел
 
-/* Печат на времето за заявките: при проектиране моделите се
-   преизграждат постоянно, а браузърът иначе показва вчерашния файл.
-   В рамките на едно отваряне печатът е един и същ, така че кешът в
-   `cache` продължава да върши работа. */
-const свежо = '?v=' + Date.now();
+/* Печатът на строежа (`model.json` → `build`): с него адресите са
+   неизменни и браузърът ги пази — новият строеж има нов печат и старото
+   не се показва. Без печат (стар строеж) — часът, както досега. */
+let свежо = '?v=' + Date.now();
+
+/* Пакетите: всички модели на стила в един файл, събрани на сървъра
+   (`build.за_зрителя`). Една заявка вместо сто и трийсет; моделите се
+   разчитат от парчетата му. */
+const bundles = new Map();     // стил → {url, bytes, files}
+const bundleData = new Map();  // url на пакета → обещание за байтовете
+const inBundle = new Map();    // url на модела → [[пакет, отместване, дължина], …] — по стилове
+
+export function useBuild(build, styles){
+  if(build) свежо = '?v=' + build;
+  Object.entries(styles || {}).forEach(([style, data]) => {
+    if(!data.bundle) return;
+    bundles.set(style, data.bundle);
+    Object.entries(data.bundle.files).forEach(([url, [offset, length]]) => {
+      if(!inBundle.has(url)) inBundle.set(url, []);
+      inBundle.get(url).push([data.bundle, offset, length]);
+    });
+  });
+}
+
+/* Сваля пакета веднъж и казва докъде е стигнал (в мегабайти). */
+function fetchBundle(bundle, onBytes){
+  if(!bundleData.has(bundle.url)){
+    bundleData.set(bundle.url, (async () => {
+      const response = await fetch(bundle.url + свежо);
+      if(!response.ok) throw new Error(bundle.url + ' (' + response.status + ')');
+      if(!response.body || !onBytes) return response.arrayBuffer();
+      const reader = response.body.getReader();
+      const out = new Uint8Array(bundle.bytes);
+      let got = 0;
+      for(;;){
+        const {done, value} = await reader.read();
+        if(done) break;
+        if(got + value.length > out.length) return new Blob([out.subarray(0, got), value]).arrayBuffer();
+        out.set(value, got);
+        got += value.length;
+        onBytes(got, bundle.bytes);
+      }
+      return out.buffer;
+    })());
+  }
+  return bundleData.get(bundle.url);
+}
+
+/* Общият стол е в пакетите на няколко стила: взима се пакетът на стила,
+   който се зарежда, иначе вече сваленият — не се тегли чужд пакет. */
+function placeOf(url, style){
+  const места = inBundle.get(url);
+  if(!места) return null;
+  return места.find(([bundle]) => bundles.get(style) === bundle)
+      || места.find(([bundle]) => bundleData.has(bundle.url))
+      || места[0];
+}
 
 /** Зарежда модел веднъж, колкото и предмета да го ползват. */
-function loadModel(url){
+function loadModel(url, style = ''){
   if(!cache.has(url)){
-    cache.set(url, loader.loadAsync(url + свежо).then(gltf => gltf.scene));
+    const място = placeOf(url, style);
+    cache.set(url, място
+      ? fetchBundle(място[0]).then(buffer => loader.parseAsync(buffer.slice(място[1], място[1] + място[2]), ''))
+                            .then(gltf => gltf.scene)
+      : loader.loadAsync(url + свежо).then(gltf => gltf.scene));
   }
   return cache.get(url);
 }
@@ -95,8 +151,8 @@ function contactShadow(piece, entry, localBox){
 export const LOD_DISTANCE = 8.0;     // м от камерата
 
 export async function makePiece(entry, style){
-  const source = await loadModel(entry.model_url);
-  const far = entry.lod1_url ? await loadModel(entry.lod1_url).catch(() => null) : null;
+  const source = await loadModel(entry.model_url, style);
+  const far = entry.lod1_url ? await loadModel(entry.lod1_url, style).catch(() => null) : null;
   const near = source.clone(true);
   const localBox = new THREE.Box3().setFromObject(near);
   let piece = near;
@@ -161,6 +217,11 @@ export async function loadStyle(entries, onProgress, style = ''){
   group.name = 'Мебели';
   await loadLibrary();
 
+  // пакетът на стила — първо, с напредъка в мегабайти
+  const bundle = bundles.get(style);
+  if(bundle && onProgress){
+    await fetchBundle(bundle, (got, all) => onProgress(got / 1e6, all / 1e6, 'MB')).catch(() => null);
+  }
   let done = 0;
   const pieces = await Promise.all(entries.map(async entry => {
     let piece = null;

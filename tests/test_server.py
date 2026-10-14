@@ -227,9 +227,10 @@ def test_каталогът_е_пълен(сървър):
 
 
 def test_огледът_е_от_изходния_код(сървър):
-    """Огледът под /demo/ е от viewer/, не старото копие до модела."""
+    """Огледът под /demo/ е от viewer/, не старото копие до модела — само
+    картата на модулите носи печата на скриптовете."""
     _, _, тяло = заявка(сървър, "GET", "/demo/viewer.html")
-    assert тяло == (server.VIEWER / "viewer.html").read_bytes()
+    assert тяло == server.с_печат((server.VIEWER / "viewer.html").read_bytes(), server.печат_на_огледа())
     status, _, _ = заявка(сървър, "GET", "/demo/model.json")
     assert status == 200
 
@@ -834,6 +835,29 @@ def test_пакетите_и_печатът_на_строежа(tmp_path):
     assert json.loads(gzip.decompress((tmp_path / "model.json.gz").read_bytes()))["build"] == meta["build"]
     # строен наново без промяна — същият печат; браузърът пази старото
     assert за_зрителя(tmp_path)["build"] == първи["build"]
+
+
+def test_огледът_с_печат_се_пази_завинаги(сървър):
+    """Скриптовете, three.js и текстурите на огледа се теглят с печат в пътя —
+    браузърът не ги пита при второ отваряне; страницата носи печата."""
+    conn = http.client.HTTPConnection("127.0.0.1", сървър, timeout=60)
+    conn.request("GET", "/demo/viewer.html")
+    отговор = conn.getresponse()
+    страница = отговор.read().decode()
+    печат = server.печат_на_огледа()
+    assert f'"three":"./_v/{печат}/lib/three.module.js"' in страница
+    assert f'"./":"./_v/{печат}/","./_v/{печат}/":"./_v/{печат}/"' in страница
+    assert печат in отговор.getheader("ETag")          # нов скрипт — нова страница
+    for път in ("lib/three.module.js", "materials.js", "textures/textures.json"):
+        conn.request("GET", f"/demo/_v/{печат}/{път}")
+        отговор = conn.getresponse()
+        отговор.read()
+        assert отговор.status == 200, път
+        assert "immutable" in отговор.getheader("Cache-Control"), път
+    conn.request("GET", f"/demo/_v/{печат}/../server.py")
+    отговор = conn.getresponse()
+    отговор.read()
+    assert отговор.status == 404                          # само файлове на огледа
 
 
 def test_моделите_са_свити_и_кеширани(сървър):
