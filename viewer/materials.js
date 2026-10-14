@@ -385,6 +385,12 @@ export function dressWalls(material){
  * (R — релеф за bumpMap, G — грапавост за roughnessMap). null, ако такава
  * настилка няма — тогава огледът рисува своята в <canvas>.
  */
+/** Мострата на настилката (200 px, от tools/make_textures) — без да тегли текстурата. */
+export function floorThumbUrl(id){
+  const thumb = manifest?.floors?.[id]?.thumb;
+  return thumb ? new URL(thumb, BASE).href : null;
+}
+
 export function floorMaps(id){
   const entry = manifest?.floors?.[id];
   if(!entry) return null;

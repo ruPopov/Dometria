@@ -554,6 +554,81 @@ def камък_плочка(n=NF, seed=109, колони=3, редове=9):
     return img, rh
 
 
+def _петно(n: int, cy: float, cx: float, радиус: float):
+    """Индексите (безшевно, през ръба) и разстоянието до (cy, cx) в квадрат
+    около точката — за камъчета и дъги, които минават през ръба на плочката."""
+    r = int(np.ceil(радиус)) + 2
+    ys = np.arange(int(cy) - r, int(cy) + r + 1)
+    xs = np.arange(int(cx) - r, int(cx) + r + 1)
+    dy = (ys - cy)[:, None]
+    dx = (xs - cx)[None, :]
+    return np.ix_(ys % n, xs % n), dy, dx
+
+
+def терацо(n=NF, seed=113, брой=900):
+    """Терацо (2 м): светла циментова основа и натрошен камък 1–5 см в пет
+    тона, шлифовано — равно, с мек отблясък; камъчетата лъщят малко повече."""
+    rng = np.random.default_rng(seed)
+    облак = fbm(n, 2.0, seed)
+    зърно = fbm(n, 0.4, seed + 1)
+    основа = np.array([0.910, 0.898, 0.875])                 # #e8e5df
+    img = основа[None, None, :] * (1 + 0.012 * облак + 0.008 * зърно)[..., None]
+    rh = np.zeros((n, n, 2))
+    rh[..., 0] = 0.5
+    rh[..., 1] = 0.37 + 0.02 * облак
+    тонове = np.array([[0.227, 0.227, 0.220], [0.553, 0.514, 0.467], [0.761, 0.718, 0.651],
+                       [0.373, 0.420, 0.353], [0.725, 0.698, 0.651]])
+    for _ in range(брой):
+        cy, cx = rng.uniform(0, n, 2)
+        a = (6 + rng.uniform(0, 22)) / 2                      # полуоси, px (2 м = n px)
+        b = (4 + rng.uniform(0, 14)) / 2
+        ъгъл = rng.uniform(0, np.pi)
+        idx, dy, dx = _петно(n, cy, cx, max(a, b) * 1.3)
+        u = dx * np.cos(ъгъл) + dy * np.sin(ъгъл)
+        v = -dx * np.sin(ъгъл) + dy * np.cos(ъгъл)
+        # натрошен, не овален: ръбът се люлее с ъгъла
+        θ = np.arctan2(v, u)
+        ръб = 1 + 0.18 * np.sin(3 * θ + rng.uniform(0, 6.3)) + 0.1 * np.sin(5 * θ + rng.uniform(0, 6.3))
+        вътре = (u / a) ** 2 + (v / b) ** 2 < ръб ** 2
+        тон = тонове[rng.integers(len(тонове))] * (1 + rng.normal(0, 0.04))
+        парче = img[idx]
+        парче[вътре] = тон * (1 + 0.05 * зърно[idx][вътре])[:, None]
+        img[idx] = парче
+        груб = rh[idx][..., 1]
+        груб[вътре] = 0.30
+        rh[idx + (1,)] = груб
+    return np.clip(img, 0, 1), rh
+
+
+def бетон(n=NF, seed=127, дъги=30):
+    """Шлайфан бетон (2 м): сиво с облаци и ситно зърно, бледи дъги от
+    мистрията; леко грапав, с плитък релеф."""
+    rng = np.random.default_rng(seed)
+    облак = fbm(n, 2.3, seed)
+    средно = fbm(n, 1.3, seed + 1)
+    зърно = fbm(n, 0.3, seed + 2)
+    основа = np.array([0.706, 0.694, 0.671])                 # #b4b1ab
+    яркост = 1 + 0.045 * облак + 0.025 * средно + 0.035 * зърно
+    img = основа[None, None, :] * яркост[..., None]
+    # следите от перката: широки, меки, недовършени дъги — едва личат
+    следа = np.zeros((n, n))
+    for _ in range(дъги):
+        cy, cx = rng.uniform(0, n, 2)
+        радиус = 80 + rng.uniform(0, 260)
+        idx, dy, dx = _петно(n, cy, cx, радиус + 12)
+        d = np.abs(np.sqrt(dy ** 2 + dx ** 2) - радиус)
+        откъде, обхват = rng.uniform(-np.pi, np.pi), rng.uniform(0.6, 1.8)
+        θ = np.angle(np.exp(1j * (np.arctan2(dy, dx) - откъде)))
+        дъга = np.clip(1 - np.abs(θ) / (обхват / 2), 0, 1) ** 0.6
+        следа[idx] = np.maximum(следа[idx], np.clip(1 - d / 10.0, 0, 1) ** 1.5 * дъга * 0.09)
+    тъмно = np.array([0.560, 0.550, 0.530])
+    img = img * (1 - следа[..., None]) + тъмно * следа[..., None]
+    rh = np.zeros((n, n, 2))
+    rh[..., 0] = 0.5 + 0.06 * средно + 0.02 * зърно
+    rh[..., 1] = 0.58 + 0.05 * облак - 0.1 * следа
+    return np.clip(img, 0, 1), np.clip(rh, 0, 1)
+
+
 НАСТИЛКИ = {
     # вид: (строител, метри на текстурата)
     "parquet": (паркет, 2.4),
@@ -562,6 +637,9 @@ def камък_плочка(n=NF, seed=109, колони=3, редове=9):
     # банята: голям формат 120×60 (2 × 4 плочи = 2,4 м) и 90×30 (3 × 9 = 2,7 м)
     "marble-120x60": (мрамор_голям, 2.4),
     "stone-90x30": (камък_плочка, 2.7),
+    # готови тук, не рисувани в браузъра на всяко отваряне
+    "terrazzo": (терацо, 2.0),
+    "concrete": (бетон, 2.0),
 }
 
 
@@ -588,8 +666,14 @@ def main(argv: list[str] | None = None) -> int:
         общо += запиши(Image.fromarray(to8(img), "RGB"), args.out / f"под-{вид}.webp")
         rhb = np.dstack([to8(rh[..., 0]), to8(rh[..., 1]), np.zeros(rh.shape[:2], np.uint8)])
         общо += запиши(Image.fromarray(rhb, "RGB"), args.out / f"под-{вид}-рх.webp")
+        # мострата за картичката в огледа: един метър от пода, 200 px — няколко
+        # KB вместо цялата текстура за всяка настилка в списъка
+        страна = round(img.shape[0] / метри)
+        от = (img.shape[0] - страна) // 2
+        мостра = Image.fromarray(to8(img), "RGB").crop((от, от, от + страна, от + страна))
+        общо += запиши(мостра.resize((200, 200), Image.LANCZOS), args.out / f"под-{вид}-мостра.webp")
         опис["floors"][вид] = {"file": f"под-{вид}.webp", "rh": f"под-{вид}-рх.webp",
-                               "meters": метри}
+                               "thumb": f"под-{вид}-мостра.webp", "meters": метри}
     (args.out / "textures.json").write_text(
         json.dumps(опис, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     къде = args.out.resolve()
