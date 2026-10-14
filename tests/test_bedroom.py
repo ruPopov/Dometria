@@ -54,9 +54,11 @@ def test_спалнята_е_без_грешки(project, catalogue, подре�
 
 @pytest.mark.parametrize("style", СТИЛОВЕ)
 def test_има_каквото_трябва(catalogue, подредби, style):
-    for вид, брой in (("bed", 1), ("nightstand", 2), ("wardrobe", 1), ("curtain", 1),
-                      ("ceiling_lamp", 1)):
+    for вид, брой in (("bed", 1), ("nightstand", 2), ("wardrobe", 1), ("ceiling_lamp", 1)):
         assert len(_от_вид(catalogue, подредби[style], вид)) == брой, вид
+    # завесата на единствения прозорец — две крила, дръпнати встрани, или
+    # едно, ако от другата страна няма място
+    assert len(_от_вид(catalogue, подредби[style], "curtain")) in (1, 2)
 
 
 @pytest.mark.parametrize("style", СТИЛОВЕ)

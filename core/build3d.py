@@ -1264,7 +1264,7 @@ def placement_entry(index: int, placement, item, room_name: str) -> dict:
         # с Y нагоре — тук се пренарежда в (x, y, z). Дотук височината и
         # дълбочината бяха разменени; при коефициенти около 1 не личеше,
         # но скъсената завеса щеше да излезе скъсена по дълбочина.
-        "scale": [round(item.scale[0], 6),
+        "scale": [round(item.scale[0] * getattr(placement, "scale_x", 1.0), 6),
                   round(item.scale[2] * getattr(placement, "scale_z", 1.0), 6),
                   round(item.scale[1], 6)],
         "size_mm": [round(value) for value in item.target_mm],

@@ -56,6 +56,8 @@ class Placement:
     # Площта, която предметът затваря: стъклото на walk-in душа — подът
     # зад него. Там не стои нищо друго, а проверката и декорът я четат.
     зона: Polygon | None = field(default=None, repr=False)
+    # Свиване по ширина: дръпнатата завеса е същото крило, събрано встрани
+    scale_x: float = 1.0
 
 
 # --- разпознаване на типа помещение по име -------------------------------
@@ -252,9 +254,10 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
 
 # --- геометрични помощници ------------------------------------------------
 
-def _footprint(item: Item, centre: tuple[float, float], rotation_deg: float) -> Polygon:
+def _footprint(item: Item, centre: tuple[float, float], rotation_deg: float,
+               scale_x: float = 1.0) -> Polygon:
     """Правоъгълникът, който предметът заема в план."""
-    half_w, half_d = item.width_mm / 2, item.depth_mm / 2
+    half_w, half_d = item.width_mm * scale_x / 2, item.depth_mm / 2
     rectangle = box(-half_w, -half_d, half_w, half_d)
     return translate(rotate(rectangle, rotation_deg, origin=(0, 0)), *centre)
 
@@ -456,6 +459,11 @@ def wall_segments(polygon: Polygon, open_edges=None) -> list[WallSegment]:
 
 # --- самото разполагане ---------------------------------------------------
 
+# Дръпнатата завеса: 140 см плат, събран встрани от прозореца, заема
+# около 60 см; в отвора влиза толкова, колкото в проектите — рамкира го.
+СЪБРАНА_ЗАВЕСА = 0.42
+ЗАСТЪП_MM = 120.0
+
 # Окачват се на стената: за тях отворите са пречка, а подът — не.
 ОКАЧЕНИ = {"wall_art", "mirror", "sconce"}
 
@@ -655,11 +663,12 @@ class RoomFurnisher:
     # --- помощни ------------------------------------------------------------
 
     def commit(self, item: Item, centre, rotation, elevation=0.0,
-               scale_z: float = 1.0, зона: Polygon | None = None) -> Placement:
+               scale_z: float = 1.0, зона: Polygon | None = None,
+               scale_x: float = 1.0) -> Placement:
         rotation = (rotation + 180) % 360 - 180   # -180..180, без 360°
-        footprint = _footprint(item, centre, rotation)
+        footprint = _footprint(item, centre, rotation, scale_x)
         placement = Placement(item.id, self.room.room_id, self.style,
-                              centre, rotation, elevation, footprint, scale_z, зона)
+                              centre, rotation, elevation, footprint, scale_z, зона, scale_x)
         self.placements.append(placement)
         self.by_category.setdefault(item.category, placement)
         if elevation == 0.0 and (място := простор(item, centre, rotation)) is not None:
@@ -1744,9 +1753,19 @@ class RoomFurnisher:
         прозореца има мебел. Тогава се **скъсява до перваза**: дълга, тя
         минаваше през шкафа, който стои там. Щората стои в самия отвор и
         не слиза под перваза.
+
+        Завесите са като в проектите: по две крила, дръпнати и събрани от
+        двете страни на прозореца, леко влезли в отвора — рамкират го, не
+        го затварят (`_дръпнати_завеси`). Само ако встрани няма място,
+        крилото виси пред прозореца, както досега.
         """
         placed = []
         for прозорец in [о for о in self.openings if о.вид == "window"]:
+            if kind == "curtain":
+                крила = self._дръпнати_завеси(item, прозорец, ceiling_mm)
+                if крила:
+                    placed.extend(крила)
+                    continue
             отстояние = прозорец.лице + item.depth_mm / 2 + 40.0
             основа = (прозорец.център[0] + прозорец.навътре[0] * отстояние,
                       прозорец.център[1] + прозорец.навътре[1] * отстояние)
@@ -1789,6 +1808,56 @@ class RoomFurnisher:
                                           scale_z=min(1.0, дължина / item.height_mm)))
                 break
         return placed
+
+    def _завеса_до_пода(self, item: Item, footprint: Polygon, прозорец, ceiling_mm: float):
+        """(долу, горе) на завесата тук: до пода, или до перваза, ако под нея
+        има мебел; None, ако не става."""
+        под = [p for p in self.placements
+               if p.elevation_mm == 0.0
+               and self.catalogue.get(p.item_id).category not in FLAT
+               and footprint.intersection(p.footprint).area > 100.0]
+        if not под:
+            # до пода: корнизът се вдига точно колкото е дълга завесата
+            горе = min(ceiling_mm - 150.0, item.height_mm + 10.0)
+            return горе - item.height_mm, горе
+        дъно = max(self.catalogue.get(p.item_id).height_mm * p.scale_z for p in под)
+        долу = max(дъно + 30.0, прозорец.долу - 60.0)
+        горе = ceiling_mm - 150.0
+        return (долу, горе) if горе - долу >= 600.0 else None
+
+    def _дръпнати_завеси(self, item: Item, прозорец, ceiling_mm: float) -> list[Placement]:
+        """Двете крила, дръпнати встрани от прозореца — събрани до
+        СЪБРАНА_ЗАВЕСА от ширината си и влезли ЗАСТЪП_MM в отвора. Ако до
+        ъгъла няма място, крилото влиза повече в отвора; ако и така не
+        става — само едното крило; без нито едно — празен списък."""
+        отстояние = прозорец.лице + item.depth_mm / 2 + 40.0
+        основа = (прозорец.център[0] + прозорец.навътре[0] * отстояние,
+                  прозорец.център[1] + прозорец.навътре[1] * отстояние)
+        ъгъл = math.radians(прозорец.въртене)
+        ширина = item.width_mm * СЪБРАНА_ЗАВЕСА
+        места = []
+        for знак in (-1.0, 1.0):
+            for навътре in (0.0, 100.0, 200.0, 300.0):
+                изм = знак * (прозорец.широчина / 2 + ширина / 2 - ЗАСТЪП_MM - навътре)
+                if abs(изм) < ширина / 2:          # двете крила се срещат — вече е затворена
+                    break
+                centre = (основа[0] + math.cos(ъгъл) * изм, основа[1] + math.sin(ъгъл) * изм)
+                footprint = _footprint(item, centre, прозорец.въртене, СЪБРАНА_ЗАВЕСА)
+                if not self.room.polygon.buffer(-1).contains(footprint):
+                    continue
+                височина = self._завеса_до_пода(item, footprint, прозорец, ceiling_mm)
+                if височина is None or self._сблъсък(item, footprint, *височина):
+                    continue
+                if any(footprint.intersects(друг) for _, друг, _ in места):
+                    continue
+                места.append((centre, footprint, височина))
+                break
+        out = []
+        for centre, _, (долу, горе) in места:
+            out.append(self.commit(item, centre, прозорец.въртене, elevation=долу,
+                                   scale_z=min(1.0, (горе - долу) / item.height_mm),
+                                   scale_x=СЪБРАНА_ЗАВЕСА))
+        return out
 
     # --- функционално: вход, проходи, килер, санитария, кухненски кът ------
 
