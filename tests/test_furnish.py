@@ -245,7 +245,11 @@ def test_таванните_тела_висят_на_тавана(project, catal
     assert lamps
     for lamp in lamps:
         item = catalogue.get(lamp.item_id)
-        assert lamp.elevation_mm + item.height_mm == pytest.approx(project.ceiling_mm)
+        горе = lamp.elevation_mm + item.height_mm
+        # висящата с регулируем кабел може да е по-високо — кабелът е скъсен,
+        # тялото е под тавана
+        скъсен = item.height_mm >= 400 and горе > project.ceiling_mm and lamp.elevation_mm < project.ceiling_mm - 150
+        assert скъсен or горе == pytest.approx(project.ceiling_mm)
 
 
 # --- 3D ------------------------------------------------------------------

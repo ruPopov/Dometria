@@ -980,7 +980,8 @@ function placeLamp(light, piece){
       light.userData.strip.rotation.y = piece.rotation.y;
     }
   }else if(kind === 'ceiling_lamp'){
-    light.position.set(c.x, box.min.y + h * 0.3, c.z);
+    // в абажура, не по кабела: висящата лампа е висока колкото кабела си
+    light.position.set(c.x, box.min.y + Math.min(h * 0.3, 0.12), c.z);
   }else if(kind === 'floor_lamp' || kind === 'table_lamp'){
     light.position.set(c.x, box.max.y - h * 0.15, c.z);
   }else if(kind === 'mirror'){

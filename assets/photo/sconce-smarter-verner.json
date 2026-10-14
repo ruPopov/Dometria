@@ -1,0 +1,19 @@
+{
+  "item_id": "sconce-smarter-verner",
+  "category": "sconce",
+  "builder": "sconce_arm",
+  "product_url": "https://bauhaus.bg/aplik-smarter-verner/p/139983",
+  "photo_used": "цвят „кафяв“ от името",
+  "size_mm": [
+    210.0,
+    260.0,
+    180.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 688,
+  "built_on": "2026-10-14",
+  "verdict": "годен",
+  "why": "210×260×180 мм от реда в каталога, построен в Blender, цвят „кафяв“ от името, на крака",
+  "faces_minus_z": true
+}

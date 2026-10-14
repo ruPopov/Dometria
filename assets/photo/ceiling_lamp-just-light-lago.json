@@ -1,0 +1,19 @@
+{
+  "item_id": "ceiling_lamp-just-light-lago",
+  "category": "ceiling_lamp",
+  "builder": "plafond",
+  "product_url": "https://bauhaus.bg/led-plafon-just-light-lago-14296-16/p/162116",
+  "photo_used": "цвят „бял“ от името",
+  "size_mm": [
+    400.0,
+    400.0,
+    70.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 896,
+  "built_on": "2026-10-14",
+  "verdict": "годен",
+  "why": "400×400×70 мм от реда в каталога, построен в Blender, цвят „бял“ от името, на крака",
+  "faces_minus_z": true
+}

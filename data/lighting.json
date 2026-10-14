@@ -30,6 +30,15 @@
       "price": null,
       "currency": "EUR",
       "note": "Home Max няма G9 крушка; 4W LED G9 дава 350–470 lm (votatec.ca, superbrightleds.com)"
+    },
+    "GU10": {
+      "name": "LED крушка Osram GU10 6,9 W 575 lm",
+      "shop": "Bauhaus",
+      "url": "https://bauhaus.bg/led-krushka-osram-gu10/p/123229",
+      "lumens": 575,
+      "price": 3.45,
+      "currency": "EUR",
+      "checked_on": "2026-10-14"
     }
   },
   "default_socket": {
@@ -147,5 +156,28 @@
       }
     }
   ],
-  "norms_note": "EN 12464-1 е за работни места; за жилищата стойностите са препоръки от източниците по-долу. От стандарта е методът: работна равнина 0,75 м, средна осветеност, U₀ и коефициент на поддръжка 0,8."
+  "norms_note": "EN 12464-1 е за работни места; за жилищата стойностите са препоръки от източниците по-долу. От стандарта е методът: работна равнина 0,75 м, средна осветеност, U₀ и коефициент на поддръжка 0,8.",
+  "bulbs_decorative": {
+    "note": "в полилей с три и повече крушки и в аплик за четене или украса се слагат по-меки — иначе стаята става витрина",
+    "E27": {
+      "name": "LED крушка Osram Star Classic A 3,4 W E27 2700 K 470 lm",
+      "shop": "Bauhaus",
+      "url": "https://bauhaus.bg/led-krushka-osram-star-classic-a/p/162858",
+      "lumens": 470,
+      "kelvin": 2700,
+      "price": 5.55,
+      "currency": "EUR",
+      "checked_on": "2026-10-14"
+    },
+    "E14": {
+      "name": "LED крушка Osram 3,4 W E14 2700 K 470 lm",
+      "shop": "Bauhaus",
+      "url": "https://bauhaus.bg/led-krushka-osram/p/162836",
+      "lumens": 470,
+      "kelvin": 2700,
+      "price": 5.95,
+      "currency": "EUR",
+      "checked_on": "2026-10-14"
+    }
+  }
 }

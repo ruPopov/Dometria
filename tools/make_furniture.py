@@ -190,6 +190,16 @@ def отворена_конструкция(item, име: str, избор) -> tu
 # Списъкът е кратък нарочно: влиза продукт само след като съм сверил
 # модела със снимката и съм видял, че общият строител не го хваща.
 ПО_МОДЕЛ = {"falslev": ("sofa_slim", 3), "egedal": ("sofa_shell", 1),
+            # лампите — по серията на производителя, както е на снимката
+            "isidro": ("lamp_linear", 0), "finesse": ("lamp_ring", 0),
+            "just light lago": ("plafond", 0), "just light mio": ("plafond_wood", 0),
+            "nebula": ("plafond", 0),
+            "teddy": ("plafond_drum", 0), "meadow": ("lamp_cylinder", 0),
+            "siruela": ("lamp_palm", 0), "thetis": ("chandelier_globes", 6),
+            "karpathia": ("chandelier_shades", 5), "-conical": ("sconce_arm", 0),
+            "verner": ("sconce_arm", 0), "nivaro": ("sconce_tube", 0),
+            "wimea": ("sconce_slats", 0), "woody": ("sconce_bulb", 0),
+            "robby": ("sconce_spot", 0),
             "billund": ("wardrobe_drawers", 2),
             "kent": ("lamp_dome", 0),
             "risskov": ("chair_shell", 0), "adslev": ("chair_shell_ribs", 0),
