@@ -271,7 +271,10 @@ class Item(BaseModel):
     art: Art | None = None
     # за кое място е лампата: над трапезата, централна в хола, до тавана в
     # спалнята, за четене до леглото, украса до дивана
-    role: Literal["dining", "statement", "flush", "bedside", "accent"] | None = None
+    # кухненските модули: шкафът, в който е мивката, и този с чекмеджета —
+    # когато серията не ги назовава така (Parma: „с две врати“, „с чекмедже“)
+    role: Literal["dining", "statement", "flush", "bedside", "accent",
+                  "sink_base", "drawers"] | None = None
 
     @field_validator("category")
     @classmethod

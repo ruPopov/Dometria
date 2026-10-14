@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from core.furnish import RoomFurnisher
 from core.catalogue import load
 from core.colours import МАТЕРИАЛИ, материали_от_името, тяло_и_детайл
 from core.schema import Project
@@ -205,7 +206,7 @@ def test_кухнята_е_с_мивка_смесител_печка_и_хлад
         assert len(по_вид.get(нужно, [])) == 1, нужно
 
     мивка = по_вид["kitchen_sink"][0]
-    шкаф = next(p for p in по_вид["kitchen_run"] if "мивка" in вид(p).name.lower())
+    шкаф = next(p for p in по_вид["kitchen_run"] if RoomFurnisher._роля(вид(p)) == "мивка")
     # мивката е по средата на шкафа за мивка, ръбът ѝ — 2 мм над плота
     assert мивка.centre_mm == pytest.approx(шкаф.centre_mm)
     горе = шкаф.elevation_mm + вид(шкаф).height_mm

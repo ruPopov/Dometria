@@ -13,7 +13,7 @@ import pytest
 
 from core.catalogue import load
 from core.ceiling import ниши, сметка, за_огледа
-from core.furnish import furnish
+from core.furnish import furnish, RoomFurnisher
 from core.lighting import Източник, Стая, _пряка, доклад, под_шкафовете
 from core.schema import Project
 
@@ -110,7 +110,8 @@ def test_кухнята_е_комплект(catalogue, подредби, style):
     assert len(долни) >= 3
     уреди = {catalogue.get(p.item_id).category for p in подредби[style]}
     assert {"stove", "fridge", "hood"} <= уреди
-    мивки = [i for i in долни if "мивка" in i.name.lower()]
+    # шкафът за мивка — по името или по ролята (Parma: „с две врати“)
+    мивки = [i for i in долни if RoomFurnisher._роля(i) == "мивка"]
     assert len(мивки) == 1, "една мивка, не четири"
     assert any("чекмедж" in i.name.lower() for i in долни)
 

@@ -3225,9 +3225,7 @@
       ],
       "fit": "stretch",
       "styles": [
-        "modern",
-        "nordic",
-        "classic"
+        "nordic"
       ],
       "product": {
         "shop": "Home Max",
@@ -3259,9 +3257,7 @@
       ],
       "fit": "stretch",
       "styles": [
-        "modern",
-        "nordic",
-        "classic"
+        "nordic"
       ],
       "product": {
         "shop": "Home Max",
@@ -3293,9 +3289,7 @@
       ],
       "fit": "stretch",
       "styles": [
-        "modern",
-        "nordic",
-        "classic"
+        "nordic"
       ],
       "product": {
         "shop": "Home Max",
@@ -3327,9 +3321,7 @@
       ],
       "fit": "stretch",
       "styles": [
-        "modern",
-        "nordic",
-        "classic"
+        "nordic"
       ],
       "product": {
         "shop": "Home Max",
@@ -3980,9 +3972,7 @@
       ],
       "fit": "stretch",
       "styles": [
-        "modern",
-        "nordic",
-        "classic"
+        "nordic"
       ],
       "product": {
         "shop": "Home Max",
@@ -5958,6 +5948,308 @@
         "url": "https://bauhaus.bg/led-spot-za-relsov-montazh-vivalux-rail-trance-20/p/169506",
         "name": "LED спот за релсов монтаж Vivalux Rail Trance 20",
         "price": 13.55,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-total-60-byalo-bezhovo",
+      "name": "Долен шкаф TOTAL 60см бяло/бежово",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-total-60-byalo-bezhovo",
+      "natural_mm": [
+        600.0,
+        470.0,
+        820.0
+      ],
+      "size_mm": [
+        600,
+        470,
+        820
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-total-60sm-byalo-bejovo/",
+        "name": "Долен шкаф TOTAL 60см бяло/бежово",
+        "price": 86.41,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-total-mivka-60-byalo-bezhovo",
+      "name": "Долен шкаф за мивка TOTAL 60см бяло/бежово",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-total-mivka-60-byalo-bezhovo",
+      "natural_mm": [
+        600.0,
+        470.0,
+        820.0
+      ],
+      "size_mm": [
+        600,
+        470,
+        820
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-za-mivka-total-60sm-byalo-bejovo/",
+        "name": "Долен шкаф за мивка TOTAL 60см бяло/бежово",
+        "price": 76.18,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-total-3-chekmedzheta-byalo-bezhovo",
+      "name": "Долен шкаф с 3 чекмеджета TOTAL бяло/бежово",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-total-3-chekmedzheta-byalo-bezhovo",
+      "natural_mm": [
+        600.0,
+        470.0,
+        820.0
+      ],
+      "size_mm": [
+        600,
+        470,
+        820
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-s-3-chekmedjeta-total-byalo-bejovo/",
+        "name": "Долен шкаф с 3 чекмеджета TOTAL бяло/бежово",
+        "price": 157.99,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_upper-total-60-byalo-bezhovo",
+      "name": "Горен шкаф TOTAL 60см бяло/бежово",
+      "category": "kitchen_upper",
+      "model": "photo:kitchen_upper-total-60-byalo-bezhovo",
+      "natural_mm": [
+        600.0,
+        320.0,
+        720.0
+      ],
+      "size_mm": [
+        600,
+        320,
+        720
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/goren-shkaf-total-60sm-byalo-bejovo/",
+        "name": "Горен шкаф TOTAL 60см бяло/бежово",
+        "price": 71.07,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_upper-total-40-byalo-bezhovo",
+      "name": "Горен шкаф TOTAL 40см бяло/бежово",
+      "category": "kitchen_upper",
+      "model": "photo:kitchen_upper-total-40-byalo-bezhovo",
+      "natural_mm": [
+        400.0,
+        320.0,
+        720.0
+      ],
+      "size_mm": [
+        400,
+        320,
+        720
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/goren-shkaf-total-40sm-byalo-bejovo/",
+        "name": "Горен шкаф TOTAL 40см бяло/бежово",
+        "price": 60.84,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-parma-60-dve-vrati",
+      "name": "Долен шкаф с две врати Parma 60 см",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-parma-60-dve-vrati",
+      "natural_mm": [
+        600.0,
+        539.9,
+        870.0
+      ],
+      "size_mm": [
+        600,
+        540,
+        870
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-s-dve-vrati-parma-60-sm/",
+        "name": "Долен шкаф с две врати Parma 60 см",
+        "price": 111.97,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "role": "sink_base"
+    },
+    {
+      "id": "kitchen_run-parma-60-chekmedzhe",
+      "name": "Долен шкаф с чекмедже Parma",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-parma-60-chekmedzhe",
+      "natural_mm": [
+        600.0,
+        540.0,
+        870.0
+      ],
+      "size_mm": [
+        600,
+        540,
+        870
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-s-chekmedje-parma/",
+        "name": "Долен шкаф с чекмедже Parma",
+        "price": 152.88,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "role": "drawers"
+    },
+    {
+      "id": "kitchen_upper-parma-60-dve-vrati",
+      "name": "Горен шкаф с две врати Parma 60 см",
+      "category": "kitchen_upper",
+      "model": "photo:kitchen_upper-parma-60-dve-vrati",
+      "natural_mm": [
+        600.0,
+        319.9,
+        720.0
+      ],
+      "size_mm": [
+        600,
+        320,
+        720
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/goren-shkaf-s-dve-vrati-parma-60-sm/",
+        "name": "Горен шкаф с две врати Parma 60 см",
+        "price": 94.59,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_upper-parma-40",
+      "name": "Горен шкаф Parma 40 см",
+      "category": "kitchen_upper",
+      "model": "photo:kitchen_upper-parma-40",
+      "natural_mm": [
+        400.0,
+        320.0,
+        720.0
+      ],
+      "size_mm": [
+        400,
+        320,
+        720
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/goren-shkaf-parma-40-sm/",
+        "name": "Горен шкаф Parma 40 см",
+        "price": 69.02,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-parma-45",
+      "name": "Долен шкаф Parma 45 см",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-parma-45",
+      "natural_mm": [
+        450.0,
+        540.0,
+        870.0
+      ],
+      "size_mm": [
+        450,
+        540,
+        870
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-parma-45-sm/",
+        "name": "Долен шкаф Parma 45 см",
+        "price": 84.36,
         "currency": "EUR",
         "checked_on": "2026-10-14",
         "match": "exact"

@@ -822,6 +822,9 @@ class RoomFurnisher:
 
     @classmethod
     def _роля(cls, item: Item) -> str:
+        изрична = {"sink_base": "мивка", "drawers": "чекмеджета"}.get(getattr(item, "role", None))
+        if изрична:
+            return изрична
         име = item.name.lower()
         return next((роля for дума, роля in cls.РОЛИ if дума in име), "шкаф")
 
