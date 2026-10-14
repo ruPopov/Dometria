@@ -395,11 +395,14 @@ class Декоратор:
             if not модули:
                 continue
             мивка = next(self._мебели(room_id, "kitchen_sink"), None)
-            котлони = next(self._мебели(room_id, "stove"), None)
+            котлони = next(self._мебели(room_id, "stove", "hob"), None)
             свободни = []
             for m in модули:
                 item = self.catalogue.get(m.item_id)
                 if мивка is not None and m.footprint.contains(Point(мивка.centre_mm)):
+                    continue
+                # вградените котлони са в плота на шкафа за фурна — там не се слага нищо
+                if котлони is not None and m.footprint.contains(Point(котлони.centre_mm)):
                     continue
                 повърхност = _повърхност(m, item, self.placements, self.catalogue)
                 if повърхност is None:

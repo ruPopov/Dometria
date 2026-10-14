@@ -50,6 +50,9 @@ from core.schema import Project
     "throw": {"sofa", "bed", "armchair"},
     # мивката за вграждане е в шкафа за мивка: коритото е под плота
     "kitchen_sink": {"kitchen_run"},
+    # фурната е в шкафа за фурна, котлоните — в изреза на плота
+    "oven": {"kitchen_run", "hob"},
+    "hob": {"kitchen_run", "oven"},
 }
 ПОД_ВСИЧКО = {"rug"}
 
@@ -152,7 +155,8 @@ def check(project: Project, catalogue: Catalogue,
             горе = таван
 
         # 0. през стената: отпечатъкът излиза от стаята
-        if стая_п is not None and item.category not in ОТ_ТАВАНА:
+        # фурната е по-дълбока от шкафа — гърбът ѝ е в нишата до стената
+        if стая_п is not None and item.category not in ОТ_ТАВАНА | {"oven"}:
             навън = следа.difference(стая_п.polygon).area
             if навън > СТЕНА_ТЪРПИМОСТ_MM2:
                 проблеми.append(Проблем(
@@ -287,7 +291,8 @@ def check(project: Project, catalogue: Catalogue,
 
 # Без тях стаята не е това, за което е: кухня без мивка, баня без тоалетна.
 ИЗИСКВА = {
-    "kitchen": {"kitchen_run", "kitchen_sink", "stove", "fridge"},
+    # котлоните — печка, или вграден плот над фурната
+    "kitchen": {"kitchen_run", "kitchen_sink", ("stove", "hob"), "fridge"},
     # умивалник или шкаф с умивалник; душ, walk-in или вана
     "bath": {"toilet", ("sink", "vanity"), ("shower", "shower_screen", "bathtub")},
     "toilet": {"toilet"},

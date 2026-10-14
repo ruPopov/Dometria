@@ -202,8 +202,10 @@ def test_кухнята_е_с_мивка_смесител_печка_и_хлад
     по_вид = {}
     for p in кухня:
         по_вид.setdefault(вид(p).category, []).append(p)
-    for нужно in ("kitchen_sink", "faucet", "stove", "fridge"):
+    for нужно in ("kitchen_sink", "faucet", "fridge"):
         assert len(по_вид.get(нужно, [])) == 1, нужно
+    # котлоните — печка или вграден плот над фурната
+    assert len(по_вид.get("stove", []) + по_вид.get("hob", [])) == 1
 
     мивка = по_вид["kitchen_sink"][0]
     шкаф = next(p for p in по_вид["kitchen_run"] if RoomFurnisher._роля(вид(p)) == "мивка")
@@ -216,7 +218,7 @@ def test_кухнята_е_с_мивка_смесител_печка_и_хлад
     assert смесител.elevation_mm == pytest.approx(мивка.elevation_mm + вид(мивка).height_mm)
     assert мивка.footprint.contains(смесител.footprint.centroid)
     # печката и хладилникът са в редицата, на същата стена
-    for уред in ("stove", "fridge"):
+    for уред in ("stove" if "stove" in по_вид else "hob", "fridge"):
         assert по_вид[уред][0].rotation_deg == pytest.approx(шкаф.rotation_deg)
 
 

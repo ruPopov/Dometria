@@ -222,5 +222,7 @@
  "Връзката не е пълна — отворете я от писмото още веднъж.": "The link is incomplete — open it from the email again.",
  "Връзката е изтекла или вече е използвана — поискайте нова.": "This link has expired or was already used — request a new one.",
  "Релса за осветление": "Lighting track",
- "Спот за релса": "Track spotlight"
+ "Спот за релса": "Track spotlight",
+ "Фурна за вграждане": "Built-in oven",
+ "Плот за вграждане": "Built-in hob"
 }

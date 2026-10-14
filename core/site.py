@@ -34,6 +34,7 @@ from core.catalogue import Catalogue, Item
     "bowl": "Купа", "sconce": "Аплик", "curtain": "Завеса", "blind": "Щора",
     "downlight": "Луна за вграждане",
     "track": "Релса за осветление", "track_spot": "Спот за релса",
+    "oven": "Фурна за вграждане", "hob": "Плот за вграждане",
     "vanity": "Шкаф с умивалник", "bath_cabinet": "Колонен шкаф за баня",
     "shower_screen": "Параван за душ", "shower_set": "Душ система", "towel_rail": "Лира за баня",
     "basin_faucet": "Смесител за умивалник",

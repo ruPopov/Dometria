@@ -164,6 +164,9 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         # редицата от ъгъла: шкаф, котлони, чекмеджета, мивка, шкаф — и
         # хладилникът в края ѝ; уредите са от каталога, с обявените размери
         ("kitchen_run", "kitchen_set", 5),
+        # вградената техника — в шкафа за фурна, ако серията го има
+        ("oven", "built_in", "фурна"),
+        ("hob", "built_in", "котлони"),
         # абсорбаторът — преди горните шкафове: той е по-широк от котлоните
         # и горните застават около него, не той между тях
         ("hood", "above", ("stove", 650.0)),
@@ -813,7 +816,7 @@ class RoomFurnisher:
 
     # Ролите на долните модули, по думите в името. Кухнята не е четири
     # еднакви шкафа — има мивка, чекмеджета и обикновени шкафове.
-    РОЛИ = (("мивка", "мивка"), ("чекмеджет", "чекмеджета"))
+    РОЛИ = (("мивка", "мивка"), ("чекмеджет", "чекмеджета"), ("за фурна", "фурна"))
     # От ъгъла към хладилника: шкаф (плот до котлоните), котлони, чекмеджета
     # (плот между котлоните и мивката), мивка, шкаф (плот до хладилника),
     # хладилник. Прочетено от хладилника: хладилник → плот → мивка → плот →
@@ -850,6 +853,11 @@ class RoomFurnisher:
         печка = pick(self.catalogue, "stove", self.style)
         хладилник = pick(self.catalogue, "fridge", self.style)
         по_роля["печка"] = печка or резерва
+        # вградена техника: има ли серията шкаф за фурна, а стилът — фурна и
+        # плот за вграждане, котлоните са в плота над фурната, не печка
+        if "фурна" in по_роля and pick(self.catalogue, "oven", self.style) \
+                and pick(self.catalogue, "hob", self.style):
+            по_роля["печка"] = по_роля["фурна"]
         модули = [по_роля.get(роля, резерва) for роля in self.РЕД_НА_РОЛИТЕ[:count]]
         # хладилникът — в края откъм мивката; стената се избира така, че да
         # се побере и той
@@ -977,7 +985,9 @@ class RoomFurnisher:
         не (`_кухненска_оценка`); над котлоните трябва да има стена за
         абсорбатора."""
         най = self._най_редица(модули)
-        печки = [i for i, item in enumerate(модули) if item.category == "stove"]
+        # котлоните — печката, или шкафът за фурна с плота над нея
+        печки = [i for i, item in enumerate(модули) if item.category == "stove"
+                 or (item.category == "kitchen_run" and self._роля(item) == "фурна")]
         варианти = []
         # другите места на печката — само ако в обичайния ред е под прозорец
         if печки and най is not None and най[2][1] < 0:
@@ -1039,7 +1049,7 @@ class RoomFurnisher:
             # до самата стена: модулът стои на няколко см от нея, прозорецът е в нея
             над = self._на_отвор(_footprint(item, centre, segment.rotation_deg).buffer(120.0), 950.0, 2100.0, само="window")
             роля = self._роля(item) if item.category == "kitchen_run" else item.category
-            if роля == "stove" and над:
+            if роля in ("stove", "фурна") and над:
                 оценка -= 2
             elif роля == "мивка" and над:
                 оценка += 1
@@ -1575,6 +1585,27 @@ class RoomFurnisher:
                     return None
         поставени = [self.commit(item, c, r, elevation=долу) for c, r in zip(места, завъртания)]
         return поставени if len(поставени) > 1 else поставени[0]
+
+    def built_in(self, item: Item, kind: str) -> Placement | None:
+        """Фурната — в нишата на шкафа за фурна, лицето ѝ с лицата на
+        вратите; котлоните — в изреза на плота над нея, стъклото на плота."""
+        шкаф = next((p for p in self.placements
+                     if self.catalogue.get(p.item_id).category == "kitchen_run"
+                     and self._роля(self.catalogue.get(p.item_id)) == "фурна"), None)
+        if шкаф is None:
+            return None
+        основа = self.catalogue.get(шкаф.item_id)
+        ъгъл = math.radians(шкаф.rotation_deg)
+        напред = (-math.sin(ъгъл), math.cos(ъгъл))
+        горе = шкаф.elevation_mm + основа.height_mm * шкаф.scale_z
+        if kind == "фурна":
+            изм = основа.depth_mm / 2 - item.depth_mm / 2 - 15.0
+            долу = горе - 38.0 - 4.0 - item.height_mm
+        else:
+            изм = 10.0
+            долу = горе - item.height_mm + 4.0          # стъклото е 4 мм над плота
+        centre = (шкаф.centre_mm[0] + напред[0] * изм, шкаф.centre_mm[1] + напред[1] * изм)
+        return self.commit(item, centre, шкаф.rotation_deg, elevation=долу)
 
     def track_wall(self, item: Item, ceiling_mm: float) -> Placement | None:
         """Релсата — успоредно на стената, която заслужава светлина: на
@@ -2365,7 +2396,10 @@ def _приложи(furnisher: RoomFurnisher, item: Item, rule: str, argument,
         return None
     if rule == "above":
         if isinstance(argument, tuple):              # („stove“, 650) — на 65 см над котлоните
-            return furnisher.above(item, str(argument[0]), float(argument[1]))
+            над = str(argument[0])
+            if над == "stove" and "stove" not in furnisher.by_category and "hob" in furnisher.by_category:
+                над = "hob"                          # котлоните са вградени в плота
+            return furnisher.above(item, над, float(argument[1]))
         return furnisher.above(item, str(argument))
     if rule == "on_wall":
         return furnisher.on_wall(item, float(argument))
@@ -2380,6 +2414,8 @@ def _приложи(furnisher: RoomFurnisher, item: Item, rule: str, argument,
     # правилата за композиция
     if rule == "over":
         return furnisher.over(item, str(argument), ceiling_mm)
+    if rule == "built_in":
+        return furnisher.built_in(item, str(argument))
     if rule == "track_wall":
         return furnisher.track_wall(item, ceiling_mm)
     if rule == "on_track":
@@ -2653,4 +2689,4 @@ def kitchen_sills(project: Project) -> Project:
 # Кухненската редица за стаи „дневна и кухня": плотът, абсорбаторът, горните
 # шкафове, мивката и смесителят — без маса и декор (те са от дневната).
 КУХНЕНСКИ_РЕД = [ред_ for ред_ in RECIPES["kitchen"]
-                 if ред_[0] in ("kitchen_run", "hood", "kitchen_upper", "kitchen_sink", "faucet")]
+                 if ред_[0] in ("kitchen_run", "oven", "hob", "hood", "kitchen_upper", "kitchen_sink", "faucet")]

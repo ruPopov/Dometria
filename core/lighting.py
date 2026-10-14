@@ -49,6 +49,7 @@ from pathlib import Path
 
 import numpy as np
 from shapely import contains_xy
+from shapely.geometry import Point
 
 from core.catalogue import Catalogue, Item
 from core.furnish import Placement, room_kind
@@ -487,10 +488,15 @@ def на_плота(room, светлини: list[Източник], catalogue: C
     ивицата, която общото мерене изключва. Затова се мери отделно, в
     точки по плота, със сянката от горните шкафове."""
     плотове, препятствия = [], []
+    # котлоните не са работен плот — както печката досега не беше
+    котлони = [p.centre_mm for p in placements
+               if p.room_id == room.room_id and catalogue.get(p.item_id).category == "hob"]
     for p in placements:
         if p.room_id != room.room_id:
             continue
         item = catalogue.get(p.item_id)
+        if item.category == ПЛОТ and any(p.footprint.contains(Point(*c)) for c in котлони):
+            continue
         if item.category == ПЛОТ:
             плотове.append((p.footprint, p.elevation_mm + item.height_mm * p.scale_z))
         elif item.category == ГОРЕН:

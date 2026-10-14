@@ -108,7 +108,9 @@ def test_кухнята_е_работна_линия(project, catalogue, обз�
         for p in ред:
             кат = _категория(catalogue, p)
             if кат == "kitchen_run":
-                кат = "мивка" if RoomFurnisher._роля(catalogue.get(p.item_id)) == "мивка" else "плот"
+                роля = RoomFurnisher._роля(catalogue.get(p.item_id))
+                # шкафът за фурна е мястото на котлоните — вградени в плота му
+                кат = {"мивка": "мивка", "фурна": "stove"}.get(роля, "плот")
             роли.append(кат)
         assert роли[0] == "fridge" and роли[1] == "плот" and роли[2] == "мивка", (стил, роли)
         assert роли.index("stove") > роли.index("мивка") + 1, (стил, роли)
