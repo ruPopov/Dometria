@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import json
+import re
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -202,6 +203,29 @@ class Option(BaseModel):
         return f"{amount} {'лв.' if self.currency == 'BGN' else '€'}"
 
 
+class Art(BaseModel):
+    """Какво е нарисувано на картината — прочетено от снимката на продукта.
+
+    Изображението е на художника и магазина; моделът не го копира, а го
+    представя по вид: жанр и палитра, по които огледът рисува своя
+    картина (`viewer/materials.js`). Рамката и броят са от името."""
+
+    genre: Literal["brush", "eucalyptus", "pampas", "flower", "landscape", "jetty",
+                   "monstera", "shapes"]
+    palette: list[str] = Field(min_length=3, max_length=6,
+                               description="фон, тъмно, средно, акцент, светло — '#rrggbb'")
+    frame: Literal["frame", "canvas"] = "frame"
+    pieces: int = Field(default=1, ge=1, le=6)
+
+    @field_validator("palette")
+    @classmethod
+    def _hex(cls, palette: list[str]) -> list[str]:
+        for colour in palette:
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
+                raise ValueError(f"цветът трябва да е #rrggbb: {colour!r}")
+        return palette
+
+
 class Item(BaseModel):
     """Един ред от каталога."""
 
@@ -241,6 +265,8 @@ class Item(BaseModel):
     kelvin: int | None = Field(default=None, ge=1500, le=10000)
     socket: str | None = None
     watts: float | None = Field(default=None, gt=0)
+    # само за картините: жанр, палитра, рамка и брой части
+    art: Art | None = None
 
     @field_validator("category")
     @classmethod

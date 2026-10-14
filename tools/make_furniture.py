@@ -324,6 +324,10 @@ def вариант_за(item, видове) -> str | None:
         return f"{вид}:{sum(map(ord, item.id)) % 97}"
     if item.category == "throw":
         return {"плетиво": "knit", "лен": "linen", "букле": "boucle"}.get((видове or ("", ""))[0])
+    if item.category == "wall_art" and getattr(item, "art", None) is not None:
+        # „жанр|палитра|рамка|брой“ — строителят `картина` го разчита
+        art = item.art
+        return f"{art.genre}|{','.join(art.palette)}|{art.frame}|{art.pieces}"
     return None
 
 

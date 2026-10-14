@@ -4923,6 +4923,396 @@
         "name": "Абсорбатор Hansa OTP 6243 WGH"
       },
       "note": ""
+    },
+    {
+      "id": "wall_art-proart-element-i-120x90",
+      "name": "Картина ProArt Young Living Елемент I 120x90 см",
+      "category": "wall_art",
+      "model": "photo:wall_art-proart-element-i-120x90",
+      "natural_mm": [
+        1200.0,
+        30.0,
+        900.0
+      ],
+      "size_mm": [
+        1200,
+        30,
+        900
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/kartina-proart-young-living-element-i/p/128991",
+        "name": "Картина ProArt Young Living Елемент I 120x90 см",
+        "price": 39.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "brush",
+        "palette": [
+          "#f1ece6",
+          "#3a3532",
+          "#b9aa9c",
+          "#b8322a",
+          "#e3d9cf"
+        ],
+        "frame": "canvas",
+        "pieces": 1
+      }
+    },
+    {
+      "id": "wall_art-styler-dragonfly-50x70",
+      "name": "Картина Styler Dragonfly OB-22848 50х70 см, бяла рамка",
+      "category": "wall_art",
+      "model": "photo:wall_art-styler-dragonfly-50x70",
+      "natural_mm": [
+        500.0,
+        25.0,
+        700.0
+      ],
+      "size_mm": [
+        500,
+        25,
+        700
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/kartina-styler-dragonfly-ob-22848/p/176825",
+        "name": "Картина Styler Dragonfly OB-22848 50х70 см",
+        "price": 30.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "flower",
+        "palette": [
+          "#eceae6",
+          "#6b6a66",
+          "#b9b7b2",
+          "#cfc6b0",
+          "#f7f6f3"
+        ],
+        "frame": "frame",
+        "pieces": 1
+      }
+    },
+    {
+      "id": "wall_art-gold-jetty-50x70",
+      "name": "Рамкирана картина Gold Jetty 50x70 см, черна рамка",
+      "category": "wall_art",
+      "model": "photo:wall_art-gold-jetty-50x70",
+      "natural_mm": [
+        500.0,
+        25.0,
+        700.0
+      ],
+      "size_mm": [
+        500,
+        25,
+        700
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/ramkirana-kartina-gold-jetty/p/140535",
+        "name": "Рамкирана картина Gold Jetty 50x70 см",
+        "price": 29.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "jetty",
+        "palette": [
+          "#f0e6d8",
+          "#5a4a3a",
+          "#c9d3d6",
+          "#c9a57a",
+          "#f6efe6"
+        ],
+        "frame": "frame",
+        "pieces": 1
+      }
+    },
+    {
+      "id": "wall_art-proart-evkalipt-130x60",
+      "name": "Рамкирана картина ProArt Евкалипт 60х130 см, черна рамка",
+      "category": "wall_art",
+      "model": "photo:wall_art-proart-evkalipt-130x60",
+      "natural_mm": [
+        1300.0,
+        25.0,
+        600.0
+      ],
+      "size_mm": [
+        1300,
+        25,
+        600
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/ramkirana-kartina-proart-evkalipt/p/118817",
+        "name": "Рамкирана картина ProArt Евкалипт 60х130 см",
+        "price": 55.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "eucalyptus",
+        "palette": [
+          "#f1efea",
+          "#4c5a4f",
+          "#93a596",
+          "#c4b49a",
+          "#dfe6df"
+        ],
+        "frame": "frame",
+        "pieces": 1
+      }
+    },
+    {
+      "id": "wall_art-komplekt-green-2x30x40",
+      "name": "Комплект рамкирани картини Green 2 части 30x40 см, рамка светъл дъб",
+      "category": "wall_art",
+      "model": "photo:wall_art-komplekt-green-2x30x40",
+      "natural_mm": [
+        650.0,
+        25.0,
+        400.0
+      ],
+      "size_mm": [
+        650,
+        25,
+        400
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/komplekt-ramkirani-kartini-green/p/140631",
+        "name": "Комплект рамкирани картини Green 2 части 30x40 см",
+        "price": 28.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "eucalyptus",
+        "palette": [
+          "#eef0e8",
+          "#4a5a3c",
+          "#8fa07a",
+          "#b9c4a0",
+          "#e2e8d8"
+        ],
+        "frame": "frame",
+        "pieces": 2
+      }
+    },
+    {
+      "id": "wall_art-komplekt-plant-3x30x30",
+      "name": "Комплект рамкирани картини Plant 3 части 30x30 см, черна рамка",
+      "category": "wall_art",
+      "model": "photo:wall_art-komplekt-plant-3x30x30",
+      "natural_mm": [
+        1000.0,
+        25.0,
+        300.0
+      ],
+      "size_mm": [
+        1000,
+        25,
+        300
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "modern"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/komplekt-ramkirani-kartini-plant/p/140632",
+        "name": "Комплект рамкирани картини Plant 3 части 30x30 см",
+        "price": 35.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "monstera",
+        "palette": [
+          "#f2f2ee",
+          "#2f4a36",
+          "#5f7d63",
+          "#a9b9a0",
+          "#e6ebe4"
+        ],
+        "frame": "frame",
+        "pieces": 3
+      }
+    },
+    {
+      "id": "wall_art-komplekt-boho-2x30x40",
+      "name": "Комплект рамкирани картини Boho 2 части 30x40 см, рамка натурален дъб",
+      "category": "wall_art",
+      "model": "photo:wall_art-komplekt-boho-2x30x40",
+      "natural_mm": [
+        650.0,
+        25.0,
+        400.0
+      ],
+      "size_mm": [
+        650,
+        25,
+        400
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/komplekt-ramkirani-kartini-boho/p/140630",
+        "name": "Комплект рамкирани картини Boho 2 части 30x40 см",
+        "price": 28.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "pampas",
+        "palette": [
+          "#5f5e45",
+          "#3f3e2d",
+          "#a69a7e",
+          "#d8c3a0",
+          "#efe6d2"
+        ],
+        "frame": "frame",
+        "pieces": 2
+      }
+    },
+    {
+      "id": "wall_art-kanava-lake-150x60",
+      "name": "Картина върху канава Lake 150x60 см",
+      "category": "wall_art",
+      "model": "photo:wall_art-kanava-lake-150x60",
+      "natural_mm": [
+        1500.0,
+        30.0,
+        600.0
+      ],
+      "size_mm": [
+        1500,
+        30,
+        600
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "classic",
+        "nordic"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/kartina-varhu-kanava-lake/p/140542",
+        "name": "Картина върху канава Lake 150x60 см",
+        "price": 47.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "landscape",
+        "palette": [
+          "#eef1f2",
+          "#3e4a4f",
+          "#8fa2ab",
+          "#c9b28f",
+          "#dfe8ec"
+        ],
+        "frame": "canvas",
+        "pieces": 1
+      }
+    },
+    {
+      "id": "wall_art-kanava-white-flowers-60x80",
+      "name": "Картина върху канава White Flowers 60x80 см",
+      "category": "wall_art",
+      "model": "photo:wall_art-kanava-white-flowers-60x80",
+      "natural_mm": [
+        600.0,
+        30.0,
+        800.0
+      ],
+      "size_mm": [
+        600,
+        30,
+        800
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "note": "",
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/kartina-varhu-kanava-white-flowers/p/140541",
+        "name": "Картина върху канава White Flowers 60x80 см",
+        "price": 27.95,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      },
+      "art": {
+        "genre": "flower",
+        "palette": [
+          "#e6e4e1",
+          "#5d5a56",
+          "#b4aea6",
+          "#d6c7a8",
+          "#fbfaf8"
+        ],
+        "frame": "canvas",
+        "pieces": 1
+      }
     }
   ]
 }

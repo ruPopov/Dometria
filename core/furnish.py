@@ -137,6 +137,8 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("dining_table", "dining_zone", None),
         ("chair", "around", "dining_table"),
         ("ceiling_lamp", "over", "dining_table"),
+        # втората картина — до трапезата, друга от тази над дивана
+        ("wall_art", "row_on_wall", ("dining_table", 1550.0, 1)),
         ("downlight", "ceiling_grid", None),
     ],
     "bedroom": [
@@ -182,6 +184,8 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("coat_rack", "entrance", None),
         ("ottoman", "entrance", None),
         ("mirror", "entrance_wall", 1450),
+        # комплект малки картини над шкафа за обувки — посреща на входа
+        ("wall_art", "row_on_wall", ("shoe_rack", 1500.0, 1)),
         ("rug", "runner", None),
         ("tray", "on_top_of", "shoe_rack"),
         ("downlight", "ceiling_grid", None),
@@ -464,6 +468,13 @@ def wall_segments(polygon: Polygon, open_edges=None) -> list[WallSegment]:
 СЪБРАНА_ЗАВЕСА = 0.42
 ЗАСТЪП_MM = 120.0
 
+КАРТИНА_ЛУФТ_MM = 400.0
+КАРТИНА_ОТ_ПРОЗОРЕЦ_MM = 650.0
+
+# От тази ширина картината виси сама, не в редица; истинските картини
+# (с рисунка, `Item.art`) — винаги сами, редица е само от празни рамки
+ГОЛЯМА_КАРТИНА_MM = 550.0
+
 # Окачват се на стената: за тях отворите са пречка, а подът — не.
 ОКАЧЕНИ = {"wall_art", "mirror", "sconce"}
 
@@ -651,6 +662,21 @@ class RoomFurnisher:
             return False
         if self.cladding is not None and footprint.intersection(self.cladding).area > 50.0:
             return False
+        if item.category == "wall_art":
+            # картината диша: до друга картина или огледало — поне 40 см,
+            # иначе двете се четат като една разкъсана
+            for p in self.placements:
+                друг = self.catalogue.get(p.item_id).category
+                if друг in ("wall_art", "mirror") and footprint.distance(p.footprint) < КАРТИНА_ЛУФТ_MM:
+                    return False
+                # и не зад завесата — тя виси пред стената
+                if друг == "curtain" and footprint.distance(p.footprint) < 150.0:
+                    return False
+            # до прозореца е мястото на дръпнатата завеса, а отблясъкът по
+            # стъклото на картината пречи — картината е по-навътре
+            if any(о.вид == "window" and footprint.distance(о.зона) < КАРТИНА_ОТ_ПРОЗОРЕЦ_MM
+                   for о in self.openings):
+                return False
         if item.category in ПОД_НЕГО_ПРАЗНО:
             свободно = footprint.buffer(ПОД_НЕГО_ПРАЗНО_ЛУФТ_MM)
             for p in self.placements:
@@ -1850,6 +1876,10 @@ class RoomFurnisher:
                     continue
                 if any(footprint.intersects(друг) for _, друг, _ in места):
                     continue
+                # дръпнатото крило не застава пред картина, огледало или аплик
+                if any(self.catalogue.get(p.item_id).category in ОКАЧЕНИ
+                       and footprint.distance(p.footprint) < 150.0 for p in self.placements):
+                    continue
                 места.append((centre, footprint, височина))
                 break
         out = []
@@ -2147,6 +2177,9 @@ def _кандидати(catalogue: Catalogue, category: str, style: str, sources
         # в килера и банята — отворени рафтове, дори от друг стил: скрин с
         # чекмеджета в килера не е организирано съхранение
         кандидати.sort(key=lambda i: not отворен_стелаж(i))
+    if category == "wall_art" and rule == "row_on_wall":
+        # над дивана и леглото — голямото платно на стила, малките рамки после
+        кандидати.sort(key=lambda i: (style not in i.styles, -i.width_mm * i.height_mm))
     if rule == "runner":
         # пътеката — дълга и тясна, не квадратен килим
         кандидати.sort(key=lambda i: -max(i.width_mm, i.depth_mm) / min(i.width_mm, i.depth_mm))
@@ -2253,6 +2286,10 @@ def _приложи(furnisher: RoomFurnisher, item: Item, rule: str, argument,
         return furnisher.over(item, str(argument), ceiling_mm)
     if rule == "row_on_wall":
         върху, височина, брой = argument
+        # голямата картина и комплектът висят сами — редица от три платна
+        # 120×90 над дивана е галерия, не хол
+        if item.width_mm >= ГОЛЯМА_КАРТИНА_MM or getattr(item, "art", None) is not None:
+            брой = 1            # две еднакви картини една до друга са грешка
         return furnisher.row_on_wall(item, върху, височина, брой)
     if rule == "flanking":
         върху, височина = argument
@@ -2337,6 +2374,10 @@ def furnish_room(furnisher: RoomFurnisher, recipe, ceiling_mm: float = 2700.0) -
         if rule == "uppers_over":
             furnisher.uppers_over(кандидати, str(argument))
             continue
+        if кандидати and кандидати[0].category == "wall_art":
+            # втората картина в стаята е друга — вече окачената отива най-отзад
+            тук = {p.item_id for p in furnisher.placements}
+            кандидати = sorted(кандидати, key=lambda i: i.id in тук)
         for item in кандидати:
             if _приложи(furnisher, item, rule, argument, ceiling_mm):
                 break
@@ -2445,6 +2486,7 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "",
     # Дневната първа: ако трапезарията е в нея, кухнята не слага втора.
     ред = sorted(detect_rooms(project), key=lambda r: room_kind(r.name) != "living")
     трапезария = False
+    окачени: set[str] = set()
     for room in ред:
         recipe = RECIPES.get(room_kind(room.name), [])
         if not recipe:
@@ -2463,12 +2505,16 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "",
                              len(recipe))
                 recipe = recipe[:място] + КУХНЕНСКИ_КЪТ + recipe[място:]
         furnisher = room_furnisher(project, room, catalogue, style, облицовки)
-        furnish_room(
-            furnisher,
-            [(_кандидати(catalogue, category, style, sources, rule, argument), rule, argument)
-             for category, rule, argument in recipe],
-            project.ceiling_mm,
-        )
+        редове = []
+        for category, rule, argument in recipe:
+            кандидати = _кандидати(catalogue, category, style, sources, rule, argument)
+            if category == "wall_art":
+                # всяка стая — своя картина: вече окачените отиват най-отзад
+                кандидати.sort(key=lambda i: i.id in окачени)
+            редове.append((кандидати, rule, argument))
+        furnish_room(furnisher, редове, project.ceiling_mm)
+        окачени.update(p.item_id for p in furnisher.placements
+                       if catalogue.get(p.item_id).category == "wall_art")
         if room_kind(room.name) == "living" and "dining_table" in furnisher.by_category:
             трапезария = True
         placements.extend(furnisher.placements)
