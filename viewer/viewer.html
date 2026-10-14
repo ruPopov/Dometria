@@ -1198,10 +1198,12 @@ let exposureBias = 1;
 let lampShadowsOff = false;
 const TIME_SECONDS = 2.2;
 const TOD = [
-  {at: 0, hemi: 0.3, hemiSky: 0xffffff, hemiGround: 0xb4afa7, fill: 0.22, fillColor: 0xe4edff,
-   env: 0.35, sun: 2.6, sunColor: 0xfff1dc, sunLift: 6.8, sky: 1, skyColor: 0xeef3ff, lamps: 0,
-   exposure: 1.05,
-   grade: {glow: 0.3, threshold: 1.0, contrast: 1.07, saturation: 1.04, balance: [1.0, 1.0, 0.99], vignette: 0.16}},
+  // денят като архитектурна снимка: по-малко равна светлина, по-силно и топло
+  // слънце (петна по пода), отразената светлина по стаи пълни сенките
+  {at: 0, hemi: 0.2, hemiSky: 0xffffff, hemiGround: 0xb4a796, fill: 0.12, fillColor: 0xe4edff,
+   env: 0.28, sun: 3.3, sunColor: 0xffe7c9, sunLift: 6.8, sky: 1, skyColor: 0xeef3ff, lamps: 0,
+   exposure: 1.12,
+   grade: {glow: 0.32, threshold: 1.0, contrast: 1.12, saturation: 1.06, balance: [1.02, 1.0, 0.97], vignette: 0.18}},
   {at: 0.5, hemi: 0.16, hemiSky: 0xffd2a8, hemiGround: 0x5a4c40, fill: 0.08, fillColor: 0x8aa0c8,
    env: 0.2, sun: 2.2, sunColor: 0xff9a50, sunLift: 1.4, sky: 0.5, skyColor: 0xffc890, lamps: 0.5,
    exposure: 1.15,
