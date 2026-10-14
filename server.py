@@ -445,6 +445,39 @@ def в_папката(основа: Path, път: str) -> Path | None:
     return цел if цел.is_file() else None
 
 
+# --- бързо пращане: компресия веднъж, кеш завинаги за версионирани адреси ---
+#
+# Огледът сваля модела на апартамента и мебелите си всеки път, когато се
+# отвори. Без компресия и без кеш това бяха 10–15 MB при всяко отваряне.
+# Тук сървърът свива (gzip) текста и моделите веднъж и пази свитото в
+# паметта (или чете готовия `.gz` от строежа), а адрес с `?v=` (печатът на
+# строежа) браузърът пази и не пита повече — новият строеж има нов печат.
+import gzip as _gzip
+
+СВИВАЕМИ = ("text/", "application/json", "application/javascript", "model/gltf",
+            "application/octet-stream", "image/svg")
+_свити: dict[tuple, bytes] = {}
+_свити_байта = 0
+СВИТИ_ДО = 400 * 1024 * 1024
+
+
+def свито(път: Path, тяло: bytes, сведения) -> bytes:
+    """Свитото тяло на файла: готовият `.gz` от строежа, или свито сега и
+    запомнено (по време на промяна и размер)."""
+    global _свити_байта
+    готов = път.with_name(път.name + ".gz")
+    if готов.exists() and готов.stat().st_mtime_ns >= сведения.st_mtime_ns:
+        return готов.read_bytes()
+    ключ = (str(път), сведения.st_mtime_ns, сведения.st_size)
+    if ключ not in _свити:
+        if _свити_байта > СВИТИ_ДО:
+            _свити.clear()
+            _свити_байта = 0
+        _свити[ключ] = _gzip.compress(тяло, compresslevel=6, mtime=0)
+        _свити_байта += len(_свити[ключ])
+    return _свити[ключ]
+
+
 def от_изхода(папка: Path, път: str) -> Path | None:
     """Файл от построен апартамент. Огледът (html, js, three.js) се чете от
     `viewer/`, не от копието, което `build.py` оставя до модела — иначе
@@ -966,6 +999,9 @@ def направи_обработчик(данни: Данни, опашка: О
                 език = self._език()
                 отпечатък = i18n.page_stamp(път, език)
                 заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
+            # свитото и несвитото са различни тела — и отпечатъкът им е различен
+            if вид.startswith(СВИВАЕМИ) and "gzip" in (self.headers.get("Accept-Encoding") or ""):
+                отпечатък = отпечатък[:-1] + '-gz"'
             if self.headers.get("If-None-Match") == отпечатък and not (страница and заявен):
                 self.send_response(304)
                 self.send_header("ETag", отпечатък)
@@ -979,14 +1015,24 @@ def направи_обработчик(данни: Данни, опашка: О
                 тяло = self._към_сайта(тяло)
                 if домейн := self._домейн():         # за езика от JS (assets/i18n.js → setLang)
                     тяло = тяло.replace(b"<html", f'<html data-cookie-domain="{домейн}"'.encode(), 1)
+            # свито, ако браузърът го приема и си струва (моделите, JSON, JS)
+            свит = (len(тяло) > 1024 and вид.startswith(СВИВАЕМИ)
+                    and "gzip" in (self.headers.get("Accept-Encoding") or ""))
+            if свит:
+                # страницата е на езика на гледащия — свива се при всяка заявка (милисекунди)
+                тяло = _gzip.compress(тяло, compresslevel=6, mtime=0) if страница else свито(път, тяло, сведения)
+            # с печата на строежа (?v=…) адресът е неизменен — браузърът го пази
+            версия = not страница and "v=" in (urlparse(self.path).query or "")
             self.send_response(200)
             self.send_header("Content-Type", вид)
             self.send_header("Content-Length", str(len(тяло)))
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable" if версия else "no-cache")
             self.send_header("ETag", отпечатък)
+            if свит:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding, Cookie" if страница else "Accept-Encoding")
             self.send_header("X-Content-Type-Options", "nosniff")
             if страница:
-                self.send_header("Vary", "Cookie")
                 if заявен in i18n.LANGS:          # ?lang=bg — и за следващите страници
                     for бисквитка in self._езикът(заявен):
                         self.send_header("Set-Cookie", бисквитка)

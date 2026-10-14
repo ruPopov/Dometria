@@ -676,7 +676,8 @@ def test_сайтът_е_на_английски_по_подразбиране(�
     conn.request("GET", "/")
     отговор = conn.getresponse()
     тяло = отговор.read().decode("utf-8")
-    assert отговор.status == 200 and отговор.getheader("Vary") == "Cookie"
+    # страницата зависи от езика в бисквитката (и от компресията)
+    assert отговор.status == 200 and "Cookie" in отговор.getheader("Vary")
     assert '<html lang="en"' in тяло and "<title>Dometria — From floor plan to 3D apartment</title>" in тяло
     assert "Как работи" not in тяло and ">How it works<" in тяло
     # ?lang=bg — на български и запомнено в бисквитка
@@ -803,3 +804,57 @@ def test_таблото_на_свой_поддомейн(сървър, monkeypat
     assert заявка(сървър, "GET", "/upload", headers=ВЛЯЗЪЛ)[0] == 200
     status, headers, тяло = заявка(сървър, "GET", "/?lang=bg")
     assert "Domain" not in headers["Set-Cookie"] and "data-cookie-domain" not in тяло.decode("utf-8")
+
+
+# --- бързото зареждане на огледа ---------------------------------------------------
+
+def test_пакетите_и_печатът_на_строежа(tmp_path):
+    """Мебелите на стила са един файл; всеки модел се изрязва от него байт по
+    байт. Печатът е от съдържанието — същият строеж, същият печат."""
+    import gzip
+    import shutil
+
+    from build import за_зрителя
+
+    (tmp_path / "assets").mkdir()
+    for име, байтове in (("a.glb", b"glTF" + b"A" * 21), ("b.glb", b"glTF" + b"B" * 40), ("c.glb", b"glTF" + b"C" * 7)):
+        (tmp_path / "assets" / име).write_bytes(байтове)
+    (tmp_path / "apartment-shell.glb").write_bytes(b"glTF-shell")
+    (tmp_path / "model.json").write_text(json.dumps({"styles": {"modern": {
+        "items": [{"model_url": "assets/a.glb", "lod1_url": "assets/c.glb"}, {"model_url": "assets/a.glb"}],
+        "decor": [{"model_url": "assets/b.glb"}]}}}), encoding="utf-8")
+    първи = за_зрителя(tmp_path)
+    meta = json.loads((tmp_path / "model.json").read_text(encoding="utf-8"))
+    пакет = (tmp_path / meta["styles"]["modern"]["bundle"]["url"]).read_bytes()
+    for адрес, (от, дълж) in meta["styles"]["modern"]["bundle"]["files"].items():
+        assert пакет[от:от + дълж] == (tmp_path / адрес).read_bytes()
+        assert от % 4 == 0                                    # GLB е подравнен
+    assert len(meta["styles"]["modern"]["bundle"]["files"]) == 3   # еднаквите — веднъж
+    assert gzip.decompress((tmp_path / "bundles" / "modern.bin.gz").read_bytes()) == пакет
+    assert json.loads(gzip.decompress((tmp_path / "model.json.gz").read_bytes()))["build"] == meta["build"]
+    # строен наново без промяна — същият печат; браузърът пази старото
+    assert за_зрителя(tmp_path)["build"] == първи["build"]
+
+
+def test_моделите_са_свити_и_кеширани(сървър):
+    """С печата на строежа (?v=) адресът е неизменен: браузърът го пази; без
+    него — пита. Моделите и описанието идват свити, ако браузърът ги приема."""
+    conn = http.client.HTTPConnection("127.0.0.1", сървър, timeout=60)
+    conn.request("GET", "/demo/apartment-shell.glb?v=1", headers={"Accept-Encoding": "gzip"})
+    отговор = conn.getresponse()
+    отговор.read()
+    assert отговор.status == 200 and отговор.getheader("Content-Encoding") == "gzip"
+    assert "immutable" in отговор.getheader("Cache-Control")
+    conn.request("GET", "/demo/model.json", headers={"Accept-Encoding": "gzip"})
+    отговор = conn.getresponse()
+    отговор.read()
+    assert отговор.getheader("Content-Encoding") == "gzip" and отговор.getheader("Cache-Control") == "no-cache"
+    етикет = отговор.getheader("ETag")
+    conn.request("GET", "/demo/model.json", headers={"Accept-Encoding": "gzip", "If-None-Match": етикет})
+    отговор = conn.getresponse()
+    отговор.read()
+    assert отговор.status == 304                          # същото е — нищо не се сваля
+    conn.request("GET", "/demo/model.json")              # без gzip — несвито тяло
+    отговор = conn.getresponse()
+    json.loads(отговор.read())
+    assert отговор.getheader("Content-Encoding") is None
