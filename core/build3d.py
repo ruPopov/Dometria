@@ -1075,6 +1075,9 @@ def прозорци(project: Project) -> list[dict]:
 def build_metadata(project: Project, cameras: list | None = None) -> dict:
     """Придружаващ JSON за viewer-а: етикети на стаите, площи, габарити."""
     rooms = []
+    # стаите без прозорец (банята, килерът) — там и денем светят лампите
+    прозоречни = [opening_footprint(wall, o, CUT_MARGIN_MM) for wall in project.walls
+                  for o in project.openings_of(wall.id) if o.kind == "window"]
     for geom in detect_rooms(project):
         marker = next(r.marker for r in project.rooms if r.id == geom.room_id)
         centroid = geom.polygon.representative_point()
@@ -1089,6 +1092,7 @@ def build_metadata(project: Project, cameras: list | None = None) -> dict:
                 "perimeter_m": round(geom.perimeter_m, 2),
                 "stated_area_m2": geom.stated_area_m2,
                 "area_error_pct": None if geom.area_error_pct is None else round(geom.area_error_pct, 2),
+                "daylight": any(f.distance(geom.polygon) < 50.0 for f in прозоречни),
             }
         )
 

@@ -1026,6 +1026,8 @@ function lightTheLamps(){
     }
     light.userData.piece = piece;
     light.userData.lumens = lumens;
+    // в стая без прозорец лампата свети и денем — никой не се къпе на тъмно
+    light.userData.dark = (meta.rooms || []).some(r => r.name === entry.room && r.daylight === false);
     light.userData.full = light.intensity;
     placeLamp(light, piece);
     lights.push(light);
@@ -1255,9 +1257,17 @@ function setTimeParams(value){
     l.color.set(p.skyColor);
   });
   windowLights.visible = windowLightOn() && p.sky > 0.02;
-  lampGroup.children.forEach(l => { if(l.isLight) l.intensity = (l.userData.full ?? l.intensity) * p.lamps; });
+  let dark = false;
+  lampGroup.children.forEach(l => {
+    if(!l.isLight) return;
+    dark ||= !!l.userData.dark;
+    const on = l.userData.dark ? 1 : p.lamps;
+    l.intensity = (l.userData.full ?? l.intensity) * on;
+    // видимата лента под шкафовете свети само когато свети и лампата ѝ
+    if(l.userData.strip) l.userData.strip.visible = on > 0.01;
+  });
   LED_GLOW.value = 0.15 + 0.85 * p.lamps;          // скритият LED над ламелите — вечер свети
-  lampGroup.visible = p.lamps > 0.01;
+  lampGroup.visible = p.lamps > 0.01 || dark;
   /* Сенките на небето през прозорците и тези на лампите заедно не се
      побират в текстурите на видеокартата — шейдърът не се свързва и
      апартаментът изчезва. На залез (светят и двете) лампите са без сенки. */
