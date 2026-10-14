@@ -1,0 +1,19 @@
+{
+  "item_id": "hob-arielli-ach-644t",
+  "category": "hob",
+  "builder": "hob",
+  "product_url": "https://www.home-max.bg/plot-za-vgrajdane-arielli-ach-644t/",
+  "photo_used": "цвят „черно“ от името",
+  "size_mm": [
+    590.0,
+    520.0,
+    50.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 2680,
+  "built_on": "2026-10-14",
+  "verdict": "годен",
+  "why": "590×520×50 мм от реда в каталога, построен в Blender, цвят „черно“ от името, направо на пода",
+  "faces_minus_z": true
+}

@@ -6254,6 +6254,189 @@
         "checked_on": "2026-10-14",
         "match": "exact"
       }
+    },
+    {
+      "id": "oven-arielli-ame-970bl",
+      "name": "Фурна за вграждане ARIELLI AME-970BL, черно стъкло",
+      "category": "oven",
+      "model": "photo:oven-arielli-ame-970bl",
+      "natural_mm": [
+        595.0,
+        574.0,
+        595.0
+      ],
+      "size_mm": [
+        595,
+        575,
+        595
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-arielli-ame-970bl/",
+        "name": "Фурна за вграждане ARIELLI AME-970BL",
+        "price": 209.12,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "oven-kumtel-retro-b66-sf2",
+      "name": "Фурна за вграждане Kumtel ретро B66-SF2, черна с месинг",
+      "category": "oven",
+      "model": "photo:oven-kumtel-retro-b66-sf2",
+      "natural_mm": [
+        595.0,
+        589.0,
+        590.0
+      ],
+      "size_mm": [
+        595,
+        590,
+        590
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-kumtel-retro-b66-sf2/",
+        "name": "Фурна за вграждане Kumtel ретро B66-SF2",
+        "price": 219.34,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "hob-arielli-ach-644t",
+      "name": "Плот за вграждане ARIELLI ACH-644T, керамичен, черно стъкло",
+      "category": "hob",
+      "model": "photo:hob-arielli-ach-644t",
+      "natural_mm": [
+        590.0,
+        520.0,
+        51.4
+      ],
+      "size_mm": [
+        590,
+        520,
+        50
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/plot-za-vgrajdane-arielli-ach-644t/",
+        "name": "Плот за вграждане ARIELLI ACH-644T",
+        "price": 122.2,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-total-furna-byalo-bezhovo",
+      "name": "Долен шкаф за фурна TOTAL бяло/бежово",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-total-furna-byalo-bezhovo",
+      "natural_mm": [
+        600.0,
+        470.0,
+        820.0
+      ],
+      "size_mm": [
+        600,
+        470,
+        820
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-za-furna-total-byalo-bejovo/",
+        "name": "Долен шкаф за фурна TOTAL бяло/бежово",
+        "price": 81.3,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-total-furna-byalo-dab",
+      "name": "Долен шкаф за фурна TOTAL бяло/дъб пучини",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-total-furna-byalo-dab",
+      "natural_mm": [
+        600.0,
+        470.0,
+        820.0
+      ],
+      "size_mm": [
+        600,
+        470,
+        820
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-za-furna-total-byalo-dub-puchini/",
+        "name": "Долен шкаф за фурна TOTAL бяло/дъб пучини",
+        "price": 81.3,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "kitchen_run-parma-furna",
+      "name": "Долен шкаф за фурна Parma",
+      "category": "kitchen_run",
+      "model": "photo:kitchen_run-parma-furna",
+      "natural_mm": [
+        600.0,
+        540.0,
+        870.0
+      ],
+      "size_mm": [
+        600,
+        540,
+        870
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "classic"
+      ],
+      "product": {
+        "shop": "Home Max",
+        "url": "https://www.home-max.bg/dolen-shkaf-za-furna-parma/",
+        "name": "Долен шкаф за фурна Parma",
+        "price": 51.12,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
     }
   ]
 }

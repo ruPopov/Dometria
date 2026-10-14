@@ -109,7 +109,9 @@ def test_кухнята_е_комплект(catalogue, подредби, style):
     # малка кухня: по-добре хладилникът в реда, отколкото още един шкаф
     assert len(долни) >= 3
     уреди = {catalogue.get(p.item_id).category for p in подредби[style]}
-    assert {"stove", "fridge", "hood"} <= уреди
+    assert {"fridge", "hood"} <= уреди
+    # котлоните — печка или вграден плот над фурна
+    assert "stove" in уреди or {"hob", "oven"} <= уреди
     # шкафът за мивка — по името или по ролята (Parma: „с две врати“)
     мивки = [i for i in долни if RoomFurnisher._роля(i) == "мивка"]
     assert len(мивки) == 1, "една мивка, не четири"

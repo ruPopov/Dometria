@@ -333,6 +333,14 @@
     "track_spot": {
       "q": "спот за релса",
       "group": "lighting"
+    },
+    "oven": {
+      "q": "фурна за вграждане",
+      "group": "appliance"
+    },
+    "hob": {
+      "q": "плот за вграждане",
+      "group": "appliance"
     }
   }
 }

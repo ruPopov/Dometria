@@ -80,6 +80,7 @@ from core.dims import dims_from_name                         # noqa: E402
     "blind": ("blind", 0),
     "downlight": ("downlight", 0),
     "track": ("track", 0), "track_spot": ("track_spot", 0),
+    "oven": ("oven", 0), "hob": ("hob", 0),
     "bed": ("bed", 0),
     # кухнята: мивка за вграждане, смесител и уредите
     "kitchen_sink": ("kitchen_sink", 0),
@@ -233,6 +234,10 @@ def строител_за(item) -> tuple[str, int] | None:
     име = item.name.lower()
     if item.category == "kitchen_run" and getattr(item, "role", None) == "sink_base":
         return "kitchen_sink_base", 1         # мивката е в него — изрез в плота
+    if item.category == "kitchen_run" and "за фурна" in име:
+        return "kitchen_oven_base", 1         # ниша за фурната, котлоните — в плота
+    if item.category == "oven" and "ретро" in име:
+        return "oven_retro", 0
     if кръгла(item):
         return "table_round", 0
     for модел, избор in ПО_МОДЕЛ.items():
@@ -302,7 +307,8 @@ def размери(item) -> tuple[tuple[float, float, float] | None, str]:
           "hood": "none", "television": "none",
           "tray": "none", "bowl": "none", "sconce": "none",
           "curtain": "none", "blind": "none", "downlight": "none",
-          "track": "none", "track_spot": "none"}
+          "track": "none", "track_spot": "none", "oven": "none", "hob": "none",
+          "kitchen_oven_base": "plinth"}
 
 # как се чете пред човек на какво стъпва мебелта
 СТЪПВАНЕ = {"metal": "на метална рамка", "plinth": "на цокъл",
