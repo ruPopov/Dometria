@@ -231,6 +231,8 @@ def кръгла(item) -> bool:
 def строител_за(item) -> tuple[str, int] | None:
     """Кой строител и с колко части — първо по думата на магазина."""
     име = item.name.lower()
+    if item.category == "kitchen_run" and getattr(item, "role", None) == "sink_base":
+        return "kitchen_sink_base", 1         # мивката е в него — изрез в плота
     if кръгла(item):
         return "table_round", 0
     for модел, избор in ПО_МОДЕЛ.items():
@@ -326,6 +328,38 @@ def крака_за(item, builder: str, разчетено: str) -> str:
     return СТЪПВА.get(builder, "wood")
 
 
+# Кухненските серии: фронт, корпус и плот — магазинът пише „бяло/дъб пучини“
+# за бял корпус с дъбови врати, не обратното.
+БЯЛ_КОРПУС = (0.93, 0.93, 0.92)
+КУХНЕНСКИ_СЕРИИ = (
+    # TOTAL: бял корпус, дъбови врати, черни дръжки; плотът — светъл камък
+    ("бяло/дъб пучини", {"front": (0.74, 0.60, 0.43), "frontkind": "дърво", "carcass": БЯЛ_КОРПУС,
+                          "top": (0.91, 0.90, 0.88), "topkind": "мрамор", "handle": "black"}),
+    # TOTAL: бял корпус, гладки сиво-бежови врати — модерният тон
+    ("бяло/бежово", {"front": (0.76, 0.72, 0.66), "frontkind": "лак", "carcass": БЯЛ_КОРПУС,
+                      "top": (0.91, 0.90, 0.88), "topkind": "мрамор", "handle": "black"}),
+    # Parma: тъмнозелени рамкови врати върху дъбов корпус, златни дръжки
+    ("parma", {"front": (0.27, 0.34, 0.28), "frontkind": "лак", "carcass": (0.72, 0.57, 0.40),
+               "carcasskind": "дърво", "top": (0.93, 0.92, 0.89), "topkind": "мрамор",
+               "handle": "gold", "style": "shaker"}),
+)
+
+
+def кухненска_серия(item) -> str | None:
+    """Разновидността за кухненския модул по серията: „front=…;carcass=…“."""
+    име = item.name.lower()
+    for дума, серия in КУХНЕНСКИ_СЕРИИ:
+        if дума in име:
+            части = [f"{к}={','.join(f'{c:.3f}' for c in v)}" if isinstance(v, tuple) else f"{к}={v}"
+                     for к, v in серия.items()]
+            if "две врати" in име:
+                части.append("doors=2")
+            if getattr(item, "role", None) == "drawers" and "чекмедже" in име and "чекмеджета" not in име:
+                части.append("drawer=1")
+            return ";".join(части)
+    return None
+
+
 def вариант_за(item, видове) -> str | None:
     """Разновидността за меките неща: кадифената възглавница е с по-плътен
     пълнеж и по-малко гънки от ленената. Числото след „:" е семето на
@@ -336,6 +370,8 @@ def вариант_за(item, видове) -> str | None:
         return f"{вид}:{sum(map(ord, item.id)) % 97}"
     if item.category == "throw":
         return {"плетиво": "knit", "лен": "linen", "букле": "boucle"}.get((видове or ("", ""))[0])
+    if item.category in ("kitchen_run", "kitchen_upper"):
+        return кухненска_серия(item)
     if item.category == "wall_art" and getattr(item, "art", None) is not None:
         # „жанр|палитра|рамка|брой“ — строителят `картина` го разчита
         art = item.art
@@ -470,11 +506,31 @@ def one_item(item, write: bool) -> Доклад | None:
     return доклад
 
 
+# строители, които работят по снимките на продукта, не по размерите му
+ПО_СНИМКИ = {"assembly", "case_spec", "wardrobe_photo", "silhouette"}
+
+
+def по_снимки(item) -> str | None:
+    """С какво е възстановен моделът по снимки — или None, ако е по размери."""
+    мерки = MODELS / f"{item.id}.json"
+    if not мерки.exists():
+        return None
+    try:
+        данни = json.loads(мерки.read_text(encoding="utf-8"))
+    except ValueError:
+        return None
+    if данни.get("builder") in ПО_СНИМКИ or данни.get("provider") == "photo_reconstruction":
+        return данни.get("method") or данни.get("builder")
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Строи мебел в Blender по размери")
     parser.add_argument("--only", nargs="*", default=None, help="кои редове (id)")
     parser.add_argument("--categories", nargs="*", default=None)
     parser.add_argument("--write", action="store_true", help="записва в каталога")
+    parser.add_argument("--force-photo", action="store_true",
+                        help="строи наново и моделите, възстановени по снимки (сглобка, по описание)")
     args = parser.parse_args(argv)
 
     if not BLENDER.exists():
@@ -487,6 +543,13 @@ def main(argv: list[str] | None = None) -> int:
               if строител_за(i) is not None
               and (not args.only or i.id in args.only)
               and (not args.categories or i.category in args.categories)]
+    # Моделите, възстановени по снимки (вносът, сглобката по описание), не са
+    # от общ строител: строени наново оттук, ставаха етажерка вместо пейка.
+    if not args.force_photo:
+        пазени = [i for i in редове if по_снимки(i)]
+        for i in пазени:
+            print(f"  {i.id}: възстановен по снимки ({по_снимки(i)}) — пропуснат; --force-photo, ако наистина")
+        редове = [i for i in редове if i not in пазени]
     if not редове:
         print("Няма редове за строене.")
         return 0
