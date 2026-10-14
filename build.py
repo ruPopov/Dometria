@@ -169,7 +169,8 @@ def ai_placements(project, catalogue, style):
 def build_styles(project, out_dir: Path, wanted: list[str] | None,
                  use_ai: bool = False, sources: set[str] | None = None) -> dict:
     """Обзавежда апартамента във всеки стил и копира нужните модели."""
-    from core.build3d import furniture_metadata, price_summary
+    from core.build3d import furniture_metadata, price_summary, гръб_за_огледа, гръб_на_плота
+    from core.materials import backsplash_for_viewer, load as load_materials
     from core.catalogue import load as load_catalogue
     from core.decor import decorate, for_viewer as decor_for_viewer
     from core.furnish import furnish
@@ -183,6 +184,7 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
               file=sys.stderr)
 
     names = {room.room_id: room.name for room in detect_rooms(project)}
+    materials = load_materials()
     chosen = wanted or catalogue.styles
     styles, used_items = {}, set()
 
@@ -198,6 +200,9 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
             "total": price_summary(catalogue, placements),
             "lighting": lighting_report(project, catalogue, placements, out_dir, style),
             "under_cabinet": under_cabinet(catalogue, placements),
+            # плочката между плота и горните шкафове — по мебелите на стила
+            "backsplash": backsplash_for_viewer(
+                materials, гръб_за_огледа(гръб_на_плота(project, catalogue, placements)), style),
         }
         used_items.update(p.item_id for p in placements)
         total = styles[style]["total"]
