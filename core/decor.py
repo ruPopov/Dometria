@@ -629,6 +629,13 @@ class Декоратор:
                     or p.elevation_mm + item.height_mm > 1250:
                 заето.append(p.footprint.buffer(250))
         заето += [d.footprint.buffer(200) for d in self.out if d.room_id == room_id and d.host == "wall"]
+        # ламелите сами са украсата — картина зад тях не се вижда, а пред тях
+        # е излишна (`НЕ_НА_АКЦЕНТА` при мебелировката)
+        from core.build3d import cladding_footprints
+
+        облицовка = cladding_footprints(self.project).get(room_id)
+        if облицовка is not None:
+            заето.append(облицовка.buffer(250))
         заето_u = unary_union(заето) if заето else None
         най = None
         for начало, край in wall_lines(room):              # само истинските стени

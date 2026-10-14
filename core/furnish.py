@@ -1098,7 +1098,8 @@ class RoomFurnisher:
                 if not self._на_пода(item, footprint, True, centre, segment.rotation_deg):
                     continue
                 дълбоко = self._дълбочина(segment.at(d, 1.0), segment.inward)
-                оценка = (дълбоко, до - от)
+                # ламелите в дневната са медийната стена — телевизорът е пред тях
+                оценка = (bool(segment.extra), дълбоко, до - от)
                 if най_добро is None or оценка > най_добро[0]:
                     най_добро = (оценка, centre, segment.rotation_deg)
         if най_добро is None:
@@ -1187,11 +1188,14 @@ class RoomFurnisher:
             return any(о.вид != "window" and линия.distance(Point(о.център)) < о.лице + 50.0
                        for о in self.openings)
 
-        for segment in sorted(self.segments, key=lambda s: (с_врата(s), -s.length)):
+        # облицованата стена е проектирана за таблата (`проектен_участък`):
+        # леглото застава по средата на ламелите
+        for segment in sorted(self.segments, key=lambda s: (not s.extra, с_врата(s), -s.length)):
             if segment.length < item.width_mm + 2 * шкафче + 2 * WALL_GAP_MM:
                 continue
             отстъп = item.depth_mm / 2 + WALL_GAP_MM + segment.extra
-            for d in self._по_стената(segment, item.width_mm + 2 * шкафче):
+            около = segment.project(self.cladding.centroid.coords[0]) if segment.extra else None
+            for d in self._по_стената(segment, item.width_mm + 2 * шкафче, около):
                 centre = segment.at(d, отстъп)
                 rotation = segment.rotation_deg
                 footprint = _footprint(item, centre, rotation)

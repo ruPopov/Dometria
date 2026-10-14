@@ -106,7 +106,7 @@
       "id": "slats-oak",
       "name": "Ламели, дъб",
       "kind": "slats",
-      "colour": "#7a5a3a",
+      "colour": "#9a7550",
       "spec": "PVC ламперия 20×300 см",
       "product": {
         "shop": "Home Max",
@@ -169,7 +169,7 @@
       "name": "Фаянс Titan Greige, 30×90",
       "kind": "tile_wall",
       "styles": [
-        "modern"
+        "nordic"
       ],
       "tile_mm": [
         900,
@@ -193,7 +193,7 @@
       "name": "Гранитогрес Calacatta Monet, 60×120",
       "kind": "tile_wall",
       "styles": [
-        "nordic",
+        "modern",
         "classic"
       ],
       "tile_mm": [
