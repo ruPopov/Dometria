@@ -723,7 +723,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
-import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece} from './furniture.js';
+import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece, useBuild} from './furniture.js';
 import {alternatives, around, carry, placeFor, restsOn} from './swap.js';
 import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
@@ -809,7 +809,7 @@ camera.userData.shift = 0;
 }
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha: EMBED || CAPTURE,
                                           preserveDrawingBuffer: CAPTURE});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 /* Тоналната крива — Khronos PBR Neutral: пази цвета на продукта такъв,
    какъвто е в магазина (ACES и AgX го избледняват и изместват), а меко
@@ -1063,27 +1063,81 @@ function lightTheLamps(){
     lights.push(glow);
   });
 
-  // сенки за най-силните, докъдето стигат текстурите на видеокартата
-  const budget = Math.max(0, renderer.capabilities.maxTextures - 8);
-  lights.sort((a, b) => b.userData.lumens - a.userData.lumens)
-        .forEach((light, index) => {
-          // огледалото с LED — без сянка: точков източник на 1,4 м рисува
-          // шева на кубичната сянка като черна линия по плочките
-          const mirror = light.userData.piece?.userData.entry?.category === 'mirror';
-          light.castShadow = index < budget && !light.userData.strip && !mirror
-                             && !isDecor(light.userData.piece || {userData: {}});
-          light.userData.shadow = light.castShadow;
-          if(light.castShadow){
-            light.shadow.mapSize.set(light.isSpotLight ? 512 : 256, light.isSpotLight ? 512 : 256);
-            light.shadow.bias = -0.002;
-            light.shadow.normalBias = 0.03;
-            light.shadow.camera.near = 0.05;
-          }
-          lampGroup.add(light);
-        });
-  lampShadowsOff = false;            // новите лампи — по бюджета; setTimeParams ги сверява
+  /* Всяка светлина в сцената се смята за всяка точка на екрана — с 30 лампи
+     кадърът тежеше 30 пъти. Затова в сцената стои постоянен набор: по
+     POOL светлини от всеки вид, поставени на най-близките запалени лампи
+     (`assignLamps`), а останалите са скрити. Броят не се мени — шейдърите
+     не се компилират наново при разходка, а далечните лампи (в другите
+     стаи) и без това не се виждат през стените. */
+  lights.forEach(light => {
+    const mirror = light.userData.piece?.userData.entry?.category === 'mirror';
+    light.userData.canShadow = !light.userData.strip && !mirror
+                               && !isDecor(light.userData.piece || {userData: {}});
+    light.shadow.mapSize.set(light.isSpotLight ? 512 : 256, light.isSpotLight ? 512 : 256);
+    light.shadow.bias = -0.002;
+    light.shadow.normalBias = 0.03;
+    light.shadow.camera.near = 0.05;
+    light.castShadow = false;
+    light.visible = false;
+    lampGroup.add(light);
+  });
+  // празните места в набора: светлини без сила, за да е броят постоянен
+  for(const [kind, count] of Object.entries(POOL)){
+    const have = lights.filter(l => kind === 'spot' ? l.isSpotLight : l.isPointLight).length;
+    for(let i = have; i < count; i++){
+      const blank = kind === 'spot' ? new THREE.SpotLight(0xffffff, 0) : new THREE.PointLight(0xffffff, 0);
+      blank.userData = {blank: true, full: 0, lumens: 0};
+      blank.visible = false;
+      blank.position.set(0, -50, 0);
+      lampGroup.add(blank);
+      if(blank.target) lampGroup.add(blank.target);
+    }
+  }
+  lampShadowsOff = false;
   setTimeParams(tod);
+  assignLamps(true);
   renderer.shadowMap.needsUpdate = true;
+}
+
+const POOL = {spot: 10, point: 4};          // колко лампи светят наведнъж, по вид
+const POOL_SHADOWS = {spot: 2, point: 1};   // и колко от тях хвърлят сянка
+const lampAnchor = new THREE.Vector3(), lampLast = new THREE.Vector3(1e9, 0, 0);
+let lampClock = 0;
+/* Кои лампи светят в момента: запалените пред изгасените, после по-близките
+   до гледащия (при разходка — камерата, отгоре — средата на погледа). */
+function assignLamps(force = false){
+  lampAnchor.copy(mode === 'walk' ? camera.position : orbit.target);
+  if(!force && lampAnchor.distanceToSquared(lampLast) < 0.09) return;
+  lampLast.copy(lampAnchor);
+  let changed = false;
+  for(const [kind, count] of Object.entries(POOL)){
+    const all = lampGroup.children.filter(l => l.isLight && (kind === 'spot' ? l.isSpotLight : l.isPointLight));
+    const rank = l => l.userData.blank ? 1e9
+      : (l.intensity > 1e-4 ? 0 : 1e6) + l.position.distanceToSquared(lampAnchor);
+    all.sort((a, b) => rank(a) - rank(b));
+    let shadows = 0;
+    all.forEach((light, index) => {
+      const on = index < count;
+      // сянка — за най-близките запалени, колкото позволява наборът
+      const shadow = on && !light.userData.blank && light.userData.canShadow && light.intensity > 1e-4
+                     && shadows < POOL_SHADOWS[kind];
+      if(shadow) shadows++;
+      if(light.visible !== on || light.userData.shadow !== shadow) changed = true;
+      light.visible = on;
+      light.userData.shadow = shadow;
+    });
+    // броят на сенките е постоянен: липсващите — на празните места
+    all.filter(l => l.visible && !l.userData.shadow && shadows < POOL_SHADOWS[kind])
+       .forEach(l => { if(shadows < POOL_SHADOWS[kind]){ l.userData.shadow = true; shadows++; } });
+    all.forEach(l => { l.castShadow = !lampShadowsOff && !!l.userData.shadow; });
+  }
+  if(changed) renderer.shadowMap.needsUpdate = true;
+}
+
+/* Шейдърите на сцената — преди да се покаже, не при първото завъртане:
+   иначе при разходка всеки нов поглед замръзваше за миг. */
+function precompile(){
+  return renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => null) : Promise.resolve();
 }
 
 /* ---------- огледалата отразяват стаята ----------
@@ -1161,6 +1215,7 @@ function followLamps(){
   lampGroup.children.forEach(light => {
     if(light.userData.piece) placeLamp(light, light.userData.piece);
   });
+  assignLamps(true);
   refreshWindowShadows();
   renderer.shadowMap.needsUpdate = true;
   reflectMirrors();
@@ -1275,7 +1330,7 @@ function setTimeParams(value){
   lampGroup.children.forEach(l => {
     if(!l.isLight) return;
     dark ||= !!l.userData.dark;
-    const on = l.userData.dark ? 1 : p.lamps;
+    const on = (l.userData.dark ? 1 : p.lamps) * (l.userData.off ? 0 : 1);
     l.intensity = (l.userData.full ?? l.intensity) * on;
     // видимата лента под шкафовете свети само когато свети и лампата ѝ
     if(l.userData.strip) l.userData.strip.visible = on > 0.01;
@@ -1290,6 +1345,7 @@ function setTimeParams(value){
     lampShadowsOff = both;
     lampGroup.children.forEach(l => { if(l.isLight) l.castShadow = !both && !!l.userData.shadow; });
   }
+  if(lampGroup.children.length) assignLamps(true);
   glowing.forEach(g => {
     g.material.emissive.copy(g.emissive).lerp(colourA.set(0xffe2b8), p.lamps);
     g.material.emissiveIntensity = g.intensity + (1.4 - g.intensity) * p.lamps;
@@ -1312,9 +1368,11 @@ function applyTime(){
   setTimeParams(night ? 1 : 0);
   document.querySelectorAll('#daynight button, .pv-time')
           .forEach(b => b.setAttribute('aria-pressed', String((b.dataset.time === 'night') === night)));
-  // нощем сенките се смятат само при промяна, денем — всеки кадър
-  renderer.shadowMap.autoUpdate = !night;
+  // сенките се смятат само при промяна: слънцето е закрепено в средата на
+  // плана и не следва камерата, мебелите стоят — всеки кадър беше излишен
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
+  precompile();
   refreshWindowShadows();
   updateCeilingParts();
   showLux();
@@ -1650,12 +1708,19 @@ const SIZE_SOURCE = {
    вчерашния `model.json` и вчерашната обвивка, а страницата е новата —
    и излиза, че поправката „не е подействала", когато всъщност не е
    стигнала дотук. При проектиране файловете се менят непрекъснато. */
-const свежо = '?v=' + Date.now();
+let свежо = '?v=' + Date.now();
 
-Promise.all([
-  fetch('./model.json' + свежо).then(r => { if(!r.ok) throw new Error('model.json (' + r.status + ')'); return r.json(); }),
-  new GLTFLoader().loadAsync('./apartment-shell.glb' + свежо)
-]).then(async ([data, gltf]) => {
+/* Описанието се пита винаги (сървърът отговаря „същото е“, ако не е
+   сменено), а с печата на строежа от него — обвивката и мебелите се
+   пазят в браузъра. */
+fetch('./model.json', {cache: 'no-cache'})
+  .then(r => { if(!r.ok) throw new Error('model.json (' + r.status + ')'); return r.json(); })
+  .then(async data => {
+    if(data.build) свежо = '?v=' + data.build;
+    useBuild(data.build, data.styles);
+    return [data, await new GLTFLoader().loadAsync('./apartment-shell.glb' + свежо)];
+  })
+  .then(async ([data, gltf]) => {
   meta = data;
   scene.add(gltf.scene);
 
@@ -1836,9 +1901,12 @@ function applyDecorLevel(){
     if(isDecor(piece)) piece.visible = decorShown(piece) && !piece.userData.cutHidden;
   });
   // лампите от декора светят само ако ги има
+  // скритият декор гаси лампата си със сила, не с видимост — броят на
+  // светлините в сцената остава постоянен (`assignLamps`)
   lampGroup.children.forEach(light => {
-    if(light.userData.piece && isDecor(light.userData.piece)) light.visible = light.userData.piece.visible;
+    if(light.userData.piece && isDecor(light.userData.piece)) light.userData.off = !light.userData.piece.visible;
   });
+  setTimeParams(tod);
   document.querySelectorAll('.decor-row')
           .forEach(row => { row.hidden = +row.dataset.level > decorLevel; });
   document.querySelectorAll('#decorLevels button, #pvDecor button')
@@ -1888,8 +1956,10 @@ async function switchStyle(name){
      старото обзавеждане още стои, и двете се преливат едно в друго. */
   const first = !furnitureGroup.children.length;
   const busy = el('busy');
-  const progress = (done, all) => {
-    const text = tr('Зареждане на обзавеждането… {готови} от {всички}', {готови: done, всички: all});
+  const progress = (done, all, unit) => {
+    const text = unit === 'MB'
+      ? tr('Зареждане на обзавеждането… {готови} от {всички} MB', {готови: done.toFixed(1), всички: all.toFixed(1)})
+      : tr('Зареждане на обзавеждането… {готови} от {всички}', {готови: done, всички: all});
     if(first) loadingEl.textContent = text; else busy.textContent = text;
   };
   if(first){ loadingEl.textContent = tr('Зареждане на обзавеждането…'); loadingEl.style.display = 'grid'; }
@@ -1949,6 +2019,7 @@ async function switchStyle(name){
     setDetail(furnitureGroup, 'auto');
   }
   await whenTexturesReady();
+  await precompile();
   reveal();
   tellParent({type: 'archistudio:style', style: name, total: total.total_eur ?? null});
 }
@@ -2825,6 +2896,7 @@ canvas.addEventListener('pointermove', event => {
   if(picker.ray.intersectPlane(dragPlane, dragPoint)){
     dragging.position.copy(dragPoint).add(dragOffset);
     selection.setFromObject(dragging);
+    renderer.shadowMap.needsUpdate = true;        // сянката върви с мебелта
   }
 });
 
@@ -4349,7 +4421,7 @@ function adaptResolution(delta){
   // скрит раздел или пауза — това не е бавна видеокарта
   if(CAPTURE || document.hidden || delta <= 0 || delta > 0.1) return;
   pace.sum += delta; pace.n++;
-  if(pace.n < 90) return;
+  if(pace.n < 60) return;
   const average = pace.sum / pace.n;
   pace.sum = pace.n = 0;
   const ratio = renderer.getPixelRatio();
@@ -4357,6 +4429,9 @@ function adaptResolution(delta){
     renderer.setPixelRatio(Math.max(1, ratio - 0.25));
     resize();
     console.info(`Огледът: ${(average * 1000).toFixed(0)} мс на кадър — плътност ${renderer.getPixelRatio()}`);
+  }else if(average > 0.024 && (occlusion.quality || 0) < 3){
+    const level = occlusion.setQuality((occlusion.quality || 0) + 1);
+    console.info(`Огледът: ${(average * 1000).toFixed(0)} мс на кадър — по-просто довършване (${level})`);
   }
 }
 
@@ -4365,6 +4440,8 @@ function tick(){
   const raw = clock.getDelta();
   const delta = Math.min(raw, 0.1);   // след дълга пауза delta е огромна
   adaptResolution(raw);
+  lampClock += delta;
+  if(lampClock > 0.3 && lampGroup.visible){ lampClock = 0; assignLamps(); }
   stepTime(delta);
   stepProbes(delta);
   if(tour.on){

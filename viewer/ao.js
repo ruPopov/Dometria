@@ -288,6 +288,21 @@ export class Occlusion {
     this.renderer.render(this.quadScene, this.quadCamera);
   }
 
+  /* Нивото на качество — огледът го сваля само, когато кадрите на
+     устройството са бавни: 0 — всичко; 1 — без изглаждането на ръбовете
+     (MSAA); 2 — и без сиянието около лампите; 3 — и без засенчването в
+     ъглите. Картината остава същата, само по-проста. */
+  setQuality(level){
+    this.quality = Math.max(0, Math.min(3, level | 0));
+    const samples = this.quality >= 1 ? 0 : 4;
+    if(this.sceneTarget.samples !== samples){
+      this.sceneTarget.samples = samples;
+      this.sceneTarget.dispose();
+    }
+    this.enabled = this.quality < 3 && this.enabled !== false;
+    return this.quality;
+  }
+
   render(scene, camera){
     const r = this.renderer;
     if(!this.enabled){
@@ -317,9 +332,9 @@ export class Occlusion {
     b.dir.value.set(0, 1.5 / this.size.y);
     this._pass(this.blurMaterial, this.aoTarget);
 
-    this._glow();
+    if(!(this.quality >= 2)) this._glow();
     const o = this.outMaterial.uniforms, g = this.grade;
-    o.glow.value = g.glow || 0;
+    o.glow.value = this.quality >= 2 ? 0 : (g.glow || 0);
     o.contrast.value = g.contrast;
     o.saturation.value = g.saturation;
     o.balance.value.fromArray(g.balance);

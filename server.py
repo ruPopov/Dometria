@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import http.server
 import io
 import json
@@ -481,8 +482,37 @@ def свито(път: Path, тяло: bytes, сведения) -> bytes:
 def от_изхода(папка: Path, път: str) -> Path | None:
     """Файл от построен апартамент. Огледът (html, js, three.js) се чете от
     `viewer/`, не от копието, което `build.py` оставя до модела — иначе
-    старо копие показва стар оглед."""
+    старо копие показва стар оглед. `_v/<печат>/…` е файл на огледа с печата
+    му в адреса (виж `печат_на_огледа`)."""
+    if м := С_ПЕЧАТ.match(път):
+        return в_папката(VIEWER, път[м.end():])
     return в_папката(VIEWER, път) or в_папката(папка, път)
+
+
+# Скриптовете на огледа, three.js и текстурите му се теглят с печат в пътя
+# (`_v/<печат>/materials.js`) и браузърът ги пази завинаги — второто отваряне
+# не пита сървъра за нито един от тях. Печатът се сменя с всеки сменен файл в
+# `viewer/`, а страницата (която носи печата) винаги се проверява.
+С_ПЕЧАТ = re.compile(r"^/?_v/[0-9a-f]{8,40}/")
+
+
+def печат_на_огледа() -> str:
+    """Отпечатък на файловете на огледа без страницата — по време и размер."""
+    h = hashlib.sha1()
+    for файл in sorted(VIEWER.rglob("*")):
+        if файл.is_file() and файл.suffix != ".html":
+            с = файл.stat()
+            h.update(f"{файл.relative_to(VIEWER)}:{с.st_mtime_ns}:{с.st_size};".encode())
+    return h.hexdigest()[:12]
+
+
+def с_печат(тяло: bytes, печат: str) -> bytes:
+    """Картата на модулите в страницата сочи към адресите с печат: всеки
+    модул под папката на страницата (и вложените му) — `./_v/<печат>/…`."""
+    v = f"./_v/{печат}/".encode()
+    return тяло.replace(b'{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}',
+                        b'{"imports":{"three":"' + v + b'lib/three.module.js","three/addons/":"' + v
+                        + b'lib/jsm/","./":"' + v + b'","' + v + b'":"' + v + b'"}}', 1)
 
 
 def направи_обработчик(данни: Данни, опашка: Опашка, dev: bool = False):
@@ -993,11 +1023,15 @@ def направи_обработчик(данни: Данни, опашка: О
             # страниците — на езика на гледащия (core/i18n.py); отпечатъкът е и по езика
             страница = път.suffix == ".html" or (път.suffix == ".svg" and път.parent == WEB / "assets"
                                                  and път.name.startswith("demo-plan"))
+            # страницата на огледа носи печата на скриптовете си — и в отпечатъка
+            печат = печат_на_огледа() if път.name == "viewer.html" and път.parent == VIEWER.resolve() else ""
             if страница:
                 from core import i18n
 
                 език = self._език()
                 отпечатък = i18n.page_stamp(път, език)
+                if печат:
+                    отпечатък = отпечатък[:-1] + f'-{печат}"'
                 заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
             # свитото и несвитото са различни тела — и отпечатъкът им е различен
             if вид.startswith(СВИВАЕМИ) and "gzip" in (self.headers.get("Accept-Encoding") or ""):
@@ -1011,6 +1045,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.end_headers()
                 return
             тяло = i18n.page(път, език) if страница else път.read_bytes()
+            if печат:
+                тяло = с_печат(тяло, печат)
             if страница and път.suffix == ".html":
                 тяло = self._към_сайта(тяло)
                 if домейн := self._домейн():         # за езика от JS (assets/i18n.js → setLang)
@@ -1021,8 +1057,9 @@ def направи_обработчик(данни: Данни, опашка: О
             if свит:
                 # страницата е на езика на гледащия — свива се при всяка заявка (милисекунди)
                 тяло = _gzip.compress(тяло, compresslevel=6, mtime=0) if страница else свито(път, тяло, сведения)
-            # с печата на строежа (?v=…) адресът е неизменен — браузърът го пази
-            версия = not страница and "v=" in (urlparse(self.path).query or "")
+            # с печата на строежа (?v=…) или на огледа (_v/…) адресът е неизменен — браузърът го пази
+            адрес = urlparse(self.path)
+            версия = not страница and ("v=" in (адрес.query or "") or "/_v/" in адрес.path)
             self.send_response(200)
             self.send_header("Content-Type", вид)
             self.send_header("Content-Length", str(len(тяло)))
