@@ -23,7 +23,7 @@ from scipy import ndimage
 
 from core.reconstruct.views import crop, load_rgb, mask_with_holes
 
-CELLS = 180
+CELLS = 220
 
 
 def silhouette(path: str | Path, kind: str, facing: str = "") -> np.ndarray:
@@ -48,8 +48,9 @@ def _resample(mask: np.ndarray, cols: int, rows: int) -> np.ndarray:
 
 
 def occupancy(size_mm, front: np.ndarray | None = None, side: np.ndarray | None = None,
-              back: np.ndarray | None = None, cells: int = CELLS):
-    """Решетката [x, y, z] със заетостта 0..1 и стъпките ѝ в мм."""
+              back: np.ndarray | None = None, cells: int = CELLS, top: np.ndarray | None = None):
+    """Решетката [x, y, z] със заетостта 0..1 и стъпките ѝ в мм. `top` —
+    силуетът отгоре [ред от гърба към лицето, колона отляво надясно]."""
     W, D, H = size_mm
     step = max(W, D, H) / cells
     nx, ny, nz = (max(8, round(v / step)) for v in (W, D, H))
@@ -61,20 +62,26 @@ def occupancy(size_mm, front: np.ndarray | None = None, side: np.ndarray | None 
     if side is not None:
         S = _resample(side, ny, nz)                      # [z, y]
         обем = np.minimum(обем, S.T[None, :, :])
+    if top is not None:
+        T = np.asarray(Image.fromarray(top.astype(np.uint8) * 255).resize((nx, ny), Image.BILINEAR),
+                       dtype=np.float32) / 255.0       # [y, x], без обръщане — ред 0 е гърбът
+        обем = np.minimum(обем, T.T[:, :, None])
     return обем, (W / nx, D / ny, H / nz)
 
 
 def visual_hull(size_mm, front: np.ndarray | None = None, side: np.ndarray | None = None,
-                back: np.ndarray | None = None, cells: int = CELLS):
+                back: np.ndarray | None = None, cells: int = CELLS, top: np.ndarray | None = None):
     """Обвивката в координатите на продукта, мм: x отляво надясно (гледано
     отпред), y от гърба към лицето, z от пода."""
     import trimesh
     from skimage.measure import marching_cubes
 
-    обем, стъпки = occupancy(size_mm, front, side, back, cells)
-    обем = ndimage.gaussian_filter(np.pad(обем, 2), 0.8)
+    обем, стъпки = occupancy(size_mm, front, side, back, cells, top)
+    # по-силно заглаждане — иначе пресечените силуети (особено с изгледа отгоре)
+    # дават стъпала по решетката, които рендерът чертае като концентрични линии
+    обем = ndimage.gaussian_filter(np.pad(обем, 3), 1.2)
     verts, faces, _, _ = marching_cubes(обем, 0.5, spacing=стъпки)
-    verts -= np.array(стъпки) * 2
+    verts -= np.array(стъпки) * 3
     mesh = trimesh.Trimesh(verts, faces, process=True)
     # само тялото: трохи от шума по ръба на маската не са продукт
     части = mesh.split(only_watertight=False)
@@ -82,8 +89,27 @@ def visual_hull(size_mm, front: np.ndarray | None = None, side: np.ndarray | Non
         голям = max(p.volume if p.is_volume else 0.0 for p in части) or 1.0
         mesh = trimesh.util.concatenate([p for p in части if (p.volume if p.is_volume else 0.0) >= 0.02 * голям]
                                         or [max(части, key=lambda p: len(p.faces))])
-    trimesh.smoothing.filter_taubin(mesh, iterations=12)
+    trimesh.smoothing.filter_taubin(mesh, iterations=20)
     return mesh
+
+
+def top_mask(mesh_gltf, size_mm, cells: int = 240) -> np.ndarray:
+    """Силуетът отгоре на модел в координатите на огледа (glTF, м): всеки
+    триъгълник, проектиран на пода. Ред 0 — гърбът, колона 0 — левият край,
+    гледано отпред (x = W/2 − X, y = D/2 − Z)."""
+    from PIL import ImageDraw
+
+    W, D, _ = size_mm
+    nx = max(16, round(cells * W / max(W, D)))
+    ny = max(16, round(cells * D / max(W, D)))
+    v = np.asarray(mesh_gltf.vertices, dtype=float)
+    колони = (W / 2 - v[:, 0] * 1000.0) / W * (nx - 1)
+    редове = (D / 2 - v[:, 2] * 1000.0) / D * (ny - 1)
+    img = Image.new("L", (nx, ny), 0)
+    draw = ImageDraw.Draw(img)
+    for f in np.asarray(mesh_gltf.faces):
+        draw.polygon([(float(колони[i]), float(редове[i])) for i in f], fill=255)
+    return np.asarray(img) > 127
 
 
 def write_for_blender(mesh, size_mm, path: Path) -> Path:

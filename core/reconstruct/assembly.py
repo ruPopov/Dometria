@@ -52,7 +52,16 @@ band — ИЗВИТА ПЛОЧА: средната ѝ линия, гледана
 от едно парче (S- или Z-профил), конзолни столове, извити облегалки, шезлонги;
 profile — затворен контур отстрани [y, z], изтеглен по ширината (странична табла с
 изрязана форма); tube — тръба по път points [x, y, z] (дялове 0..1), thickness_mm —
-диаметърът (метална рамка, извит крак).
+диаметърът (метална рамка, извит крак);
+body — ПЛЪТНО ИЗВИТО ТЯЛО, гледано от три страни: points — затвореният контур ОТСТРАНИ
+[y, z], top_points — затвореният контур ОТГОРЕ [x, y], front_points — по желание, контурът
+ОТПРЕД [x, z] (всички — дялове 0..1 от кутията на частта). Тялото е сечението на трите,
+загладено. С него — керамика (тоалетна, мивка, вана, бидé), заоблени тапицирани тела и
+табуретки, абажури, вази: всичко, което е извито едновременно отстрани и отгоре. Давай
+12–32 точки на контур и следвай ТОЧНО очертанието на снимката: заобления, скосявания,
+плоския гръб до стената, издадената предна част. Не прави кутия там, където снимката
+показва овал. Давай front_points ВИНАГИ, когато тялото се стеснява надолу или нагоре,
+гледано отпред (тоалетна и мивка са по-тесни долу; кресло — горе).
 Наклон: tilt_deg — наклон назад; rotate_deg — около отвесната ос. Всеки крак е отделна
 част; наклонен или разкрачен крак — tube с две точки (горе при седалката, долу на пода). Ако предметът е едно извито парче — опиши го с band, не с кутии. Бъди точен в броя
 крака, възглавници, врати, чекмеджета и рафтове и в пропорциите. Цветът #rrggbb е както
@@ -119,7 +128,30 @@ def normalize(spec: AssemblySpec, size_mm) -> AssemblySpec:
         p.h_mm = p.h_mm * мащаб[2]
     s._fit = {"described_mm": [round(v, 1) for v in описано], "scale": [round(v, 3) for v in мащаб],
               "ok": all(abs(k - 1) <= FIT_LIMIT for k in мащаб)}
+    s._fit["closed_gaps"] = close_gaps(s)
     return s
+
+
+GAP_MM = 30.0
+
+
+def close_gaps(spec: AssemblySpec) -> int:
+    """Частите не висят: ако долният край на част е до GAP_MM над горния край
+    на друга, под нея по отпечатък, слиза върху нея. Gemini слага капака на
+    тоалетната 2 см над седалката, облегалката — над седалката на креслото;
+    Blender ги строи точно така, а съдията от снимката отпред не вижда
+    пролуката. Наклонените и завъртените части не се пипат."""
+    затворени = 0
+    for p in sorted(spec.parts, key=lambda q: q.z_mm):
+        if p.z_mm <= 1.0 or p.tilt_deg or p.rotate_deg:
+            continue
+        опори = [q.z_mm + q.h_mm for q in spec.parts if q is not p and not q.tilt_deg and not q.rotate_deg
+                 and q.z_mm + q.h_mm <= p.z_mm + 0.5 and p.z_mm - (q.z_mm + q.h_mm) <= GAP_MM
+                 and abs(q.x_mm - p.x_mm) < (q.w_mm + p.w_mm) / 2 and abs(q.y_mm - p.y_mm) < (q.d_mm + p.d_mm) / 2]
+        if опори and p.z_mm - max(опори) > 0.5:
+            p.z_mm = max(опори)
+            затворени += 1
+    return затворени
 
 
 def default_spec(size_mm) -> tuple[AssemblySpec, str]:
@@ -130,6 +162,89 @@ def default_spec(size_mm) -> tuple[AssemblySpec, str]:
             {"name": "габарит", "shape": "box", "x_mm": W / 2, "y_mm": D / 2, "z_mm": 0, "w_mm": W, "d_mm": D,
              "h_mm": H, "colour": "#d9d4cc", "material": "painted"}],
         "reasoning": "без описание от Gemini", "confidence": 0.1}), "само габаритът, без описание"
+
+
+def _chaikin(pts: list, rounds: int = 3) -> list:
+    """Заоблени ъгли на затворен контур: всяка страна се заменя с точки на ¼ и ¾
+    от нея. Контурът от 9 точки на Gemini иначе дава фасети и стъпала."""
+    for _ in range(rounds):
+        out = []
+        for i, a in enumerate(pts):
+            b = pts[(i + 1) % len(pts)]
+            out += [(0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]),
+                    (0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1])]
+        pts = out
+    return pts
+
+
+def _poly_mask(points, cols: int, rows: int) -> np.ndarray:
+    """Затворен контур в дялове 0..1 → маска [ред от пода/гърба, колона]."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("L", (cols, rows), 0)
+    pts = [(min(max(float(p[0]), 0.0), 1.0) * (cols - 1), (1.0 - min(max(float(p[1]), 0.0), 1.0)) * (rows - 1))
+           for p in points if len(p) >= 2]
+    if len(pts) < 3:
+        return np.ones((rows, cols), bool)
+    pts = _chaikin(pts)
+    ImageDraw.Draw(img).polygon(pts, fill=255)
+    return (np.asarray(img) > 127)[::-1]
+
+
+def _без_перспектива(снимка: np.ndarray, сглобка: np.ndarray, size_mm, запас: float = 0.04) -> np.ndarray:
+    """Профилът отстрани от снимка, която е леко отгоре или под ъгъл: на нея
+    се вижда и горната повърхност, затова хоризонталният капак излиза като
+    скосен покрив. Профилът на сглобката (капакът — хоризонтален) е втора
+    граница, разширена със `запас` от размера: пресечени, снимката дава
+    извивките, а сглобката маха изкривяването от перспективата."""
+    from PIL import Image
+    from scipy import ndimage
+
+    _, D, H = size_mm
+    cols, rows = max(32, round(D / 2)), max(32, round(H / 2))
+    до = lambda m: np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((cols, rows), Image.BILINEAR)) > 127
+    а, б = до(снимка), до(сглобка)
+    б = ndimage.binary_dilation(б, iterations=max(1, round(запас * max(cols, rows))))
+    # само горната трета — там е видимата горна повърхност; долу и отпред
+    # снимката е по-вярна от описанието (резервният Gemini слага ъгли и вдлъбнатини)
+    горе = np.zeros_like(а)
+    горе[:int(rows / 3)] = True                 # маските са като снимката — ред 0 е горе
+    общо = а & (б | ~горе)
+    return общо if общо.sum() > 0.8 * а.sum() else а           # сглобката не съвпада — само снимката
+
+
+def body_mesh(part, cells: int = 200):
+    """Тялото на частта `body`: контурите отстрани, отгоре и отпред, изтеглени
+    и пресечени (както обвивката по силуетите — `core.reconstruct.hull`),
+    после гладка повърхност (marching cubes) и заглаждане. В координатите на
+    предмета, мм: x отляво (гледано отпред), y от гърба, z от пода."""
+    import trimesh
+    from scipy import ndimage
+    from skimage.measure import marching_cubes
+
+    w, d, h = part.w_mm, part.d_mm, part.h_mm
+    step = max(w, d, h) / cells
+    nx, ny, nz = (max(8, round(v / step)) for v in (w, d, h))
+    обем = np.ones((nx, ny, nz), np.float32)
+    if len(part.points) >= 3:
+        обем = np.minimum(обем, _poly_mask(part.points, ny, nz).T[None, :, :])        # [y, z]
+    if len(part.top_points) >= 3:
+        отгоре = _poly_mask(part.top_points, nx, ny)                                   # [y от гърба, x]
+        обем = np.minimum(обем, отгоре.T[:, :, None])                                  # [x, y]
+    if len(part.front_points) >= 3:
+        обем = np.minimum(обем, _poly_mask(part.front_points, nx, nz).T[:, None, :])    # [x, z]
+    обем = ndimage.gaussian_filter(np.pad(обем, 3), 1.6)     # без стъпалата на решетката
+    стъпки = (w / nx, d / ny, h / nz)
+    verts, faces, _, _ = marching_cubes(обем, 0.5, spacing=стъпки)
+    verts -= np.array(стъпки) * 3
+    mesh = trimesh.Trimesh(verts, faces, process=True)
+    trimesh.smoothing.filter_taubin(mesh, iterations=25)
+    # заоблянето отрязва крайните точки — тялото се връща точно в кутията на частта
+    lo, hi = mesh.bounds
+    mesh.apply_translation(-lo)
+    mesh.apply_scale(np.array([w, d, h]) / np.maximum(hi - lo, 1e-6))
+    mesh.apply_translation([part.x_mm - w / 2, part.y_mm - d / 2, part.z_mm])
+    return mesh
 
 
 class AssemblyReconstructor(CaseReconstructor):
@@ -194,16 +309,21 @@ class AssemblyReconstructor(CaseReconstructor):
         return out
 
     @staticmethod
-    def snap_colours(spec: AssemblySpec, photo: str | None) -> AssemblySpec:
-        """Цветовете — премерени от снимката, не налучкани: всеки цвят от
-        описанието отива към най-близкия от палитрата на снимката (ΔE < 30);
-        по-далечен остава — частта може да не се вижда на снимката."""
-        if not photo:
+    def snap_colours(spec: AssemblySpec, photo) -> AssemblySpec:
+        """Цветовете — премерени от снимките, не налучкани: всеки цвят от
+        описанието отива към най-близкия от общата палитра на студийните
+        снимки (ΔE < 30); по-далечен остава — частта може да не се вижда.
+        Общата — защото на една снимка може да е предимно вътрешността
+        (синята вода в купата на тоалетната), а белият цвят е на друга."""
+        снимки = [photo] if isinstance(photo, (str, Path)) else [p for p in (photo or []) if p]
+        if not снимки:
             return spec
         from core.reconstruct.views import lab, load_rgb, mask_with_holes, palette
 
-        a = load_rgb(photo, 500)
-        цветове = [c for c, дял in palette(a, mask_with_holes(a)) if дял >= 0.04]
+        цветове = []
+        for снимка in снимки:
+            a = load_rgb(снимка, 500)
+            цветове += [c for c, дял in palette(a, mask_with_holes(a)) if дял >= 0.04]
         if not цветове:
             return spec
         L = lab(np.array(цветове)[None])[0]
@@ -312,7 +432,7 @@ class AssemblyReconstructor(CaseReconstructor):
 
         from PIL import Image
 
-        from core.reconstruct.hull import choose_facing, silhouette, to_gltf, visual_hull, write_for_blender
+        from core.reconstruct.hull import choose_facing, silhouette, to_gltf, top_mask, visual_hull, write_for_blender
         from core.reconstruct.views import crop, load_rgb, mask_with_holes
         from tools.render_views import load_mesh, render
 
@@ -332,13 +452,17 @@ class AssemblyReconstructor(CaseReconstructor):
         if not маски and сглобка is not None:
             маски["front"] = crop(render(сглобка, 180.0, size=600, elevation_deg=0.0, маска=True))
             отпред_от = "сглобката"
+        # отгоре — от сглобката: без него обвивката е правоъгълна отгоре
+        # (овалът на тоалетната, заобленият преден ръб на табуретката)
+        отгоре = top_mask(сглобка, size) if сглобка is not None else None
         if "side" not in photos:
             отстрани = crop(render(сглобка, 90.0, size=600, elevation_deg=0.0, маска=True))   # лицето надясно
             като, по_ъгъл = "right", {}
-            mesh = visual_hull(size, маски.get("front"), отстрани, маски.get("back"))
+            mesh = visual_hull(size, маски.get("front"), отстрани, маски.get("back"), top=отгоре)
             ply = write_for_blender(mesh, size, out_dir / "hull.ply")
             params = {"mesh": str(ply), "colour": colour, "material": material,
-                      "from_views": sorted(маски), "side_from": "сглобката", "front_from": отпред_от}
+                      "from_views": sorted(маски), "side_from": "сглобката", "front_from": отпред_от,
+                      "top_from": "сглобката" if отгоре is not None else ""}
             return self._blender("silhouette", params, size, out_dir), params
         отстрани = silhouette(photos["side"].path, "side")          # както е на снимката
         # Накъде гледа предната част на снимката отстрани, по ред: снимката под
@@ -390,11 +514,15 @@ class AssemblyReconstructor(CaseReconstructor):
             if abs(по_ъгъл["right"] - по_ъгъл["left"]) >= 0.03:
                 като, от = max(по_ъгъл, key=по_ъгъл.get), "профила на сглобката"
         photos["side"].facing = като
-        mesh = visual_hull(size, маски.get("front"), посоки[като], маски.get("back"))
+        отстрани = посоки[като]
+        if сглобка is not None and getattr(self, "_модел_на_описанието", "") and "lite" not in self._модел_на_описанието:
+            # само със силния Gemini — резервният описва капака с пролуки и стъпала
+            отстрани = _без_перспектива(отстрани, crop(render(сглобка, 90.0, size=600, elevation_deg=0.0, маска=True)), size)
+        mesh = visual_hull(size, маски.get("front"), отстрани, маски.get("back"), top=отгоре)
         ply = write_for_blender(mesh, size, out_dir / "hull.ply")
         params = {"mesh": str(ply), "colour": colour, "material": material,
                   "from_views": sorted([*(маски if отпред_от == "снимката" else []), "side"]),
-                  "front_from": отпред_от, "facing": като,
+                  "front_from": отпред_от, "top_from": "сглобката" if отгоре is not None else "", "facing": като,
                   "facing_by": ({k: round(v, 3) for k, v in по_ъгъл.items()} if по_ъгъл else "Gemini / по подразбиране"),
                   "facing_from": от}
         return self._blender("silhouette", params, size, out_dir), params
@@ -422,7 +550,16 @@ class AssemblyReconstructor(CaseReconstructor):
         return glb, (lod1 if lod1.exists() else None)
 
     def build(self, spec, size_mm, out_dir: Path):
-        return self._blender("assembly", spec.model_dump(), size_mm, out_dir)
+        """Телата (`body`) се строят тук — от контурите — и Blender ги внася
+        готови (PLY, в мм на предмета); другите части строи Blender."""
+        данни = spec.model_dump()
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for i, (част, ред) in enumerate(zip(spec.parts, данни["parts"])):
+            if част.shape == "body":
+                ply = out_dir / f"body-{i:02d}.ply"
+                body_mesh(част).export(ply)
+                ред["mesh"] = str(ply)
+        return self._blender("assembly", данни, size_mm, out_dir)
 
     def reconstruct(self, record, out_dir: Path, overrides: dict | None = None) -> ReconstructionResult:
         from core.reconstruct.views import body_colour, load_rgb, mask_with_holes
@@ -449,13 +586,14 @@ class AssemblyReconstructor(CaseReconstructor):
                 ред += [v.path for v in views if v.path not in ред and v.kind not in ("accessory",)]
                 try:
                     spec, meta = self.describe(record, ред or [i["path"] for i in record.images if i.get("path")])
+                    self._модел_на_описанието = meta.get("model", "")
                     notes.append(f"описано от Gemini ({meta.get('model', '')}{', кеш' if meta.get('cached') else ''})")
                 except Exception as error:
                     gemini_ok = False
                     spec, как = self.fallback(record, size)
                     meta = {"source": как}
                     notes.append(f"Gemini не описа продукта ({type(error).__name__}: {str(error)[:100]}) — {как}")
-            цветна = next((photos[k].path for k in ("front", "three_quarter", "side") if k in photos), None)
+            цветна = [photos[k].path for k in ("front", "side", "three_quarter", "back") if k in photos]
             if not isinstance(ov.get("spec"), dict):          # цветовете на човека не се пипат
                 spec = self.snap_colours(spec, цветна)
             spec = self.fit(spec, size, [])
@@ -490,8 +628,11 @@ class AssemblyReconstructor(CaseReconstructor):
             цвят = "#" + "".join(f"{int(round(c * 255)):02x}" for c in body_colour(a, mask_with_holes(a)))
             материал = "fabric"
             if spec is not None and spec.parts:
+                # цветът на основната част по описанието (вече изравнен по палитрата на
+                # снимката) — снимката под ъгъл може да е предимно вътрешността: синята
+                # вода в тоалетната не е цветът на керамиката
                 най = max(spec.parts, key=lambda p: p.w_mm * p.d_mm * p.h_mm)
-                материал = най.material
+                материал, цвят = най.material, най.colour or цвят
             try:
                 (glb, lod1), params = self.build_hull(record, photos, out_dir, цвят, материал,
                                                       max(сглобки, key=lambda c: c[0])[2] if сглобки else None)
@@ -515,6 +656,12 @@ class AssemblyReconstructor(CaseReconstructor):
 
         if not candidates:
             raise RuntimeError("нито един кандидат не се построи")
+        if any(c[4] for c in candidates) and not all(c[4] for c in candidates):
+            # съдията е отговорил само за някои: оценките не са сравними (½ съдия +
+            # ½ силуети срещу само силуети) — всички се сравняват по силуетите
+            notes.append("съдията не оцени всички кандидати — изборът е само по силуетите")
+            candidates = [(self._оценка(None, c[5], tuple((c[7] or {}).get("from_views", ())) if c[1] == "силуети" else ()),
+                           *c[1:]) for c in candidates]
         best = max(candidates, key=lambda c: c[0])
         оценка, име, glb_bytes, lod_bytes, judgement, ious, spec_b, params, строежи = best
         glb = out_dir / "product.glb"
@@ -599,6 +746,9 @@ class AssemblyReconstructor(CaseReconstructor):
                "material": round(материал, 3)}
         out["overall"] = round(0.25 * out["dimension"] + 0.35 * out["structure"] + 0.25 * out["geometry"]
                                + 0.15 * out["material"], 3)
+        # точните размери и материалът не правят грешната форма вярна:
+        # общото е най-много с 0,15 над структурата (съдия 30 % → под 45 %)
+        out["overall"] = min(out["overall"], round(out["structure"] + 0.15, 3))
         if not gemini_ok or not d.verified or (judgement is None and not ious):
             out["overall"] = min(out["overall"], REVIEW_BELOW - 0.01)
         return out
@@ -626,7 +776,7 @@ class AssemblyReconstructor(CaseReconstructor):
 def _ask_judge(parts: list, rec: AssemblyReconstructor) -> dict:
     from core.reconstruct.case import _ask
 
-    answer = _ask(parts, AssemblyJudgement, ["assembly-judge-v2", *parts], rec.provider, rec.cache_dir)
+    answer = _ask(parts, AssemblyJudgement, ["assembly-judge-v3", *parts], rec.provider, rec.cache_dir, леки=False)
     answer.pop("model", None)
     answer.pop("cached", None)
     return answer

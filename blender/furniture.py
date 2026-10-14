@@ -5409,6 +5409,24 @@ def сглобка_по_описание(width: float, depth: float, height: flo
                     стена.use_smooth = True
             elif форма in ("band", "profile") and len(ч.get("points") or []) >= 2:
                 тяло = _изтеглен_профил(име, ч, cx, cy, z0, w, d, h, вид)
+            elif форма == "body" and ч.get("mesh"):
+                # тялото е построено от контурите (core.reconstruct.assembly.body_mesh), в мм на предмета
+                bpy.ops.wm.ply_import(filepath=ч["mesh"])
+                тяло = bpy.context.selected_objects[0]
+                тяло.name = име
+                for v in тяло.data.vertices:
+                    x, y, z = v.co.x, v.co.y, v.co.z
+                    v.co.x, v.co.y, v.co.z = X(x) * М, Y(y) * М, z * М
+                тяло.data.flip_normals()              # огледалото по x обръща стените
+                bpy.context.view_layer.objects.active = тяло
+                стени = len(тяло.data.polygons)
+                if стени > 30000:
+                    опростяване = тяло.modifiers.new("опростяване", "DECIMATE")
+                    опростяване.ratio = 30000 / стени
+                    bpy.ops.object.modifier_apply(modifier=опростяване.name)
+                for стена in тяло.data.polygons:
+                    стена.use_smooth = True
+                ч = {**ч, "rotate_deg": 0, "tilt_deg": 0}     # формата е в контурите
             elif форма == "tube" and len(ч.get("points") or []) >= 2:
                 точки = [(X(float(ч["x_mm"]) - w / 2 + p[0] * w), Y(float(ч["y_mm"]) - d / 2 + p[1] * d),
                           z0 + p[2] * h) for p in ч["points"] if len(p) >= 3]
