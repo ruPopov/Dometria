@@ -47,11 +47,17 @@ def test_описанието_за_viewer_а_носи_сметката(materials
 
 
 def test_всяка_настилка_има_нарисуван_вид():
-    """Ако id-то липсва в textures.js, изборът няма да променя нищо на екрана."""
-    painters = set(re.findall(r"\{id: '([a-z]+)'", TEXTURES.read_text(encoding="utf-8")))
-    declared = {floor["id"] for floor in json.loads(
-        (ROOT / "data" / "materials.json").read_text(encoding="utf-8"))["floors"]}
-    assert declared <= painters, f"без рисувач: {declared - painters}"
+    """Ако id-то липсва в textures.js, изборът няма да променя нищо на екрана.
+    Мраморните (look) нямат рисувач в <canvas> — те са от генерираната текстура
+    на плочката (`текстура_за`), която трябва да я има в textures.json."""
+    from core.materials import load, текстура_за
+
+    painters = set(re.findall(r"\{id: '([a-z-]+)'", TEXTURES.read_text(encoding="utf-8")))
+    генерирани = json.loads((ROOT / "viewer" / "textures" / "textures.json").read_text(encoding="utf-8"))["floors"]
+    for floor in load().floors:
+        assert floor.id in painters, f"без място в списъка на огледа: {floor.id}"
+        if floor.look:
+            assert текстура_за(floor) in генерирани, f"{floor.id}: няма текстура {текстура_за(floor)}"
 
 
 def test_непозната_настилка_дава_ясна_грешка(materials):

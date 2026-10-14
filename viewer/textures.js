@@ -12,6 +12,8 @@ export const FLOORS = [
   {id: 'parquet',  name: 'Паркет, дъб'},
   {id: 'herring',  name: 'Паркет, рибена кост'},
   {id: 'tiles',    name: 'Гранитогрес'},
+  {id: 'calacatta-gloss', name: 'Гранитогрес Calacatta, гланц'},
+  {id: 'calacatta-satin', name: 'Гранитогрес Calacatta, сатен'},
   {id: 'terrazzo', name: 'Терацо'},
   {id: 'concrete', name: 'Бетон'},
 ];

@@ -61,6 +61,8 @@ class Floor(BaseModel):
     styles: list[str] = []
     tile_mm: tuple[float, float] | None = None
     look: str = ""
+    # повърхността — колко лъщи в огледа: гланцът отразява стаята, матът — не
+    finish: Literal["", "matte", "satin", "gloss"] = ""
 
     def cost(self, area_m2: float) -> float | None:
         """Колко струва настилката за дадена площ."""
@@ -103,6 +105,10 @@ def for_viewer(materials: Materials, area_m2: float,
             "note": floor.note,
             "kind": floor.kind,
             "colour": floor.colour,
+            "look": floor.look,
+            "finish": floor.finish,
+            # мраморните настилки са от текстурата на плочката (120×60), не от своя
+            "texture": текстура_за(floor) if floor.look or floor.tile_mm else floor.id,
             "product": None if product is None else {
                 "shop": product.shop,
                 "url": product.url,
@@ -144,7 +150,7 @@ def bath_for_viewer(materials: Materials, areas: dict[str, dict[str, float]],
         product = плочка.product
         return {
             "id": плочка.id, "name": плочка.name, "spec": плочка.spec, "colour": плочка.colour,
-            "look": плочка.look, "tile_mm": плочка.tile_mm, "texture": текстура_за(плочка),
+            "look": плочка.look, "finish": плочка.finish, "tile_mm": плочка.tile_mm, "texture": текстура_за(плочка),
             "area_m2": площ,
             "product": None if product is None else {
                 "shop": product.shop, "url": product.url, "name": product.name,

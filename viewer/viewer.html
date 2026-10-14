@@ -1104,7 +1104,39 @@ function reflectMirrors(){
     glass.forEach(m => { m.envMap = target.texture; m.envMapIntensity = 1.0; m.needsUpdate = true; });
     mirrorProbes.push({target});
   });
+  reflectSurfaces();
   renderer.shadowMap.autoUpdate = autoUpdate;
+}
+
+/* Полираният гранитогрес лъщи, защото в него се вижда стаята: всяка стая
+   получава кубичен кадър от средата си (на 1,25 м), който подът и плочките ѝ
+   отразяват — силно при гланц, меко при сатен, едва при дърво. Без него
+   гланцът отразява неутралната околна среда и изглежда като сив пластмас. */
+const REFLECT = {gloss: 1.0, satin: 0.75};      // матът и дървото остават с общата околна светлина
+function reflectSurfaces(){
+  const rooms = new Map();
+  (parts.roomFloors || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
+  (parts.bathTiles || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
+  rooms.forEach((all, roomId) => {
+    // собствено отражение само за лъскавите: иначе губят общата околна
+    // светлина и потъмняват (матовите плочки в банята)
+    all.filter(m => !REFLECT[m.userData.finish] && m.envMap).forEach(m => { m.envMap = null; m.needsUpdate = true; });
+    const materials = all.filter(m => REFLECT[m.userData.finish]);
+    if(!materials.length) return;
+    const room = (meta.rooms || []).find(r => r.id === roomId || r.room_id === roomId);
+    if(!room?.label) return;
+    const target = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType});
+    const probe = new THREE.CubeCamera(0.05, 30, target);
+    probe.position.set(room.label[0], 1.25, room.label[2]);
+    probe.update(renderer, scene);
+    target.texture.needsPMREMUpdate = true;
+    materials.forEach(m => {
+      m.envMap = target.texture;
+      m.envMapIntensity = REFLECT[m.userData.finish];
+      m.needsUpdate = true;
+    });
+    mirrorProbes.push({target});
+  });
 }
 
 /* лампите вървят след преместената мебел */
@@ -3727,7 +3759,19 @@ function paintWalls(hex, chosen = true){
 
 /* Сухите стаи получават избраната настилка, мокрите — гранитогрес (или
    избраното, ако е плочка или камък). Без покритие — навсякъде плочата. */
-const WET_OK = new Set(['tiles', 'terrazzo', 'concrete', 'none']);
+const WET_OK = new Set(['tiles', 'terrazzo', 'concrete', 'none', 'calacatta-gloss', 'calacatta-satin']);
+// мокрите помещения по стила: модерен — сив Calacatta с гланц, класически — бял
+// Calacatta сатен, скандинавски — матов гранитогрес; кухнята лъщи като в проектите
+const STYLE_WET = {modern: 'calacatta-gloss', classic: 'calacatta-satin', nordic: 'tiles'};
+// и за модели, построени преди мраморните настилки (model.json без тях)
+const FLOOR_DEFAULTS = {
+  'calacatta-gloss': {texture: 'marble-120x60', look: 'marble', finish: 'gloss', colour: '#8f8e8b'},
+  'calacatta-satin': {texture: 'marble-120x60', look: 'marble', finish: 'satin', colour: '#ece8e1'},
+};
+const floorEntry = id => (meta.floors || []).find(f => f.id === id) || FLOOR_DEFAULTS[id];
+const textureOf = id => floorEntry(id)?.texture || id;
+// колко лъщи: гланцът е почти огледален, сатенът — мек отблясък, матът и дървото — не
+const ROUGH = {gloss: 0.32, satin: 0.72, matte: 1.2};
 function setFloor(id){
   if(parts.roomFloors?.length){
     const cache = new Map();
@@ -3737,12 +3781,13 @@ function setFloor(id){
     };
     parts.roomFloors.forEach(({node, wet, room}) => {
       if(meta.bath?.[room]) return;          // банята — с плочките на стила (dressBath)
-      const kind = wet && !WET_OK.has(id) ? 'tiles' : id;
+      const kind = wet && !WET_OK.has(id) ? (STYLE_WET[currentStyle] || 'tiles') : id;
       const material = node.material;
       if(!material.map?.userData?.shared) material.map?.dispose();
       // Паркетът и гранитогресът са от генерираните текстури: цвят, релеф на
       // фугите и грапавост. Останалите се рисуват в <canvas>.
-      const maps = floorMaps(kind);
+      const maps = floorMaps(textureOf(kind));
+      const entry = floorEntry(kind);
       if(maps){
         [maps.map, maps.rh].forEach(t => {
           t.repeat.set(1 / maps.meters, 1 / maps.meters);
@@ -3752,9 +3797,12 @@ function setFloor(id){
         material.bumpMap = maps.rh;
         material.bumpScale = 2.0;
         material.roughnessMap = maps.rh;
-        // лакиран с мат лак: отблясъкът на слънцето е мек, не огледален
-        material.roughness = kind === 'tiles' ? 1.1 : 1.25;
-        material.color.copy(floorTint(kind));
+        // лакиран с мат лак: отблясъкът на слънцето е мек, не огледален;
+        // плочките — по повърхността на продукта (гланц, сатен, мат)
+        material.roughness = ROUGH[entry?.finish] ?? (kind === 'tiles' ? 1.1 : 1.25);
+        if(entry?.look === 'marble') material.color.set(entry.colour || '#ffffff');
+        else material.color.copy(floorTint(kind));
+        material.userData.finish = entry?.finish || (kind === 'parquet' || kind === 'herring' ? 'wood' : 'matte');
       }else{
         material.map = textureFor(kind);
         material.bumpMap = material.roughnessMap = null;
@@ -3800,8 +3848,9 @@ function dressTile(material, tile, wall){
   material.bumpMap = rh;
   material.bumpScale = wall ? 1.2 : 1.6;
   material.roughnessMap = rh;
-  // мрамор — сатен с мек отблясък; камък 90×30 и гранитогрес — мат
-  material.roughness = tile.look === 'marble' ? 0.9 : 1.2;
+  // по продукта: гланц — почти огледален, сатен — мек отблясък, мат — без
+  material.roughness = ROUGH[tile.finish] ?? (tile.look === 'marble' ? 0.9 : 1.2);
+  material.userData.finish = tile.finish || 'matte';
   material.color.set(tile.colour || '#ffffff');
   material.needsUpdate = true;
 }
@@ -3970,7 +4019,7 @@ function cards(host, select, options, apply){
 
 /* Картината на настилката — от същата текстура, която се слага на пода. */
 function floorThumb(id){
-  const maps = floorMaps(id);
+  const maps = floorMaps(textureOf(id));
   if(maps?.url) return `center/260% url("${maps.url}")`;
   const texture = makeFloorTextureMeters(id);
   const image = texture?.image;

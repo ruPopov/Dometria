@@ -250,5 +250,13 @@
  "{номер} от {общо}": "{номер} of {общо}",
  "Няма друг продукт от този вид в каталога.": "There is no other product of this kind in the catalogue.",
  "Прескочени {брой}, които не се побират тук.": "Skipped {брой} that don’t fit here.",
- "Другите {брой} не се побират тук — предметът остава.": "The other {брой} don’t fit here — the item stays."
+ "Другите {брой} не се побират тук — предметът остава.": "The other {брой} don’t fit here — the item stays.",
+ "Гранитогрес Calacatta Grey, 60×120, гланц": "Calacatta Grey porcelain tiles, 60×120, polished",
+ "Гранитогрес Calacatta Monet, 60×120, сатен": "Calacatta Monet porcelain tiles, 60×120, satin",
+ "Гранитогрес Calacatta, гланц": "Calacatta porcelain, polished",
+ "Гранитогрес Calacatta, сатен": "Calacatta porcelain, satin",
+ "гланц, за подове": "polished, for floors",
+ "сатен, за стени и подове": "satin, for walls and floors",
+ "мат, за стени": "matte, for walls",
+ "мат, за подове": "matte, for floors"
 }
