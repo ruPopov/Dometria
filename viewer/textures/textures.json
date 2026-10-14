@@ -77,27 +77,44 @@
   "parquet": {
    "file": "под-parquet.webp",
    "rh": "под-parquet-рх.webp",
+   "thumb": "под-parquet-мостра.webp",
    "meters": 2.4
   },
   "herring": {
    "file": "под-herring.webp",
    "rh": "под-herring-рх.webp",
+   "thumb": "под-herring-мостра.webp",
    "meters": 2.291025971044414
   },
   "tiles": {
    "file": "под-tiles.webp",
    "rh": "под-tiles-рх.webp",
+   "thumb": "под-tiles-мостра.webp",
    "meters": 1.8
   },
   "marble-120x60": {
    "file": "под-marble-120x60.webp",
    "rh": "под-marble-120x60-рх.webp",
+   "thumb": "под-marble-120x60-мостра.webp",
    "meters": 2.4
   },
   "stone-90x30": {
    "file": "под-stone-90x30.webp",
    "rh": "под-stone-90x30-рх.webp",
+   "thumb": "под-stone-90x30-мостра.webp",
    "meters": 2.7
+  },
+  "terrazzo": {
+   "file": "под-terrazzo.webp",
+   "rh": "под-terrazzo-рх.webp",
+   "thumb": "под-terrazzo-мостра.webp",
+   "meters": 2.0
+  },
+  "concrete": {
+   "file": "под-concrete.webp",
+   "rh": "под-concrete-рх.webp",
+   "thumb": "под-concrete-мостра.webp",
+   "meters": 2.0
   }
  }
 }

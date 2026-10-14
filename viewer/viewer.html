@@ -725,7 +725,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
 import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece, useBuild} from './furniture.js';
 import {alternatives, around, carry, placeFor, restsOn} from './swap.js';
-import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, whenTexturesReady} from './materials.js';
+import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, floorThumbUrl, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
 import {World} from './world.js';
 import {Probes} from './probes.js';
@@ -825,7 +825,9 @@ const canvas = renderer.domElement;
 // засенчване в ъглите и при допир (viewer/ao.js); ?ao=0 го изключва
 const occlusion = new Occlusion(renderer);
 occlusion.enabled = PARAMS.get('ao') !== '0';
-const draw = () => occlusion.render(scene, camera);
+// докато шейдърите се превеждат успоредно, кадърът чака (виж precompile)
+let compiling = 0;
+const draw = () => { if(!compiling || CAPTURE) occlusion.render(scene, camera); };
 
 /* Околна среда за материалите.
 
@@ -1135,10 +1137,21 @@ function assignLamps(force = false){
 }
 
 /* Шейдърите на сцената — преди да се покаже, не при първото завъртане:
-   иначе при разходка всеки нов поглед замръзваше за миг. */
+   иначе при разходка всеки нов поглед замръзваше за миг. Превеждат се за
+   целта, в която сцената наистина се рисува (със SSAO — текстура без тон),
+   иначе се правеха други варианти, а истинските — пак, синхронно, насред
+   зареждането. Докато се превеждат, кадрите чакат: рисуване с неготов
+   шейдър спира браузъра, докато го доведе. */
 function precompile(){
-  return renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => null) : Promise.resolve();
+  if(!renderer.compileAsync) return Promise.resolve();
+  const previous = renderer.getRenderTarget();
+  renderer.setRenderTarget(occlusion.enabled ? occlusion.sceneTarget : null);
+  compiling++;
+  const done = renderer.compileAsync(scene, camera).catch(() => null).finally(() => { compiling--; });
+  renderer.setRenderTarget(previous);
+  return done;
 }
+const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve()));
 
 /* ---------- огледалата отразяват стаята ----------
    Без това огледалото отразява само неутралната околна среда — сив
@@ -1146,9 +1159,41 @@ function precompile(){
    кадър на стаята, заснет от мястото му. Прави се само при промяна (нов
    стил, ден/нощ, преместена мебел), не всеки кадър. */
 const mirrorProbes = [];
-function reflectMirrors(){
-  mirrorProbes.forEach(probe => probe.target.dispose());
-  mirrorProbes.length = 0;
+let reflectRun = 0;
+/* Снимат се, след като сцената е показана и шейдърите са готови — по едно
+   огледало или стая на кадър, не всички наведнъж (всяко е 6 кадъра на
+   сцената). Ново поискване прекъсва старото. При заснемане — веднага. */
+async function reflectMirrors(){
+  const run = ++reflectRun;
+  if(CAPTURE){ reflectionJobs().forEach(job => job()); return; }
+  await precompile();
+  await nextFrame();
+  if(run !== reflectRun) return;
+  for(const job of reflectionJobs()){
+    if(run !== reflectRun) return;
+    job();
+    await nextFrame();
+  }
+  precompile();          // огледалата и подът с новото отражение — само те, ако са нови
+}
+
+function snapCube(position, hide = null){
+  const target = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType});
+  const probe = new THREE.CubeCamera(0.05, 30, target);
+  probe.position.copy(position);
+  const autoUpdate = renderer.shadowMap.autoUpdate;
+  renderer.shadowMap.autoUpdate = false;
+  if(hide) hide.visible = false;
+  probe.update(renderer, scene);
+  if(hide) hide.visible = true;
+  renderer.shadowMap.autoUpdate = autoUpdate;
+  mirrorProbes.push({target});
+  return target;
+}
+
+function reflectionJobs(){
+  const old = mirrorProbes.splice(0);
+  const jobs = [];
   const glassOf = piece => {
     const found = [];
     piece.traverse(node => {
@@ -1158,24 +1203,20 @@ function reflectMirrors(){
     });
     return found;
   };
-  const autoUpdate = renderer.shadowMap.autoUpdate;
-  renderer.shadowMap.autoUpdate = false;
   furnitureGroup.children.forEach(piece => {
     const glass = glassOf(piece);
     if(!glass.length || !piece.visible) return;
-    const target = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType});
-    const probe = new THREE.CubeCamera(0.05, 30, target);
-    const box = new THREE.Box3().setFromObject(piece);
-    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
-    box.getCenter(probe.position).addScaledVector(forward, 0.08);
-    piece.visible = false;
-    probe.update(renderer, scene);
-    piece.visible = true;
-    glass.forEach(m => { m.envMap = target.texture; m.envMapIntensity = 1.0; m.needsUpdate = true; });
-    mirrorProbes.push({target});
+    jobs.push(() => {
+      if(!piece.parent || !piece.visible) return;
+      const box = new THREE.Box3().setFromObject(piece);
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
+      const target = snapCube(box.getCenter(new THREE.Vector3()).addScaledVector(forward, 0.08), piece);
+      glass.forEach(m => { m.envMap = target.texture; m.envMapIntensity = 1.0; m.needsUpdate = true; });
+    });
   });
-  reflectSurfaces();
-  renderer.shadowMap.autoUpdate = autoUpdate;
+  jobs.push(...surfaceJobs());
+  jobs.push(() => old.forEach(probe => probe.target.dispose()));
+  return jobs;
 }
 
 /* Полираният гранитогрес лъщи, защото в него се вижда стаята: всяка стая
@@ -1183,11 +1224,12 @@ function reflectMirrors(){
    отразяват — силно при гланц, меко при сатен, едва при дърво. Без него
    гланцът отразява неутралната околна среда и изглежда като сив пластмас. */
 const REFLECT = {gloss: 1.0, satin: 0.75};      // матът и дървото остават с общата околна светлина
-function reflectSurfaces(){
+function surfaceJobs(){
   const rooms = new Map();
   (parts.roomFloors || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
   (parts.bathTiles || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
   (parts.backsplash || []).forEach(({node, room}) => { if(!rooms.has(room)) rooms.set(room, []); rooms.get(room).push(node.material); });
+  const jobs = [];
   rooms.forEach((all, roomId) => {
     // собствено отражение само за лъскавите: иначе губят общата околна
     // светлина и потъмняват (матовите плочки в банята)
@@ -1196,18 +1238,17 @@ function reflectSurfaces(){
     if(!materials.length) return;
     const room = (meta.rooms || []).find(r => r.id === roomId || r.room_id === roomId);
     if(!room?.label) return;
-    const target = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType});
-    const probe = new THREE.CubeCamera(0.05, 30, target);
-    probe.position.set(room.label[0], 1.25, room.label[2]);
-    probe.update(renderer, scene);
-    target.texture.needsPMREMUpdate = true;
-    materials.forEach(m => {
-      m.envMap = target.texture;
-      m.envMapIntensity = REFLECT[m.userData.finish];
-      m.needsUpdate = true;
+    jobs.push(() => {
+      const target = snapCube(new THREE.Vector3(room.label[0], 1.25, room.label[2]));
+      target.texture.needsPMREMUpdate = true;
+      materials.forEach(m => {
+        m.envMap = target.texture;
+        m.envMapIntensity = REFLECT[m.userData.finish];
+        m.needsUpdate = true;
+      });
     });
-    mirrorProbes.push({target});
   });
+  return jobs;
 }
 
 /* лампите вървят след преместената мебел */
@@ -1981,7 +2022,6 @@ async function switchStyle(name){
   if(el('floorSelect').value) setFloor(el('floorSelect').value);
   dressBath();
   buildBacksplash();
-  loadingEl.style.display = 'none';
 
   furnitureGroup.visible = el('t-furniture').checked;
   splashGroup.visible = furnitureGroup.visible;
@@ -2020,6 +2060,7 @@ async function switchStyle(name){
   }
   await whenTexturesReady();
   await precompile();
+  loadingEl.style.display = 'none';
   reveal();
   tellParent({type: 'archistudio:style', style: name, total: total.total_eur ?? null});
 }
@@ -4194,11 +4235,20 @@ function cards(host, select, options, apply){
 
 /* Картината на настилката — от същата текстура, която се слага на пода. */
 function floorThumb(id){
-  const maps = floorMaps(textureOf(id));
-  if(maps?.url) return `center/260% url("${maps.url}")`;
+  // готовата мостра от сървъра; цялата текстура се тегли само за положения под
+  const thumb = floorThumbUrl(textureOf(id));
+  if(thumb) return `center/cover url("${thumb}")`;
   const texture = makeFloorTextureMeters(id);
   const image = texture?.image;
-  if(image?.toDataURL) return `center/cover url("${image.toDataURL('image/jpeg', 0.8)}")`;
+  if(image?.width){
+    // мостра за картичка — 200 px, не цялата текстура в JPEG (беше секунди)
+    const k = 200 / Math.max(image.width, image.height);
+    const small = document.createElement('canvas');
+    small.width = Math.max(1, Math.round(image.width * k));
+    small.height = Math.max(1, Math.round(image.height * k));
+    small.getContext('2d').drawImage(image, 0, 0, small.width, small.height);
+    return `center/cover url("${small.toDataURL('image/jpeg', 0.8)}")`;
+  }
   return '#cfcac2';
 }
 function claddingThumb(finish){
