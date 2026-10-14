@@ -3128,6 +3128,53 @@ def аплик_спот(width: float, depth: float, height: float, parts: int = 
     return слей(части, "аплик")
 
 
+def релса(width: float, depth: float, height: float, parts: int = 0,
+          photo: str | None = None, цвят=None, детайл=None,
+          legs: str = "none", вариант: str | None = None):
+    """Релса за осветление (Vivalux Rail): алуминиев профил под тавана с
+    процеп отдолу, в който влизат адаптерите на спотовете."""
+    цвят = цвят or ЧЕРНО
+    профил = кутия("профил", (width, depth, height), (0, 0, height / 2), bevel_mm=1.5)
+    изрежи(профил, кутия("процеп", (width - 20.0, depth * 0.45, height * 0.7), (0, 0, height * 0.3), bevel_mm=0.0))
+    материал(профил, цвят, roughness=0.4, metallic=0.6, вид="метал")
+    части = [профил]
+    for знак in (-1, 1):
+        капак = кутия("капак", (6.0, depth + 1.0, height + 1.0), (знак * (width / 2 - 3.0), 0, height / 2), bevel_mm=1.0)
+        материал(капак, цвят, roughness=0.4, metallic=0.6, вид="метал")
+        части.append(капак)
+    return слей(части, "релса")
+
+
+def спот_за_релса(width: float, depth: float, height: float, parts: int = 0,
+                  photo: str | None = None, цвят=None, детайл=None,
+                  legs: str = "none", вариант: str | None = None):
+    """LED спот за релса (Vivalux Rail Trance): адаптер горе, късо рамо и
+    цилиндрично тяло, наведено напред-надолу — към стената, която осветява.
+    Лицето (+Y) гледа към стената; отдолу на тялото е светещата леща."""
+    цвят = цвят or ЧЕРНО
+    тяло_д = width
+    тяло_дълж = max(80.0, min(depth, height) * 0.75)
+    части = []
+    адаптер = кутия("адаптер", (min(width, 40.0), 34.0, 28.0), (0, -depth / 2 + 17.0, height - 14.0), bevel_mm=2.0)
+    материал(адаптер, цвят, roughness=0.4, metallic=0.5, вид="метал")
+    части.append(адаптер)
+    шарнир_z = height - 28.0 - 22.0
+    части.append(_кабел("рамо", (0, -depth / 2 + 17.0, height - 28.0), (0, -depth / 2 + 17.0, шарнир_z), 14.0, цвят))
+    # тялото: цилиндър по оста си, наведен на 40° от отвесното към +Y
+    import mathutils
+
+    ос = mathutils.Vector((0.0, math.sin(math.radians(40)), -math.cos(math.radians(40))))
+    начало = mathutils.Vector((0.0, -depth / 2 + 17.0, шарнир_z))
+    край = начало + ос * тяло_дълж
+    тяло = тръба_по_път("тяло", [tuple(начало), tuple(край)], тяло_д / 2, страни=28)
+    материал(тяло, цвят, roughness=0.35, metallic=0.55, вид="метал")
+    части.append(тяло)
+    леща = тръба_по_път("леща", [tuple(край - ос * 2.0), tuple(край + ос * 1.0)], тяло_д / 2 - 4.0, страни=28)
+    материал(леща, ОПАЛ, roughness=0.3, свети=True, вид="абажур")
+    части.append(леща)
+    return слей(части, "спот")
+
+
 def завеса(width: float, depth: float, height: float, parts: int = 0,
            photo: str | None = None, цвят=None, детайл=None,
            legs: str = "none"):
@@ -5961,6 +6008,7 @@ def силует_по_снимки(width: float, depth: float, height: float, pa
           "chandelier_shades": полилей_абажури, "sconce_arm": аплик_рамо,
           "sconce_tube": аплик_тръба, "sconce_slats": аплик_ламели,
           "sconce_bulb": аплик_крушка, "sconce_spot": аплик_спот,
+          "track": релса, "track_spot": спот_за_релса,
           "curtain": завеса, "blind": щора, "downlight": луна,
           **ВИДОВЕ_ДЕКОР, **ВИДОВЕ_БАНЯ, "wardrobe_photo": гардероб_по_снимка,
           "case_spec": корпус_по_описание, "assembly": сглобка_по_описание,

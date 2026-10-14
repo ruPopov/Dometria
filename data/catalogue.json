@@ -5836,6 +5836,132 @@
         "checked_on": "2026-10-14",
         "match": "exact"
       }
+    },
+    {
+      "id": "track-vivalux-rail-black-2m",
+      "name": "Релса за осветление Vivalux Rail 2 м, черна",
+      "category": "track",
+      "model": "photo:track-vivalux-rail-black-2m",
+      "natural_mm": [
+        2000.0,
+        36.0,
+        21.0
+      ],
+      "size_mm": [
+        2000,
+        35,
+        20
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/relsa-za-osvetitelni-sistemi-vivalux-rail-black-2-m/p/175632",
+        "name": "Релса за осветителни системи Vivalux Rail Black 2 m",
+        "price": 9.18,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "track-vivalux-rail-white-2m",
+      "name": "Релса за осветление Vivalux Rail 2 м, бяла",
+      "category": "track",
+      "model": "photo:track-vivalux-rail-white-2m",
+      "natural_mm": [
+        2000.0,
+        36.0,
+        21.0
+      ],
+      "size_mm": [
+        2000,
+        35,
+        20
+      ],
+      "size_from": "описание",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/relsa-za-osvetitelni-sistemi-vivalux-rail-white-2-m/p/175441",
+        "name": "Релса за осветителни системи Vivalux Rail White 2 m",
+        "price": 9.18,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "track_spot-vivalux-trance-20b",
+      "name": "LED спот за релса Vivalux Rail Trance 20B, черен",
+      "category": "track_spot",
+      "model": "photo:track_spot-vivalux-trance-20b",
+      "natural_mm": [
+        60,
+        115,
+        150
+      ],
+      "size_mm": [
+        60,
+        115,
+        150
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern"
+      ],
+      "lumens": 1400,
+      "kelvin": 3000,
+      "watts": 20,
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-spot-za-relsov-montazh-vivalux-rail-trance-20v/p/169998",
+        "name": "LED спот за релсов монтаж Vivalux Rail Trance 20В",
+        "price": 13.55,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "track_spot-vivalux-trance-20",
+      "name": "LED спот за релса Vivalux Rail Trance 20, бял",
+      "category": "track_spot",
+      "model": "photo:track_spot-vivalux-trance-20",
+      "natural_mm": [
+        60,
+        115,
+        150
+      ],
+      "size_mm": [
+        60,
+        115,
+        150
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "nordic"
+      ],
+      "lumens": 1400,
+      "kelvin": 3000,
+      "watts": 20,
+      "product": {
+        "shop": "Bauhaus",
+        "url": "https://bauhaus.bg/led-spot-za-relsov-montazh-vivalux-rail-trance-20/p/169506",
+        "name": "LED спот за релсов монтаж Vivalux Rail Trance 20",
+        "price": 13.55,
+        "currency": "EUR",
+        "checked_on": "2026-10-14",
+        "match": "exact"
+      }
     }
   ]
 }

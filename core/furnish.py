@@ -133,6 +133,9 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("sconce", "flanking", ("sofa", 1650.0)),
         ("curtain", "on_window", "curtain"),
         ("ceiling_lamp", "over", "coffee_table"),
+        # релса със спотове, насочени към акцентната стена — ламелите вечер
+        ("track", "track_wall", None),
+        ("track_spot", "on_track", 3),
         # трапезарията — в голямата дневна, в другата ѝ половина
         ("dining_table", "dining_zone", None),
         ("chair", "around", "dining_table"),
@@ -470,6 +473,7 @@ def wall_segments(polygon: Polygon, open_edges=None) -> list[WallSegment]:
 
 КАРТИНА_ЛУФТ_MM = 400.0
 ВИСЯЩА_НАД_ГЛАВАТА_MM = 1950.0
+РЕЛСА_ОТ_СТЕНАТА_MM = 700.0
 КАРТИНА_ОТ_ПРОЗОРЕЦ_MM = 650.0
 
 # От тази ширина картината виси сама, не в редица; истинските картини
@@ -482,7 +486,7 @@ def wall_segments(polygon: Polygon, open_edges=None) -> list[WallSegment]:
 
 def ОКАЧЕН(category: str) -> bool:
     """Виси (стена, таван) — не пречи на минаването."""
-    return category in ОКАЧЕНИ | {"kitchen_upper", "ceiling_lamp", "downlight", "sink",
+    return category in ОКАЧЕНИ | {"kitchen_upper", "ceiling_lamp", "downlight", "track", "track_spot", "sink",
                                   "towel_rail", "shower_set", "basin_faucet"}
 # Ламелите сами са украсата. Картина върху тях е грешка на вкуса; аплиците
 # обаче стоят точно там — така е и на снимката, от която тръгна всичко.
@@ -1569,6 +1573,52 @@ class RoomFurnisher:
         поставени = [self.commit(item, c, r, elevation=долу) for c, r in zip(места, завъртания)]
         return поставени if len(поставени) > 1 else поставени[0]
 
+    def track_wall(self, item: Item, ceiling_mm: float) -> Placement | None:
+        """Релсата — успоредно на стената, която заслужава светлина: на
+        облицованата с ламели, иначе на тази с картина. На 70 см от нея —
+        спотовете под 40° осветяват стената от пода до тавана."""
+        сегмент, около = None, None
+        if self.cladding is not None:
+            сегмент = next((s for s in self.segments if s.extra), None)
+            if сегмент is not None:
+                около = сегмент.project(self.cladding.centroid.coords[0])
+        if сегмент is None:
+            картина = next((p for p in self.placements
+                            if self.catalogue.get(p.item_id).category == "wall_art"), None)
+            сегмент = self._стена_до(картина) if картина else None
+            if сегмент is not None:
+                около = сегмент.project(картина.centre_mm)
+        if сегмент is None or сегмент.length < item.width_mm + 300.0:
+            return None
+        d = min(max(около, item.width_mm / 2 + 150.0), сегмент.length - item.width_mm / 2 - 150.0)
+        centre = сегмент.at(d, РЕЛСА_ОТ_СТЕНАТА_MM + сегмент.extra)
+        долу = ceiling_mm - item.height_mm
+        следа = _footprint(item, centre, сегмент.rotation_deg)
+        # не през полилей и не през висяща лампа
+        for p in self.placements:
+            if self.catalogue.get(p.item_id).category == "ceiling_lamp" and следа.buffer(150.0).intersects(p.footprint):
+                return None
+        if not self.room.polygon.buffer(-50.0).contains(следа):
+            return None
+        return self.commit(item, centre, сегмент.rotation_deg, elevation=долу)
+
+    def on_track(self, item: Item, брой: int) -> list[Placement]:
+        """Спотовете — по релсата, на равни разстояния, обърнати към стената."""
+        релса = self.by_category.get("track")
+        if релса is None:
+            return []
+        основа = self.catalogue.get(релса.item_id)
+        ъгъл = math.radians(релса.rotation_deg)
+        по_релсата = (math.cos(ъгъл), math.sin(ъгъл))
+        out = []
+        for к in range(брой):
+            t = ((к + 0.5) / брой - 0.5) * основа.width_mm * 0.9
+            centre = (релса.centre_mm[0] + по_релсата[0] * t, релса.centre_mm[1] + по_релсата[1] * t)
+            # лицето на релсата гледа в стаята; спотът — обратно, към стената
+            out.append(self.commit(item, centre, релса.rotation_deg + 180.0,
+                                   elevation=релса.elevation_mm - item.height_mm))
+        return out
+
     def ceiling_grid(self, item: Item, ceiling_mm: float) -> list[Placement]:
         """Луни в тавана — колкото трябват, за да стигне стаята нормата.
 
@@ -2216,6 +2266,10 @@ def _кандидати(catalogue: Catalogue, category: str, style: str, sources
                 category == "ceiling_lamp" else "bedside", "sofa": "accent"}.get(котва)
         if роля:
             кандидати.sort(key=lambda i: (style not in i.styles, getattr(i, "role", None) != роля))
+    if category in ("track", "track_spot"):
+        # релсата е модерен елемент: само ако стилът има своя — черна релса
+        # в класическата дневна не е резерва, а грешка
+        кандидати = [i for i in кандидати if style in i.styles]
     if category == "wall_art" and rule == "row_on_wall":
         # над дивана и леглото — голямото платно на стила, малките рамки после
         кандидати.sort(key=lambda i: (style not in i.styles, -i.width_mm * i.height_mm))
@@ -2323,6 +2377,10 @@ def _приложи(furnisher: RoomFurnisher, item: Item, rule: str, argument,
     # правилата за композиция
     if rule == "over":
         return furnisher.over(item, str(argument), ceiling_mm)
+    if rule == "track_wall":
+        return furnisher.track_wall(item, ceiling_mm)
+    if rule == "on_track":
+        return furnisher.on_track(item, int(argument))
     if rule == "row_on_wall":
         върху, височина, брой = argument
         # голямата картина и комплектът висят сами — редица от три платна

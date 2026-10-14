@@ -1292,7 +1292,8 @@ def credit_for(item) -> str:
 # тавана; огледът знае колко е висок.
 ВИСОЧИНА_НА_ДОБАВЕН_M = {"wall_art": 1.25, "mirror": 1.1, "sconce": 1.6, "kitchen_upper": 1.42, "hood": 1.5,
                          "towel_rail": 0.5, "shower_set": 0.95, "sink": 0.65, "tv": 0.5,
-                         "ceiling_lamp": "ceiling", "downlight": "ceiling"}
+                         "ceiling_lamp": "ceiling", "downlight": "ceiling",
+                         "track": "ceiling", "track_spot": "ceiling"}
 
 
 def added_entry(item) -> dict:

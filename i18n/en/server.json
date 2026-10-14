@@ -220,5 +220,7 @@
  "Твърде много опити. Опитайте отново след малко.": "Too many attempts. Please try again in a little while.",
  "Писмото не тръгна — опитайте пак след малко.": "The email couldn’t be sent — please try again shortly.",
  "Връзката не е пълна — отворете я от писмото още веднъж.": "The link is incomplete — open it from the email again.",
- "Връзката е изтекла или вече е използвана — поискайте нова.": "This link has expired or was already used — request a new one."
+ "Връзката е изтекла или вече е използвана — поискайте нова.": "This link has expired or was already used — request a new one.",
+ "Релса за осветление": "Lighting track",
+ "Спот за релса": "Track spotlight"
 }
