@@ -169,8 +169,14 @@ def test_лентата_добавя_светлина(project, catalogue, под
 
 def test_вариантите_стигат_до_огледа(project):
     варианти = {в["id"]: в for в in за_огледа(project)}
-    assert set(варианти) == {"plain", "cove"}
+    assert set(варианти) == {"plain", "cove", "floating", "floating_wood", "lines"}
     assert варианти["cove"]["rooms"] == ["R1", "R3"]
+    # островите стигат до огледа с контура си — там луните се свалят
+    for вид in ("floating", "floating_wood"):
+        assert варианти[вид]["islands"] and варианти[вид]["drop_m"] > 0
+        assert варианти[вид]["total_eur"] > 0
+    assert варианти["floating_wood"]["total_eur"] > варианти["floating"]["total_eur"]   # и ламелите
+    assert варианти["lines"]["rooms"]
 
 
 # --- вътрешна последователност на модела --------------------------------------

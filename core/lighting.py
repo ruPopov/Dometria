@@ -235,11 +235,39 @@ def лента_в_ниша(project: Project, room, настройки: dict,
     ниша = ниши(project, ceiling_id).get(room.room_id)
     if not лента or ниша is None:
         return None
+    if ниша.вид == "lines":
+        return None                 # линиите са отделни източници — `линии_в_тавана`
     c = ниша.поле.centroid
-    return Източник(c.x, c.y, project.ceiling_mm - ниша.спускане_mm,
+    височина = project.ceiling_mm - (ниша.спускане_mm - ниша.дебелина_mm if ниша.вид == "floating"
+                                     else ниша.спускане_mm)
+    return Източник(c.x, c.y, височина,
                     лента["lumens_per_m"] * ниша.лента_m, "нагоре",
                     f"{лента['lumens_per_m']} lm/m × {ниша.лента_m:.1f} m",
                     лента["name"], лента.get("kelvin"))
+
+
+ЛИНИЯ_СТЪПКА_MM = 600.0
+
+
+def линии_в_тавана(project: Project, room, настройки: dict, ceiling_id: str) -> list[Източник]:
+    """LED линиите в окачения таван светят надолу: всяка е редица източници
+    през 60 см, с потока на лентата за своето парче."""
+    from core.ceiling import ниши
+
+    лента = настройки.get("cove_strip")
+    ниша = ниши(project, ceiling_id).get(room.room_id)
+    if not лента or ниша is None or ниша.вид != "lines":
+        return []
+    out = []
+    for линия in ниша.линии:
+        брой = max(1, round(линия.length / ЛИНИЯ_СТЪПКА_MM))
+        парче = линия.length / брой / 1000.0
+        for к in range(брой):
+            т = линия.interpolate((к + 0.5) / брой, normalized=True)
+            out.append(Източник(т.x, т.y, project.ceiling_mm - 5.0, лента["lumens_per_m"] * парче,
+                                "надолу", f"{лента['lumens_per_m']} lm/m × {парче:.2f} m",
+                                "LED лента в профил", лента.get("kelvin")))
+    return out
 
 
 def осветеност(room, светлини: list[Източник], ceiling_mm: float = 2700.0):
@@ -277,6 +305,7 @@ def доклад(project: Project, catalogue: Catalogue, placements: list[Placem
             лента = лента_в_ниша(project, room, настройки, таван)
             if лента:
                 светлини.append(лента)
+            светлини.extend(линии_в_тавана(project, room, настройки, таван))
         вид = room_kind(room.name)
         норма = настройки["norms"].get(вид, {})
         if not светлини:

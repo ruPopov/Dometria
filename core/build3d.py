@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 
 from core.geometry import detect_rooms, outer_boundary, wall_joined, wall_lines
 from core.schema import Opening, Project, Wall
@@ -762,6 +762,56 @@ def _ореол(поле: Polygon, ширина: float, z: float) -> trimesh.Tri
     return mesh
 
 
+def _ореол_навън(остров: Polygon, ширина: float, z: float) -> trimesh.Trimesh:
+    """Светлото по тавана около плаващия остров — от ръба му навън избледнява.
+
+    Лентата е на горния ръб на острова и свети нагоре и навън: огрява
+    ивица от тавана около него. Като `_ореол`, но в обратната посока."""
+    from shapely import distance, points
+
+    пръстен = остров.buffer(ширина, join_style="mitre").difference(остров)
+    върхове, лица = trimesh.creation.triangulate_polygon(пръстен)
+    разстояние = distance(остров.exterior, points(върхове))
+    # по-бавно от нишата: островът закрива от погледа най-светлата ивица до себе си
+    сила = np.clip(1.0 - разстояние / ширина, 0.0, 1.0) ** 1.2
+    mesh = trimesh.Trimesh(np.column_stack([върхове, np.full(len(върхове), z)]),
+                           лица[:, ::-1], process=False)
+    цветове = np.column_stack([np.outer(сила, ТОПЛО), np.full(len(върхове), 255)])
+    mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=цветове.astype(np.uint8))
+    return mesh
+
+
+# летвите под острова — като на стената: 27 мм през 42 мм, по дългата страна
+ТАВАН_ЛЕТВА_MM = (27.0, 18.0, 42.0)
+
+
+def _ламели_под(остров: Polygon, z_дъно: float):
+    """Дъбовите летви под острова: успоредни на дългата му страна,
+    отрязани от контура му; отгоре — тъмният филц."""
+    import math
+
+    from shapely import affinity
+
+    кутия = остров.minimum_rotated_rectangle
+    ъгли = list(кутия.exterior.coords)[:4]
+    дълга = max(((ъгли[i], ъгли[(i + 1) % 4]) for i in range(4)), key=lambda s: math.dist(*s))
+    ъгъл = math.degrees(math.atan2(дълга[1][1] - дълга[0][1], дълга[1][0] - дълга[0][0]))
+    център = остров.centroid
+    изправен = affinity.rotate(остров, -ъгъл, origin=център)
+    x0, y0, x1, y1 = изправен.bounds
+    ширина, дебелина, стъпка = ТАВАН_ЛЕТВА_MM
+    летви = []
+    y = y0 + стъпка / 2
+    while y < y1:
+        ивица = box(x0, y - ширина / 2, x1, y + ширина / 2).intersection(изправен.buffer(-10.0))
+        for парче in ([ивица] if ивица.geom_type == "Polygon" else list(getattr(ивица, "geoms", []))):
+            if парче.area > 1000.0:
+                летви.append(_prism(affinity.rotate(парче, ъгъл, origin=център), z_дъно - дебелина, z_дъно))
+        y += стъпка
+    филц = _prism(остров.buffer(-8.0, join_style="mitre"), z_дъно - 2.0, z_дъно)
+    return летви, филц
+
+
 def build_ceiling(project: Project) -> dict[str, trimesh.Trimesh]:
     """Таванът и окаченият борд с лентата.
 
@@ -800,6 +850,44 @@ def build_ceiling(project: Project) -> dict[str, trimesh.Trimesh]:
         лента.visual = trimesh.visual.TextureVisuals(material=_material("свети-лента", (1.0, 0.86, 0.66, 1.0)))
         out["LED лента"] = лента
         out["Ореол"] = trimesh.util.concatenate(ореоли)
+
+    # плаващият таван: острови под тавана, лента по горния им ръб, ореол
+    # около тях; при „с ламели“ — дъб отдолу (огледът показва по варианта)
+    острови, острови_ленти, острови_ореоли, летви, филцове = [], [], [], [], []
+    for ниша in ниши(project, "floating").values():
+        дъно = таван - ниша.спускане_mm
+        горе = дъно + ниша.дебелина_mm
+        острови.append(_prism(ниша.борд, дъно, горе))
+        ръб = ниша.борд.buffer(-30.0, join_style="mitre")
+        острови_ленти.append(_prism(ниша.борд.difference(ръб), горе, горе + 6.0))
+        острови_ореоли.append(_ореол_навън(ниша.борд, ниша.ореол_mm, таван - 1.0))
+        л, ф = _ламели_под(ниша.борд, дъно)
+        летви += л
+        филцове.append(ф)
+    if острови:
+        остров = trimesh.util.concatenate(острови)
+        остров.visual = trimesh.visual.TextureVisuals(material=_material("Гипсокартон", (0.95, 0.94, 0.92, 1.0)))
+        out["Остров"] = остров
+        лента = trimesh.util.concatenate(острови_ленти)
+        лента.visual = trimesh.visual.TextureVisuals(material=_material("свети-лента", (1.0, 0.86, 0.66, 1.0)))
+        out["Остров лента"] = лента
+        out["Остров ореол"] = trimesh.util.concatenate(острови_ореоли)
+        ламели = trimesh.util.concatenate(летви)
+        ламели.visual = trimesh.visual.TextureVisuals(material=_material("Ламели таван", (0.60, 0.46, 0.31, 1.0)))
+        out["Остров ламели"] = ламели
+        филц = trimesh.util.concatenate(филцове)
+        филц.visual = trimesh.visual.TextureVisuals(material=_material("Филц таван", (0.12, 0.115, 0.11, 1.0)))
+        out["Остров филц"] = филц
+
+    # LED линиите: тесни светещи профили, вградени в тавана
+    профили = []
+    for ниша in ниши(project, "lines").values():
+        for линия in ниша.линии:
+            профили.append(_prism(линия.buffer(16.0, cap_style="flat"), таван - 4.0, таван - 1.0))
+    if профили:
+        линии = trimesh.util.concatenate(профили)
+        линии.visual = trimesh.visual.TextureVisuals(material=_material("свети-лента", (1.0, 0.92, 0.80, 1.0)))
+        out["LED линии"] = линии
     return out
 
 

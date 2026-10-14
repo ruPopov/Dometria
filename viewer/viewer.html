@@ -1041,11 +1041,14 @@ function lightTheLamps(){
     const room = meta.rooms.find(r => r.id === roomId);
     const report = (meta.styles?.[currentStyle]?.lighting?.[ceilingId] || [])
                    .find(r => r.room_id === roomId);
-    const strip = report?.sources?.find(s => /LED лента/.test(s.name));
-    if(!room || !strip) return;
-    const glow = new THREE.PointLight(0xffc68a, strip.lumens / (4 * Math.PI) * NIGHT_SCALE * 0.6, 0, 2);
+    // лентата в нишата или в острова — един източник; LED линиите — много
+    // малки, сборът им
+    const lumens = (report?.sources || []).filter(s => /LED лента/.test(s.name))
+                                          .reduce((sum, s) => sum + s.lumens, 0);
+    if(!room || !lumens) return;
+    const glow = new THREE.PointLight(0xffc68a, lumens / (4 * Math.PI) * NIGHT_SCALE * 0.6, 0, 2);
     glow.position.set(room.label[0], meta.ceiling_m - 0.25, room.label[2]);
-    glow.userData.lumens = strip.lumens * 0.6;
+    glow.userData.lumens = lumens * 0.6;
     glow.userData.full = glow.intensity;
     lights.push(glow);
   });
@@ -1186,7 +1189,7 @@ function collectGlowing(){
     }
     piece.traverse(add);
   });
-  if(parts.strip) parts.strip.traverse(add);
+  [parts.strip, parts.islandStrip, parts.ledLines].forEach(part => part?.traverse(add));
 }
 
 /* ---------- време на деня ----------
@@ -1393,9 +1396,34 @@ function updateCeilingParts(){
   // нишата е част от тавана: отгоре, без тавана, тя висеше като рамка над стаите
   if(parts.cove) parts.cove.visible = cove && walking;
   if(parts.strip) parts.strip.visible = cove && walking;
+  const ceiling = (meta?.ceilings || []).find(c => c.id === ceilingId);
+  const floating = ceiling?.kind === 'floating', wood = ceilingId === 'floating_wood';
+  if(parts.island) parts.island.visible = floating && walking;
+  if(parts.islandStrip) parts.islandStrip.visible = floating && walking;
+  if(parts.islandSlats) parts.islandSlats.visible = wood && walking;
+  if(parts.islandFelt) parts.islandFelt.visible = wood && walking;
+  if(parts.ledLines) parts.ledLines.visible = ceilingId === 'lines' && walking;
+  if(parts.islandHalo) parts.islandHalo.visible = floating && night && walking;
+  // луните под острова са в самия остров — по-ниско с колкото е спуснат
+  furnitureGroup.children.forEach(piece => {
+    if(piece.userData.entry?.category !== 'downlight') return;
+    piece.userData.baseY ??= piece.position.y;
+    const inside = floating && Object.values(ceiling.islands || {}).some(ring => insideRing(ring, piece.position.x, piece.position.z));
+    piece.position.y = piece.userData.baseY - (inside ? ceiling.drop_m : 0);
+  });
   // ореолът е по тавана — има смисъл само когато таванът се вижда
   if(parts.halo) parts.halo.visible = cove && night && walking;
   renderer.shadowMap.needsUpdate = true;
+}
+
+/* Точка в многоъгълник (x, z в glTF) — лъч надясно, броят пресичания. */
+function insideRing(ring, x, z){
+  let inside = false;
+  for(let i = 0, j = ring.length - 1; i < ring.length; j = i++){
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
 }
 
 function setCeiling(id){
@@ -1649,8 +1677,21 @@ Promise.all([
     // „_". С „Окачен таван" нишата не се намираше и стоеше винаги видима.
     if(node.name === 'Окачен_таван') parts.cove = node;
     if(node.name === 'LED_лента') parts.strip = node;
-    if(node.name === 'Ореол'){
-      parts.halo = node;
+    // плаващият таван и LED линиите — по варианта (updateCeilingParts)
+    if(node.name === 'Остров') parts.island = node;
+    if(node.name === 'Остров_лента') parts.islandStrip = node;
+    if(node.name === 'Остров_филц') parts.islandFelt = node;
+    if(node.name === 'Остров_ламели'){
+      parts.islandSlats = node;
+      node.material = node.material.clone();
+      node.material.color.set('#9a7550');
+      node.material.roughness = 0.62;
+      // дъбът — като на стената; без сиянието на LED профила (то е горе)
+      dressSlats(node.material, {top: (meta?.ceiling_m || 2.7) + 6});
+    }
+    if(node.name === 'LED_линии') parts.ledLines = node;
+    if(node.name === 'Ореол' || node.name === 'Остров_ореол'){
+      if(node.name === 'Ореол') parts.halo = node; else parts.islandHalo = node;
       node.castShadow = node.receiveShadow = false;
       node.material = new THREE.MeshBasicMaterial({vertexColors: true, blending: THREE.AdditiveBlending,
                                                    transparent: true, depthWrite: false, toneMapped: false,
@@ -2874,7 +2915,8 @@ function setCut(height){
     }
     cap.visible = !!height;
   });
-  [parts.glass, parts.joinery, parts.cove, parts.strip].filter(Boolean)
+  [parts.glass, parts.joinery, parts.cove, parts.strip, parts.island, parts.islandStrip,
+   parts.islandSlats, parts.islandFelt, parts.ledLines].filter(Boolean)
     .forEach(node => cutMaterial(node.material));
   furnitureGroup.children.forEach(piece => {
     const kind = piece.userData.entry?.category;

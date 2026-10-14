@@ -153,6 +153,148 @@
           "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
           "note": "натоварва се до 80 % — 48 W на захранване"
         }
+      },
+      "kind": "cove"
+    },
+    {
+      "id": "floating",
+      "kind": "floating",
+      "name": "Плаващ таван с LED лента",
+      "note": "гипсокартонен остров в средата на стаята, спуснат под тавана; скрита LED лента по горния му ръб огрява тавана около него — островът сякаш плава",
+      "rooms": [
+        "living",
+        "bedroom"
+      ],
+      "inset_mm": 650,
+      "drop_mm": 160,
+      "thickness_mm": 70,
+      "glow_mm": 600,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        }
+      }
+    },
+    {
+      "id": "floating_wood",
+      "kind": "floating",
+      "slats": true,
+      "name": "Плаващ таван с дървени ламели",
+      "note": "същият остров, облицован отдолу с дъбови ламели върху тъмен филц — в тон с ламелите на стената; лентата огрява тавана около него",
+      "rooms": [
+        "living",
+        "bedroom"
+      ],
+      "inset_mm": 650,
+      "drop_mm": 160,
+      "thickness_mm": 70,
+      "glow_mm": 600,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        },
+        "slats": {
+          "name": "PVC ламперия Дъб Котидж 20х300 см",
+          "shop": "Home Max",
+          "price_per_m2": 8.65,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/pvc-lamperiya-dub-kotidj-20h300-sm/"
+        }
+      }
+    },
+    {
+      "id": "lines",
+      "kind": "lines",
+      "name": "Окачен таван с LED линии",
+      "note": "гладък гипсокартонен таван с вградени светещи линии — алуминиеви профили с лента, успоредни на дългата стена",
+      "rooms": [
+        "living",
+        "bedroom",
+        "hall",
+        "kitchen"
+      ],
+      "drop_mm": 60,
+      "inset_mm": 600,
+      "spacing_mm": 1300,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        }
       }
     }
   ],
