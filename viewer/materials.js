@@ -20,6 +20,7 @@
  *
  * Цветът остава този от продукта — текстурата само го разлюлява с ±15 %.
  */
+import {paintArt} from './art.js';
 import * as THREE from 'three';
 
 const BASE = new URL('./textures/', import.meta.url);
@@ -167,45 +168,40 @@ function triplanar(material, uniforms){
 }
 
 /* ---------- картина в рамката ----------
-   Рамките се продават празни. Отпечатъкът е абстрактна композиция в
-   палитрата на стила: няколко меки форми и линия, по номера `archi_art`. */
-const PALETTES = {
-  modern:  ['#2f2c29', '#b7a58c', '#d8cfc2', '#6f7d73', '#c47d56', '#efe9df'],
-  nordic:  ['#dfe3de', '#9fb3a3', '#e9e1d3', '#c9b89a', '#6c7f86', '#f6f3ec'],
-  classic: ['#6b4a36', '#c9a46a', '#e8dcc6', '#8a5a44', '#3d3a34', '#f2eadb'],
-};
+   Рамките се продават празни, а картините — с чужда рисунка. Огледът
+   рисува своя (`art.js`): по жанра и палитрата на продукта, а декорът и
+   празните рамки — по стила и номера `archi_art`. */
 const artCache = new Map();
-function artTexture(id, style){
-  const key = style + ':' + id;
+function artTexture(id, style, genre, palette, aspect, piece){
+  const key = [style, id, genre, palette, aspect.toFixed(2), piece].join(':');
   if(artCache.has(key)) return artCache.get(key);
-  const palette = PALETTES[style] || PALETTES.modern;
-  const canvas = document.createElement('canvas');
-  canvas.width = 384; canvas.height = 512;
-  const g = canvas.getContext('2d');
-  const r = k => rnd('art' + id, k);
-  g.fillStyle = palette[5];
-  g.fillRect(0, 0, 384, 512);
-  const shapes = 2 + Math.floor(r(0) * 3);
-  for(let i = 0; i < shapes; i++){
-    g.fillStyle = palette[Math.floor(r(10 + i) * 5)];
-    g.globalAlpha = 0.85;
-    const x = 60 + r(20 + i) * 264, y = 80 + r(30 + i) * 350, s = 70 + r(40 + i) * 150;
-    g.beginPath();
-    if(r(50 + i) < 0.5) g.arc(x, y, s / 2, 0, Math.PI * 2);
-    else g.ellipse(x, y, s / 2, s / 3.2, r(60 + i) * Math.PI, 0, Math.PI * 2);
-    g.fill();
-  }
-  g.globalAlpha = 1;
-  g.strokeStyle = palette[0];
-  g.lineWidth = 3;
-  g.beginPath();
-  g.moveTo(40 + r(70) * 80, 440);
-  g.bezierCurveTo(140, 300 + r(71) * 120, 250, 120 + r(72) * 150, 344 - r(73) * 60, 60);
-  g.stroke();
+  const canvas = paintArt({seed: id, style, genre, aspect, piece,
+                           palette: palette ? String(palette).split(',') : null});
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  // UV на glTF са с v = 0 горе — като текстурите от самия файл; платното
+  // по подразбиране се обръща и небето на пейзажа излизаше долу
+  t.flipY = false;
   artCache.set(key, t);
   return t;
+}
+
+/* Пропорцията на отпечатъка: от върховете на частта с този материал (в
+   слятия модел рамката, паспартуто и листът са една мрежа). */
+function printAspect(geometry, materialIndex){
+  const pos = geometry.attributes.position, index = geometry.index;
+  const group = geometry.groups.find(gr => gr.materialIndex === materialIndex);
+  const from = group ? group.start : 0, count = group ? group.count : (index ? index.count : pos.count);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for(let i = from; i < from + count; i++){
+    const v = index ? index.getX(i) : i;
+    const x = pos.getX(v), y = pos.getY(v);
+    if(x < minX) minX = x; if(x > maxX) maxX = x;
+    if(y < minY) minY = y; if(y > maxY) maxY = y;
+  }
+  const w = maxX - minX, h = maxY - minY;
+  return w > 0 && h > 0 ? w / h : 0.75;
 }
 
 /* ---------- замяната ---------- */
@@ -232,6 +228,10 @@ export function dressPiece(piece, seed, style){
   piece.traverse(node => {
     if(!node.isMesh || node.userData.contactShadow) return;
     const list = Array.isArray(node.material) ? node.material : [node.material];
+    list.forEach((source, i) => {
+      if(source?.userData?.archi_art !== undefined && source.userData.aspect === undefined)
+        source.userData.aspect = printAspect(node.geometry, Array.isArray(node.material) ? i : 0);
+    });
     const dressed = list.map(source => {
       if(!source || !source.userData?.archi) return source;
       if(done.has(source)) return done.get(source);
@@ -281,8 +281,11 @@ function dress(source, seed, style){
   if(spec.art){
     if(source.userData.archi_art !== undefined){
       // две еднакви рамки една до друга не бива да носят един и същ лист
-      const art = source.userData.archi_art * 1000 + Math.floor(rnd(key, 9) * 1000);
-      m.map = artTexture(art, style);
+      const u = source.userData;
+      // жанрът и палитрата са на продукта — тогава рисунката е една и съща
+      // за всички негови екземпляри; декорът се различава по възела
+      const art = u.archi_art_genre ? u.archi_art : u.archi_art * 1000 + Math.floor(rnd(key, 9) * 1000);
+      m.map = artTexture(art, style, u.archi_art_genre, u.archi_art_palette, u.aspect || 0.75, u.archi_art % 2);
       m.color.set(0xffffff);
     }
     m.roughness = 0.75;

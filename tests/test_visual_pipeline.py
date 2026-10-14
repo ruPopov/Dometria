@@ -110,7 +110,8 @@ def test_картината_има_отпечатък_с_развивка(catalo
             continue
         gltf = glb_json(item.model_path)
         имена = [m.get("name", "") for m in gltf["materials"]]
-        assert any(и.startswith("отпечатък") for и in имена), item.id
+        # в рамка — „отпечатък“, върху канава — „платно“
+        assert any(и.startswith(("отпечатък", "платно")) for и in имена), item.id
         for mesh in gltf["meshes"]:
             for примитив in mesh["primitives"]:
                 assert "TEXCOORD_1" not in примитив["attributes"], item.id
