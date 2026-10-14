@@ -105,7 +105,63 @@ def build_output(project, out_dir: Path, furnish: bool = True,
         cameras = стайни_камери(project, furnish(project, catalogue, основен_стил(styles)), catalogue)
     paths = export(project, out_dir, styles, floors, walls, cameras)
     shutil.copytree(VIEWER_DIR, out_dir, dirs_exist_ok=True)
+    за_зрителя(out_dir)
     return paths
+
+
+def за_зрителя(out_dir: Path) -> dict:
+    """Готовото за браузъра — тежкото е тук, на сървъра, веднъж.
+
+    * Мебелите на всеки стил стават един файл (`bundles/<стил>.bin`): 130
+      заявки за модели се свеждат до една, а редът и мястото на всеки модел
+      в него са в `model.json` (`styles[стил].bundle`).
+    * Печатът на строежа (`build`) — от съдържанието: огледът добавя `?v=`
+      с него към адресите, а сървърът казва на браузъра да ги пази; нов
+      строеж — нов печат, старото не се показва.
+    * Свитите копия (`.gz`) на описанието, обвивката и пакетите — сървърът
+      ги праща готови, не свива при всяка заявка.
+    """
+    import gzip
+    import hashlib
+
+    описание = out_dir / "model.json"
+    meta = json.loads(описание.read_text(encoding="utf-8"))
+    отпечатък = hashlib.sha1()
+    обвивка = out_dir / "apartment-shell.glb"
+    if обвивка.exists():
+        отпечатък.update(обвивка.read_bytes())
+    пакети = out_dir / "bundles"
+    пакети.mkdir(exist_ok=True)
+    for стил, данни in (meta.get("styles") or {}).items():
+        адреси = []
+        for предмет in данни.get("items", []) + данни.get("decor", []):
+            for ключ in ("model_url", "lod1_url"):
+                адрес = предмет.get(ключ)
+                if адрес and адрес not in адреси and (out_dir / адрес).exists():
+                    адреси.append(адрес)
+        файлове, части, отместване = {}, [], 0
+        for адрес in адреси:
+            байтове = (out_dir / адрес).read_bytes()
+            файлове[адрес] = [отместване, len(байтове)]
+            части.append(байтове)
+            отместване += len(байтове)
+            # glb е подравнен на 4 байта — следващият също
+            остатък = (-отместване) % 4
+            if остатък:
+                части.append(b"\0" * остатък)
+                отместване += остатък
+        тяло = b"".join(части)
+        (пакети / f"{стил}.bin").write_bytes(тяло)
+        отпечатък.update(тяло)
+        данни["bundle"] = {"url": f"bundles/{стил}.bin", "bytes": len(тяло), "files": файлове}
+    meta.pop("build", None)
+    отпечатък.update(json.dumps(meta, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    meta["build"] = отпечатък.hexdigest()[:12]
+    описание.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    for път in [описание, обвивка, *пакети.glob("*.bin")]:
+        if път.exists():
+            път.with_name(път.name + ".gz").write_bytes(gzip.compress(път.read_bytes(), compresslevel=6, mtime=0))
+    return {"build": meta["build"], "bundles": {s: d["bundle"]["bytes"] for s, d in (meta.get("styles") or {}).items()}}
 
 
 PORT_ATTEMPTS = 20
