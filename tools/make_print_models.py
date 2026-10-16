@@ -132,24 +132,33 @@ def _път_към_пръстени(d: str, стъпки: int = 8) -> list[list[
     return [п for п in пръстени if len(п) >= 3]
 
 
+def _навиване(точка, пръстен) -> int:
+    """Колко пъти пръстенът обикаля точката (+ в едната посока, − в другата)."""
+    x, y = точка
+    n = 0
+    for (x1, y1), (x2, y2) in zip(пръстен, пръстен[1:] + пръстен[:1]):
+        страна = (x2 - x1) * (y - y1) - (x - x1) * (y2 - y1)
+        if y1 <= y < y2 and страна > 0:
+            n += 1
+        elif y2 <= y < y1 and страна < 0:
+            n -= 1
+    return n
+
+
 def _форма(d: str, матрица) -> Polygon | MultiPolygon:
     """Пътят като форма — по ненулевото правило, както шрифтовете: границите
-    на всички пръстени делят равнината на лица; лице е плътно, ако сборът от
-    посоките на пръстените около него (+1 в едната, −1 в другата) не е нула.
-    Окото на „d“ застъпва стъблото — там сборът е 1 и стъблото остава цяло."""
+    на всички пръстени делят равнината на лица; лице е плътно, ако пръстените
+    го обикалят ненулев брой пъти. Окото на „d“ застъпва стъблото — там
+    сборът е 1 и стъблото остава цяло; „e“ е един пръстен, който се допира
+    до себе си — броенето го приема, проверката за валидност — не."""
     from shapely.ops import polygonize
 
-    пръстени = [Polygon(п) for п in _път_към_пръстени(d)]
-    пръстени = [p for p in пръстени if p.is_valid and p.area > 0]
+    пръстени = [п for п in _път_към_пръстени(d) if len(п) >= 3]
     if not пръстени:
         return Polygon()
-    граници = unary_union([LineString(list(p.exterior.coords)) for p in пръстени])
-    плътни = []
-    for лице in polygonize(граници):
-        т = лице.representative_point()
-        навиване = sum(1 if p.exterior.is_ccw else -1 for p in пръстени if p.contains(т))
-        if навиване:
-            плътни.append(лице)
+    граници = unary_union([LineString(list(п) + [п[0]]) for п in пръстени])
+    плътни = [лице for лице in polygonize(граници)
+              if sum(_навиване(лице.representative_point().coords[0], п) for п in пръстени)]
     return affine_transform(unary_union(плътни).buffer(0), матрица)
 
 
@@ -206,8 +215,9 @@ def макет(plan: Path, мащаб: float, мебели: str | None):
 
     project = Project.model_validate_json(plan.read_text(encoding="utf-8"))
     k = 1 / мащаб
-    # чертежът е с y надолу; макетът — отгоре, както на чертежа
-    към = lambda f: affine_transform(f, [k, 0, 0, -k, 0, 0])
+    # както в огледа (и в кукленската къща): x и y на чертежа без обръщане —
+    # обърнато y правеше апартамента огледален
+    към = lambda f: affine_transform(f, [k, 0, 0, k, 0, 0])
 
     стени = unary_union([wall_joined(project, w) for w in project.walls])
     врати, прозорци = [], []
