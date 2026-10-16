@@ -52,7 +52,7 @@ function fillShowcase(){
   $('#showcase').innerHTML = site.showcase.map(product =>
     `<a class="product" href="${text(product.url)}" target="_blank" rel="noopener noreferrer"
         title="${text(t('{име} — отваря се в {магазин}', {име: product.name, магазин: product.shop}))}">
-       <img src="${text(product.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+       <img src="${text(product.image)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer">
        <span><small>${text(product.category_name)}</small><b>${text(product.name)}</b>
          <span class="meta"><span class="price">${euro(product.price, product.price % 1 ? 2 : 0)}</span><span class="shop">${text(product.shop)}</span></span></span>
      </a>`).join('');

@@ -892,6 +892,19 @@ def test_главата_за_търсачките(сървър):
     assert b'rel="canonical"' not in тяло and b"noindex" in тяло
 
 
+def test_ресурсите_на_страниците_са_с_печат(сървър):
+    """CSS и картинките — с печат и пазени завинаги; модулите JS — без печат,
+    иначе внесеният './site.js' и този от страницата са два модула."""
+    import re
+
+    _, _, тяло = заявка(сървър, "GET", "/")
+    страница = тяло.decode()
+    css = re.search(r'href="(/assets/site\.css\?v=[0-9a-f]+)"', страница).group(1)
+    assert 'src="/assets/site.js"' in страница and "icons.svg?v=" in страница
+    _, заглавки, _ = заявка(сървър, "GET", css)
+    assert "immutable" in заглавки["Cache-Control"]
+
+
 def test_един_адрес_на_страница(сървър):
     """Наклонената черта в края и /demo водят завинаги към единия адрес."""
     for път, към in (("/catalog/", "/catalog"), ("/terms/?a=1", "/terms?a=1"), ("/demo", "/demo/viewer.html"),
