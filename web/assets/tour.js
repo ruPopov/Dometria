@@ -57,7 +57,7 @@ export function tour(section){
     }
     products.innerHTML = picked.map(i => `
       <a class="tour-product" href="${text(i.product.url)}" target="_blank" rel="noopener noreferrer">
-        <img src="${text(i.product.image)}" alt="" loading="lazy">
+        <img src="${text(i.product.image)}" alt="" width="52" height="52" loading="lazy" decoding="async">
         <span><b>${text(i.name)}</b><small>${text(i.product.shop)}</small></span>
         <em>${text(i.product.price_label || Math.round(i.product.price) + ' €')}</em></a>`).join('');
     updateCopy();

@@ -246,11 +246,12 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
   radial-gradient(60% 70% at 66% 52%,rgba(var(--glow-rgb),.07),transparent 70%),
   radial-gradient(ellipse at center,transparent 58%,var(--vignette) 100%),var(--tour-bg)}
 /* кадрите: отгоре — вдясно от текста, с лек наклон след мишката; отвътре (стаите) — на целия екран.
-   Ширината е изрична: при платно left + right не стигат. */
-.tour-frames{position:absolute;top:0;left:var(--frames-left,0);width:calc(100% - var(--frames-left,0px));height:100%;
+   Ширината е изрична: при платно left + right не стигат. Отместването е с translate, не с
+   left: така не е разместване на страницата (CLS), а изглежда същото. */
+.tour-frames{position:absolute;top:0;left:0;translate:var(--frames-left,0px) 0;width:calc(100% - var(--frames-left,0px));height:100%;
   object-fit:contain;transform:perspective(1600px) rotateY(calc(var(--tilt-x,0) * 4deg)) rotateX(calc(var(--tilt-y,0) * -3deg));
   transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .15s linear}
-.tour-inside .tour-frames{left:0;width:100%;object-fit:cover;transform:none}
+.tour-inside .tour-frames{translate:none;width:100%;object-fit:cover;transform:none}
 .tour-shade{position:absolute;inset:0;pointer-events:none;    /* текстът се чете и върху стаите отвътре */
   background:linear-gradient(90deg,rgba(var(--shade-rgb),.84) 0%,rgba(var(--shade-rgb),.55) 30%,rgba(var(--shade-rgb),0) 52%)}
 .tour-copy{position:relative;z-index:2;height:100%;display:flex;align-items:center;pointer-events:none}
@@ -306,9 +307,9 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
   .tour-hero,.tour-beat{top:auto;bottom:0;transform:translateY(8px)}
   .tour-hero.on,.tour-beat.on{transform:none}
   .tour-shade{background:linear-gradient(0deg,rgba(var(--shade-rgb),.95) 0%,rgba(var(--shade-rgb),.65) 42%,rgba(var(--shade-rgb),0) 64%)}
-  .tour-frames{left:0;width:100%;top:calc(var(--header-h) + 8px);height:var(--frames-h,44svh);   /* tour.js: мястото над текста */
+  .tour-frames{top:0;translate:0 calc(var(--header-h) + 8px);width:100%;height:var(--frames-h,44svh);   /* tour.js: мястото над текста */
     transition:height .35s ease,opacity .15s linear}
-  .tour-inside .tour-frames{top:0;height:100%}
+  .tour-inside .tour-frames{translate:none;height:100%}
   .tour h1{font-size:clamp(1.75rem,7.4vw,2.375rem)}
   .tour h2{font-size:clamp(1.5rem,6.6vw,2rem)}
   .tour-lead,.tour-beat > p:not(.tour-step):not(.tour-room){font-size:var(--fs-md)}
@@ -332,8 +333,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
   .tour-copy-col{width:min(26rem,50vw);height:calc(100svh - var(--header-h) - 16px);min-height:0}
   .tour-hero,.tour-beat{top:50%;bottom:auto;transform:translateY(-46%)}
   .tour-hero.on,.tour-beat.on{transform:translateY(-50%)}
-  .tour-frames{top:var(--header-h);height:calc(100% - var(--header-h));left:var(--frames-left,0);width:calc(100% - var(--frames-left,0px))}
-  .tour-inside .tour-frames{top:0;height:100%;left:0;width:100%}
+  .tour-frames{top:0;height:calc(100% - var(--header-h));translate:var(--frames-left,0px) var(--header-h);width:calc(100% - var(--frames-left,0px))}
+  .tour-inside .tour-frames{height:100%;translate:none;width:100%}
   .tour-shade{background:linear-gradient(90deg,rgba(var(--shade-rgb),.9) 0%,rgba(var(--shade-rgb),.6) 42%,rgba(var(--shade-rgb),0) 64%)}
   .tour h1{font-size:clamp(1.25rem,3.4vw,1.6rem)}
   .tour h2{font-size:clamp(1.15rem,3vw,1.45rem)}
@@ -496,7 +497,9 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 .footer-top .logo{color:var(--on-dark)}
 .footer-top > div p{max-width:22rem;margin-top:var(--s-3)}
 .footer-col h2{margin-bottom:var(--s-3);font:600 var(--fs-xs)/1 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--on-dark-3)}
-.footer-col ul{display:grid;gap:var(--s-2);margin:0;padding:0;list-style:none}
+.footer-col ul{display:grid;gap:0;margin:0;padding:0;list-style:none}
+/* поне 24 px за пръста (WCAG 2.5.8): отстъпът е в самата връзка, разстоянието е като преди */
+.footer-col ul a{display:inline-block;padding-block:4px}
 .footer-social{display:flex;gap:var(--s-2);margin:var(--s-4) 0 0;padding:0;list-style:none}
 .site-footer .footer-social a{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(255,255,255,.14);
   border-radius:50%;color:var(--on-dark-2);transition:color .15s,background .15s,border-color .15s}
