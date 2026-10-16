@@ -35,12 +35,18 @@ function nameOf(key){
 
 /* Смяната — бисквитка за година и наново зареждане (сървърът превежда). Когато
    таблото е на поддомейн, сървърът казва общия домейн (<html data-cookie-domain>):
-   бисквитката е за него, а старата само за този адрес се трие. */
+   бисквитката е за него, а старата само за този адрес се трие. Адрес с ?lang=…
+   (така е българската версия в търсачките) е по-силен от бисквитката — затова
+   и той се сменя: към английски — без параметъра, към български — ?lang=bg. */
 export function setLang(next){
   const domain = document.documentElement.dataset.cookieDomain;
   if(domain) document.cookie = 'lang=; path=/; max-age=0; samesite=lax';
   document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax` + (domain ? `; domain=${domain}` : '');
-  location.reload();
+  const url = new URL(location.href);
+  if(!url.searchParams.has('lang')){ location.reload(); return; }
+  if(next === 'bg') url.searchParams.set('lang', 'bg');
+  else url.searchParams.delete('lang');
+  location.replace(url);
 }
 export const LANG_NAMES = {en: 'English', bg: 'Български'};
 
