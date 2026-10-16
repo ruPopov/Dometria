@@ -133,17 +133,24 @@ def _път_към_пръстени(d: str, стъпки: int = 8) -> list[list[
 
 
 def _форма(d: str, матрица) -> Polygon | MultiPolygon:
-    """Пътят като форма — по ненулевото правило, както шрифтовете: пръстените
-    в посоката на най-големия са плътни, обратните са дупки (окото на „d“).
-    С четно-нечетно стъблото, което застъпва коремчето, изрязваше процеп."""
+    """Пътят като форма — по ненулевото правило, както шрифтовете: границите
+    на всички пръстени делят равнината на лица; лице е плътно, ако сборът от
+    посоките на пръстените около него (+1 в едната, −1 в другата) не е нула.
+    Окото на „d“ застъпва стъблото — там сборът е 1 и стъблото остава цяло."""
+    from shapely.ops import polygonize
+
     пръстени = [Polygon(п) for п in _път_към_пръстени(d)]
+    пръстени = [p for p in пръстени if p.is_valid and p.area > 0]
     if not пръстени:
         return Polygon()
-    посока = max(пръстени, key=lambda p: abs(p.area)).exterior.is_ccw
-    плътни = [p.buffer(0) for p in пръстени if p.exterior.is_ccw == посока]
-    дупки = [p.buffer(0) for p in пръстени if p.exterior.is_ccw != посока]
-    форма = unary_union(плътни).difference(unary_union(дупки)) if дупки else unary_union(плътни)
-    return affine_transform(форма, матрица)
+    граници = unary_union([LineString(list(p.exterior.coords)) for p in пръстени])
+    плътни = []
+    for лице in polygonize(граници):
+        т = лице.representative_point()
+        навиване = sum(1 if p.exterior.is_ccw else -1 for p in пръстени if p.contains(т))
+        if навиване:
+            плътни.append(лице)
+    return affine_transform(unary_union(плътни).buffer(0), матрица)
 
 
 def лого(файл: str = "dometria-logo-dark.svg") -> dict:
