@@ -130,7 +130,7 @@ def _чертеж(plan: Path, широко: float) -> Polygon:
     форма = стени.difference(unary_union(врати))
     x0, y0, x1, y1 = форма.bounds
     k = широко / (x1 - x0)
-    форма = affine_transform(форма, [k, 0, 0, -k, -k * (x0 + x1) / 2, k * (y0 + y1) / 2])
+    форма = affine_transform(форма, [k, 0, 0, k, -k * (x0 + x1) / 2, -k * (y0 + y1) / 2])   # както в огледа
     return форма.buffer(0.22, join_style=2)               # тънките стени — поне ~1 мм
 
 
