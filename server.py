@@ -540,8 +540,79 @@ def направи_обработчик(данни: Данни, опашка: О
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(тяло)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Robots-Tag", "noindex")
             self.end_headers()
             self.wfile.write(тяло)
+
+        def _основа(self) -> str:
+            """Адресът на сайта за каноничните връзки: публичният (ARCHISTUDIO_PUBLIC_URL),
+            иначе този, на който сме (домашната мрежа, тестовете)."""
+            from core import auth
+
+            return auth.site_url() or f"http://{self.headers.get('Host', '127.0.0.1')}"
+
+        def _за_търсачките(self, път: str) -> None:
+            """robots.txt за хоста и sitemap.xml (само на сайта) — core/seo.py."""
+            from core import admin_web, auth, mail_web, seo, studio_web
+
+            таблото, сайтът = urlparse(auth.app_url()).hostname, urlparse(auth.site_url()).hostname
+            if admin_web.is_admin_host(self) or mail_web.is_mail_host(self) or studio_web.is_studio_host(self):
+                вид = "closed"
+            elif таблото and таблото != сайтът and self._хост() == таблото:
+                вид = "app"
+            else:
+                вид = "site"
+            if път == "/sitemap.xml":
+                if вид != "site":
+                    return self._страница_404()
+                тяло, тип = seo.карта(self._основа()), "application/xml; charset=utf-8"
+            else:
+                тяло, тип = seo.robots(вид, self._основа()).encode("utf-8"), "text/plain; charset=utf-8"
+            self.send_response(200)
+            self.send_header("Content-Type", тип)
+            self.send_header("Content-Length", str(len(тяло)))
+            self.send_header("Cache-Control", "public, max-age=3600")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(тяло)
+
+        def _с_числата(self, тяло: bytes, език: str) -> bytes:
+            """Броят продукти и магазините — още в страницата, не чак след JS
+            (home.js ги попълва по същия начин): за търсачките и без мигане."""
+            import html
+
+            from core import i18n
+            from core.site import статистика
+
+            брой = статистика(данни.каталог())
+            # един магазин може да е записан с две имена („Bauhaus“ и „bauhaus.bg“) — веднъж
+            видени: dict[str, str] = {}
+            for име in брой["shops"]:
+                ключ = re.sub(r"\.(bg|com|eu)$", "", име.lower())
+                if ключ not in видени or "." in видени[ключ]:
+                    видени[ключ] = име
+            магазини = list(видени.values())
+            if not магазини:
+                return тяло
+            списък = (f"{', '.join(магазини[:-1])} {i18n.tr('и', език)} {магазини[-1]}"
+                      if len(магазини) > 1 else магазини[0])
+            тяло = re.sub(rb'(<span data-bind="products">)[^<]*(</span>)',
+                          lambda m: m.group(1) + str(брой["products"]).encode() + m.group(2), тяло)
+            return re.sub(rb'(<span data-bind="shops">)[^<]*(</span>)',
+                          lambda m: m.group(1) + html.escape(списък).encode("utf-8") + m.group(2), тяло)
+
+        def _към_таблото(self, тяло: bytes) -> bytes:
+            """На сайта „Качи чертеж“ и другите връзки към таблото водят направо на
+            поддомейна му — без пренасочване през сайта (и за търсачките)."""
+            from core import auth
+
+            таблото = auth.app_url()
+            хост_т, хост_с = urlparse(таблото).hostname, urlparse(auth.site_url()).hostname
+            if not хост_т or not хост_с or хост_т == хост_с or self._хост() != хост_с:
+                return тяло
+            пътища = "|".join(re.escape(p.lstrip("/")) for p in ТАБЛОТО).encode()
+            return re.sub(rb'href="/(' + пътища + rb')((?:[/?#][^"]*)?)"',
+                          lambda m: b'href="' + таблото.encode() + b"/" + m.group(1) + m.group(2) + b'"', тяло)
 
         def _грешка(self, код: int, текст: str) -> None:
             self._json({"error": текст}, код)
@@ -1025,13 +1096,16 @@ def направи_обработчик(данни: Данни, опашка: О
                                                  and път.name.startswith("demo-plan"))
             # страницата на огледа носи печата на скриптовете си — и в отпечатъка
             печат = печат_на_огледа() if път.name == "viewer.html" and път.parent == VIEWER.resolve() else ""
+            маршрут = urlparse(self.path).path
             if страница:
-                from core import i18n
+                from core import i18n, seo
 
                 език = self._език()
                 отпечатък = i18n.page_stamp(път, език)
                 if печат:
                     отпечатък = отпечатък[:-1] + f'-{печат}"'
+                if маршрут in seo.СТРАНИЦИ:             # главата за търсачките — и по цените
+                    отпечатък = отпечатък[:-1] + f'-{seo.печат()}"'
                 заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
             # свитото и несвитото са различни тела — и отпечатъкът им е различен
             if вид.startswith(СВИВАЕМИ) and "gzip" in (self.headers.get("Accept-Encoding") or ""):
@@ -1049,6 +1123,11 @@ def направи_обработчик(данни: Данни, опашка: О
                 тяло = с_печат(тяло, печат)
             if страница and път.suffix == ".html":
                 тяло = self._към_сайта(тяло)
+                тяло = self._към_таблото(тяло)
+                if маршрут == "/":
+                    тяло = self._с_числата(тяло, език)
+                if маршрут in seo.СТРАНИЦИ:
+                    тяло = seo.с_глава(тяло, маршрут, език, self._основа())
                 if домейн := self._домейн():         # за езика от JS (assets/i18n.js → setLang)
                     тяло = тяло.replace(b"<html", f'<html data-cookie-domain="{домейн}"'.encode(), 1)
             # свито, ако браузърът го приема и си струва (моделите, JSON, JS)
@@ -1069,6 +1148,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding, Cookie" if страница else "Accept-Encoding")
             self.send_header("X-Content-Type-Options", "nosniff")
+            if маршрут.startswith("/plans/"):             # плановете на хората — не за търсачките
+                self.send_header("X-Robots-Tag", "noindex, nofollow")
             if страница:
                 if заявен in i18n.LANGS:          # ?lang=bg — и за следващите страници
                     for бисквитка in self._езикът(заявен):
@@ -1096,6 +1177,8 @@ def направи_обработчик(данни: Данни, опашка: О
         def do_GET(self):
             from core import admin_web, mail_web, studio_web
 
+            if urlparse(self.path).path in ("/robots.txt", "/sitemap.xml"):
+                return self._за_търсачките(urlparse(self.path).path)
             if admin_web.is_admin_host(self):              # admin.<домейна> — админ панелът
                 return admin_web.handle(self)
             if mail_web.is_mail_host(self):                # mail.<домейна> — пощата
@@ -1108,6 +1191,13 @@ def направи_обработчик(данни: Данни, опашка: О
             другаде = self._другаде(път, адрес)
             if другаде:
                 return self._пренасочи(другаде)
+            # един адрес на страница: /catalog/ → /catalog, /demo → огледа (оттам
+            # тръгват относителните му адреси) — завинаги, за търсачките
+            заявка = "?" + адрес.query if адрес.query else ""
+            if път == "/demo":
+                return self._пренасочи("/demo/viewer.html" + заявка, код=301)
+            if адрес.path != път and (път in СТРАНИЦИ or път in ПРЕНАСОЧВАНИЯ):
+                return self._пренасочи(път + заявка, код=301)
             if път in САМО_С_ПРОФИЛ and not self._профил():
                 from urllib.parse import quote
 
@@ -1140,7 +1230,7 @@ def направи_обработчик(данни: Данни, опашка: О
             if път.startswith("/api/auth/") or път.startswith("/auth/"):
                 return self._auth_get(път, {k: v[0] for k, v in parse_qs(адрес.query).items()})
             if път in ПРЕНАСОЧВАНИЯ:
-                return self._пренасочи(ПРЕНАСОЧВАНИЯ[път])
+                return self._пренасочи(ПРЕНАСОЧВАНИЯ[път], код=301)
             if път.startswith("/assets/"):
                 return self._файл(в_папката(WEB / "assets", път[len("/assets/"):]))
             if път.startswith("/demo/") or път == "/demo":

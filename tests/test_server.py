@@ -107,8 +107,8 @@ def изчакай(port, ид, срок=120):
 # --- страници и данни ---------------------------------------------------------
 
 @pytest.mark.parametrize("path, title", [
-    ("/", "Dometria — От план до 3D апартамент"),
-    ("/catalog", "Каталог — Dometria"),
+    ("/", "Dometria — от чертеж до обзаведен 3D апартамент"),
+    ("/catalog", "Каталог на мебели и осветление с цени — Dometria"),
     ("/upload", "Започни с план — Dometria"),
     ("/login", "Вход — Dometria"),
     ("/privacy", "Политика за поверителност — Dometria"),
@@ -138,7 +138,7 @@ def test_общите_условия_са_свързани():
 ])
 def test_кратките_адреси_водят_към_огледа(сървър, path, target):
     status, headers, _ = заявка(сървър, "GET", path)
-    assert status == 302 and headers["Location"] == target
+    assert status == 301 and headers["Location"] == target       # завинаги — и за търсачките
 
 
 def test_данните_са_от_каталога_и_модела(сървър):
@@ -230,7 +230,10 @@ def test_огледът_е_от_изходния_код(сървър):
     """Огледът под /demo/ е от viewer/, не старото копие до модела — само
     картата на модулите носи печата на скриптовете."""
     _, _, тяло = заявка(сървър, "GET", "/demo/viewer.html")
-    assert тяло == server.с_печат((server.VIEWER / "viewer.html").read_bytes(), server.печат_на_огледа())
+    from core import seo
+
+    очаквано = server.с_печат((server.VIEWER / "viewer.html").read_bytes(), server.печат_на_огледа())
+    assert тяло == seo.с_глава(очаквано, "/demo/viewer.html", "bg", _основа(сървър))
     status, _, _ = заявка(сървър, "GET", "/demo/model.json")
     assert status == 200
 
@@ -679,7 +682,7 @@ def test_сайтът_е_на_английски_по_подразбиране(�
     тяло = отговор.read().decode("utf-8")
     # страницата зависи от езика в бисквитката (и от компресията)
     assert отговор.status == 200 and "Cookie" in отговор.getheader("Vary")
-    assert '<html lang="en"' in тяло and "<title>Dometria — From floor plan to 3D apartment</title>" in тяло
+    assert '<html lang="en"' in тяло and "<title>Dometria — Floor plan to furnished 3D apartment</title>" in тяло
     assert "Как работи" not in тяло and ">How it works<" in тяло
     # ?lang=bg — на български и запомнено в бисквитка
     conn.request("GET", "/?lang=bg")
@@ -835,6 +838,66 @@ def test_пакетите_и_печатът_на_строежа(tmp_path):
     assert json.loads(gzip.decompress((tmp_path / "model.json.gz").read_bytes()))["build"] == meta["build"]
     # строен наново без промяна — същият печат; браузърът пази старото
     assert за_зрителя(tmp_path)["build"] == първи["build"]
+
+
+def _основа(port) -> str:
+    from core import auth
+
+    return auth.site_url() or f"http://127.0.0.1:{port}"
+
+
+def test_robots_и_картата_на_сайта(сървър):
+    """robots.txt пуска публичното (и CSS/JS, и публичното API), затваря частното
+    и сочи картата; в картата — публичните страници на двата езика с hreflang."""
+    import xml.etree.ElementTree as ET
+
+    status, заглавки, тяло = заявка(сървър, "GET", "/robots.txt")
+    текст = тяло.decode()
+    assert status == 200 and заглавки["Content-Type"].startswith("text/plain")
+    assert f"Sitemap: {_основа(сървър)}/sitemap.xml" in текст
+    for частно in ("/plans/", "/api/my/", "/login", "/upload"):
+        assert f"Disallow: {частно}" in текст
+    for отворено in ("/assets/", "/api/catalogue", "/api/site", "/demo/", "/catalog"):
+        assert not any(отворено.startswith(р.split(": ")[1]) for р in текст.splitlines() if р.startswith("Disallow"))
+    status, заглавки, тяло = заявка(сървър, "GET", "/sitemap.xml")
+    корен = ET.fromstring(тяло)
+    адреси = [u.findtext("{http://www.sitemaps.org/schemas/sitemap/0.9}loc") for u in корен]
+    основа = _основа(сървър)
+    assert set(адреси) == {основа + п + е for п in ("/", "/catalog", "/demo/viewer.html", "/privacy", "/terms")
+                           for е in ("", "?lang=bg")}
+    assert all(len(u.findall("{http://www.w3.org/1999/xhtml}link")) == 3 for u in корен)
+
+
+def test_главата_за_търсачките(сървър):
+    """Каноничен адрес по езика, hreflang, Open Graph с пълен адрес на
+    картинката и валиден JSON-LD с въпросите от страницата; вход — без тях."""
+    import re
+
+    основа = _основа(сървър)
+    _, _, тяло = заявка(сървър, "GET", "/?utm_source=x", headers={"Cookie": "lang=en"})
+    страница = тяло.decode()
+    assert страница.count('rel="canonical"') == 1 and f'<link rel="canonical" href="{основа}/">' in страница
+    assert f'hreflang="bg" href="{основа}/?lang=bg"' in страница and 'hreflang="x-default"' in страница
+    assert f'<meta property="og:image" content="{основа}/assets/og/dometria.jpg">' in страница
+    assert страница.count('property="og:title"') == 1 and 'content="en_US"' in страница
+    граф = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', страница, re.S).group(1))["@graph"]
+    видове = [n["@type"] for n in граф]
+    assert "Organization" in видове and "WebSite" in видове and "WebApplication" in видове
+    страницата = next(n for n in граф if n["@id"].endswith("#webpage"))
+    assert len(страницата["mainEntity"]) == страница.count("<details>")         # въпросите — от страницата
+    assert not re.search(r"aggregateRating|\"review", json.dumps(граф))       # без измислени оценки
+    _, _, тяло = заявка(сървър, "GET", "/catalog?lang=bg")
+    assert f'<link rel="canonical" href="{основа}/catalog?lang=bg">' in тяло.decode()
+    _, _, тяло = заявка(сървър, "GET", "/login")
+    assert b'rel="canonical"' not in тяло and b"noindex" in тяло
+
+
+def test_един_адрес_на_страница(сървър):
+    """Наклонената черта в края и /demo водят завинаги към единия адрес."""
+    for път, към in (("/catalog/", "/catalog"), ("/terms/?a=1", "/terms?a=1"), ("/demo", "/demo/viewer.html"),
+                     ("/materials", "/demo/viewer.html?tab=materials")):
+        status, заглавки, _ = заявка(сървър, "GET", път)
+        assert status == 301 and заглавки["Location"].endswith(към), път
 
 
 def test_огледът_с_печат_се_пази_завинаги(сървър):
