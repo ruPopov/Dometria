@@ -2280,12 +2280,13 @@ def отворен_стелаж(item: Item) -> bool:
     return строител == "shelf" or строител.startswith("rack")
 
 
-def _кандидати(catalogue: Catalogue, category: str, style: str, sources, rule: str, argument):
+def _кандидати(catalogue: Catalogue, category: str, style: str, sources, rule: str, argument,
+               цени: str = ""):
     """Кандидатите за един ред от рецептата, по реда на предпочитание.
 
     Килимът под седящата група е голям: първо най-големият от стила, после
     по-малките — пътеката 80×200 под диван изглежда забравена."""
-    кандидати = pick_all(catalogue, category, style, sources)
+    кандидати = pick_all(catalogue, category, style, sources, цени)
     if category == "rug" and rule == "under" and argument == "sofa":
         кандидати.sort(key=lambda i: (style not in i.styles, -i.width_mm * i.depth_mm))
     if rule in ("shelving", "optional_against_wall"):
@@ -2313,13 +2314,29 @@ def _кандидати(catalogue: Catalogue, category: str, style: str, sources
     return кандидати
 
 
+# Видовете, чиято цена не избира продукта: кухнята е една серия (фронтове,
+# корпуси, плот) — по-евтин модул от друга серия би бил друга кухня.
+БЕЗ_ИЗБОР_ПО_ЦЕНА = ("kitchen_",)
+
+
+def _евро(item: Item) -> float:
+    from core.build3d import to_eur
+
+    if item.product is None or item.product.price is None:
+        return 0.0
+    return to_eur(item.product.price, item.product.currency)
+
+
 def pick_all(catalogue: Catalogue, category: str, style: str = "",
-             sources: set[str] | None = None) -> list[Item]:
+             sources: set[str] | None = None, цени: str = "") -> list[Item]:
     """Всички годни продукти за вида, по ред на предпочитание.
 
     Първо тези от стила, наредени както в `pick`. После — като последна
     възможност — тези от другите стилове: по-добре огледало от
     скандинавския стил над мивката, отколкото никакво.
+
+    `цени` е за бюджета (core/budget.py): „евтино“ — първо по-евтините от
+    стила, „скъпо“ — по-скъпите; иначе — по палитрата на стила.
     """
     първи = pick(catalogue, category, style, sources)
     от_стила = [item for item in catalogue.by_category(category, style or None)
@@ -2332,6 +2349,10 @@ def pick_all(catalogue: Catalogue, category: str, style: str = "",
     други = [item for item in catalogue.by_category(category, None)
              if item.confirmed and item.built and item not in от_стила
              and (sources is None or item.source in sources)]
+    if цени and not category.startswith(БЕЗ_ИЗБОР_ПО_ЦЕНА):
+        знак = 1 if цени == "евтино" else -1
+        от_стила.sort(key=lambda item: знак * _евро(item))
+        други.sort(key=lambda item: знак * _евро(item))
     return от_стила + други
 
 
@@ -2609,11 +2630,12 @@ def пътища(polygon: Polygon, врати: list) -> list[LineString]:
 
 
 def furnish(project: Project, catalogue: Catalogue, style: str = "",
-            sources: set[str] | None = None) -> list[Placement]:
+            sources: set[str] | None = None, цени: str = "") -> list[Placement]:
     """Обзавежда целия апартамент в даден стил.
 
     `sources` ограничава кои модели влизат — ползва се, за да се види
-    какво дава само една част от каталога.
+    какво дава само една част от каталога. `цени` („евтино“, „скъпо“)
+    подрежда продуктите за всяко място по цена — за бюджета (core/budget.py).
     """
     from core.build3d import cladding_footprints
 
@@ -2643,7 +2665,7 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "",
         furnisher = room_furnisher(project, room, catalogue, style, облицовки)
         редове = []
         for category, rule, argument in recipe:
-            кандидати = _кандидати(catalogue, category, style, sources, rule, argument)
+            кандидати = _кандидати(catalogue, category, style, sources, rule, argument, цени)
             if category == "wall_art":
                 # всяка стая — своя картина: вече окачените отиват най-отзад
                 кандидати.sort(key=lambda i: i.id in окачени)

@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def build_output(project, out_dir: Path, furnish: bool = True,
                  wanted_styles: list[str] | None = None, use_ai: bool = False,
-                 sources: set[str] | None = None) -> dict[str, Path]:
+                 sources: set[str] | None = None, budget: float | None = None) -> dict[str, Path]:
     """Целият строеж: обем, обзавеждане, настилки, облицовки, оглед.
 
     Извадено от `main`, за да го ползва и уеб сървърът (`server.py`) за
@@ -90,7 +90,7 @@ def build_output(project, out_dir: Path, furnish: bool = True,
 
     styles = None
     if furnish:
-        styles = build_styles(project, out_dir, wanted_styles, use_ai, sources)
+        styles = build_styles(project, out_dir, wanted_styles, use_ai, sources, budget)
 
     floors = build_floors(rows)
     walls = build_wall_finishes(project)
@@ -134,7 +134,8 @@ def за_зрителя(out_dir: Path) -> dict:
     пакети.mkdir(exist_ok=True)
     for стил, данни in (meta.get("styles") or {}).items():
         адреси = []
-        for предмет in данни.get("items", []) + данни.get("decor", []):
+        вариантите = [d for в in данни.get("budgets", []) for d in в.get("decor", [])]
+        for предмет in данни.get("items", []) + данни.get("decor", []) + данни.get("budget_items", []) + вариантите:
             for ключ in ("model_url", "lod1_url"):
                 адрес = предмет.get(ключ)
                 if адрес and адрес not in адреси and (out_dir / адрес).exists():
@@ -223,8 +224,15 @@ def ai_placements(project, catalogue, style):
 
 
 def build_styles(project, out_dir: Path, wanted: list[str] | None,
-                 use_ai: bool = False, sources: set[str] | None = None) -> dict:
-    """Обзавежда апартамента във всеки стил и копира нужните модели."""
+                 use_ai: bool = False, sources: set[str] | None = None,
+                 budget: float | None = None) -> dict:
+    """Обзавежда апартамента във всеки стил и копира нужните модели.
+
+    Бюджетът (евро, core/budget.py) избира обзавеждането, което се събира в
+    сумата; без бюджет — обзавеждането по стила. И в двата случая стилът носи
+    и вариантите за сравнение с други суми (`budgets`): огледът сменя между
+    тях. Избраният вариант е и в самия стил (`items`, `decor`, `total`…) —
+    всичко, което чете стила, си работи както досега."""
     from core.build3d import furniture_metadata, price_summary, гръб_за_огледа, гръб_на_плота
     from core.materials import backsplash_for_viewer, load as load_materials
     from core.catalogue import load as load_catalogue
@@ -245,31 +253,89 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
     styles, used_items = {}, set()
 
     print()
-    for style in chosen:
-        placements = (use_ai and ai_placements(project, catalogue, style)) \
-            or furnish(project, catalogue, style, sources)
+    def за_мебелите(placements, ключ_на_осветлението: str | None) -> dict:
+        """Всичко, което зависи от мебелите: декор, сметка, осветеност, кухня."""
         # декорът — книги, свещи, възглавници, растения; без цена, по нива
         decor = decorate(project, placements, catalogue, style)
-        styles[style] = {
-            "items": furniture_metadata(catalogue, placements, names),
+        return {
             "decor": decor_for_viewer(decor, names, style),
             "total": price_summary(catalogue, placements),
-            "lighting": lighting_report(project, catalogue, placements, out_dir, style),
+            "lighting": (lighting_report(project, catalogue, placements, out_dir, ключ_на_осветлението)
+                         if ключ_на_осветлението else None),
             "under_cabinet": under_cabinet(catalogue, placements),
             # плочката между плота и горните шкафове — по мебелите на стила
             "backsplash": backsplash_for_viewer(
                 materials, гръб_за_огледа(гръб_на_плота(project, catalogue, placements)), style),
         }
-        used_items.update(p.item_id for p in placements)
+
+    for style in chosen:
+        placements = use_ai and ai_placements(project, catalogue, style)
+        if placements:
+            styles[style] = {"items": furniture_metadata(catalogue, placements, names),
+                             **за_мебелите(placements, style)}
+        else:
+            styles[style] = стил_с_бюджет(project, catalogue, style, budget, sources, names, за_мебелите)
+            placements = styles[style].pop("_placements")
+        used_items.update(styles[style].pop("_item_ids", None) or {p.item_id for p in placements})
         total = styles[style]["total"]
         amount = (f"  ·  {total['total_eur']:.2f} € ({total['total_bgn']:.2f} лв.)"
                   if total.get("total_eur") else "")
         print(f"  Стил {style:<9} {len(placements):>3} предмета"
               f"{amount}   {total['unpriced_items']} без цена")
+        for вариант in styles[style].get("budgets", []):
+            сума = f"{вариант['amount']:>7.0f} €" if вариант["amount"] else "без ограничение"
+            print(f"      бюджет {сума}: {вариант['total']['total_eur']:>8.2f} €, {len(вариант['items']):>3} предмета"
+                  + ("" if вариант["fits"] else "  — не стига") + ("  ← избран" if вариант["chosen"] else ""))
 
     copied = copy_models(catalogue, used_items, out_dir, styles)
     print(f"  Копирани {copied[0]} модела ({copied[1] / 1048576:.1f} MB)")
     return styles
+
+
+def стил_с_бюджет(project, catalogue, style: str, budget: float | None, sources, names, за_мебелите) -> dict:
+    """Стилът с вариантите по бюджет. Мебелите на всички варианти са в един
+    списък (`budget_items`); вариантът е списък от номера в него, с декора,
+    сметката и осветеността си (`lighting` е null, ако лампите са като на
+    избрания). Осветеността се смята веднъж за всеки различен набор лампи."""
+    from core.budget import варианти, ключ, лампов_подпис
+    from core.build3d import furniture_metadata
+
+    избран, всички, граници = варианти(project, catalogue, style, budget, sources)
+    общи, индекс = [], {}
+    for вариант in [избран] + [в for в in всички if в is not избран]:
+        for p in вариант.placements:
+            if ключ(p) not in индекс:
+                индекс[ключ(p)] = len(общи)
+                общи.append(p)
+    редове = furniture_metadata(catalogue, общи, names)
+
+    основа = за_мебелите(избран.placements, style)
+    подпис_на_избрания = лампов_подпис(catalogue, избран.placements)
+    осветления = {подпис_на_избрания: основа["lighting"]}
+    вариантите = []
+    for вариант in всички:
+        if вариант is избран:
+            данни = {k: v for k, v in основа.items() if k != "lighting"}
+            данни["lighting"] = None
+        else:
+            подпис = лампов_подпис(catalogue, вариант.placements)
+            нов = подпис not in осветления
+            данни = за_мебелите(вариант.placements,
+                                f"{style}-{int(вариант.сума or 0)}" if нов else None)
+            if нов:
+                осветления[подпис] = данни["lighting"]
+            данни["lighting"] = None if подпис == подпис_на_избрания else осветления[подпис]
+        вариантите.append({"amount": вариант.сума, "fits": вариант.побира, "chosen": вариант is избран,
+                           "items": [индекс[ключ(p)] for p in вариант.placements], **данни})
+    return {
+        "items": [редове[индекс[ключ(p)]] for p in избран.placements],
+        **основа,
+        "budget": {"amount": budget, "fits": избран.побира, **граници},
+        "budget_items": редове,
+        "budgets": вариантите,
+        "_placements": избран.placements,
+        "_item_ids": {p.item_id for p in общи},
+    }
 
 
 def lighting_report(project, catalogue, placements, out_dir: Path, style: str) -> dict:
@@ -304,7 +370,7 @@ def copy_models(catalogue, item_ids: set[str], out_dir: Path,
             sources.add(item.lod1_path)
     # декорът — моделите на стила, които някоя композиция ползва
     for style, data in (styles or {}).items():
-        for entry in data.get("decor", []):
+        for entry in data.get("decor", []) + [d for в in data.get("budgets", []) for d in в.get("decor", [])]:
             for url in (entry["model_url"], entry.get("lod1_url")):
                 if url:
                     sources.add(ROOT / url)
