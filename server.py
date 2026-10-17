@@ -183,7 +183,7 @@ class Работа:
             "image": f"/plans/{self.id}/{self.вход_име}" if self.вход_име else None,
             "note": self.бележка,
             "input": {"area_m2": self.площ, "ceiling_mm": self.таван_mm, "hint": self.подсказка,
-                      "styles": self.стилове},
+                      "styles": self.стилове, "budget_eur": self.бюджет},
         }
 
     вход_име: str | None = None
@@ -192,6 +192,7 @@ class Работа:
     бележка: str | None = None          # „Gemini е претоварен — нов опит след 30 с"
     таван_mm: float | None = None       # височината на тавана, ако е въведена при качването
     стилове: list | None = None         # кои стилове се строят; None — и трите (платените планове)
+    бюджет: float | None = None         # бюджетът за обзавеждане в евро; None — без ограничение
     платен: bool = False                # платен план — платеният ключ за Gemini (GEMINI_API_KEY_PAID)
     спряна: bool = False                # потребителят я спря
 
@@ -335,7 +336,8 @@ def обработи(работа: Работа) -> None:
         смени("строеж")
         дневник = io.StringIO()
         with contextlib.redirect_stdout(дневник):
-            build_output(project, работа.папка, furnish=True, wanted_styles=работа.стилове)
+            build_output(project, работа.папка, furnish=True, wanted_styles=работа.стилове,
+                         budget=работа.бюджет)
         (работа.папка / "build.log").write_text(дневник.getvalue(), encoding="utf-8")
         провери()
 
@@ -1404,6 +1406,14 @@ def направи_обработчик(данни: Данни, опашка: О
                         raise ValueError
                 except ValueError:
                     return self._грешка(400, "височината на тавана трябва да е между 2000 и 6000 mm")
+            бюджет = None
+            if параметри.get("budget"):
+                try:
+                    бюджет = float(параметри["budget"].replace(",", "."))
+                    if not 100 <= бюджет <= 1_000_000:
+                        raise ValueError
+                except ValueError:
+                    return self._грешка(400, "бюджетът трябва да е между 100 и 1 000 000 €")
             име = (параметри.get("name") or "Качен чертеж").strip()[:80] or "Качен чертеж"
             платен, стилове = False, None
             if собственик is not None:
@@ -1415,7 +1425,7 @@ def направи_обработчик(данни: Данни, опашка: О
                 if стил not in СТИЛОВЕ:
                     return self._грешка(400, "непознат стил")
                 стилове = [стил]
-            работа = Работа(id=uuid.uuid4().hex[:12], име=име, площ=площ, таван_mm=таван, стилове=стилове,
+            работа = Работа(id=uuid.uuid4().hex[:12], име=име, площ=площ, таван_mm=таван, стилове=стилове, бюджет=бюджет,
                             платен=платен, подсказка=(параметри.get("hint") or "").strip()[:300],
                             собственик=собственик)
             if собственик is not None:          # месечният лимит на плана; „Пусни наново" не се брои

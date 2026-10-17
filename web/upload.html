@@ -133,7 +133,8 @@
         <ol class="wiz-steps" aria-label="Стъпки">
           <li data-step-dot="1"><i>1</i><span><b>Чертеж</b><small>Снимка или скан на плана</small></span></li>
           <li data-step-dot="2"><i>2</i><span><b>Данни</b><small>Мащаб, таван, име</small></span></li>
-          <li data-step-dot="3"><i>3</i><span><b>Преглед</b><small>Проверка и старт</small></span></li>
+          <li data-step-dot="3"><i>3</i><span><b>Бюджет</b><small>Колко да струва</small></span></li>
+          <li data-step-dot="4"><i>4</i><span><b>Преглед</b><small>Проверка и старт</small></span></li>
         </ol>
 
         <form class="wiz" id="wizard" novalidate>
@@ -211,8 +212,35 @@
             <div class="dash-alert" id="data-error" role="alert" hidden></div>
           </section>
 
-          <!-- 3. Преглед -->
-          <section class="dash-panel wiz-screen" data-step="3" aria-labelledby="w3-h" hidden>
+          <!-- 3. Бюджет -->
+          <section class="dash-panel wiz-screen" data-step="3" aria-labelledby="wb-h" hidden>
+            <h2 class="wiz-title" id="wb-h">Бюджет за обзавеждане</h2>
+            <p class="dash-muted">Колко да струват мебелите, уредите, осветлението и декорацията? Подбираме продуктите така,
+              че сметката да е в сумата — а в 3D огледа ще видите и как изглежда с други суми.</p>
+            <fieldset class="wiz-choice wiz-budget" id="budget-choice">
+              <legend>Сума</legend>
+              <label class="wiz-card"><input type="radio" name="budget" value="" checked>
+                <span><b>Без ограничение</b><small>Пълно обзавеждане по стила</small></span></label>
+              <label class="wiz-card"><input type="radio" name="budget" value="3000">
+                <span><b>3 000 €</b><small>Скромно — най-необходимото</small></span></label>
+              <label class="wiz-card"><input type="radio" name="budget" value="5000">
+                <span><b>5 000 €</b><small>Разумно</small></span></label>
+              <label class="wiz-card"><input type="radio" name="budget" value="8000">
+                <span><b>8 000 €</b><small>Уютно, с декорация</small></span></label>
+              <label class="wiz-card"><input type="radio" name="budget" value="12000">
+                <span><b>12 000 €</b><small>Щедро, по-скъпите продукти</small></span></label>
+              <label class="wiz-card"><input type="radio" name="budget" value="own">
+                <span><b>Друга сума</b><small>Въведете я долу</small></span></label>
+            </fieldset>
+            <label class="dash-field wiz-field" id="budget-own-field" hidden>Вашата сума, €
+              <input id="budget-own" inputmode="numeric" placeholder="например 6500"></label>
+            <p class="dash-muted dash-small wiz-req-note">Ако сумата не стига за най-необходимото — легло, кухня, баня и осветление —
+              показваме най-евтиния вариант и колко струва.</p>
+            <div class="dash-alert" id="budget-error" role="alert" hidden></div>
+          </section>
+
+          <!-- 4. Преглед -->
+          <section class="dash-panel wiz-screen" data-step="4" aria-labelledby="w3-h" hidden>
             <h2 class="wiz-title" id="w3-h">Преглед</h2>
             <p class="dash-muted">Проверете данните — след старта генерирането върви само и може да се спре по всяко време.</p>
             <div class="wiz-review">
@@ -232,7 +260,7 @@
 
           <div class="wiz-nav">
             <button class="dash-btn" type="button" id="wiz-back">Назад</button>
-            <span class="dash-muted" id="wiz-pos">Стъпка 1 от 3</span>
+            <span class="dash-muted" id="wiz-pos">Стъпка 1 от 4</span>
             <button class="dash-btn dash-btn-gold wiz-next" type="button" id="wiz-next" disabled>Напред</button>
             <button class="dash-btn dash-btn-gold wiz-next" type="submit" id="start" hidden>Започни генерирането</button>
           </div>
