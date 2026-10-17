@@ -297,7 +297,7 @@
 .dash-field select:focus{border-color:var(--d-gold);box-shadow:0 0 0 3px rgba(167,150,255,.14)}
 
 /* --- нов план: стъпките ------------------------------------------------------------ */
-.wiz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0;padding:0;list-style:none;
+.wiz-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0;padding:0;list-style:none;
   border:1px solid var(--d-line);border-radius:var(--d-r);background:var(--d-panel);overflow:hidden}
 .wiz-steps li{position:relative;display:flex;align-items:center;gap:12px;padding:14px 18px;color:var(--d-faint)}
 .wiz-steps li+li{border-left:1px solid var(--d-line)}
@@ -409,6 +409,13 @@
 .wiz-style:has(input:focus-visible){outline:2px solid var(--d-gold);outline-offset:2px}
 .wiz-all-styles{margin-top:18px;padding:12px 14px;border-radius:10px;border:1px solid var(--d-line);background:rgba(167,150,255,.05);color:var(--d-ink-2);font-size:14px}
 @media (max-width:640px){.wiz-styles{grid-template-columns:1fr}}
+/* бюджетът: шест суми — по три на ред; на телефона по две, а номерата на стъпките — без надписи */
+.wiz-budget{grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){
+  .wiz-budget{grid-template-columns:1fr 1fr}
+  .wiz-steps li{justify-content:center}
+  .wiz-steps li:not(.now) span{display:none}
+}
 .dash-paid{margin-bottom:-4px}
 
 /* --- лентата: логото, свиването, профилът долу -------------------------------------- */

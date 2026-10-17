@@ -279,12 +279,12 @@ function step(n){
     li.className = k < n ? 'done' : k === n ? 'now' : '';
   });
   $('#wiz-back').style.visibility = n === 1 ? 'hidden' : '';
-  $('#wiz-pos').textContent = t('Стъпка {n} от 3', {n});
-  $('#wiz-next').hidden = n === 3;
-  $('#start').hidden = n !== 3;
+  $('#wiz-pos').textContent = t('Стъпка {n} от 4', {n});
+  $('#wiz-next').hidden = n === 4;
+  $('#start').hidden = n !== 4;
   $('#wiz-next').disabled = n === 1 && !file;
   if(n === 2) syncNext();
-  if(n === 3) review();
+  if(n === 4) review();
 }
 function fail(box, message){ const el = $(box); el.textContent = message; el.hidden = false; }
 function setCheck(name, ok, note){
@@ -394,6 +394,31 @@ function syncNext(){
   });
 }
 ['#name', '#area', '#ceiling'].forEach(sel => $(sel).addEventListener('input', syncNext));
+/* бюджетът: сумата в евро или null — без ограничение */
+function budget(){
+  const v = wizard.querySelector('[name="budget"]:checked')?.value || '';
+  if(!v) return null;
+  return v === 'own' ? num('#budget-own') : Number(v);
+}
+function syncBudget(){
+  const own = wizard.querySelector('[name="budget"]:checked')?.value === 'own';
+  $('#budget-own-field').hidden = !own;
+  $('#budget-error').hidden = true;
+}
+function validBudget(){
+  const own = wizard.querySelector('[name="budget"]:checked')?.value === 'own';
+  const v = budget();
+  if(own && !(v >= 100 && v <= 1000000)){
+    fail('#budget-error', t('Въведете сума между 100 и 1 000 000 €.'));
+    $('#budget-own').focus();
+    return false;
+  }
+  return true;
+}
+wizard.querySelectorAll('[name="budget"]').forEach(r => r.addEventListener('change', () => {
+  syncBudget();
+  if(r.value === 'own' && r.checked) $('#budget-own').focus();
+}));
 function validData(){
   $('#data-error').hidden = true;
   const missing = missingData();
@@ -411,6 +436,7 @@ function review(){
     [t('Обща площ'), scaleMode() === 'dims' ? t('{площ} м² — за проверка на мащаба', {площ: number(area, 1)}) : null],
     [t('Таван'), t('{височина} м', {височина: number(ceiling, 2)})],
     [t('Стил'), paid ? t('и трите — Модерен, Скандинавски, Класически') : STYLE_WORD_BG[chosenStyle()]],
+    [t('Бюджет'), budget() ? `${number(budget(), 0)} €` : t('без ограничение')],
     [t('Бележка'), $('#hint').value.trim() || null],
   ].filter(([, v]) => v);
   $('#review-list').innerHTML = rows.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join('');
@@ -418,11 +444,12 @@ function review(){
 $('#wiz-next').addEventListener('click', () => {
   if(currentStep === 1 && !file) return fail('#file-error', t('Изберете чертеж.'));
   if(currentStep === 2 && !validData()) return;
+  if(currentStep === 3 && !validBudget()) return;
   step(currentStep + 1);
 });
 $('#wiz-back').addEventListener('click', () => step(Math.max(1, currentStep - 1)));
 wizard.addEventListener('keydown', event => {      // Enter в поле — напред, не изпращане
-  if(event.key === 'Enter' && event.target.tagName === 'INPUT' && currentStep < 3){ event.preventDefault(); $('#wiz-next').click(); }
+  if(event.key === 'Enter' && event.target.tagName === 'INPUT' && currentStep < 4){ event.preventDefault(); $('#wiz-next').click(); }
 });
 
 wizard.addEventListener('submit', async event => {
@@ -430,6 +457,7 @@ wizard.addEventListener('submit', async event => {
   $('#form-error').hidden = true;
   if(!file){ step(1); return; }
   if(!validData()){ step(2); return; }
+  if(!validBudget()){ step(3); return; }
   if(!$('#consent').checked) return fail('#form-error', t('Потвърдете, че имате право да ползвате чертежа.'));
   const params = new URLSearchParams({name: $('#name').value.trim()});
   const area = num('#area'), ceiling = num('#ceiling');
@@ -439,10 +467,11 @@ wizard.addEventListener('submit', async event => {
                 $('#hint').value.trim()].filter(Boolean).join('; ');
   if(hint) params.set('hint', hint);
   if(!paid) params.set('style', chosenStyle());
+  if(budget()) params.set('budget', String(Math.round(budget())));
   $('#start').disabled = true;
   try{
     const job = await api('/api/plans?' + params, {method: 'POST', body: file, headers: {'Content-Type': file.type}});
-    wizard.reset(); resetFile(); applyPrefs(); syncScale();
+    wizard.reset(); resetFile(); applyPrefs(); syncScale(); syncBudget();
     location.hash = '#plan/' + job.id;
     loadPlans();
   }catch(error){
@@ -517,6 +546,7 @@ function paintPlan(job){
     [t('Качен'), new Date(job.created * 1000).toLocaleString(locale, DATE)],
     [t('Площ (въведена)'), job.input?.area_m2 ? `${number(job.input.area_m2, 1)} ${t('м²')}` : null],
     [t('Таван'), job.input?.ceiling_mm ? t('{височина} м', {височина: number(job.input.ceiling_mm / 1000, 2)}) : null],
+    [t('Бюджет'), job.input?.budget_eur ? `${number(job.input.budget_eur, 0)} €` : null],
     [t('Бележка'), job.input?.hint || null],
   ].filter(([, v]) => v);
   $('#job-facts').innerHTML = facts.map(([k, v]) => `<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join('');

@@ -328,6 +328,31 @@ def test_лоша_площ_се_отказва(сървър):
     assert status == 400 and "площта" in json.loads(тяло)["error"]
 
 
+def test_бюджетът_стига_до_строежа(сървър, monkeypatch):
+    """Сумата от стъпката „Бюджет“ стига до обзавеждането; огледът получава и
+    вариантите за сравнение, а избраният е и в самия стил."""
+    import providers.base
+    from core import auth
+
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini())
+    _, знак = auth.register("budzhet@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}", "Content-Type": "image/png"}
+    status, _, тяло = заявка(сървър, "POST", "/api/plans?budget=50&style=modern", body=png(), headers=аз)
+    assert status == 400 and "бюджетът" in json.loads(тяло)["error"]
+    status, _, тяло = заявка(сървър, "POST", "/api/plans?budget=4000&style=modern", body=png(), headers=аз)
+    assert status == 202
+    работа = изчакай(сървър, json.loads(тяло)["id"])
+    assert работа["stage"] == "готово", работа
+    assert работа["input"]["budget_eur"] == 4000
+    модел = json.loads((server.PLANS_DIR / работа["id"] / "model.json").read_text(encoding="utf-8"))
+    стил = модел["styles"]["modern"]
+    assert стил["budget"]["amount"] == 4000
+    избран = next(в for в in стил["budgets"] if в["chosen"])
+    assert избран["amount"] == 4000 and len(избран["items"]) == len(стил["items"])
+    assert избран["fits"] == (стил["total"]["total_eur"] <= 4000)
+    assert all(0 <= i < len(стил["budget_items"]) for в in стил["budgets"] for i in в["items"])
+
+
 def test_чертеж_става_3d_апартамент(сървър, monkeypatch):
     import providers.base
 
