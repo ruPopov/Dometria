@@ -7,6 +7,9 @@
     python -m tools.ingest generate <id>              # 3D модел + проверка
     python -m tools.ingest approve <id> --styles modern nordic
     python -m tools.ingest list
+    python -m tools.ingest tripo-check <id> [--assign source/2.jpg=left …]
+                                                      # кои снимки биха отишли към Tripo —
+                                                      # без заявка; генерирането е само от Studio
 """
 from __future__ import annotations
 
@@ -69,7 +72,29 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--accept-low-confidence", action="store_true")
     r = sub.add_parser("reject"); r.add_argument("id")
     sub.add_parser("list")
+    t = sub.add_parser("tripo-check", help="кои снимки биха отишли към Tripo (без заявка и без кредити)")
+    t.add_argument("id"); t.add_argument("--assign", nargs="*", default=[], metavar="ПЪТ=ИЗГЛЕД")
     args = ap.parse_args(argv)
+
+    if args.cmd == "tripo-check":
+        from core.ingest import candidates, tripo
+        from core.ingest.record import ProductRecord
+
+        try:
+            rec = ProductRecord.load(args.id)
+        except (KeyError, FileNotFoundError):
+            print("  няма такъв продукт")
+            return 1
+        views = candidates.analyse_views(rec)
+        rec.save()
+        s = candidates.select(rec, views, dict(a.split("=", 1) for a in args.assign))
+        print(f"  Tripo: {'настроен' if tripo.config()['configured'] else 'липсва TRIPO_API_KEY'} · модел {tripo.model_version()}")
+        for u in s.used:
+            print(f"  → {u['view']:<12} {u['path']}  ({u['recognized_by']})")
+        for x in s.skipped:
+            print(f"    {x['path']}: {x['why']}")
+        print("  става" if s.ok else f"  не става: {s.why} {s.suggestion}")
+        return 0 if s.ok else 1
 
     try:
         if args.cmd == "analyze":

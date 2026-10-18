@@ -9,7 +9,8 @@
  1. внос (glb/gltf/obj/fbx/stl) в празна сцена;
  2. всички трансформации се прилагат, парчетата се сливат в едно тяло;
  3. оста нагоре: glTF идва с Y нагоре и вносът го обръща в Z; за OBJ/STL
-    без обявена ос се пита ``--up``;
+    без обявена ос се пита ``--up``; ``--turn`` завърта около вертикалата,
+    когато генераторът изнася с лице в друга посока (Tripo: +X → у нас −Z);
  4. ориентация: по-дългата хоризонтална страна е ширината (X) — освен при
     легло, където е дълбочината; при разминаване се завърта на 90°;
  5. висящите парчета се махат: несвързани острови под 0.5 % от върховете
@@ -49,6 +50,7 @@ def _args():
     p.add_argument("--height", type=float, required=True)
     p.add_argument("--category", default="")
     p.add_argument("--up", default="", choices=["", "Y", "Z"])
+    p.add_argument("--turn", type=int, default=0, choices=[0, 90, 180, 270])
     p.add_argument("--max-texture", type=int, default=1024)
     p.add_argument("--lod-from", type=int, default=3000)
     return p.parse_args(argv)
@@ -86,6 +88,16 @@ def _едно_тяло():
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
     return bpy.context.view_layer.objects.active
+
+
+def _завърти(обект, градуси: float) -> None:
+    """Около вертикалата — направо върху геометрията. glTF вносът оставя обекта с
+    въртене по кватерниони и тогава rotation_euler не прави нищо (така по-рано
+    „завъртян на 90°“ не въртеше, а мащабът по осите разтягаше модела)."""
+    from mathutils import Matrix
+
+    обект.data.transform(Matrix.Rotation(math.radians(градуси), 4, "Z"))
+    обект.data.update()
 
 
 def _габарит(обект):
@@ -171,8 +183,13 @@ def main() -> None:
     a = _args()
     _внос(a.src, a.up)
     обект = _едно_тяло()
-    преди = _размер(обект)
+    суров = _размер(обект)
     бележки = []
+    if a.turn:
+        # +X на генератора → +Y в Blender = −Z в glTF (накъдето гледат всички модели)
+        _завърти(обект, a.turn)
+        бележки.append(f"завъртян на {a.turn}° около вертикалата (посоката на лицето от генератора)")
+    преди = _размер(обект)
 
     # ориентация: дългата хоризонтална страна е ширината (при легло — дълбочината)
     ширина_е_по_дълга = a.width >= a.depth
@@ -181,8 +198,7 @@ def main() -> None:
         abs(преди[0] - преди[1]) > 0.15 * max(преди[0], преди[1])
     завъртян = False
     if различни and ширина_е_по_дълга != x_е_по_дълга:
-        обект.rotation_euler[2] = math.radians(90)
-        bpy.ops.object.transform_apply(rotation=True)
+        _завърти(обект, 90)
         завъртян = True
         бележки.append("завъртян на 90° — дългата страна към ширината")
 
@@ -223,7 +239,8 @@ def main() -> None:
         bpy.data.objects.remove(копие, do_unlink=True)
         обект.hide_set(False)
 
-    отчет = {"generated_mm": [round(v, 1) for v in преди], "before_scale_mm": [round(v, 1) for v in сред],
+    отчет = {"generated_mm": [round(v, 1) for v in суров], "before_scale_mm": [round(v, 1) for v in сред],
+             "turn": a.turn,
              "final_mm": [round(v, 1) for v in _размер(обект)], "scale": [round(k, 4) for k in множители],
              "rotated": завъртян, "removed_parts": махнати, "faces": лица, "materials": материали,
              "lods": lods, "notes": бележки}

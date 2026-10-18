@@ -9,6 +9,8 @@
             processed/        ← изрязаните силуети (PNG с прозрачност)
             model/            ← product.glb (+ .lod1.glb) и доклад
             previews/         ← изгледите на модела: отпред, отстрани, 3/4
+            candidates/<cid>/ ← модели от външен генератор за сравнение (Tripo):
+                                raw.glb, model.glb (+LOD), previews/, tripo.json
 
 Папката `products/` не влиза в репото: снимките са на магазина.
 В каталога (`data/catalogue.json`) влиза само одобреното — редът и
@@ -103,6 +105,38 @@ class Event(BaseModel):
     note: str = ""
 
 
+class Candidate(BaseModel):
+    """Модел от външен генератор за сравнение (`core/ingest/candidates.py`).
+    Не е основният модел и не влиза в каталога, докато човек не го избере."""
+    id: str
+    generator: str = ""               # tripo_multiview
+    label: str = ""
+    model_version: str = ""           # TRIPO_MODEL по време на заявката
+    task_id: str = ""
+    # uploading | creating | queued | running | downloading | waiting_blender | normalizing
+    # | ready | failed | timeout | unknown (не е ясно дали задачата е създадена)
+    status: str = ""
+    progress: int = 0
+    images: list[dict] = []           # изпратените: path, key (front/left/back/right), view, kind, recognized_by, sha1
+    skipped: list[dict] = []          # неизпратените и защо
+    turn: int = 0                     # завъртането на лицето при нормализирането, °
+    raw_path: str = ""                # GLB, както е свален от генератора
+    credits_consumed: float | None = None
+    tripo_created_at: str = ""
+    tripo_completed_at: str = ""
+    model: ModelInfo | None = None    # след нормализирането
+    validation: Validation | None = None
+    error: str = ""
+    error_kind: str = ""
+    created_at: str = Field(default_factory=now)
+    updated_at: str = Field(default_factory=now)
+    history: list[Event] = []
+
+    def event(self, status: str, note: str = "") -> None:
+        self.updated_at = now()
+        self.history.append(Event(status=status, at=self.updated_at, note=note))
+
+
 class ProductRecord(BaseModel):
     id: str
     name: str = ""
@@ -134,6 +168,8 @@ class ProductRecord(BaseModel):
     warnings: list[str] = []
     styles: list[str] = []
     overrides: dict = {}              # поправките на човека по параметрите на модела
+    view_analysis: dict = {}          # какво показва всяка снимка (за кандидатите от Tripo)
+    candidates: list[Candidate] = []  # модели от външен генератор за сравнение
     catalogue_id: str | None = None
     history: list[Event] = []
     created_at: str = Field(default_factory=now)

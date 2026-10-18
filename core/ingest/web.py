@@ -13,6 +13,15 @@
     POST /api/products/<id>/generate      {"method"?, "overrides"?} — във фонов поток, по един наведнъж
     POST /api/products/<id>/approve       {"styles": […], "category", "accept_low_confidence": bool}
     POST /api/products/<id>/reject
+
+Tripo от няколко изгледа (`core/ingest/candidates.py`) — кандидат за сравнение,
+само по натискане на човек; ключът е на сървъра и не излиза оттук:
+
+    POST /api/products/<id>/tripo-check        {"assignments"?} — кои снимки и като какъв изглед (без заявка към Tripo)
+    POST /api/products/<id>/generate           {"method": "tripo_multiview", "assignments"?} — платено
+    POST /api/products/<id>/candidate-resume   {"candidate"} — същата задача пак, без нова генерация
+    POST /api/products/<id>/candidate-turn     {"candidate", "turn"} — нова посока на лицето, без Tripo
+    POST /api/products/<id>/candidate-use      {"candidate"} — кандидатът става основен модел (после одобрение)
 """
 from __future__ import annotations
 
@@ -20,7 +29,7 @@ import json
 import threading
 from pathlib import Path
 
-from core.ingest import pipeline
+from core.ingest import candidates, pipeline, tripo
 from core.ingest.record import ID, PRODUCTS, ProductRecord
 
 _работещи: set[str] = set()
@@ -51,6 +60,16 @@ def за_страницата(rec: ProductRecord) -> dict:
     d["busy"] = rec.id in _работещи
     d["queued"] = _чакащи.index(rec.id) + 1 if rec.id in _чакащи else 0
     d["low_confidence_limit"] = pipeline.LOW_CONFIDENCE
+    for c in d.get("candidates") or []:
+        for img in c.get("images") or []:
+            img["url"] = _url(rec.id, str(rec.folder / img.get("path", "")))
+        if c.get("model"):
+            c["model"]["url"] = _url(rec.id, c["model"]["path"])
+        if c.get("validation"):
+            c["validation"]["preview_urls"] = {k: _url(rec.id, v) for k, v in c["validation"]["previews"].items()}
+        c.pop("raw_path", None)
+        c["active"] = c.get("status") in candidates.ACTIVE
+    d["tripo"] = tripo.config()
     return d
 
 
@@ -72,6 +91,8 @@ def overview() -> dict:
             "category_names": {k: category_name(k) for k in вид},
             "custom_categories": [k for k in вид if k not in builtin_categories()],
             "methods": pipeline.METHODS,
+            "generators": {candidates.GENERATOR: candidates.LABEL},
+            "tripo": tripo.config(),
             "styles": list(pipeline.STYLES), "browser": browser_available(),
             "image_to_3d": {"available": image_ok, "why": image_why}}
 
@@ -98,6 +119,20 @@ def _генерирай(rec_id: str, options: dict) -> None:
         if rec_id in _чакащи:
             _чакащи.remove(rec_id)
         _работещи.discard(rec_id)
+
+
+def _кандидат(rec_id: str, fn, *args) -> None:
+    """Tripo във фонов поток: отдалечената част без ключа на Blender, а
+    нормализирането — под него (по един модел наведнъж)."""
+    try:
+        fn(rec_id, *args, lock=_blender, waiting=_чакащи)
+    finally:
+        _работещи.discard(rec_id)
+
+
+def _фон(rec_id: str, fn, *args) -> None:
+    _работещи.add(rec_id)
+    threading.Thread(target=_кандидат, args=(rec_id, fn, *args), daemon=True).start()
 
 
 def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
@@ -129,6 +164,40 @@ def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
             return 200, за_страницата(pipeline.retype(rec_id, use_gemini=True))
         if action == "confirm":
             return 200, за_страницата(pipeline.confirm_dimensions(rec_id))
+        if action == "tripo-check":
+            rec = ProductRecord.load(rec_id)
+            if rec.dimensions.size is None:
+                return 400, {"error": "без трите размера изгледите не се разпознават — въведи ги"}
+            views = candidates.analyse_views(rec)
+            rec.save()
+            избор = candidates.select(rec, views, data.get("assignments") if isinstance(data.get("assignments"), dict) else None)
+            return 200, {"selection": избор.as_dict() | {"inputs": {k: candidates._rel(rec, v) for k, v in избор.inputs.items()}},
+                         "views": [{"path": candidates._rel(rec, v["path"]), "kind": v.get("kind"), "aspect": v.get("aspect"),
+                                    "reasons": v.get("reasons", [])[-2:],
+                                    "url": _url(rec.id, v["path"])} for v in views],
+                         "notes": rec.view_analysis.get("notes", []), "tripo": tripo.config()}
+        if action == "generate" and data.get("method") == candidates.GENERATOR:
+            _, кандидат = candidates.prepare(rec_id, data.get("assignments") if isinstance(data.get("assignments"), dict) else None)
+            _фон(rec_id, candidates.run, кандидат.id)
+            return 202, за_страницата(ProductRecord.load(rec_id))
+        if action == "candidate-resume":
+            candidates.resume_check(rec_id, str(data.get("candidate", "")))
+            _фон(rec_id, candidates.resume, str(data.get("candidate", "")))
+            return 202, за_страницата(ProductRecord.load(rec_id))
+        if action == "candidate-turn":
+            try:
+                ъгъл = int(data.get("turn"))
+            except (TypeError, ValueError):
+                return 400, {"error": "посоката е 0, 90, 180 или 270°"}
+            candidates.renormalize_check(rec_id, str(data.get("candidate", "")), ъгъл)
+            _фон(rec_id, candidates.renormalize, str(data.get("candidate", "")), ъгъл)
+            return 202, за_страницата(ProductRecord.load(rec_id))
+        if action == "candidate-use":
+            rec = candidates.use(rec_id, str(data.get("candidate", "")))
+            if кой:
+                rec.history[-1].note += f" · {кой}"
+                rec.save()
+            return 200, за_страницата(rec)
         if action == "generate":
             rec = ProductRecord.load(rec_id)
             if rec.dimensions.size is None:

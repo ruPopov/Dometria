@@ -631,7 +631,15 @@ async function renderSettings(view) {
     <div class="card" style="--i:1"><h2>Сесия</h2>
       <p style="margin:0 0 14px;color:var(--ink-2)">Влязъл си като <b>${esc(me?.email || '')}</b>. Сесията изтича ${me ? esc(new Date(me.expires_at * 1000).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}.</p>
       <button class="btn danger" type="button" id="all-out">${icon('i-out')}<span>Изход от всички устройства</span></button></div>
-    <div class="card" style="--i:2"><h2>Dometria</h2><p style="margin:0;color:var(--ink-2)">Сайтът: <a href="https://dometria.app" target="_blank" rel="noopener">dometria.app</a> · таблото: <a href="https://app.dometria.app" target="_blank" rel="noopener">app.dometria.app</a></p></div>
+    <div class="card" style="--i:2"><h2>Tripo — 3D модели от снимки</h2>
+      <p style="margin:0 0 10px"><span class="chip dim" id="tripo-state">проверявам…</span></p>
+      <p style="margin:0 0 10px;color:var(--ink-2)" id="tripo-model"></p>
+      <p style="margin:0 0 14px;color:var(--ink-2);font-size:.86rem">Когато в Dometria Studio натиснеш „Генерирай с Tripo“,
+        избраните снимки на продукта се изпращат към Tripo (tripo3d.ai) за обработка и се харчат кредити от сметката
+        в Tripo. Ключът се чете само от <code>TRIPO_API_KEY</code> на сървъра и не се показва никъде.</p>
+      <button class="btn" type="button" id="tripo-check" hidden><span>Провери ключа (баланс)</span></button>
+      <p style="margin:10px 0 0;color:var(--ink-2)" id="tripo-balance" role="status"></p></div>
+    <div class="card" style="--i:3"><h2>Dometria</h2><p style="margin:0;color:var(--ink-2)">Сайтът: <a href="https://dometria.app" target="_blank" rel="noopener">dometria.app</a> · таблото: <a href="https://app.dometria.app" target="_blank" rel="noopener">app.dometria.app</a></p></div>
   </div>`;
   $('#pw').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -642,6 +650,24 @@ async function renderSettings(view) {
     busy(btn, true);
     try { await post('/api/password', { old: $('#old').value, new: n1 }); toast('Паролата е сменена.'); e.target.reset(); }
     catch (er) { toast(er.message, 'bad'); }
+    busy(btn, false);
+  });
+  api('/api/integrations').then(({ tripo }) => {
+    const state = $('#tripo-state');
+    state.className = `chip ${tripo.configured ? 'ok' : 'bad'}`;
+    state.textContent = tripo.configured ? 'Tripo е настроен' : 'Липсва API ключ';
+    $('#tripo-model').textContent = tripo.configured
+      ? `Модел: ${tripo.model} · ${tripo.endpoint}`
+      : 'Сложи TRIPO_API_KEY (и по желание TRIPO_MODEL) в .env на сървъра и рестартирай сайта.';
+    $('#tripo-check').hidden = !tripo.configured;
+  }).catch(() => { $('#tripo-state').textContent = 'не се провери'; });
+  $('#tripo-check').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    busy(btn, true);
+    try {
+      const b = await post('/api/tripo-balance');
+      $('#tripo-balance').textContent = `Ключът работи · налични ${b.balance ?? '—'} кредита, замразени ${b.frozen ?? '—'}.`;
+    } catch (er) { $('#tripo-balance').textContent = er.message; }
     busy(btn, false);
   });
   $('#all-out').addEventListener('click', async () => {

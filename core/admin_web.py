@@ -6,6 +6,8 @@
     GET  /assets/…, /fonts/…          файловете на панела, шрифтовете на сайта
     GET  /api/me, /api/stats, /api/activity?kind=
     GET  /api/users?q=&plan=&offset=, /api/users/<id>
+    GET  /api/integrations            настроени ли са външните услуги (Tripo) — без ключовете
+    POST /api/tripo-balance           проверка на ключа на Tripo (балансът — безплатна заявка)
     POST /api/login, /api/logout, /api/logout-all, /api/password
     POST /api/users/<id>/plan {plan, seconds} · /generations {change} · /unlink
          /api/users/<id>/delete {confirm: имейлът} — профилът и плановете му (server.py)
@@ -165,6 +167,10 @@ def _get(h, път: str, параметри: dict, кой: dict | None) -> None:
         return _json(h, admin.stats())
     if път == "/api/activity":
         return _json(h, {"events": admin.activity(150, параметри.get("kind", ""))})
+    if път == "/api/integrations":
+        from core.ingest import tripo
+
+        return _json(h, {"tripo": tripo.config()})
     if път == "/api/users":
         try:
             offset = max(0, int(параметри.get("offset", "0")))
@@ -195,6 +201,13 @@ def _post(h, път: str, кой: dict | None) -> None:
     if път == "/api/password":
         admin.change_password(кой, str(данни.get("old", "")), str(данни.get("new", "")), _ip(h))
         return _json(h, {"ok": True})
+    if път == "/api/tripo-balance":                # само когато админът натисне „Провери ключа“
+        from core.ingest import tripo
+
+        try:
+            return _json(h, tripo.Client.from_env().balance())
+        except tripo.TripoError as error:
+            return _error(h, 400, tripo.redact(error.message))
     части = път.split("/")
     if len(части) == 5 and части[2] == "users" and части[3].isdigit():
         номер, действие = int(части[3]), части[4]
