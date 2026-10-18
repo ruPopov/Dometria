@@ -181,6 +181,28 @@
 .pv img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#f3f1fa;border:1px solid var(--line);transition:transform .25s var(--spring)}
 .pv:hover img{transform:translateY(-2px)}
 .gen-row{display:flex;gap:10px;align-items:center;margin-top:14px}
+/* Tripo: снимките и изгледите им */
+.tripo-box{margin-top:14px;display:grid;gap:12px}
+.tripo-warn{display:flex;gap:10px;margin:0;padding:12px 14px;border:1px solid rgba(167,150,255,.3);border-radius:14px;background:rgba(123,99,255,.08);color:var(--ink-2);font-size:.84rem;line-height:1.5}
+.tripo-warn svg{flex:none;width:18px;height:18px;color:var(--brand-2)}
+.tviews{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.tviews li{display:grid;grid-template-columns:56px minmax(0,1fr) 190px;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}
+.tviews li.on{border-color:rgba(86,197,139,.45);background:rgba(86,197,139,.05)}
+.tviews img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:#f3f1fa}
+.tviews b{display:block;font-size:.84rem}.tviews small{display:block;color:var(--ink-3);font-size:.74rem;line-height:1.4}
+/* кандидатите за сравнение */
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:6px}
+.cand{display:grid;align-content:start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.cand h3{display:flex;align-items:baseline;gap:8px;margin:0;font-size:.95rem}.cand h3 small{color:var(--ink-3);font-size:.74rem;font-weight:500}
+.cand p{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.cand .banner{margin:0}
+.cand-prev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cand-num{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:.78rem}
+.cand-num dt{color:var(--ink-3)}.cand-num dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.checks.one{grid-template-columns:1fr;margin:0}
+.cand-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cand-btns .turn{width:96px}
+@media (max-width:640px){.tviews li{grid-template-columns:48px minmax(0,1fr)}.tviews li .field{grid-column:1/-1}}
 .gen-row .grow{flex:1;min-width:0}
 .gen-row .btn{height:54px;padding:0 20px;border-radius:14px;white-space:nowrap}
 

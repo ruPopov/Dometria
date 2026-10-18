@@ -26,8 +26,21 @@ const METHOD = {
   procedural: 'по вида, без снимки', described_assembly: 'сглобка от части по снимките',
   described_parametric: 'корпус по описание', multi_view_parametric: 'премерен по снимките',
   multi_view: 'премерен по снимките', single_image: 'по една снимка', manual: 'ръчно', silhouette: 'по силуетите',
+  tripo_multiview: 'Tripo от няколко изгледа',
 };
-const VIEW = { front: 'отпред', front_open: 'отворен', three_quarter: '3/4', side: 'отстрани', detail: 'отблизо',
+const TRIPO = 'tripo_multiview';
+const CAND_STATUS = {
+  uploading: ['качва снимките в Tripo…', 'work'], creating: ['създава задачата в Tripo…', 'work'],
+  queued: ['на опашка в Tripo…', 'work'], running: ['Tripo генерира…', 'work'], downloading: ['сваля модела…', 'work'],
+  waiting_blender: ['чака Blender (опашка)…', 'work'], normalizing: ['Blender нормализира…', 'work'],
+  ready: ['готов за сравнение', 'ok'], failed: ['неуспех', 'bad'], timeout: ['още не е готов в Tripo', 'warn'],
+  unknown: ['не е ясно дали е създадена', 'bad'],
+};
+const TKEYS = [['', '— не изпращай —'], ['front', 'отпред'], ['back', 'отзад'], ['left', 'лява страна'], ['right', 'дясна страна']];
+const NO_SEND = { accessory: 'друг предмет', context: 'в стая', drawing: 'чертеж', detail: 'отблизо', three_quarter: 'под ъгъл',
+  front_open: 'отворен', top: 'отгоре' };
+let tripoAssign = {}, tripoSel = null, shownCand = null;
+const VIEW = { front: 'отпред', front_open: 'отворен', three_quarter: '3/4', three_quarter_left: '3/4 отляво', top: 'отгоре', back: 'отзад', side: 'отстрани', detail: 'отблизо',
   accessory: 'друг предмет', context: 'в стая', drawing: 'чертеж' };
 const PREVIEW = { front: 'Модел отпред', side: 'Модел отстрани', three_quarter: 'Модел 3/4', compare_front: 'Сравнение отпред', compare_34: 'Сравнение 3/4' };
 const CHECK = { material_color: 'цвят и материал', proportions: 'пропорции', 'габарит, мм': 'габарит', 'силует отпред (IoU)': 'силует отпред',
@@ -354,9 +367,11 @@ function renderProduct(r, fresh = false) {
       ${modelCard(r)}
     </div>
     ${r.model?.path ? qualityCard(r) : ''}
+    ${(r.candidates || []).length ? candidatesCard(r) : ''}
     ${r.status === 'VALIDATED' ? approveCard(r) : ''}`;
   bindData(r);
   bindModel(r);
+  if ((r.candidates || []).length) bindCandidates(r);
   if (r.model?.path) bindQuality(r);
   if (r.status === 'VALIDATED') bindApprove(r);
   if (isBusy(r)) startPoll(); else stopPoll();
@@ -479,13 +494,16 @@ function modelCard(r) {
       ${has ? `<span class="dims-tag">${icon('i-ruler')}${m.final_mm.map(cm).join(' × ')} см</span>
         <span class="drag-tag">${matchMedia('(pointer: coarse)').matches ? 'върти с пръст · щипни за мащаб' : 'върти с мишката · колелцето приближава'}</span>` : ''}
       <div class="photo-over" id="photoOver" hidden><img alt=""><button class="btn small" type="button" id="photoBack">${icon('i-cube')}<span>Обратно към 3D</span></button><span class="cap"></span></div>
-      ${isBusy(r) ? `<div class="gen-over"><div class="orbit"><i></i><i></i><i></i></div><b id="genText">${r.queued ? `Чака на опашка (${r.queued}-ри)` : 'Blender строи модела…'}</b><small>отнема от половин до няколко минути</small><span id="genTime">0:00</span></div>` : ''}
+      ${isBusy(r) ? `<div class="gen-over"><div class="orbit"><i></i><i></i><i></i></div><b id="genText">${genText(r)}</b><small>отнема от половин до няколко минути</small><span id="genTime">0:00</span></div>` : ''}
     </div>
     ${prev.length ? `<div class="previews">${prev.map(([k, u]) => `<button type="button" class="pv" data-img="${esc(u)}" data-cap="${esc(PREVIEW[k] || k)}"><img src="${esc(u)}" alt="" loading="lazy"><span>${esc(PREVIEW[k] || k)}</span></button>`).join('')}</div>` : ''}
     <div class="gen-row">
-      <label class="field sel grow"><select id="method" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><option value="">Автоматично — най-доброто</option>${methods.map(([k, t]) => `<option value="${esc(k)}" ${r.overrides?.method === k ? 'selected' : ''}>${esc(cap(t))}</option>`).join('')}</select><span>Как се строи</span></label>
+      <label class="field sel grow"><select id="method" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><option value="">Автоматично — най-доброто</option>
+        <option value="${TRIPO}" ${info?.tripo?.configured ? '' : 'disabled'}>Tripo от няколко изгледа — кандидат, платено${info?.tripo?.configured ? '' : ' (липсва API ключ)'}</option>
+        ${methods.map(([k, t]) => `<option value="${esc(k)}" ${r.overrides?.method === k ? 'selected' : ''}>${esc(cap(t))}</option>`).join('')}</select><span>Как се строи</span></label>
       <button class="btn ${has ? '' : 'primary'}" type="button" id="generate" ${!canGen || isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}>${icon(has ? 'i-refresh' : 'i-cube')}<span>${has ? 'Генерирай пак' : 'Генерирай 3D модел'}</span></button>
     </div>
+    <div class="tripo-box" id="tripoBox" hidden></div>
   </section>`;
 }
 function showImage(src, caption) {
@@ -508,8 +526,10 @@ function bindModel(r) {
   }
   $('#photoBack')?.addEventListener('click', () => { $('#photoOver').hidden = true; });
   $$('.pv').forEach((b) => b.addEventListener('click', () => showImage(b.dataset.img, b.dataset.cap)));
+  $('#method').addEventListener('change', () => syncTripo(r));
   $('#generate').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
+    if ($('#method').value === TRIPO) return tripoGenerate(r, btn);
     busy(btn, true);
     try {
       if (dirty) await saveEdits(r);
@@ -608,6 +628,146 @@ function bindQuality(r) {
     busy(e.currentTarget, true);
     try { current = await api(`/api/products/${r.id}/generate`, body); genStart = Date.now(); toast('Строя наново с поправките'); renderProduct(current); }
     catch (er) { toast(er.message, 'bad'); busy(e.currentTarget, false); }
+  });
+}
+
+/* Tripo: кои снимки отиват и като какъв изглед */
+function genText(r) {
+  const c = (r.candidates || []).find((x) => x.active);
+  if (c) return `Tripo: ${(CAND_STATUS[c.status] || [c.status])[0]}${c.status === 'running' && c.progress ? ` ${c.progress} %` : ''}`
+    + (c.status === 'waiting_blender' && r.queued ? ` (${r.queued}-ри)` : '');
+  return r.queued ? `Чака на опашка (${r.queued}-ри)` : 'Blender строи модела…';
+}
+async function syncTripo(r) {
+  const box = $('#tripoBox'), btn = $('#generate');
+  const on = $('#method').value === TRIPO;
+  box.hidden = !on;
+  $('span', btn).textContent = on ? 'Генерирай с Tripo' : (r.model?.path ? 'Генерирай пак' : 'Генерирай 3D модел');
+  if (!on) { btn.disabled = isBusy(r) || r.status === 'APPROVED' || !(r.dimensions.width_mm && r.dimensions.depth_mm && r.dimensions.height_mm); return; }
+  btn.disabled = true;
+  box.innerHTML = '<p class="muted">Разпознавам изгледите на снимките…</p>';
+  try {
+    const res = await api(`/api/products/${r.id}/tripo-check`, { assignments: tripoAssign });
+    tripoSel = res.selection;
+    box.innerHTML = tripoBox(res);
+    btn.disabled = !res.selection.ok || !res.tripo.configured || isBusy(r);
+    $$('[data-tview]', box).forEach((s) => s.addEventListener('change', () => { tripoAssign[s.dataset.tview] = s.value; syncTripo(r); }));
+  } catch (er) { box.innerHTML = `<p class="banner bad">${icon('i-x')}<span>${esc(cap(er.message))}</span></p>`; }
+}
+function tripoBox(res) {
+  const s = res.selection, used = Object.fromEntries(s.used.map((u) => [u.path, u])),
+    skip = Object.fromEntries(s.skipped.map((x) => [x.path, x.why]));
+  return `<p class="tripo-warn">${icon('i-spark')}<span><b>Снимките се изпращат към Tripo</b> (външна услуга) и се харчат кредити от сметката в Tripo.
+      Моделът става <b>кандидат за сравнение</b> — не влиза в каталога без твоето одобрение. ${res.tripo.configured ? `Модел: ${esc(res.tripo.model)}.` : '<b>Липсва API ключ.</b>'}</span></p>
+    <ul class="tviews">${res.views.map((v) => {
+      const u = used[v.path], blocked = NO_SEND[v.kind];
+      const val = tripoAssign[v.path] ?? (u ? u.key : '');
+      return `<li class="${u ? 'on' : ''}"><img src="${esc(v.url)}" alt="" loading="lazy">
+        <div><b>${esc(VIEW[v.kind] || v.kind || '?')}</b><small>${esc(u ? `${u.view} · ${u.recognized_by}` : skip[v.path] || '')}</small></div>
+        <label class="field sel"><select data-tview="${esc(v.path)}" ${blocked ? 'disabled' : ''} aria-label="Изглед за Tripo">
+          ${TKEYS.map(([k, t]) => `<option value="${k}" ${val === k ? 'selected' : ''}>${t}</option>`).join('')}</select><span>${blocked ? `не се изпраща: ${esc(blocked)}` : 'Изглед за Tripo'}</span></label></li>`;
+    }).join('') || '<li class="muted">Няма снимки от галерията.</li>'}</ul>
+    ${s.ok ? `<p class="banner ok">${icon('i-check')}<span>Ще се изпратят: ${s.used.map((u) => `${esc(u.view)} (${esc(u.path.split('/').pop())})`).join(', ')}.</span></p>`
+      : `<p class="banner warn">${icon('i-x')}<span>${esc(s.why)} ${esc(s.suggestion)}</span></p>`}
+    <p class="muted">Посоката отстрани (лява/дясна) не се отгатва — посочи я само ако си сигурен. Документацията на Tripo не уточнява коя страна е „left“.</p>
+    ${(res.notes || []).length ? `<p class="muted">${res.notes.map(esc).join(' ')}</p>` : ''}`;
+}
+async function tripoGenerate(r, btn) {
+  if (!tripoSel?.ok) return toast(tripoSel?.why || 'Провери снимките първо', 'bad');
+  const ok = await modal({ title: 'Изпрати към Tripo?', ok: 'Изпрати и генерирай', cancel: 'Назад',
+    html: `<p>${tripoSel.used.map((u) => `${esc(u.view)} — ${esc(u.path.split('/').pop())}`).join('<br>')}</p>
+      <p class="muted">Снимките отиват към Tripo за обработка и се харчат кредити от сметката в Tripo. Заявката не се повтаря сама.
+      Готовият модел се нормализира в Blender, проверява се и чака твоя преглед като кандидат.</p>` });
+  if (!ok) return;
+  busy(btn, true);
+  try {
+    if (dirty) await saveEdits(r);
+    current = await api(`/api/products/${r.id}/generate`, { method: TRIPO, assignments: tripoAssign });
+    genStart = Date.now();
+    toast('Изпратено към Tripo — ще те известя, когато кандидатът е готов');
+    renderProduct(current); loadOverview();
+  } catch (er) { toast(er.message, 'bad'); busy(btn, false); }
+}
+
+/* кандидатите — до снимките на магазина и до основния модел */
+const mm = (a) => (a?.length ? a.map(cm).join(' × ') + ' см' : '—');
+function numbers(model, v) {
+  return `<dl class="cand-num">
+    <dt>Габарит</dt><dd>${mm(model.final_mm)}</dd>
+    <dt>Точност на габарита</dt><dd>${pct(v?.dimension_accuracy)}</dd>
+    <dt>Силует</dt><dd>${v?.silhouette_score == null ? 'няма снимка за сравнение' : `${pct(v.silhouette_score)} (${esc(VIEW[v.best_view] || v.best_view)})`}</dd>
+    <dt>Цвят</dt><dd>${pct(v?.colour_match)}</dd>
+    <dt>Увереност (проверките на Dometria)</dt><dd>${pct(model.model_confidence)}</dd></dl>`;
+}
+function candidatesCard(r) {
+  const primary = r.images.find((i) => i.view === 'primary') || r.images[0];
+  const cands = [...r.candidates].reverse();
+  const main = r.model?.path ? `<div class="cand main"><h3>Основен модел<small>${esc(METHOD[r.model.method] || r.model.method || '')}</small></h3>
+      <div class="cand-prev">${Object.entries(r.validation?.preview_urls || {}).slice(0, 3).map(([k, u]) => `<button type="button" class="pv" data-img="${esc(u)}" data-cap="Основен: ${esc(PREVIEW[k] || k)}"><img src="${esc(u)}" alt="" loading="lazy"><span>${esc(PREVIEW[k] || k)}</span></button>`).join('')}</div>
+      ${numbers(r.model, r.validation)}</div>` : '';
+  const shop = `<div class="cand shop"><h3>Снимки от магазина</h3><div class="cand-prev">
+      ${[primary, ...r.images.filter((i) => i !== primary && i.type === 'product')].filter(Boolean).slice(0, 4).map((i) => `<button type="button" class="pv" data-img="${esc(i.url || i.image_url)}" data-cap="Снимка от магазина"><img src="${esc(i.url || i.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(i.view === 'primary' ? 'основна' : 'равен фон')}</span></button>`).join('')}</div></div>`;
+  return `<section class="card ccard" style="--i:4">
+    <h2>${icon('i-cube')}Кандидати за сравнение<small>не влизат в каталога без твоето одобрение</small></h2>
+    <div class="cands">${shop}${main}${cands.map((c) => candCol(r, c)).join('')}</div>
+    <p class="muted">Процентите са от независимата проверка на Dometria — габарит, силует и цвят срещу снимките на магазина. Tripo не дава оценка и тук няма такава.</p>
+  </section>`;
+}
+function candCol(r, c) {
+  const st = CAND_STATUS[c.status] || [c.status, 'dim'], v = c.validation, m = c.model;
+  const when = new Date(c.created_at).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const canResume = c.task_id && ['failed', 'timeout'].includes(c.status) && c.error_kind !== 'task_failed' && c.error_kind !== 'content' && c.error_kind !== 'local';
+  return `<div class="cand" data-cand="${esc(c.id)}"><h3>Tripo<small>${esc(c.model_version)}</small></h3>
+    <p><span class="tag ${st[1]}">${esc(st[0])}${c.status === 'running' && c.progress ? ` ${c.progress} %` : ''}</span>
+      ${v ? `<span class="tag ${v.review_required ? 'warn' : 'ok'}">${v.review_required ? 'Нужен е преглед' : 'проверките минават'}</span>` : ''}</p>
+    ${c.error ? `<p class="banner bad">${icon('i-x')}<span>${esc(c.error)}</span></p>` : ''}
+    ${v ? `<div class="cand-prev">${Object.entries(v.preview_urls || {}).slice(0, 3).map(([k, u]) => `<button type="button" class="pv" data-img="${esc(u)}" data-cap="Tripo: ${esc(PREVIEW[k] || k)}"><img src="${esc(u)}" alt="" loading="lazy"><span>${esc(PREVIEW[k] || k)}</span></button>`).join('')}</div>` : ''}
+    ${m ? numbers(m, v) + `<dl class="cand-num"><dt>Размери от Tripo</dt><dd>${mm(m.generated_mm)} (преди мащаба)</dd></dl>` : ''}
+    ${(v?.checks || []).length ? `<ul class="checks one">${v.checks.map((ch) => `<li class="${ch.ok ? 'ok' : 'bad'}"><i>${icon(ch.ok ? 'i-check' : 'i-x')}</i><div><b>${esc(cap(ch.what))}</b><span>${esc(String(Array.isArray(ch.generated) ? ch.generated.join(' × ') : ch.generated))}</span></div></li>`).join('')}</ul>` : ''}
+    <details class="det"><summary>Запис</summary><dl class="report">
+      <dt>Генератор</dt><dd>${esc(c.label)} · ${esc(c.model_version)}</dd>
+      <dt>Задача в Tripo</dt><dd>${esc(c.task_id || '—')}</dd>
+      <dt>Пусната</dt><dd>${esc(when)}${c.tripo_completed_at ? ` · готова в Tripo ${esc(new Date(c.tripo_completed_at).toLocaleTimeString('bg-BG'))}` : ''}</dd>
+      <dt>Кредити</dt><dd>${c.credits_consumed == null ? 'Tripo не е върнал' : esc(c.credits_consumed)}</dd>
+      <dt>Снимки</dt><dd>${c.images.map((i) => `${esc(i.view)} — ${esc(i.path.split('/').pop())} (${esc(i.recognized_by)})${i.sent_as ? ` · ${esc(i.sent_as)}` : ''}`).join('<br>')}</dd>
+      <dt>Посока на лицето</dt><dd>завъртян на ${c.turn}°</dd>
+      ${(m?.notes || []).length ? `<dt>Бележки</dt><dd>${m.notes.map(esc).join('<br>')}</dd>` : ''}
+    </dl></details>
+    <div class="cand-btns">
+      ${m?.url ? `<button class="btn small" type="button" data-show="${esc(c.id)}">${icon('i-cube')}<span>Покажи в 3D</span></button>` : ''}
+      ${c.status === 'ready' || (c.status === 'failed' && c.error_kind === 'local') ? `<label class="field sel turn"><select data-turn="${esc(c.id)}">${[0, 90, 180, 270].map((t) => `<option value="${t}" ${t === c.turn ? 'selected' : ''}>${t}°</option>`).join('')}</select><span>Лицето</span></label>
+        <button class="btn small" type="button" data-reno="${esc(c.id)}" ${isBusy(r) ? 'disabled' : ''}>${icon('i-refresh')}<span>Нормализирай пак</span></button>` : ''}
+      ${canResume ? `<button class="btn small" type="button" data-resume="${esc(c.id)}" ${isBusy(r) ? 'disabled' : ''}>${icon('i-refresh')}<span>Провери задачата пак</span></button>` : ''}
+      ${c.status === 'ready' && r.status !== 'APPROVED' ? `<button class="btn small primary" type="button" data-use="${esc(c.id)}" ${isBusy(r) ? 'disabled' : ''}>${icon('i-check')}<span>Избери за основен модел</span></button>` : ''}
+    </div></div>`;
+}
+function bindCandidates(r) {
+  const card = $('.ccard');
+  $$('.pv', card).forEach((b) => b.addEventListener('click', () => showImage(b.dataset.img, b.dataset.cap)));
+  card.addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-show],button[data-reno],button[data-resume],button[data-use]');
+    if (!b) return;
+    const c = r.candidates.find((x) => x.id === (b.dataset.show || b.dataset.reno || b.dataset.resume || b.dataset.use));
+    if (b.dataset.show) {
+      viewer ??= new Viewer();
+      viewer.mount($('#stage'));
+      $('#photoOver').hidden = true;
+      try { await viewer.load(c.model.url + `?v=${encodeURIComponent(c.updated_at)}`); shownCand = c.id; toast('В 3D е Tripo кандидатът — основният модел не е сменен'); }
+      catch (er) { toast(`Моделът не се зареди: ${er.message}`, 'bad'); }
+      return;
+    }
+    let path, body = { candidate: c.id }, msg;
+    if (b.dataset.reno) { path = 'candidate-turn'; body.turn = +$(`[data-turn="${c.id}"]`, card).value; msg = 'Нормализирам пак — без нова заявка към Tripo'; }
+    if (b.dataset.resume) { path = 'candidate-resume'; msg = 'Проверявам същата задача — без нова генерация'; }
+    if (b.dataset.use) {
+      const ok = await modal({ title: 'Да стане ли основен модел?', ok: 'Избери', cancel: 'Назад',
+        html: '<p>Кандидатът от Tripo става основният модел на продукта. В каталога влиза чак след одобрението отдолу.</p>' });
+      if (!ok) return;
+      path = 'candidate-use'; msg = 'Кандидатът е основният модел — прегледай го и го одобри';
+    }
+    busy(b, true);
+    try { current = await api(`/api/products/${r.id}/${path}`, body); genStart = Date.now(); toast(msg); renderProduct(current); loadOverview(); }
+    catch (er) { toast(er.message, 'bad'); busy(b, false); }
   });
 }
 
@@ -714,12 +874,16 @@ function startPoll() {
       if (!location.hash.endsWith(current.id)) return;
       if (isBusy(n)) {
         const g = $('#genText');
-        if (g) g.textContent = n.queued ? `Чака на опашка (${n.queued}-ри)` : 'Blender строи модела…';
+        if (g) g.textContent = genText(n);
         return;
       }
+      const преди = current;
       stopPoll();
       current = n;
-      toast(n.model?.path ? `Моделът е готов — увереност ${pct(n.model.model_confidence)}` : (n.error || 'Генерирането не стана'), n.model?.path ? 'ok' : 'bad');
+      const ново = (n.candidates || []).find((c) => !c.active && c.updated_at > ((преди.candidates || []).find((x) => x.id === c.id)?.updated_at || ''));
+      if (ново) toast(ново.status === 'ready' ? `Tripo кандидатът е готов — сравни го със снимките` : (ново.error || 'Tripo кандидатът не стана'),
+        ново.status === 'ready' ? 'ok' : 'bad');
+      else toast(n.model?.path ? `Моделът е готов — увереност ${pct(n.model.model_confidence)}` : (n.error || 'Генерирането не стана'), n.model?.path ? 'ok' : 'bad');
       renderProduct(current);
       loadOverview();
     } catch { /* следващия път */ }

@@ -63,13 +63,15 @@ def geometry_warnings(m: dict, real_mm) -> list[str]:
     return out
 
 
-def normalize_external(src: Path, out: Path, real_mm, category: str = "", up: str = "") -> dict:
-    """Външен модел → нормализиран GLB (+LOD1, LOD2) и доклад."""
+def normalize_external(src: Path, out: Path, real_mm, category: str = "", up: str = "", turn: int = 0) -> dict:
+    """Външен модел → нормализиран GLB (+LOD1, LOD2) и доклад. `turn` — завъртане
+    около вертикалата преди всичко (°), когато генераторът изнася с лице в друга
+    посока (Tripo: +X; у нас лицето гледа към −Z)."""
     lod1, lod2 = out.with_suffix(".lod1.glb"), out.with_suffix(".lod2.glb")
     cmd = [str(BLENDER), "--background", "--python", str(SCRIPT), "--",
            "--in", str(src), "--out", str(out), "--lod1", str(lod1), "--lod2", str(lod2),
            "--width", f"{real_mm[0]:.1f}", "--depth", f"{real_mm[1]:.1f}", "--height", f"{real_mm[2]:.1f}",
-           "--category", category] + (["--up", up] if up else [])
+           "--category", category] + (["--up", up] if up else []) + (["--turn", str(int(turn))] if turn else [])
     run = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
     line = next((l for l in run.stdout.splitlines() if l.startswith("NORMALIZE_REPORT ")), None)
     if run.returncode or line is None or not out.exists():
