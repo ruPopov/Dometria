@@ -647,3 +647,6 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none !important;animation:none !important}
 }
+
+/* „Как се мери точността“ под увода на раздела (index.html → /tochnost) */
+.split-intro + .text-link{margin-top:var(--s-4)}

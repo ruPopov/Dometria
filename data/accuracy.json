@@ -1,0 +1,171 @@
+{
+ "_за_какво": "Измерванията на точността (tools/accuracy.py). Само истински — с дата, метод и брой планове.",
+ "measurements": [
+  {
+   "date": "2026-10-18",
+   "kind": "synthetic",
+   "plans": 1,
+   "method": "известен план → чертеж (tools/render_plan) → Gemini → площите срещу известния план",
+   "rooms_total": 4,
+   "rooms_found": 4,
+   "mean_error_pct": 1.73,
+   "max_error_pct": 2.28,
+   "model": "gemini-3.7-flash",
+   "seconds": 27.7,
+   "truth": "samples/demo/plan.json",
+   "files": "docs/tochnost/2026-10-18/samples-demo-plan",
+   "note": "gemini-3.5-flash беше претоварен (503) — същото като резервния модел на сървъра",
+   "per_room": [
+    {
+     "name": "Дневна",
+     "area_m2": 17.95,
+     "truth_m2": 18.37,
+     "error_pct": -2.28
+    },
+    {
+     "name": "Кухня",
+     "area_m2": 15.5,
+     "truth_m2": 15.75,
+     "error_pct": -1.54
+    },
+    {
+     "name": "Антре",
+     "area_m2": 5.03,
+     "truth_m2": 5.11,
+     "error_pct": -1.56
+    },
+    {
+     "name": "Санузел",
+     "area_m2": 5.03,
+     "truth_m2": 5.11,
+     "error_pct": -1.56
+    }
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "kind": "synthetic",
+   "plans": 1,
+   "method": "известен план → чертеж (tools/render_plan) → Gemini → площите срещу известния план",
+   "rooms_total": 7,
+   "rooms_found": 7,
+   "mean_error_pct": 16.02,
+   "max_error_pct": 18.69,
+   "model": "gemini-3.5-flash",
+   "seconds": 34.9,
+   "truth": "samples/demo_apartment/plan.json",
+   "files": "docs/tochnost/2026-10-18/samples-demo_apartment-plan",
+   "note": "2 от 6 размера изхвърлени като несъвместими — мащабът е ~8 % по-голям; всички стаи са по-големи с 12–19 %",
+   "per_room": [
+    {
+     "name": "Спалня",
+     "area_m2": 21.04,
+     "truth_m2": 17.95,
+     "error_pct": 17.23
+    },
+    {
+     "name": "Дневна",
+     "area_m2": 28.18,
+     "truth_m2": 24.59,
+     "error_pct": 14.61
+    },
+    {
+     "name": "Кухня",
+     "area_m2": 11.14,
+     "truth_m2": 9.81,
+     "error_pct": 13.52
+    },
+    {
+     "name": "Баня",
+     "area_m2": 13.25,
+     "truth_m2": 11.2,
+     "error_pct": 18.34
+    },
+    {
+     "name": "Антре",
+     "area_m2": 10.25,
+     "truth_m2": 8.72,
+     "error_pct": 17.47
+    },
+    {
+     "name": "Килер",
+     "area_m2": 4.8,
+     "truth_m2": 4.04,
+     "error_pct": 18.69
+    },
+    {
+     "name": "Балкон",
+     "area_m2": 5.81,
+     "truth_m2": 5.17,
+     "error_pct": 12.29
+    }
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "kind": "synthetic",
+   "plans": 1,
+   "method": "известен план → чертеж (tools/render_plan) → Gemini → площите срещу известния план",
+   "rooms_total": 2,
+   "rooms_found": 2,
+   "mean_error_pct": 0.08,
+   "max_error_pct": 0.1,
+   "model": "gemini-3.5-flash",
+   "seconds": 19.2,
+   "truth": "tests/fixtures/spalnya.json",
+   "files": "docs/tochnost/2026-10-18/tests-fixtures-spalnya",
+   "per_room": [
+    {
+     "name": "Спалня",
+     "area_m2": 12.77,
+     "truth_m2": 12.78,
+     "error_pct": -0.06
+    },
+    {
+     "name": "Антре",
+     "area_m2": 6.09,
+     "truth_m2": 6.08,
+     "error_pct": 0.1
+    }
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "kind": "geometry",
+   "plans": 1,
+   "method": "ръчно въведен план → изчислената светла площ срещу изписаната в плана",
+   "rooms_total": 4,
+   "rooms_found": 4,
+   "mean_error_pct": 0.14,
+   "max_error_pct": 0.18,
+   "truth": "samples/demo/plan.json",
+   "note": "без разчитане — само изчисляването на светлата площ",
+   "per_room": [
+    {
+     "name": "Дневна",
+     "area_m2": 18.37,
+     "truth_m2": 18.4,
+     "error_pct": -0.17
+    },
+    {
+     "name": "Кухня",
+     "area_m2": 15.75,
+     "truth_m2": 15.75,
+     "error_pct": -0.02
+    },
+    {
+     "name": "Антре",
+     "area_m2": 5.11,
+     "truth_m2": 5.1,
+     "error_pct": 0.18
+    },
+    {
+     "name": "Санузел",
+     "area_m2": 5.11,
+     "truth_m2": 5.1,
+     "error_pct": 0.18
+    }
+   ]
+  }
+ ]
+}

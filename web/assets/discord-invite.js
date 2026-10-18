@@ -85,9 +85,14 @@ function modal(email){
   if(!user || user.discord !== false) return;                 // вързан (или сървърът още не казва)
   const was = remembered(user.email);
   if(was) return card(was === 'joined');
-  const show = () => {
+  const show = async () => {
     const view = location.hash.slice(1).split('/')[0];
     if(view && view !== 'tablo') return card(false);            // в работа — без прозорец, само картичката
+    // първата разходка из таблото (onboarding.js) е с предимство: този път само картичката,
+    // прозорецът — при следващо влизане (изборът не се помни)
+    for(let i = 0; i < 20 && !window.dometriaGuideDecision; i++) await new Promise(r => setTimeout(r, 100));
+    const guided = await Promise.race([window.dometriaGuideDecision || false, new Promise(r => setTimeout(() => r(false), 3000))]);
+    if(guided || document.querySelector('.gd-pop')) return card(false);
     modal(user.email);
   };
   setTimeout(show, 1200);                                       // таблото се показва първо

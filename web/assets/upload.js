@@ -3,6 +3,7 @@
      #tablo              числата, какво се генерира, последните планове
      #nov                нов план — три екрана: чертеж → данни → преглед
      #plan/<номер>       генерирането на един план (със „Спри") и резултатът
+     #proverka/<номер>   проверката на разчетения план върху чертежа (review.js)
      #planove            всички мои планове (/api/my/plans)
      #katalog[/стил]     каталогът (/api/catalogue) с търсене и филтри
      #stilove            трите стила
@@ -12,13 +13,16 @@
 import {$, $$, api, euro, locale, number, t, text} from './site.js';
 import {lang, setLang} from './i18n.js';
 import {desktopNotice, isPhone} from './desktop.js';
+import {openReview, reviewDirty} from './review.js';
+import {dashboardGuide, seen as guideSeen} from './onboarding.js';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const ORDER = ['чака', 'разчитане', 'план', 'строеж', 'готово'];
+const ORDER = ['чака', 'разчитане', 'план', 'преглед', 'строеж', 'готово'];
 const STYLE_WORD = {modern: t('Модерен'), nordic: t('Скандинавски'), classic: t('Класически')};
 const CRUMB = {tablo: t('Табло'), nov: t('Нов план'), plan: t('План'), planove: t('Моите планове'),
-               katalog: t('Каталог'), stilove: t('Стилове'), '3d': t('3D оглед'), nastroiki: t('Настройки')};
+               katalog: t('Каталог'), stilove: t('Стилове'), '3d': t('3D оглед'), nastroiki: t('Настройки'),
+               proverka: t('Проверка на плана')};
 const json = {'Content-Type': 'application/json'};
 const DATE = {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'};
 
@@ -28,11 +32,18 @@ let shownPlan = null;          // номерът на плана в изглед
 let planTimer = null, listTimer = null;
 
 /* =================== изгледите =================== */
+let shownHash = location.hash;
 function route(){
   const [view = 'tablo', a = ''] = decodeURIComponent(location.hash.slice(1)).split('/');
   const name = CRUMB[view] ? view : 'tablo';
+  // незаписани поправки в проверката на плана — питаме, преди да ги изгубим
+  if(location.hash !== shownHash && reviewDirty() && !confirm(t('Имате незаписани поправки на плана. Да ги изоставя ли?'))){
+    history.replaceState(null, '', shownHash);
+    return;
+  }
+  shownHash = location.hash;
   $$('.dash-view').forEach(v => { v.hidden = v.dataset.view !== name; });
-  const navFor = {plan: 'planove', '3d': 'planove'}[name] || name;
+  const navFor = {plan: 'planove', '3d': 'planove', proverka: 'planove'}[name] || name;
   $$('[data-nav]').forEach(link => link.classList.toggle('on', link.dataset.nav === navFor));
   $('#crumb').textContent = CRUMB[name];
   document.body.classList.toggle('dash-in-3d', name === '3d');
@@ -40,6 +51,7 @@ function route(){
   if(name !== 'plan'){ shownPlan = null; clearTimeout(planTimer); }
   if(name === '3d') open3d(a);
   if(name === 'plan') openPlan(a);
+  if(name === 'proverka') openReview(a);
   if(name === 'nov') step(currentStep);
   if(name === 'katalog') showCatalogue(a);
   if(name === 'stilove') showStyles();
@@ -165,6 +177,7 @@ function badge(job){
   if(job.stage === 'готово') return ['ok', t('Готово')];
   if(job.stage === 'грешка') return ['bad', t('Грешка')];
   if(job.stage === 'спряно') return ['off', t('Спряно')];
+  if(job.stage === 'преглед') return ['review', t('Чака проверка')];
   return ['work', job.stage === 'чака' ? t('Чака') : t('Генерира се')];
 }
 const lastStage = job => ORDER.includes(job.failed_at) ? job.failed_at : 'разчитане';
@@ -183,7 +196,7 @@ function kpis(){
   $('[data-kpi="plans"]').textContent = String(plans.length);
   $('[data-kpi="ready"]').textContent = String(ready.length);
   $('[data-kpi="area"]').textContent = number(area, 0) + ' ' + t('м²');
-  const working = plans.filter(p => !p.done).length;
+  const working = plans.filter(p => !p.done && p.stage !== 'преглед').length;
   $('[data-kpi-sub="ready"]').textContent = working ? t('{брой} се генерира', {брой: working}) : t('с 3D оглед');
   $('[data-count-plans]').textContent = String(plans.length);
 }
@@ -205,13 +218,18 @@ function row(p, full){
     ${full ? `<td data-label="${text(t('Помещения'))}">${r ? r.rooms.length : '—'}</td>` : ''}
     <td><span class="dash-badge ${kind}">${word}</span></td>
     <td><div class="dash-actions">
-      ${r ? `<a class="dash-btn dash-btn-sm" href="#3d/${text(p.id)}">${t('3D оглед')}</a>` : ''}
-      <a class="dash-btn dash-btn-sm" href="#plan/${text(p.id)}">${p.done ? t('Детайли') : t('Следи')}</a>
-      ${!p.done ? `<button class="dash-btn dash-btn-sm dash-btn-danger" type="button" data-cancel="${text(p.id)}">${t('Спри')}</button>` : ''}
-      ${full && p.done ? `<button class="dash-btn dash-btn-sm dash-btn-danger" type="button" data-delete="${text(p.id)}">${t('Изтрий')}</button>` : ''}
+      ${p.stage === 'готово' && r ? `<a class="dash-btn dash-btn-sm" href="#3d/${text(p.id)}">${t('3D оглед')}</a>` : ''}
+      ${p.stage === 'преглед'
+        ? `<a class="dash-btn dash-btn-sm dash-btn-gold" href="#proverka/${text(p.id)}">${t('Провери плана')}</a>`
+        : `<a class="dash-btn dash-btn-sm" href="#plan/${text(p.id)}">${p.done ? t('Детайли') : t('Следи')}</a>`}
+      ${!p.done && p.stage !== 'преглед' ? `<button class="dash-btn dash-btn-sm dash-btn-danger" type="button" data-cancel="${text(p.id)}">${t('Спри')}</button>` : ''}
+      ${full && (p.done || p.stage === 'преглед') ? `<button class="dash-btn dash-btn-sm dash-btn-danger" type="button" data-delete="${text(p.id)}">${t('Изтрий')}</button>` : ''}
     </div></td></tr>`;
 }
 function activeCard(p){
+  if(p.stage === 'преглед') return `<a class="dash-active-row dash-active-review" href="#proverka/${text(p.id)}">
+    <span><b>${text(p.name)}</b><small>${text(t('Чака вашата проверка на плана'))}</small></span>
+    <span class="dash-badge review">${text(t('Провери'))}</span></a>`;
   return `<a class="dash-active-row" href="#plan/${text(p.id)}">
     <span><b>${text(p.name)}</b><small>${text(p.note || p.stage_text)} · ${since(Date.now() / 1000 - p.created)}</small></span>
     <span class="dash-bar dash-bar-sm"><i style="--p:${percent(p)}%"></i></span></a>`;
@@ -231,7 +249,7 @@ async function loadPlans(){
   $('#active-empty').hidden = active.length > 0;
   $('#active-count').textContent = active.length ? String(active.length) : '';
   clearTimeout(listTimer);
-  if(active.length) listTimer = setTimeout(loadPlans, 3000);
+  if(active.some(p => p.stage !== 'преглед')) listTimer = setTimeout(loadPlans, 3000);
   if(!$('[data-view="stilove"]').hidden) showStyles();
 }
 
@@ -497,9 +515,10 @@ async function openPlan(id){
     $('#failure').hidden = false; $('#failure').textContent = error.message;
     return;
   }
+  await firstPlans;                // „мой ли е“ — от списъка с плановете
   if(shownPlan !== id) return;
   paintPlan(job);
-  if(!job.done) planTimer = setTimeout(() => openPlan(id), 2000);
+  if(!job.done && job.stage !== 'преглед') planTimer = setTimeout(() => openPlan(id), 2000);
   else if(plans.some(p => p.id === id && !p.done)) loadPlans();
 }
 
@@ -511,9 +530,13 @@ function paintPlan(job){
   const actions = [];
   const mine = plans.some(p => p.id === job.id);           // чужд план по номер — само за гледане
   if(!mine){ $('#job-actions').innerHTML = job.result ? `<a class="dash-btn dash-btn-gold" href="#3d/${text(job.id)}">${t('Отвори в 3D')}</a>` : ''; }
+  else if(job.stage === 'преглед') actions.push(`<a class="dash-btn dash-btn-gold" href="#proverka/${text(job.id)}">${t('Провери плана')}</a>`,
+                                            `<button class="dash-btn dash-btn-danger" type="button" data-delete="${text(job.id)}">${t('Изтрий')}</button>`);
   else if(!job.done) actions.push(`<button class="dash-btn dash-btn-danger" type="button" data-cancel="${text(job.id)}">■ ${t('Спри генерирането')}</button>`);
   if(job.stage === 'грешка' || job.stage === 'спряно') actions.push(`<button class="dash-btn" type="button" data-retry="${text(job.id)}">↻ ${t('Пусни наново')}</button>`);
-  if(job.result) actions.push(`<a class="dash-btn dash-btn-gold" href="#3d/${text(job.id)}">${t('Отвори в 3D')}</a>`);
+  if(job.result && job.stage === 'готово') actions.push(`<a class="dash-btn dash-btn-gold" href="#3d/${text(job.id)}">${t('Отвори в 3D')}</a>`);
+  if(job.stage === 'готово' && job.result && 'reviewed' in job.result)
+    actions.push(`<a class="dash-btn" href="#proverka/${text(job.id)}">${t('Виж разчетения план')}</a>`);
   if(job.done) actions.push(`<button class="dash-btn dash-btn-danger" type="button" data-delete="${text(job.id)}">${t('Изтрий')}</button>`);
   if(mine) $('#job-actions').innerHTML = actions.join('');
 
@@ -541,6 +564,10 @@ function paintPlan(job){
   if(job.stage === 'грешка') failure.innerHTML = `<p><b>${text(t('Генерирането не стана.'))}</b></p><p>${text(job.error)}</p>` + (job.advice ? `<p>${text(job.advice)}</p>` : '');
   if(job.stage === 'спряно') failure.innerHTML = `<p><b>${text(t('Спряхте генерирането.'))}</b></p><p>${text(t('Чертежът е запазен — „Пусни наново“ го генерира отначало.'))}</p>`;
 
+  $('#review-call').hidden = !(mine && job.stage === 'преглед');
+  $('#reports').hidden = !(mine && job.stage === 'готово');
+  if(mine && job.stage === 'готово') loadReports(job.id);
+  $('#review-go').href = '#proverka/' + job.id;
   $('#job-img').src = job.image || '';
   const facts = [
     [t('Качен'), new Date(job.created * 1000).toLocaleString(locale, DATE)],
@@ -572,6 +599,39 @@ function paintPlan(job){
     </div>`;
   }
 }
+
+/* =================== докладите за клиента (core/report.py) =================== */
+async function loadReports(id){
+  $('#reports-new').href = '#3d/' + id;
+  let list = [];
+  try{ ({reports: list} = await api(`/api/my/plans/${id}/reports`)); }catch{ /* без списък — само бутонът */ }
+  if(shownPlan !== id) return;
+  $('#reports-list').innerHTML = list.map(r => {
+    const url = `${location.origin}/r/${r.token}`;
+    const when = new Date(r.created * 1000).toLocaleString(locale, DATE);
+    return `<li><a href="${text(url)}" target="_blank" rel="noopener"><b>${text(r.title || t('Доклад'))}</b>
+        <small>${text(when)} · ${text(STYLE_WORD[r.style] || r.style)} · ${euro(r.total_eur)}</small></a>
+      <span class="dash-actions">
+        <button class="dash-btn dash-btn-sm" type="button" data-copy-report="${text(url)}">${t('Копирай линка')}</button>
+        <button class="dash-btn dash-btn-sm dash-btn-danger" type="button" data-delete-report="${text(r.token)}" data-plan="${text(id)}">${t('Изтрий')}</button>
+      </span></li>`;
+  }).join('') || `<li class="dash-muted">${text(t('Още няма доклади.'))}</li>`;
+}
+document.addEventListener('click', async event => {
+  const copy = event.target.closest('[data-copy-report]');
+  if(copy){
+    try{ await navigator.clipboard.writeText(copy.dataset.copyReport); copy.textContent = t('Линкът е копиран'); }
+    catch{ prompt(t('Копирайте линка:'), copy.dataset.copyReport); }
+    return;
+  }
+  const del = event.target.closest('[data-delete-report]');
+  if(del && confirm(t('Да изтрия ли доклада? Линкът към него спира да работи.'))){
+    try{
+      await api(`/api/my/plans/${del.dataset.plan}/reports/${del.dataset.deleteReport}/delete`, {method: 'POST', headers: json, body: '{}'});
+      loadReports(del.dataset.plan);
+    }catch(error){ alert(error.message); }
+  }
+});
 
 /* =================== 3D огледът — вътре в таблото =================== */
 function open3d(id){
@@ -854,5 +914,39 @@ if(asked && /^[0-9a-f]{12}$/.test(asked)){
   const keep = location.hash.startsWith('#plan/') || location.hash.startsWith('#3d/');
   history.replaceState(null, '', location.pathname + (keep ? location.hash : '#plan/' + asked));
 }
-loadPlans().then(() => { if(location.hash.startsWith('#3d/')) open3d(location.hash.split('/')[1]); });
+const firstPlans = loadPlans().then(() => { if(location.hash.startsWith('#3d/')) open3d(location.hash.split('/')[1]); });
 route();
+
+/* =================== разходката из таблото (onboarding.js) =================== */
+let guide = null;
+function startGuide(){
+  if(guide?.running) return;
+  guide = dashboardGuide({me, plans, phone: isPhone(), save: change => post('/api/auth/profile', {prefs: change})
+    .then(({user}) => { me = {...me, ...user}; })});
+  setMenu(false);
+  guide.start(0);
+}
+// към проверката на плана или 3D огледа разходката из таблото спира — там тя няма какво да покаже
+addEventListener('hashchange', () => {
+  if(guide?.running && /^#(proverka|3d)\//.test(location.hash)) guide.stop();
+});
+document.addEventListener('click', event => {
+  if(!event.target.closest('[data-guide-start]')) return;
+  event.preventDefault();
+  if(location.hash.startsWith('#nastroiki')) location.hash = '#tablo';
+  startGuide();
+});
+$('#guide-viewer-reset').addEventListener('click', async () => {
+  try{ localStorage.removeItem('dometria-guide-viewer'); }catch{ /* */ }
+  await savePrefs({guide_viewer: ''});
+  say('#pref-status', t('Разходката ще се покаже при следващото отваряне на 3D огледа.'));
+});
+// първото влизане: след профила и плановете; не върху 3D огледа и не върху проверка на план.
+// Поканата за Discord (discord-invite.js) чака това решение — двата прозореца не идват заедно.
+let decideGuide;
+window.dometriaGuideDecision = new Promise(resolve => { decideGuide = resolve; });
+Promise.all([refreshMe(), firstPlans]).then(() => {
+  if(!me || guideSeen(me) || location.hash.startsWith('#3d/') || location.hash.startsWith('#proverka/')) return decideGuide(false);
+  decideGuide(true);
+  setTimeout(startGuide, 600);
+}).catch(() => decideGuide(false));

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доклад за проекта — Dometria</title>
+<meta name="description" content="Доклад за обзавеждането на апартамент: план, 3D изгледи, продукти и ориентировъчна цена.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/report.css">
+</head>
+<body class="rp">
+<a class="skip" href="#rp-main">Към съдържанието</a>
+<header class="rp-top">
+  <a class="rp-logo" href="/" title="dometria.app"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+  <div class="rp-actions">
+    <button type="button" class="rp-btn" id="rp-copy">Копирай линка</button>
+    <button type="button" class="rp-btn rp-btn-main" id="rp-print">Свали като PDF</button>
+  </div>
+</header>
+
+<main class="rp-main" id="rp-main">
+  <p class="rp-loading" id="rp-loading">Зарежда доклада…</p>
+  <div class="rp-error" id="rp-error" role="alert" hidden></div>
+
+  <article id="rp-doc" hidden>
+    <header class="rp-head">
+      <p class="rp-eyebrow">Доклад за проекта</p>
+      <h1 id="rp-title"></h1>
+      <p class="rp-sub" id="rp-sub"></p>
+    </header>
+
+    <aside class="rp-note" role="note">
+      <b>Ориентировъчна сметка, не оферта.</b>
+      <span>Цените и наличностите са от сайтовете на магазините към датата на проверка, посочена до всеки продукт, и могат да се променят. Сумата не включва доставка, монтаж, настилки и ремонт. Проверете цената в магазина преди покупка.</span>
+    </aside>
+
+    <section class="rp-cards" aria-label="Накратко">
+      <div class="rp-card rp-card-total"><span>Обща ориентировъчна цена</span><b id="rp-total"></b><small id="rp-total-sub"></small></div>
+      <div class="rp-card"><span>Стил</span><b id="rp-style"></b></div>
+      <div class="rp-card"><span>Площ</span><b id="rp-area"></b><small id="rp-rooms-count"></small></div>
+      <div class="rp-card"><span>Цените са проверени</span><b id="rp-checked"></b></div>
+    </section>
+
+    <section class="rp-section" aria-labelledby="rp-images-h">
+      <h2 id="rp-images-h">План и изгледи</h2>
+      <div class="rp-images" id="rp-images"></div>
+    </section>
+
+    <section class="rp-section rp-split" aria-labelledby="rp-break-h">
+      <h2 id="rp-break-h" class="sr-only">Разбивка на сумата</h2>
+      <div>
+        <h3>По помещения</h3>
+        <table class="rp-bars" id="rp-by-room"></table>
+      </div>
+      <div>
+        <h3>По вид</h3>
+        <table class="rp-bars" id="rp-by-category"></table>
+      </div>
+    </section>
+
+    <section class="rp-section" aria-labelledby="rp-items-h">
+      <h2 id="rp-items-h">Продуктите</h2>
+      <p class="rp-muted" id="rp-items-note"></p>
+      <div id="rp-items"></div>
+    </section>
+
+    <footer class="rp-foot">
+      <p>Ориентировъчна сметка, не оферта. Цените и наличностите се променят — до всеки продукт стои датата, на която е проверена цената му, и връзка към магазина.</p>
+      <p>Създадено с Dometria · <a href="https://dometria.app">dometria.app</a> · <span id="rp-created"></span></p>
+    </footer>
+  </article>
+</main>
+<p class="sr-only" id="rp-live" aria-live="polite"></p>
+<script type="module" src="/assets/report.js"></script>
+</body>
+</html>

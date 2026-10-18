@@ -1,0 +1,193 @@
+{
+  "measurements": [
+    {
+      "start_px": {
+        "x": 90.42,
+        "y": 40.716
+      },
+      "end_px": {
+        "x": 569.58,
+        "y": 40.716
+      },
+      "stated_mm": 6000.0,
+      "label": "6000"
+    },
+    {
+      "start_px": {
+        "x": 90.42,
+        "y": 427.28400000000005
+      },
+      "end_px": {
+        "x": 569.58,
+        "y": 427.28400000000005
+      },
+      "stated_mm": 6000.0,
+      "label": "6000"
+    },
+    {
+      "start_px": {
+        "x": 39.6,
+        "y": 89.85600000000001
+      },
+      "end_px": {
+        "x": 39.6,
+        "y": 378.144
+      },
+      "stated_mm": 3600.0,
+      "label": "3600"
+    },
+    {
+      "start_px": {
+        "x": 620.4,
+        "y": 89.85600000000001
+      },
+      "end_px": {
+        "x": 620.4,
+        "y": 378.144
+      },
+      "stated_mm": 3600.0,
+      "label": "3600"
+    }
+  ],
+  "walls": [
+    {
+      "id": "W1",
+      "start_px": {
+        "x": 90.42,
+        "y": 90.32400000000001
+      },
+      "end_px": {
+        "x": 569.58,
+        "y": 90.32400000000001
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W2",
+      "start_px": {
+        "x": 569.58,
+        "y": 90.32400000000001
+      },
+      "end_px": {
+        "x": 569.58,
+        "y": 377.208
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W3",
+      "start_px": {
+        "x": 569.58,
+        "y": 377.208
+      },
+      "end_px": {
+        "x": 90.42,
+        "y": 377.208
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W4",
+      "start_px": {
+        "x": 90.42,
+        "y": 377.208
+      },
+      "end_px": {
+        "x": 90.42,
+        "y": 90.32400000000001
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W5",
+      "start_px": {
+        "x": 409.20000000000005,
+        "y": 90.32400000000001
+      },
+      "end_px": {
+        "x": 409.20000000000005,
+        "y": 377.208
+      },
+      "thickness_mm": null,
+      "exterior": false
+    }
+  ],
+  "openings": [
+    {
+      "id": "O1",
+      "kind": "window",
+      "wall_id": "W3",
+      "start_px": {
+        "x": 190.08,
+        "y": 377.208
+      },
+      "end_px": {
+        "x": 310.86,
+        "y": 377.208
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    },
+    {
+      "id": "O2",
+      "kind": "door",
+      "wall_id": "W5",
+      "start_px": {
+        "x": 409.20000000000005,
+        "y": 120.74400000000001
+      },
+      "end_px": {
+        "x": 409.20000000000005,
+        "y": 163.8
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": 0.0
+    },
+    {
+      "id": "O3",
+      "kind": "door",
+      "wall_id": "W2",
+      "start_px": {
+        "x": 569.58,
+        "y": 199.36800000000002
+      },
+      "end_px": {
+        "x": 569.58,
+        "y": 270.504
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": 0.0
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "Спалня",
+      "marker_px": {
+        "x": 252.12,
+        "y": 234.0
+      },
+      "stated_area_m2": 12.78,
+      "stated_size_m": []
+    },
+    {
+      "id": "R2",
+      "name": "Антре",
+      "marker_px": {
+        "x": 486.42,
+        "y": 234.0
+      },
+      "stated_area_m2": 6.08,
+      "stated_size_m": []
+    }
+  ],
+  "ceiling_mm": null,
+  "notes": "Ширините и височините на вратите/прозорците и дебелините на стените не са изписани с числов текст."
+}

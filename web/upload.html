@@ -37,6 +37,10 @@
       <p class="dash-group">Разгледай</p>
       <a href="#katalog" data-nav="katalog" title="Каталог"><svg aria-hidden="true"><use href="/assets/icons.svg#store"/></svg><span>Каталог</span></a>
       <a href="#stilove" data-nav="stilove" title="Стилове"><svg aria-hidden="true"><use href="/assets/icons.svg#palette"/></svg><span>Стилове</span></a>
+
+      <p class="dash-group">Помощ</p>
+      <button type="button" data-guide-start title="Разходка из таблото"><svg aria-hidden="true"><use href="/assets/icons.svg#play"/></svg><span>Разходка из таблото</span></button>
+      <a href="/#vaprosi" target="_blank" rel="noopener" title="Въпроси и отговори"><svg aria-hidden="true"><use href="/assets/icons.svg#doc"/></svg><span>Въпроси и отговори</span></a>
     </nav>
 
     <!-- профилът — долу, както в AI инструментите; менюто се отваря нагоре -->
@@ -250,6 +254,7 @@
             <ol class="wiz-what">
               <li><b>Разчитане</b><span>Gemini чете стените, вратите, размерите и стаите (~1 мин.)</span></li>
               <li><b>Проверка по чертежа</b><span>стените се сверяват с картинката, мащабът — с размерите</span></li>
+              <li><b>Вашата проверка</b><span>виждате разпознатото върху чертежа и го поправяте, преди 3D модела</span></li>
               <li><b>3D и обзавеждане</b><span>моделът в три стила с истински продукти и цени (~1–2 мин.)</span></li>
             </ol>
             <label class="wiz-consent"><input type="checkbox" id="consent">
@@ -287,11 +292,23 @@
               <li data-stage="чака"><i></i><span>Качен, чака своя ред</span></li>
               <li data-stage="разчитане"><i></i><span>Gemini разчита чертежа</span></li>
               <li data-stage="план"><i></i><span>Мащаб, стени по чертежа, помещения</span></li>
+              <li data-stage="преглед"><i></i><span>Вие проверявате разчетения план</span></li>
               <li data-stage="строеж"><i></i><span>3D модел и обзавеждане в три стила</span></li>
               <li data-stage="готово"><i></i><span>Готово</span></li>
             </ol>
             <div id="failure" class="dash-alert" role="alert" hidden></div>
+            <div id="review-call" class="rv-call" hidden>
+              <div><b>Разчитането е готово — проверете плана.</b>
+                <p>Вижте стените, вратите, прозорците и помещенията върху чертежа, поправете каквото не е вярно и потвърдете. Чак тогава строим 3D модела.</p></div>
+              <a class="dash-btn dash-btn-gold" id="review-go" href="#">Провери плана</a>
+            </div>
             <div id="result" hidden></div>
+            <div id="reports" class="dash-reports" hidden>
+              <h3>Доклади за клиента</h3>
+              <p class="dash-muted">Създават се от 3D огледа с бутона „Доклад“ — 2D план, изгледи, продуктите, сумата по помещения и линкове към магазините. Изтрит доклад спира да се отваря по линка.</p>
+              <ul id="reports-list"></ul>
+              <a class="dash-btn dash-btn-sm" id="reports-new" href="#">Създай доклад в 3D огледа</a>
+            </div>
           </section>
           <aside class="dash-panel job-side">
             <header class="dash-panel-head"><h2>Чертежът</h2></header>
@@ -299,6 +316,86 @@
             <dl id="job-facts"></dl>
           </aside>
         </div>
+      </div>
+
+      <!-- ============ Проверка на разчетения план (web/assets/review.js) ============ -->
+      <div class="dash-view" data-view="proverka" hidden>
+        <div class="job-head">
+          <a class="dash-btn dash-btn-sm" id="rv-back" href="#planove">Плановете</a>
+          <div class="job-title"><h1 id="rv-name">Проверка на плана</h1><span class="dash-badge work" id="rv-badge">Чака проверка</span></div>
+          <div class="job-actions">
+            <button class="dash-btn" type="button" id="rv-reset" data-rv-edit>Върни разчетеното</button>
+            <button class="dash-btn" type="button" id="rv-save" data-rv-edit disabled>Запази</button>
+            <button class="dash-btn dash-btn-gold" type="button" id="rv-confirm" data-rv-edit>Потвърди и строй 3D</button>
+          </div>
+        </div>
+        <div class="rv-intro" data-rv-edit>
+          <p><b>Проверете разчетеното, преди да построим 3D модела.</b> Изкуственият интелект може да сгреши — да пропусне стена, да сложи врата на грешно място или да обърка името и площта на стая. Поправете каквото не е вярно и потвърдете.</p>
+          <p class="dash-muted">Каченият чертеж и разчетеното от системата се пазят непроменени. Промените се записват само когато натиснете „Запази“ или „Потвърди и строй 3D“.</p>
+        </div>
+        <p class="rv-intro rv-readonly" id="rv-readonly" hidden>Планът е потвърден и 3D моделът е построен по него — тук само се вижда какво е разчетено и поправено.</p>
+        <p class="dash-note" id="rv-edited" hidden>Планът съдържа ваши поправки.</p>
+        <p class="dash-muted" id="rv-loading">Зарежда чертежа…</p>
+        <div id="rv-error" class="dash-alert" role="alert" hidden></div>
+
+        <div class="rv-grid" id="rv-body" hidden>
+          <section class="dash-panel rv-stage" aria-labelledby="rv-stage-h">
+            <h2 class="sr-only" id="rv-stage-h">Чертежът с разпознатото</h2>
+            <div class="rv-tools" role="toolbar" aria-label="Инструменти за поправка">
+              <div class="rv-tool-group">
+                <button type="button" class="rv-tool" data-tool="select" aria-pressed="true" title="Избор (V)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></svg><span>Избор</span></button>
+                <button type="button" class="rv-tool" data-tool="wall" aria-pressed="false" data-rv-edit title="Стена (W)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.6"/><circle cx="20" cy="4" r="1.6"/></svg><span>Стена</span></button>
+                <button type="button" class="rv-tool" data-tool="door" aria-pressed="false" data-rv-edit title="Врата (D)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M6 20V6M6 6a14 14 0 0 1 14 14"/></svg><span>Врата</span></button>
+                <button type="button" class="rv-tool" data-tool="window" aria-pressed="false" data-rv-edit title="Прозорец (O)"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M3 12h18"/></svg><span>Прозорец</span></button>
+                <button type="button" class="rv-tool" data-tool="passage" aria-pressed="false" data-rv-edit title="Проход (P)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h5M16 12h5M8 8v8M16 8v8"/></svg><span>Проход</span></button>
+                <button type="button" class="rv-tool" data-tool="room" aria-pressed="false" data-rv-edit title="Помещение (R)"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 9v6M9 12h6"/></svg><span>Помещение</span></button>
+              </div>
+              <div class="rv-tool-group">
+                <button type="button" class="rv-icon" id="rv-undo" data-rv-edit disabled title="Отмени (Ctrl+Z)" aria-label="Отмени"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+                <button type="button" class="rv-icon" id="rv-redo" data-rv-edit disabled title="Повтори (Ctrl+Shift+Z)" aria-label="Повтори"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+                <button type="button" class="rv-icon" id="rv-zoom-out" title="Отдалечи (−)" aria-label="Отдалечи"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+                <button type="button" class="rv-icon" id="rv-zoom-in" title="Приближи (+)" aria-label="Приближи"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+                <button type="button" class="rv-icon" id="rv-fit" title="Целият чертеж (0)" aria-label="Целият чертеж"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                <label class="rv-opacity" title="Колко се вижда чертежът"><span>Чертеж</span><input type="range" id="rv-opacity" min="0" max="100" value="70"></label>
+              </div>
+            </div>
+            <div class="rv-canvas" id="rv-canvas" tabindex="0" role="application" aria-label="Чертежът с разпознатите стени, отвори и помещения" aria-describedby="rv-help">
+              <svg id="rv-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <span class="rv-checking" id="rv-checking" hidden>Проверява…</span>
+            </div>
+            <p class="rv-help" id="rv-help"></p>
+            <ul class="rv-legend" aria-label="Легенда">
+              <li><i class="lg-wall"></i>Стени</li><li><i class="lg-door"></i>Врати</li><li><i class="lg-window"></i>Прозорци</li>
+              <li><i class="lg-passage"></i>Проходи</li><li><i class="lg-room"></i>Помещения</li><li><i class="lg-dangle"></i>Незакачен край на стена</li>
+            </ul>
+          </section>
+
+          <aside class="rv-side">
+            <section class="dash-panel" aria-labelledby="rv-props-h">
+              <header class="dash-panel-head"><h2 id="rv-props-h">Избрано</h2></header>
+              <div id="rv-props-body" class="rv-props"></div>
+            </section>
+            <section class="dash-panel" aria-labelledby="rv-rooms-h">
+              <header class="dash-panel-head"><h2 id="rv-rooms-h">Помещения</h2><span class="dash-muted" id="rv-total"></span></header>
+              <ul class="rv-room-list" id="rv-rooms"></ul>
+            </section>
+            <section class="dash-panel" id="rv-problems-box" aria-labelledby="rv-problems-h" hidden>
+              <header class="dash-panel-head"><h2 id="rv-problems-h">За поправяне</h2></header>
+              <ul class="rv-problems" id="rv-problems"></ul>
+            </section>
+            <details class="dash-panel rv-scale">
+              <summary>Мащаб</summary>
+              <p class="dash-muted" id="rv-scale-now"></p>
+              <p class="dash-muted" id="rv-scale-note"></p>
+              <button type="button" class="dash-btn dash-btn-sm" id="rv-scale-fit" hidden>Нагласи мащаба по тези площи</button>
+              <button type="button" class="dash-btn dash-btn-sm dash-btn-ghost" id="rv-scale-back" hidden>Върни мащаба от чертежа</button>
+            </details>
+            <div class="rv-confirm" data-rv-edit>
+              <p id="rv-confirm-note" class="dash-muted"></p>
+            </div>
+          </aside>
+        </div>
+        <p class="sr-only" id="rv-live" aria-live="polite"></p>
       </div>
 
       <!-- ============ Моите планове ============ -->
@@ -444,6 +541,13 @@
               <label class="dash-field set-units">Размерите на чертежите ми обикновено са в
                 <select id="pref-units"><option value="">Не знам — нека се разпознава</option><option value="метри">метри (м)</option>
                   <option value="сантиметри">сантиметри (см)</option><option value="милиметри">милиметри (мм)</option></select></label>
+              <div class="set-line set-guides">
+                <span><b>Разходки</b><small class="dash-muted">Кратките обяснения при първото отваряне на таблото и на 3D огледа.</small></span>
+                <span class="set-guide-btns">
+                  <button class="dash-btn" type="button" data-guide-start>Пусни разходката из таблото</button>
+                  <button class="dash-btn" type="button" id="guide-viewer-reset">Покажи разходката в 3D огледа отново</button>
+                </span>
+              </div>
               <p class="set-status" id="pref-status" role="status"></p>
             </section>
 

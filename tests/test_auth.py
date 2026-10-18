@@ -20,7 +20,7 @@ def база(tmp_path, monkeypatch):
 def test_паролата_не_се_пази_като_текст(база):
     профил, знак = auth.register("Ana@Primer.BG", "dulga-parola-1", "Ана")
     assert профил | {"email": "ana@primer.bg", "name": "Ана", "providers": ["password"]} == профил
-    assert профил["avatar"] is None and профил["prefs"] == {"style": "modern", "units": ""}
+    assert профил["avatar"] is None and профил["prefs"] == {"style": "modern", "units": "", "guide_dashboard": "", "guide_viewer": ""}
     сурово = база.read_bytes()
     assert b"dulga-parola-1" not in сурово and знак.encode() not in сурово   # и знакът е само отпечатък
     assert auth.user_for(знак)["email"] == "ana@primer.bg"
@@ -226,9 +226,13 @@ def _профил(tmp_path, monkeypatch):
 def test_името_и_предпочитанията(tmp_path, monkeypatch):
     номер = _профил(tmp_path, monkeypatch)
     профил = auth.update_profile(номер, name="  Иво   Петров ", prefs={"style": "nordic"})
-    assert профил["name"] == "Иво Петров" and профил["prefs"] == {"style": "nordic", "units": ""}
+    assert профил["name"] == "Иво Петров" and профил["prefs"] == {"style": "nordic", "units": "", "guide_dashboard": "", "guide_viewer": ""}
     assert auth.update_profile(номер, prefs={"units": "сантиметри"})["prefs"]["style"] == "nordic"
-    for лошо in ({"name": ""}, {"name": "я" * 81}, {"prefs": {"style": "baroque"}}, {"prefs": {"theme": "x"}}):
+    # разходките: видяна е („done“) или пак ще се покаже („“)
+    assert auth.update_profile(номер, prefs={"guide_dashboard": "done"})["prefs"]["guide_dashboard"] == "done"
+    assert auth.update_profile(номер, prefs={"guide_dashboard": ""})["prefs"]["guide_dashboard"] == ""
+    for лошо in ({"name": ""}, {"name": "я" * 81}, {"prefs": {"style": "baroque"}}, {"prefs": {"theme": "x"}},
+                 {"prefs": {"guide_viewer": "yes"}}):
         with pytest.raises(auth.AuthError):
             auth.update_profile(номер, **лошо)
 
