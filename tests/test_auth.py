@@ -254,6 +254,10 @@ def test_профилната_снимка_се_изрязва_и_чисти(tmp
         assert готова.format == "WEBP" and готова.size == (256, 256) and not готова.getexif()
     with pytest.raises(auth.AuthError):
         auth.set_avatar(номер, b"<svg></svg>")
+    # записана, но без файл (изтрит на ръка) — без адрес, за да се покаже началната буква
+    auth.avatar_path(номер).unlink()
+    assert auth.update_profile(номер)["avatar"] is None
+    auth.set_avatar(номер, буфер.getvalue())
     assert auth.remove_avatar(номер)["avatar"] is None and not auth.avatar_path(номер).exists()
 
 
