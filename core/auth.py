@@ -115,7 +115,9 @@ def _public(row) -> dict:
     return {"email": row["email"], "name": row["name"] or row["email"].split("@")[0],
             "providers": [p for p, k in (("password", "password"), ("google", "google_sub"))
                           if row[k]],
-            "avatar": f"/api/auth/avatar?v={int(row['avatar'])}" if row["avatar"] else None,
+            # само ако файлът го има — иначе снимката е празно кръгче вместо началната буква
+            "avatar": (f"/api/auth/avatar?v={int(row['avatar'])}"
+                       if row["avatar"] and avatar_path(row["id"]).exists() else None),
             "prefs": _prefs(row["prefs"]), "created_at": row["created_at"]}
 
 
