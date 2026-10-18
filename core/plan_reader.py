@@ -37,6 +37,9 @@ class ReadResult:
     project: Project
     calibration: Calibration
     warnings: list[str]
+    # пикселът на чертежа, който е (0, 0) в милиметри — за да се покаже планът
+    # върху самия чертеж (проверката от човека, core/review.py)
+    origin_px: tuple[float, float] = (0.0, 0.0)
 
 
 def _bounds(raw: RawPlan) -> tuple[float, float, float, float]:
@@ -177,7 +180,7 @@ def read_plan(raw: RawPlan, known_area_m2: float | None = None) -> ReadResult:
     if raw.notes:
         warnings.append(f"бележки от разпознаването: {raw.notes}")
 
-    return ReadResult(project=project, calibration=calibration, warnings=warnings)
+    return ReadResult(project=project, calibration=calibration, warnings=warnings, origin_px=origin)
 
 
 MIN_OPENING_MM = 300.0

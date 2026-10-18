@@ -93,11 +93,28 @@ def png(size=(820, 780)) -> bytes:
     return буфер.getvalue()
 
 
-def изчакай(port, ид, срок=120):
+def потвърди(port, ид, body=b"{}"):
+    """Като човека в таблото: „Потвърди и строй 3D“ — с бисквитката на собственика."""
+    from core import auth
+
+    собственик = server.Работа.прочети(ид).собственик
+    бисквитка = {"Cookie": f"{auth.COOKIE}={auth.new_session(собственик)}", "Content-Type": "application/json"}
+    return заявка(port, "POST", f"/api/my/plans/{ид}/confirm", body=body, headers=бисквитка)
+
+
+def изчакай(port, ид, срок=120, потвърждава=True):
+    """До края на обработката. Планът спира на „преглед“ (проверката от човека) —
+    тук се потвърждава непроменен, освен ако потвърждава=False."""
     край = time.monotonic() + срок
     while time.monotonic() < край:
         _, _, тяло = заявка(port, "GET", f"/api/plans/{ид}")
         работа = json.loads(тяло)
+        if работа["stage"] == "преглед":
+            if not потвърждава:
+                return работа
+            код, _, отговор = потвърди(port, ид)
+            assert код == 202, отговор
+            continue
         if работа["done"]:
             return работа
         time.sleep(0.3)
@@ -113,6 +130,7 @@ def изчакай(port, ид, срок=120):
     ("/login", "Вход — Dometria"),
     ("/privacy", "Политика за поверителност — Dometria"),
     ("/terms", "Общи условия — Dometria"),
+    ("/tochnost", "Точност — Dometria"),
 ])
 def test_страниците_се_отварят(сървър, path, title):
     status, headers, тяло = заявка(сървър, "GET", path, headers=dict(ВЛЯЗЪЛ) if path == "/upload" else None)
@@ -888,7 +906,7 @@ def test_robots_и_картата_на_сайта(сървър):
     корен = ET.fromstring(тяло)
     адреси = [u.findtext("{http://www.sitemaps.org/schemas/sitemap/0.9}loc") for u in корен]
     основа = _основа(сървър)
-    assert set(адреси) == {основа + п + е for п in ("/", "/catalog", "/demo/viewer.html", "/privacy", "/terms")
+    assert set(адреси) == {основа + п + е for п in ("/", "/catalog", "/demo/viewer.html", "/privacy", "/terms", "/tochnost")
                            for е in ("", "?lang=bg")}
     assert all(len(u.findall("{http://www.w3.org/1999/xhtml}link")) == 3 for u in корен)
 
@@ -983,3 +1001,198 @@ def test_моделите_са_свити_и_кеширани(сървър):
     отговор = conn.getresponse()
     json.loads(отговор.read())
     assert отговор.getheader("Content-Encoding") is None
+
+
+# --- проверката на разчетения план от човека (core/review.py) ---------------------------
+
+def _за_проверка(сървър, monkeypatch, имейл):
+    import providers.base
+    from core import auth
+
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini())
+    _, знак = auth.register(имейл, "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}"}
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?style=modern", body=png(), headers={"Content-Type": "image/png", **аз})
+    работа = изчакай(сървър, json.loads(тяло)["id"], потвърждава=False)
+    return работа, {**аз, "Content-Type": "application/json"}
+
+
+def test_разчетеният_план_чака_проверка_и_не_се_строи_сам(сървър, monkeypatch):
+    работа, аз = _за_проверка(сървър, monkeypatch, "proverka@primer.bg")
+    assert работа["stage"] == "преглед" and not работа["done"]
+    папка = server.PLANS_DIR / работа["id"]
+    assert not (папка / "model.json").exists()                     # без 3D, докато човекът не потвърди
+    assert (папка / "plan-read.json").read_bytes() == (папка / "plan.json").read_bytes()
+    код, _, тяло = заявка(сървър, "GET", f"/api/my/plans/{работа['id']}/review", headers=аз)
+    assert код == 200
+    данни_ = json.loads(тяло)
+    assert данни_["editable"] and данни_["image"].endswith("/input.png")
+    assert данни_["mm_per_px"] > 0 and len(данни_["origin_px"]) == 2
+    assert sorted(с["name"] for с in данни_["check"]["rooms"]) == ["Антре", "Дневна", "Кухня", "Санузел"]
+    assert данни_["check"]["ok"] and all(с["polygon"] for с in данни_["check"]["rooms"])
+    # чужд профил не вижда и не пипа
+    from core import auth
+
+    _, знак = auth.register("chuzhd-proverka@primer.bg", "parola-za-proba")
+    чужд = {"Cookie": f"{auth.COOKIE}={знак}", "Content-Type": "application/json"}
+    assert заявка(сървър, "GET", f"/api/my/plans/{работа['id']}/review", headers=чужд)[0] == 404
+    assert заявка(сървър, "POST", f"/api/my/plans/{работа['id']}/confirm", body=b"{}", headers=чужд)[0] == 404
+    # обикновена форма от чужд сайт — не
+    assert заявка(сървър, "POST", f"/api/my/plans/{работа['id']}/confirm", body=b"{}",
+                  headers={"Cookie": аз["Cookie"], "Content-Type": "text/plain"})[0] == 403
+
+
+def test_поправката_се_пази_само_при_запис_и_стига_до_3d(сървър, monkeypatch):
+    работа, аз = _за_проверка(сървър, monkeypatch, "popravka@primer.bg")
+    ид = работа["id"]
+    папка = server.PLANS_DIR / ид
+    разчетено = (папка / "plan-read.json").read_text(encoding="utf-8")
+    план = json.loads(заявка(сървър, "GET", f"/api/my/plans/{ид}/review", headers=аз)[2])["plan"]
+    кухня = next(r for r in план["rooms"] if r["name"] == "Кухня")
+    кухня["name"], кухня["stated_area_m2"] = "Кухня с трапезария", 15.8
+    тяло = json.dumps({"plan": план}).encode()
+    # „провери“ не записва нищо
+    код, _, отговор = заявка(сървър, "POST", f"/api/my/plans/{ид}/review-check", body=тяло, headers=аз)
+    assert код == 200 and json.loads(отговор)["check"]["ok"]
+    assert (папка / "plan.json").read_text(encoding="utf-8") == разчетено
+    # „запиши“ — записва; разчетеното остава непокътнато
+    код, _, отговор = заявка(сървър, "POST", f"/api/my/plans/{ид}/review", body=тяло, headers=аз)
+    assert код == 200
+    assert "Кухня с трапезария" in (папка / "plan.json").read_text(encoding="utf-8")
+    assert (папка / "plan-read.json").read_text(encoding="utf-8") == разчетено
+    # стая без стени около точката си — проверката я посочва и потвърждението се отказва
+    лош = json.loads(json.dumps(план))
+    лош["rooms"].append({"id": "R99", "name": "Извън", "marker": [-50000, -50000]})
+    код, _, отговор = заявка(сървър, "POST", f"/api/my/plans/{ид}/confirm", body=json.dumps({"plan": лош}).encode(), headers=аз)
+    assert код == 422
+    assert any(п.get("id") == "R99" for п in json.loads(отговор)["check"]["problems"])
+    # „върни разчетеното“ и пак поправката, после потвърждение → 3D с новото име
+    assert json.loads(заявка(сървър, "POST", f"/api/my/plans/{ид}/review-reset", body=b"{}", headers=аз)[2])["edited"] is False
+    assert (папка / "plan.json").read_text(encoding="utf-8") == разчетено
+    код, _, _ = заявка(сървър, "POST", f"/api/my/plans/{ид}/confirm", body=тяло, headers=аз)
+    assert код == 202
+    готова = изчакай(сървър, ид)
+    assert готова["stage"] == "готово", готова
+    assert "Кухня с трапезария" in [r["name"] for r in готова["result"]["rooms"]]
+    assert готова["result"]["reviewed"] is True
+    # след строежа проверката е само за гледане
+    assert json.loads(заявка(сървър, "GET", f"/api/my/plans/{ид}/review", headers=аз)[2])["editable"] is False
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/review", body=тяло, headers=аз)[0] == 409
+
+
+def test_лош_план_от_таблото_се_отказва_с_обяснение(сървър, monkeypatch):
+    работа, аз = _за_проверка(сървър, monkeypatch, "losh-plan@primer.bg")
+    ид = работа["id"]
+    план = json.loads(заявка(сървър, "GET", f"/api/my/plans/{ид}/review", headers=аз)[2])["plan"]
+    for развали, дума in ((lambda п: п["walls"].clear(), "стена"),
+                          (lambda п: п["rooms"][0].update(name="  "), "име"),
+                          (lambda п: п["openings"][0].update(width_mm=50), "ширината"),
+                          (lambda п: п["walls"].append(dict(п["walls"][0])), "повтарящ")):
+        лош = json.loads(json.dumps(план))
+        развали(лош)
+        код, _, отговор = заявка(сървър, "POST", f"/api/my/plans/{ид}/review", body=json.dumps({"plan": лош}).encode(), headers=аз)
+        assert код == 400 and дума in json.loads(отговор)["error"], отговор
+    assert (server.PLANS_DIR / ид / "plan.json").read_bytes() == (server.PLANS_DIR / ид / "plan-read.json").read_bytes()
+
+
+def test_план_за_проверка_може_да_се_изтрие(сървър, monkeypatch):
+    работа, аз = _за_проверка(сървър, monkeypatch, "iztrii-proverka@primer.bg")
+    assert заявка(сървър, "POST", f"/api/my/plans/{работа['id']}/delete", body=b"{}", headers=аз)[0] == 200
+    assert not (server.PLANS_DIR / работа["id"]).exists()
+
+
+# --- докладът за клиента (core/report.py) -------------------------------------------------
+
+def _jpeg() -> str:
+    import base64
+    import io
+
+    from PIL import Image
+
+    буфер = io.BytesIO()
+    Image.new("RGB", (64, 36), (180, 170, 220)).save(буфер, "JPEG")
+    return "data:image/jpeg;base64," + base64.b64encode(буфер.getvalue()).decode()
+
+
+def test_докладът_взима_цените_от_каталога_и_се_споделя_с_линк(сървър, monkeypatch):
+    import providers.base
+    from core import auth
+
+    monkeypatch.setattr(providers.base, "get_provider", lambda *a, **k: ЗаписанGemini())
+    _, знак = auth.register("doklad@primer.bg", "parola-za-proba")
+    аз = {"Cookie": f"{auth.COOKIE}={знак}", "Content-Type": "application/json"}
+    _, _, тяло = заявка(сървър, "POST", "/api/plans?style=modern", body=png(), headers={"Content-Type": "image/png", "Cookie": аз["Cookie"]})
+    ид = json.loads(тяло)["id"]
+    # докато планът чака проверка — доклад не става
+    изчакай(сървър, ид, потвърждава=False)
+    подобен = json.dumps({"style": "modern", "items": [{"id": "x", "room": "Кухня"}], "shots": []}).encode()
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/reports", body=подобен, headers=аз)[0] == 409
+    assert изчакай(сървър, ид)["stage"] == "готово"
+    модел = json.loads((server.PLANS_DIR / ид / "model.json").read_text(encoding="utf-8"))
+    предмети = модел["styles"]["modern"]["items"]
+    # огледът праща какво има; „цена“ от браузъра се пренебрегва, непознат номер — без цена
+    пратено = [{"id": i["item_id"], "room": i["room"], "price": 1} for i in предмети] + [{"id": "няма-такъв", "room": "Кухня"}]
+    данни_ = {"style": "modern", "title": "Проба <b>за</b> клиент", "items": пратено, "shots": [_jpeg(), _jpeg()]}
+    код, _, отговор = заявка(сървър, "POST", f"/api/my/plans/{ид}/reports", body=json.dumps(данни_).encode(), headers=аз)
+    assert код == 201, отговор
+    създаден = json.loads(отговор)
+    знак_д = създаден["token"]
+    assert създаден["url"] == f"/r/{знак_д}" and len(знак_д) == 22
+    # публичен по линка, без профил
+    код, _, отчет = заявка(сървър, "GET", f"/api/reports/{знак_д}")
+    assert код == 200
+    отчет = json.loads(отчет)
+    assert отчет["totals"]["total_eur"] == pytest.approx(модел["styles"]["modern"]["total"]["total_eur"], abs=0.05)
+    assert отчет["totals"]["unpriced_items"] == 1
+    assert all(р["price"] > 1 or р["category"] in ("wall_art", "tray") for р in отчет["items"])
+    assert all(р["url"].startswith("https://") and р["checked_on"] for р in отчет["items"])
+    assert sum(отчет["totals"]["by_room"].values()) == pytest.approx(отчет["totals"]["total_eur"], abs=0.1)
+    assert отчет["title"] == "Проба <b>за</b> клиент"           # текст, а не HTML — страницата го екранира
+    assert отчет["plan_svg"] == "plan.svg" and отчет["shots"] == ["shot-1.jpg", "shot-2.jpg"]
+    код, заглавки, _ = заявка(сървър, "GET", f"/r/{знак_д}")
+    assert код == 200 and "text/html" in заглавки.get("Content-Type", "")
+    assert заявка(сървър, "GET", f"/r/{знак_д}/plan.svg")[0] == 200
+    assert заявка(сървър, "GET", f"/r/{знак_д}/shot-1.jpg")[0] == 200
+    assert заявка(сървър, "GET", f"/r/{знак_д}/report.json")[0] == 404         # само кадрите и чертежът
+    assert заявка(сървър, "GET", f"/r/{знак_д}/../status.json")[0] == 404
+    # списъкът и триенето — само собственикът
+    списък = json.loads(заявка(сървър, "GET", f"/api/my/plans/{ид}/reports", headers=аз)[2])["reports"]
+    assert [о["token"] for о in списък] == [знак_д]
+    _, знак2 = auth.register("chuzhd-doklad@primer.bg", "parola-za-proba")
+    чужд = {"Cookie": f"{auth.COOKIE}={знак2}", "Content-Type": "application/json"}
+    assert заявка(сървър, "GET", f"/api/my/plans/{ид}/reports", headers=чужд)[0] == 404
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/reports", body=json.dumps(данни_).encode(), headers=чужд)[0] == 404
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/reports/{знак_д}/delete", body=b"{}", headers=чужд)[0] == 404
+    assert заявка(сървър, "POST", f"/api/my/plans/{ид}/reports/{знак_д}/delete", body=b"{}", headers=аз)[0] == 200
+    assert заявка(сървър, "GET", f"/api/reports/{знак_д}")[0] == 404
+    assert заявка(сървър, "GET", f"/r/{знак_д}")[0] == 404
+
+
+@pytest.mark.parametrize("развали, код", [
+    (lambda д: д.update(style="барок"), 400),
+    (lambda д: д.update(items=[]), 400),
+    (lambda д: д.update(shots=["data:image/png;base64,iVBORw0KGgo="]), 400),
+    (lambda д: д.update(shots=["data:image/jpeg;base64,AAAA"]), 400),
+    (lambda д: д.update(shots=[_jpeg()] * 5), 400),
+    (lambda д: д.update(items=[{"id": "няма", "room": "Кухня"}]), 400),
+])
+def test_лош_доклад_се_отказва(сървър, monkeypatch, развали, код):
+    готов = [p for p in server.PLANS_DIR.glob("*/model.json")]
+    if not готов:
+        pytest.skip("няма готов план от предишните тестове")
+    from core import auth
+
+    папка = готов[0].parent
+    собственик = server.Работа.прочети(папка.name).собственик
+    аз = {"Cookie": f"{auth.COOKIE}={auth.new_session(собственик)}", "Content-Type": "application/json"}
+    модел = json.loads(готов[0].read_text(encoding="utf-8"))
+    стил = next(iter(модел["styles"]))
+    данни_ = {"style": стил, "items": [{"id": i["item_id"], "room": i["room"]} for i in модел["styles"][стил]["items"][:5]],
+              "shots": []}
+    развали(данни_)
+    assert заявка(сървър, "POST", f"/api/my/plans/{папка.name}/reports", body=json.dumps(данни_).encode(), headers=аз)[0] == код
+
+
+def test_непознат_знак_на_доклад(сървър):
+    assert заявка(сървър, "GET", "/api/reports/kratak")[0] == 404
+    assert заявка(сървър, "GET", "/r/" + "A" * 22)[0] == 404

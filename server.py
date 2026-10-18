@@ -35,7 +35,13 @@
                         забравена парола — forgot (писмо), reset (GET ?t= проверка, POST нова парола)
     /auth/google        входът през Google и връщането оттам
     /api/plans/<id>     състоянието на обработката
+    /api/my/plans/<id>/reports  докладите за клиента (core/report.py): GET — списък; POST — нов
+                        (от огледа); POST …/reports/<знак>/delete — изтрива го и линкът спира
+    /r/<знак>           споделеният доклад (web/report.html); /api/reports/<знак> — данните му
     /api/my/plans       таблото: плановете на влезлия профил; POST …/<id>/delete, retry, cancel
+    /api/my/plans/<id>/review   проверката на разчетения план (core/review.py): GET — чертежът и
+                        разпознатото; POST review (запиши), review-check (само провери),
+                        review-reset (върни разчетеното), confirm (потвърди → 3D модел)
     /discord            верификацията в Discord (линкът от бота); GET /api/discord/preview — кой Discord профил;
                         POST /api/discord/verify — ролята по плана
     admin.<домейна>     админ панелът (core/admin_web.py, web/admin)
@@ -83,7 +89,7 @@ mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
             "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html", "/discord": "discord.html",
-            "/reset": "reset.html"}
+            "/reset": "reset.html", "/tochnost": "tochnost.html"}
 САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
@@ -96,7 +102,7 @@ mimetypes.add_type("image/webp", ".webp")
 # app.dometria.app): страниците му са там, а тези на сайта — на
 # ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
 ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord")
-САЙТЪТ = {"/catalog", "/privacy", "/terms", *ПРЕНАСОЧВАНИЯ}
+САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", *ПРЕНАСОЧВАНИЯ}
 
 
 # --- обработката на чертеж -----------------------------------------------------
@@ -147,12 +153,15 @@ def ключ_за(платен: bool) -> str | None:
     "чака": "Чака своя ред",
     "разчитане": "Gemini разчита чертежа",
     "план": "Смята мащаба и помещенията",
+    "преглед": "Чака вашата проверка на плана",
     "строеж": "Строи 3D модела и го обзавежда",
     "готово": "Готово",
     "грешка": "Не стана",
     "спряно": "Спряно",
 }
 КРАЙНИ = ("готово", "грешка", "спряно")
+# планът чака човека: нищо не работи по него — може да се трие като готовите
+БЕЗ_РАБОТА = (*КРАЙНИ, "преглед")
 
 
 class _Спряно(Exception):
@@ -195,6 +204,7 @@ class Работа:
     бюджет: float | None = None         # бюджетът за обзавеждане в евро; None — без ограничение
     платен: bool = False                # платен план — платеният ключ за Gemini (GEMINI_API_KEY_PAID)
     спряна: bool = False                # потребителят я спря
+    потвърден: bool = False             # човекът провери плана — следва строежът от plan.json
 
     @property
     def папка(self) -> Path:
@@ -268,7 +278,47 @@ def обработи(работа: Работа) -> None:
         работа.спряла = работа.етап
         смени("грешка")
 
+    def строеж() -> None:
+        """След проверката от човека: 3D моделът от plan.json, както го е потвърдил."""
+        from core import review
+        from core.schema import Project
+
+        try:
+            project = Project.model_validate_json((работа.папка / "plan.json").read_text(encoding="utf-8"))
+            project = project.model_copy(update={"name": работа.име})
+            стаи = detect_rooms(project)
+        except (OSError, ValueError) as error:
+            неуспех(f"Планът не става за 3D: {error}", "plan",
+                    "Отворете „Провери плана“, поправете помещенията и потвърдете отново.")
+            return
+        бележки, мащаб = review.warnings_and_calibration(работа.папка)
+        смени("строеж")
+        дневник = io.StringIO()
+        with contextlib.redirect_stdout(дневник):
+            build_output(project, работа.папка, furnish=True, wanted_styles=работа.стилове,
+                         budget=работа.бюджет)
+        (работа.папка / "build.log").write_text(дневник.getvalue(), encoding="utf-8")
+        провери()
+
+        модел = json.loads((работа.папка / "model.json").read_text(encoding="utf-8"))
+        работа.резултат = {
+            "rooms": [{"name": r.name, "area_m2": round(r.area_m2, 2)} for r in стаи],
+            "area_m2": round(sum(r.area_m2 for r in стаи), 2),
+            "walls": len(project.walls), "openings": len(project.openings),
+            "scale": мащаб,
+            "warnings": бележки,
+            "reviewed": json.loads((работа.папка / "review.json").read_text(encoding="utf-8")).get("edited", False),
+            "styles": [{"id": име, "total_eur": стил["total"].get("total_eur"),
+                        "items": стил["total"].get("total_items")}
+                       for име, стил in (модел.get("styles") or {}).items()],
+            "viewer": f"/plans/{работа.id}/viewer.html",
+        }
+        смени("готово")
+
     try:
+        if работа.потвърден:
+            строеж()
+            return
         смени("разчитане")
         raw = None
         спрени: set = set()                             # модели, които Google вече не дава (404)
@@ -330,33 +380,19 @@ def обработи(работа: Работа) -> None:
             неуспех(f"От прочетеното не става план: {error}", "plan",
                     "Добави известната площ на жилището или подсказка и опитай пак.")
             return
-        (работа.папка / "plan.json").write_text(
-            project.model_dump_json(indent=2, exclude_none=True), encoding="utf-8")
+        # разчетеното чака човека: plan-read.json остава непокътнат, plan.json е
+        # неговото копие, което таблото поправя (core/review.py); строежът — след „Потвърди“
+        from core import review
 
-        смени("строеж")
-        дневник = io.StringIO()
-        with contextlib.redirect_stdout(дневник):
-            build_output(project, работа.папка, furnish=True, wanted_styles=работа.стилове,
-                         budget=работа.бюджет)
-        (работа.папка / "build.log").write_text(дневник.getvalue(), encoding="utf-8")
-        провери()
-
-        модел = json.loads((работа.папка / "model.json").read_text(encoding="utf-8"))
         калибриране = прочетено.calibration
-        работа.резултат = {
-            "rooms": [{"name": r.name, "area_m2": round(r.area_m2, 2)} for r in стаи],
-            "area_m2": round(sum(r.area_m2 for r in стаи), 2),
-            "walls": len(project.walls), "openings": len(project.openings),
-            "scale": {"method": калибриране.method,
-                      "mm_per_px": round(калибриране.mm_per_px, 3),
-                      "used": len(калибриране.used), "rejected": len(калибриране.rejected)},
-            "warnings": прочетено.warnings,
-            "styles": [{"id": име, "total_eur": стил["total"].get("total_eur"),
-                        "items": стил["total"].get("total_items")}
-                       for име, стил in (модел.get("styles") or {}).items()],
-            "viewer": f"/plans/{работа.id}/viewer.html",
-        }
-        смени("готово")
+        review.save_reading(работа.папка, project, калибриране.mm_per_px, прочетено.origin_px, прочетено.warnings,
+                            {"method": калибриране.method, "mm_per_px": round(калибриране.mm_per_px, 3),
+                             "used": len(калибриране.used), "rejected": len(калибриране.rejected)},
+                            работа.вход_име)
+        работа.резултат = {"rooms": [{"name": r.name, "area_m2": round(r.area_m2, 2)} for r in стаи],
+                           "area_m2": round(sum(r.area_m2 for r in стаи), 2),
+                           "walls": len(project.walls), "openings": len(project.openings)}
+        смени("преглед")
     except _Спряно:
         return                          # състоянието „спряно" вече е записано
     except Exception as error:          # последната защита: съобщение, не мълчание
@@ -562,10 +598,15 @@ def направи_обработчик(данни: Данни, опашка: О
             заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
             return i18n.pick(self.headers.get("Cookie"), заявен)
 
-        def _json(self, данни_, код: int = 200) -> None:
+        def _json(self, данни_, код: int = 200, сурово: tuple[str, ...] = ()) -> None:
+            """„сурово“ — ключовете, които се пращат както са записани (планът в
+            проверката: преведени имена на стаи биха се записали обратно)."""
             from core import i18n
 
+            запазени = {к: данни_[к] for к in сурово if isinstance(данни_, dict) and к in данни_}
             данни_ = i18n.translate_json(данни_, self._език())   # текстът — на езика на гледащия
+            if запазени:
+                данни_ = {**данни_, **запазени}
             тяло = json.dumps(данни_, ensure_ascii=False).encode("utf-8")
             self.send_response(код)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -813,8 +854,10 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._грешка(404, "няма такъв план")
             if работа.етап not in ("грешка", "спряно"):
                 return self._грешка(409, "наново може само план, който не е станал или е спрян")
+            строеж = работа.потвърден and работа.спряла == "строеж" and (работа.папка / "review.json").exists()
             работа = Работа(**{**asdict(работа), "етап": "чака", "грешка": None, "вид_грешка": None, "съвет": None,
-                               "спряла": None, "бележка": None, "резултат": None, "спряна": False})
+                               "спряла": None, "бележка": None, "резултат": None, "спряна": False,
+                               "потвърден": строеж})
             опашка.добави(работа)
             return self._json(работа.като_речник(), 202)
 
@@ -827,11 +870,145 @@ def направи_обработчик(данни: Данни, опашка: О
             работа = опашка.вземи(ид) if ИД.match(ид) else None
             if работа is None or работа.собственик != номер:
                 return self._грешка(404, "няма такъв план")
-            if работа.етап not in КРАЙНИ:
+            if работа.етап not in БЕЗ_РАБОТА:
                 return self._грешка(409, "планът още се обработва — спрете го или изчакайте")
             shutil.rmtree(работа.папка, ignore_errors=True)
             опашка.забрави(ид)
             return self._json({"deleted": ид})
+
+        def _проверка(self, ид: str, действие: str) -> None:
+            """Проверката на разчетения план (core/review.py) — само собственикът.
+
+            GET — чертежът и разпознатото; review — запиши; review-check — само
+            провери, без запис; review-reset — върни разчетеното; confirm — запиши
+            (ако е подаден план) и пусни строежа. Записва се само при тези действия."""
+            from core import review
+
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            работа = опашка.вземи(ид) if ИД.match(ид) else None
+            if работа is None or работа.собственик != номер:
+                return self._грешка(404, "няма такъв план")
+            if not (работа.папка / "review.json").exists():
+                return self._грешка(404, "този план няма разчитане за проверка")
+            try:
+                if действие == "get":
+                    отговор = review.load(работа.папка)
+                    отговор["stage"], отговор["editable"] = работа.етап, работа.етап == "преглед"
+                    отговор["image"] = f"/plans/{работа.id}/{работа.вход_име}"
+                    return self._json(отговор, сурово=("plan", "image"))
+                if работа.етап != "преглед":
+                    return self._грешка(409, "планът вече е потвърден — проверката е само за гледане")
+                if действие == "review-reset":
+                    return self._json(review.reset(работа.папка), сурово=("plan",))
+                тяло = self._тяло(512 * 1024) if int(self.headers.get("Content-Length") or 0) else b"{}"
+                if тяло is None:
+                    return None
+                try:
+                    данни_ = json.loads(тяло)
+                    if not isinstance(данни_, dict):
+                        raise ValueError
+                except ValueError:
+                    return self._грешка(400, "лоша заявка")
+                мащаб = данни_.get("mm_per_px")
+                if мащаб is not None:
+                    try:
+                        мащаб = float(мащаб)
+                        if not 0.01 <= мащаб <= 1000:
+                            raise ValueError
+                    except (TypeError, ValueError):
+                        return self._грешка(400, "лош мащаб")
+                план = review.parse(данни_["plan"], работа.име) if "plan" in данни_ else None
+                if действие == "review-check":
+                    if план is None:
+                        return self._грешка(400, "няма план за проверка")
+                    план = review.normalize(план)
+                    return self._json({"check": review.check(план)})
+                if действие == "review":
+                    if план is None:
+                        return self._грешка(400, "няма план за запис")
+                    return self._json(review.save(работа.папка, план, мащаб), сурово=("plan",))
+                # confirm
+                if план is not None:
+                    review.save(работа.папка, план, мащаб)
+                from core.schema import Project
+
+                текущ = Project.model_validate_json((работа.папка / "plan.json").read_text(encoding="utf-8"))
+                проверка = review.check(текущ)
+                if not проверка["ok"]:
+                    return self._json({"error": "Планът още има нещо за поправяне — вижте списъка.",
+                                       "check": проверка}, 422)
+                работа.потвърден = True
+                работа.етап = "чака"
+                опашка.добави(работа)
+                return self._json(работа.като_речник(), 202)
+            except review.ReviewError as error:
+                return self._грешка(400, str(error))
+
+        def _доклади(self, ид: str, действие: str, знак: str | None = None) -> None:
+            """Докладите на един план — само собственикът създава, вижда списъка и трие."""
+            import base64
+
+            from core import report
+
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си, за да създадете доклад")
+            работа = опашка.вземи(ид) if ИД.match(ид) else None
+            if работа is None or работа.собственик != номер:
+                return self._грешка(404, "няма такъв план")
+            if действие == "list":
+                return self._json({"reports": report.listing(работа.папка)})
+            if действие == "delete":
+                if not report.delete(работа.папка, знак or ""):
+                    return self._грешка(404, "няма такъв доклад")
+                return self._json({"deleted": знак})
+            if работа.етап != "готово":
+                return self._грешка(409, "докладът е за готов план с 3D модел")
+            тяло = self._тяло(16 * 1024 * 1024)
+            if тяло is None:
+                return None
+            try:
+                данни_ = json.loads(тяло)
+                if not isinstance(данни_, dict):
+                    raise ValueError
+                кадри = []
+                for кадър in (данни_.get("shots") or [])[:report.МАКС_КАДРИ + 1]:
+                    if not isinstance(кадър, str) or not кадър.startswith("data:image/jpeg;base64,"):
+                        raise ValueError
+                    кадри.append(base64.b64decode(кадър.split(",", 1)[1], validate=True))
+                данни_["shots"] = кадри
+            except ValueError:
+                return self._грешка(400, "лоша заявка")
+            from core.catalogue import custom_categories
+            from core.site import ВИДОВЕ
+
+            видове = ВИДОВЕ | {k: v.get("name", k) for k, v in custom_categories().items()}
+            try:
+                създаден = report.create(работа.папка, данни_, данни.каталог(), видове)
+            except report.ReportError as error:
+                return self._грешка(error.code, str(error))
+            return self._json({**създаден, "url": f"/r/{създаден['token']}"}, 201)
+
+        def _споделен_доклад(self, път: str) -> None:
+            """/r/<знак> — страницата; /r/<знак>/shot-N.jpg, plan.svg — файловете; /api/reports/<знак> — данните."""
+            from core import report
+
+            if път.startswith("/api/reports/"):
+                папка = report.find(PLANS_DIR, път.rsplit("/", 1)[-1])
+                if папка is None:
+                    return self._грешка(404, "няма такъв доклад — може да е изтрит")
+                return self._json(report.load(папка))
+            части = път.split("/")
+            папка = report.find(PLANS_DIR, части[2]) if len(части) >= 3 else None
+            if папка is None:
+                return self._страница_404()
+            if len(части) == 3:
+                return self._файл(WEB / "report.html")
+            if len(части) == 4 and re.fullmatch(r"shot-[1-4]\.jpg|plan\.svg", части[3]):
+                return self._файл(папка / части[3])
+            return self._страница_404()
 
         def _защитена(self) -> bool:
             """Дошла ли е заявката по HTTPS (през Apache отпред). Бисквитката е
@@ -1091,7 +1268,7 @@ def направи_обработчик(данни: Данни, опашка: О
 
             мои = [р for р in (опашка.вземи(п.parent.name) for п in PLANS_DIR.glob("*/status.json"))
                    if р is not None and р.собственик == номер] if PLANS_DIR.exists() else []
-            if any(р.етап not in КРАЙНИ for р in мои):
+            if any(р.етап not in БЕЗ_РАБОТА for р in мои):
                 raise auth.AuthError("Един от плановете още се генерира — спрете го и опитайте пак.", 409)
             for р in мои:
                 shutil.rmtree(р.папка, ignore_errors=True)
@@ -1137,6 +1314,10 @@ def направи_обработчик(данни: Данни, опашка: О
                     отпечатък = отпечатък[:-1] + f'-{печат}"'
                 if маршрут in seo.СТРАНИЦИ:             # главата за търсачките — и по цените
                     отпечатък = отпечатък[:-1] + f'-{seo.печат()}"'
+                if маршрут == "/tochnost":                  # измерванията и броят тестове
+                    from core import accuracy
+
+                    отпечатък = отпечатък[:-1] + f'-{accuracy.stamp()}-{данни.тестове or 0}"'
                 if път.parent == WEB.resolve():             # адресите на ресурсите носят печат
                     отпечатък = отпечатък[:-1] + f'-{печат_на_ресурсите()}"'
                 заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
@@ -1159,6 +1340,10 @@ def направи_обработчик(данни: Данни, опашка: О
                 тяло = self._към_таблото(тяло)
                 if маршрут == "/":
                     тяло = self._с_числата(тяло, език)
+                if маршрут == "/tochnost":
+                    from core import accuracy
+
+                    тяло = accuracy.render(тяло, език, данни.тестове)
                 if маршрут in seo.СТРАНИЦИ:
                     тяло = seo.с_глава(тяло, маршрут, език, self._основа())
                 if път.parent == WEB.resolve():
@@ -1183,7 +1368,7 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding, Cookie" if страница else "Accept-Encoding")
             self.send_header("X-Content-Type-Options", "nosniff")
-            if маршрут.startswith("/plans/"):             # плановете на хората — не за търсачките
+            if маршрут.startswith(("/plans/", "/r/")):    # плановете и докладите на хората — не за търсачките
                 self.send_header("X-Robots-Tag", "noindex, nofollow")
             if страница:
                 if заявен in i18n.LANGS:          # ?lang=bg — и за следващите страници
@@ -1316,6 +1501,12 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._json({"products": каталог(данни.каталог()), "categories": видове})
             if път == "/api/my/plans":
                 return self._моите()
+            if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/review", път):
+                return self._проверка(път.split("/")[4], "get")
+            if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/reports", път):
+                return self._доклади(път.split("/")[4], "list")
+            if път.startswith("/r/") or път.startswith("/api/reports/"):
+                return self._споделен_доклад(път)
             if път == "/api/discord/preview":                  # кой Discord профил свързва линкът
                 from core import discord
 
@@ -1357,6 +1548,17 @@ def направи_обработчик(данни: Данни, опашка: О
                 if not self._същият_сайт():
                     return self._грешка(403, "заявката не е от този сайт")
                 return {"delete": self._изтрий, "retry": self._наново, "cancel": self._спри}[части[5]](части[4])
+            if len(части) == 6 and части[1:4] == ["api", "my", "plans"] and части[5] in (
+                    "review", "review-check", "review-reset", "confirm"):
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return self._проверка(части[4], части[5])
+            if части[1:4] == ["api", "my", "plans"] and len(части) in (6, 8) and части[5] == "reports" and (
+                    len(части) == 6 or части[7] == "delete"):
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return self._доклади(части[4], "create" if len(части) == 6 else "delete",
+                                     части[6] if len(части) == 8 else None)
             if адрес.path.startswith("/api/auth/"):
                 return self._auth_post(адрес.path)
             if адрес.path.startswith("/api/billing/"):

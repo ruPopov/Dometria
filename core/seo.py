@@ -57,12 +57,14 @@ LOCALE = {"en": "en_US", "bg": "bg_BG"}
     },
     "/privacy": {"файл": WEB / "privacy.html", "вид": "WebPage"},
     "/terms": {"файл": WEB / "terms.html", "вид": "WebPage"},
+    "/tochnost": {"файл": WEB / "tochnost.html", "вид": "WebPage"},
 }
 
 # Частните части на сайта; публичните API (/api/site, /api/pricing,
 # /api/catalogue) остават отворени — страниците ги четат при показване.
 ЗАТВОРЕНИ = ("/api/auth/", "/api/billing/", "/api/discord/", "/api/my/", "/api/plans/",
-             "/auth/", "/plans/", "/upload", "/login", "/reset", "/checkout", "/discord")
+             "/auth/", "/plans/", "/upload", "/login", "/reset", "/checkout", "/discord",
+             "/r/", "/api/reports/")          # докладите за клиента — само по линка
 
 TITLE = re.compile(r"(<title>)(.*?)(</title>)", re.S)
 DESCRIPTION = re.compile(r'(<meta\s+name="description"\s+content=")([^"]*)(")')
@@ -226,6 +228,8 @@ def карта(основа: str) -> bytes:
         източници = [страница["файл"], *речник]
         if път == "/":
             източници.append(PRICING)
+        if път == "/tochnost":
+            източници.append(ROOT / "data" / "accuracy.json")
         дата = _дата(*източници)
         връзки = "".join(
             f'<xhtml:link rel="alternate" hreflang="{е}" href="{html.escape(адрес(основа, път, е))}"/>'

@@ -34,6 +34,66 @@
   .facts b{display:block;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em;
            font-variant-numeric:tabular-nums;line-height:1.3}
 
+
+
+  /* помощта — списъкът на функциите с търсене и разходките (web/assets/guide.js) */
+  .help{position:fixed;inset:0;z-index:44;display:flex;justify-content:flex-end}
+  .help-backdrop{position:absolute;inset:0;background:rgba(28,20,70,.18)}
+  .help-box{position:relative;width:min(420px,100%);height:100%;display:flex;flex-direction:column;background:var(--solid);
+            box-shadow:-20px 0 60px rgba(28,20,70,.18);animation:help-in .22s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes help-in{from{opacity:0;transform:translateX(16px)}}
+  .help-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 8px}
+  .help-head h2{margin:0;font-size:17px;letter-spacing:-.01em}
+  .help-tours{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 20px 10px}
+  .help-tours button{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--solid);color:var(--ink);
+    text-align:left;cursor:pointer;font-weight:600;font-size:13.5px}
+  .help-tours button small{font-weight:400;color:var(--muted);font-size:12px}
+  .help-tours button:hover{border-color:var(--accent)}
+  .help-tours button.main{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+  .help-tours button.main small{color:rgba(255,255,255,.8)}
+  .help-search{margin:0 20px 8px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:#fff}
+  .help-list{flex:1;overflow:auto;padding:0 20px 20px}
+  .help-list h3{margin:14px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .help-item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .help-item b{font-size:13.5px}
+  .help-item p{grid-column:1 / -1;margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .help-item p kbd{padding:0 5px;border:1px solid var(--line);border-radius:4px;font:600 11px/1.5 ui-monospace,monospace}
+  .help-item button{align-self:start;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--solid);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
+  .help-item button:hover{border-color:var(--accent)}
+  .help-empty{color:var(--muted);font-size:13px;padding:12px 0}
+  .help button:focus-visible,.help input:focus-visible{outline:3px solid rgba(91,61,245,.4);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.help-box{animation:none}}
+
+  /* доклад за клиента — бутонът в горната лента и прозорецът (core/report.py) */
+  .rep-open{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);border-radius:9px;
+            background:var(--solid);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .rep-open:hover{border-color:var(--accent);color:var(--accent)}
+  .rep-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .rep-open:focus-visible,.rep button:focus-visible,.rep a:focus-visible,.rep input:focus-visible{outline:3px solid rgba(91,61,245,.4);outline-offset:2px}
+  .rep{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:24px}
+  .rep-backdrop{position:absolute;inset:0;background:rgba(28,20,70,.32);animation:shop-fade .2s both}
+  .rep-box{position:relative;width:min(520px,100%);max-height:100%;overflow:auto;background:var(--solid);border-radius:20px;
+           box-shadow:0 30px 80px rgba(28,20,70,.28);animation:shop-in .22s cubic-bezier(.2,.8,.2,1) both}
+  .rep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 6px}
+  .rep-head h2{margin:0;font-size:17px;letter-spacing:-.01em}
+  .rep-body{display:grid;gap:12px;padding:6px 20px 18px;font-size:13.5px;color:var(--ink)}
+  .rep-body p{margin:0;line-height:1.55}
+  .rep-field{display:grid;gap:5px;font-weight:600;font-size:12.5px}
+  .rep-field input,#repLink{padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-weight:400;color:var(--ink);background:#fff}
+  .rep fieldset{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:6px}
+  .rep legend{padding:0 4px;font-weight:600;font-size:12.5px}
+  .rep fieldset label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .rep fieldset input{accent-color:var(--accent);width:16px;height:16px}
+  .rep-small{color:var(--muted);font-size:12px}
+  .rep-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .rep-actions button,.rep-actions a{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--solid);color:var(--ink);
+    font-weight:600;font-size:13.5px;cursor:pointer;text-decoration:none}
+  .rep-actions .rep-go{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
+  .rep-actions .rep-go:disabled{opacity:.55;cursor:progress}
+  .rep-msg{margin:0;padding:0 20px 16px;font-size:12.5px;color:var(--warn)}
+  .rep-msg:empty{display:none}
+  @media (prefers-reduced-motion:reduce){.rep-backdrop,.rep-box{animation:none}}
+
   /* сегментиран превключвател: „Редактиране | Визуализация" */
   .seg{display:inline-flex;padding:3px;border-radius:8px;background:var(--chip);gap:2px;margin-left:auto}
   .seg button{border:0;background:none;padding:6px 15px;border-radius:6px;cursor:pointer;
@@ -514,7 +574,52 @@
     <div>таван<b id="factCeiling">—</b></div>
     <div>обзавеждане<b id="factPrice">—</b></div>
   </div>
+  <button type="button" class="rep-open" id="helpOpen" hidden aria-haspopup="dialog" title="Помощ — всички функции на огледа и разходките">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4M12 17h.01"/></svg><span>Помощ</span></button>
+  <button type="button" class="rep-open" id="repOpen" hidden aria-haspopup="dialog" title="Доклад за клиента — план, изгледи, продукти и сума">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Доклад</span></button>
 </header>
+
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-backdrop" data-help-close></div>
+  <div class="help-box">
+    <div class="help-head"><h2 id="helpTitle">Помощ за 3D огледа</h2>
+      <button type="button" class="shop-x" data-help-close aria-label="Затвори">×</button></div>
+    <div class="help-tours">
+      <button type="button" class="main" data-tour="quick">Бърз старт<small id="helpQuickCount"></small></button>
+      <button type="button" data-tour="full">Всички функции<small id="helpFullCount"></small></button>
+    </div>
+    <input type="search" class="help-search" id="helpSearch" placeholder="Търси функция — напр. разрез, бюджет, нощ" aria-label="Търси функция">
+    <div class="help-list" id="helpList"></div>
+  </div>
+</div>
+
+<div class="rep" id="rep" hidden role="dialog" aria-modal="true" aria-labelledby="repTitle">
+  <div class="rep-backdrop" data-rep-close></div>
+  <div class="rep-box">
+    <div class="rep-head"><h2 id="repTitle">Доклад за клиента</h2>
+      <button type="button" class="shop-x" data-rep-close aria-label="Затвори">×</button></div>
+    <div class="rep-body" id="repForm">
+      <p>В доклада са 2D планът, 3D изгледи, стилът и продуктите, които са в апартамента в момента — с разбивка на сумата по помещения и вид, връзки към магазините и датата, на която е проверена всяка цена. Линкът може да се сподели, а страницата — да се свали като PDF.</p>
+      <label class="rep-field">Заглавие (по желание)<input type="text" id="repName" maxlength="80" placeholder="напр. Апартамент на ул. „Шипка“"></label>
+      <fieldset><legend>3D изгледи в доклада</legend>
+        <label><input type="checkbox" data-shot="current" checked> Изгледът, който гледате сега</label>
+        <label><input type="checkbox" data-shot="overview" checked> Целият апартамент отгоре</label>
+        <label><input type="checkbox" data-shot="living" checked> Дневната</label>
+        <label><input type="checkbox" data-shot="room" checked> Още едно помещение</label>
+      </fieldset>
+      <p class="rep-small">Цените се взимат от каталога в момента на създаването. Докладът е ориентировъчен — не е официална оферта.</p>
+      <div class="rep-actions"><button type="button" class="rep-go" id="repGo">Създай доклад</button></div>
+    </div>
+    <div class="rep-body" id="repDone" hidden>
+      <p><b>Докладът е готов.</b> Всеки с линка може да го види. Изтрива се от таблото — „Моите планове“ → планът → „Доклади“.</p>
+      <label class="rep-field">Линкът<input type="text" id="repLink" readonly></label>
+      <div class="rep-actions"><button type="button" id="repCopy">Копирай линка</button>
+        <a class="rep-go" id="repView" href="#" target="_blank" rel="noopener">Отвори доклада</a></div>
+    </div>
+    <p class="rep-msg" id="repMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
 
 <!-- Лентата с инструментите — по „Minimal Dock“ (21st.dev): една спокойна лента
      долу в средата, иконка и кратък надпис; изборите с повече възможности
@@ -4603,6 +4708,305 @@ function tick(){
   draw();
   labelRenderer.render(scene, camera);
 }
+
+/* ---------- доклад за клиента (core/report.py) ----------
+   Само за качен план (/plans/<номер>/) и само за собственика му — сървърът го
+   проверява. Праща кои предмети има сега (стил, бюджет, вариант, добавени,
+   махнати) и до 4 кадъра; цените сървърът взима от каталога, не от тук. */
+const reportPlan = location.pathname.match(/^\/plans\/([0-9a-f]{12})\//)?.[1];
+if(reportPlan && !CAPTURE && !PARAMS.has('embed')) el('repOpen').hidden = false;
+let repReturn = null;
+function openReport(){
+  repReturn = document.activeElement;
+  el('repForm').hidden = false; el('repDone').hidden = true; el('repMsg').textContent = '';
+  el('rep').hidden = false;
+  el('repName').focus();
+}
+function closeReport(){
+  el('rep').hidden = true;
+  repReturn?.focus?.();
+}
+el('repOpen').addEventListener('click', openReport);
+el('rep').addEventListener('click', event => { if(event.target.closest('[data-rep-close]')) closeReport(); });
+el('rep').addEventListener('keydown', event => {
+  if(event.key === 'Escape'){ event.stopPropagation(); closeReport(); }
+  if(event.key === 'Tab'){                         // фокусът остава в прозореца
+    const items = [...el('rep').querySelectorAll('button, input, a[href]')].filter(x => x.offsetParent);
+    if(!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if(event.shiftKey && document.activeElement === first){ event.preventDefault(); last.focus(); }
+    else if(!event.shiftKey && document.activeElement === last){ event.preventDefault(); first.focus(); }
+  }
+});
+
+async function reportShots(wanted){
+  const saved = {mode, pos: camera.position.clone(), target: orbit.target.clone(), yaw: look.yaw, pitch: look.pitch,
+                 fov: camera.fov, cam: currentCamera};
+  const shots = [];
+  const grab = () => {
+    draw();
+    const src = renderer.domElement;
+    const scale = Math.min(1, 1600 / src.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(src.width * scale);
+    c.height = Math.round(src.height * scale);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.84);
+  };
+  // като при кадрите за сайта (captureShots): сенките наново, сондите на светлината, после няколко кадъра
+  const settle = async () => {
+    renderer.shadowMap.needsUpdate = true;
+    await nextFrames(2);
+    settleProbes();
+    await nextFrames(24);
+  };
+  try{
+    const [overPos, overTarget] = viewFor(presets.hero);
+    camera.fov = saved.fov; camera.updateProjectionMatrix();
+    // изгледът сега е същият като „целият апартамент отгоре“ — един кадър, не два еднакви
+    const same = saved.mode === 'orbit' && saved.pos.distanceTo(overPos) < 0.05 && saved.target.distanceTo(overTarget) < 0.05;
+    if(wanted.current){ await settle(); shots.push(grab()); }
+    if(wanted.overview && !(same && wanted.current)){
+      if(mode !== 'orbit') setMode('orbit');
+      const [position, target] = viewFor(presets.hero);
+      camera.position.copy(position); orbit.target.copy(target); orbit.update(); t = 1;
+      world.setInterior(false, false);
+      await settle(); shots.push(grab());
+    }
+    // дневната; после друго помещение — първо стая, която още не е снимана
+    const used = [];
+    for(const [key, kinds] of [['living', ['hero', 'living']], ['room', ['bedroom', 'kitchen', 'bath', 'balcony', 'living']]]){
+      if(!wanted[key]) continue;
+      const free = kinds.map(findCamera).filter(c => c && !used.includes(c));
+      const cam = free.find(c => !used.some(u => u.room && u.room === c.room)) || free[0];
+      if(!cam) continue;
+      used.push(cam);
+      goToCamera(cam);
+      world.setInterior(true, false);
+      await settle(); shots.push(grab());
+    }
+  }finally{
+    if(saved.mode === 'walk'){
+      setMode('walk');
+      camera.position.copy(saved.pos); look.yaw = saved.yaw; look.pitch = saved.pitch; applyLook();
+    }else{
+      setMode('orbit');
+      camera.fov = saved.fov; camera.updateProjectionMatrix();
+      camera.position.copy(saved.pos); orbit.target.copy(saved.target); orbit.update(); t = 1;
+    }
+    world.setInterior(mode === 'walk', false);
+    currentCamera = saved.cam;
+    draw();
+  }
+  return shots;
+}
+
+el('repGo').addEventListener('click', async () => {
+  const button = el('repGo');
+  button.disabled = true;
+  el('repMsg').textContent = tr('Снима изгледите…');
+  try{
+    const wanted = {};
+    el('rep').querySelectorAll('[data-shot]').forEach(box => { wanted[box.dataset.shot] = box.checked; });
+    const items = furniturePieces().map(p => ({id: p.userData.entry.item_id || '', room: p.userData.entry.room || ''}))
+                                   .filter(i => i.id);
+    const shots = await reportShots(wanted);
+    el('repMsg').textContent = tr('Създава доклада…');
+    const reply = await fetch(`/api/my/plans/${reportPlan}/reports`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({style: currentStyle, title: el('repName').value, items, shots})});
+    const data = await reply.json().catch(() => ({}));
+    if(reply.status === 401) throw new Error(tr('Влезте в профила си, за да създадете доклад.'));
+    if(reply.status === 404) throw new Error(tr('Доклад може да създаде само собственикът на плана.'));
+    if(!reply.ok) throw new Error(data.error || tr('Докладът не стана — опитайте пак.'));
+    const link = location.origin + data.url;
+    el('repLink').value = link;
+    el('repView').href = link;
+    el('repForm').hidden = true; el('repDone').hidden = false; el('repMsg').textContent = '';
+    el('repCopy').focus();
+  }catch(error){
+    el('repMsg').textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
+});
+
+/* ---------- разходката и помощта (web/assets/guide.js) ----------
+   При първото отваряне: избор „Бърз старт“ или „Всички функции“. Всяка стъпка
+   осветява контрола и казва какво прави; моделът се върти и докато е отворена.
+   Видяна — помни се в профила (prefs.guide_viewer), без профил — в браузъра.
+   „Помощ“ горе: всички функции с търсене и „Покажи“ за всяка. Не се пуска във
+   вграден оглед, при заснемане и в режим „Визуализация“. */
+const GUIDE_KEY = 'dometria-guide-viewer';
+const guideAllowed = !CAPTURE && !PARAMS.has('embed') && !PARAMS.has('film') && !PARAMS.has('present');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// менютата на лентата се отварят след кликa „Напред“ — иначе общият клик ги затваря веднага
+const openPop = async name => {
+  await wait(40);
+  const b = dock.querySelector(`[data-pop="${name}"]`);
+  if(b && b.getAttribute('aria-expanded') !== 'true') b.click();
+};
+const samplePiece = () => {
+  const priced = furniturePieces().filter(p => p.userData.entry.product?.price);
+  return priced.find(p => p.userData.entry.category === 'sofa') || priced[0];
+};
+const sideTab = async name => {
+  await wait(40);
+  if(document.body.classList.contains('side-closed')) setSide(true);
+  document.querySelector(`#tabs button[data-tab="${name}"]`)?.click();
+};
+const GROUPS = {move: tr('Движение'), views: tr('Изгледи'), look: tr('Стил, бюджет, ден и нощ'), layers: tr('Слоеве и разрез'),
+                decor: tr('Декор'), edit: tr('Местене и отмяна'), shop: tr('Каталог'), card: tr('Избрана мебел'),
+                panels: tr('Панели'), present: tr('Визуализация'), more: tr('Доклад и помощ')};
+function viewerSteps(){
+  const all = [
+    {id: 'orbit', g: 'move', target: '#modes [data-mode="orbit"]', title: tr('Оглед'),
+     text: tr('Влачете с мишката, за да въртите апартамента; колелцето приближава, а с десния бутон го премествате.')},
+    {id: 'walk', g: 'move', target: '#modes [data-mode="walk"]', title: tr('Разходка'),
+     text: tr('Влизате вътре, на височината на очите. Движите се с <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Shift</kbd> е за бърз ход, а с влачене гледате наоколо.')},
+    {id: 'views', g: 'views', before: () => openPop('views'), after: () => closePops(), target: '#views', title: tr('Изгледи на камерата'),
+     text: tr('Общ изглед, отгоре, откъм входа, откъм прозорците и „Като плана“ — готови гледни точки с едно щракване.')},
+    {id: 'style', g: 'look', before: () => openPop('styles'), after: () => closePops(), target: '#styles', title: tr('Стил'),
+     text: tr('Модерен, Скандинавски или Класически — мебелите, материалите и осветлението се сменят на място, а сумата горе се обновява.')},
+    {id: 'budget', g: 'look', when: () => !el('budgetItem').hidden, before: () => openPop('budgets'), after: () => closePops(),
+     target: '#budgets', title: tr('Бюджет'),
+     text: tr('Същият апартамент с други суми — от само необходимото до пълното обзавеждане с най-скъпите продукти.')},
+    {id: 'time', g: 'look', target: '#daynight', title: tr('Ден и нощ'),
+     text: tr('Денем слънцето влиза през прозорците; нощем светват лампите и се вижда изчислената осветеност.')},
+    {id: 'layers', g: 'layers', before: () => openPop('layers'), after: () => closePops(), target: '#layers', title: tr('Слоеве и разрез'),
+     text: tr('Скрийте мебелите или остъкляването, покажете етикетите на стаите, а „Разрез“ реже стените на 1,2 м — всяка стая се вижда отгоре като на чертеж.')},
+    {id: 'decor', g: 'decor', before: () => openPop('decorLevels'), after: () => closePops(), target: '#decorLevels', title: tr('Декор'),
+     text: tr('Четири нива — от най-нужното до визуализация като от интериорен дизайнер: книги, вази, растения, възглавници. Декорът не влиза в сумата.')},
+    {id: 'edit', g: 'edit', target: '#editing', title: tr('Местене и отмяна'),
+     text: tr('С „Мести“ влачите мебел с мишката, а <kbd>Q</kbd> и <kbd>E</kbd> я завъртат. „Върни по местата“ връща всичко както е генерирано.')},
+    {id: 'shop', g: 'shop', target: '#dockShop', title: tr('Каталогът'),
+     text: tr('Всички продукти от магазините — търсите, филтрирате по вид и добавяте с „+“ в избрана стая. Добавеното може да се мести веднага.')},
+    {id: 'shop-active', g: 'shop', before: async () => { await wait(40); openShop('active'); }, after: () => { if(!shop.hidden) closeShop(); },
+     target: '#shopSeg', title: tr('Активни предмети'),
+     text: tr('Всичко, което е в апартамента сега: клик маха предмет, „+“ добавя още един, „Ресет“ връща генерираното, а „Общо“ е сумата.')},
+    {id: 'card', g: 'card', when: () => !!samplePiece(), before: async () => { await wait(40); const p = samplePiece(); if(p) select(p); },
+     after: () => deselect(), target: '#product', title: tr('Карта на мебелта'),
+     text: tr('Щракнете върху мебел — показват се снимката от магазина, размерите, цената и датата на проверката ѝ, с връзки към магазина и към Google.')},
+    {id: 'swap', g: 'card', when: () => !!samplePiece(), before: async () => { await wait(40); if(!picked){ const p = samplePiece(); if(p) select(p); } },
+     after: () => deselect(), target: '#productSwap', title: tr('Друг вариант'),
+     text: tr('Стрелките сменят мебелта с друга от същия вид, която се побира на същото място. Смяната се отменя с „Върни“ в бележката.')},
+    {id: 'materials', g: 'panels', before: () => sideTab('materials'), target: '#side', placement: 'left', title: tr('Материали'),
+     text: tr('Цвят на стените, настилки и плочки — всяка с цена на квадратен метър, сметната за площта на този апартамент.')},
+    {id: 'light', g: 'panels', before: () => sideTab('light'), after: () => document.querySelector('#tabs button[data-tab="materials"]')?.click(),
+     target: '#side', placement: 'left', title: tr('Светлина'),
+     text: tr('Варианти за тавана с цена и оценка на осветеността на всяка стая спрямо нормата EN 12464-1; „Виж нощем“ и картата на пода показват къде е тъмно.')},
+    {id: 'present', g: 'present', target: '#viewMode [data-present="1"]', title: tr('Визуализация'),
+     text: tr('Апартаментът на цял екран, като интериорни снимки: камера за всяко помещение, стил, декор, бюджет и ден/нощ. Излизате с Esc.')},
+    {id: 'report', g: 'more', when: () => !el('repOpen').hidden, target: '#repOpen', title: tr('Доклад за клиента'),
+     text: tr('Споделяем доклад с 2D плана, 3D изгледи, продуктите и сумата по помещения — с линк и PDF.')},
+    {id: 'help', g: 'more', target: '#helpOpen', title: tr('Помощ'),
+     text: tr('Тук са всички функции с кратко обяснение и търсене, а разходките — бърза и пълна — се пускат отново по всяко време.')},
+  ];
+  return all.filter(s => !s.when || s.when()).map(s => ({...s, group: GROUPS[s.g]}));
+}
+const QUICK = ['orbit', 'walk', 'style', 'card', 'shop', 'help'];
+
+let guideMod = null, viewerGuide = null, guideSaved = false, guideUser = false;
+const loadGuide = async () => (guideMod ||= await import('/assets/guide.js'));
+async function rememberGuide(){
+  if(guideSaved) return;
+  guideSaved = true;
+  try{ localStorage.setItem(GUIDE_KEY, 'done'); }catch{ /* профилът стига */ }
+  if(guideUser) fetch('/api/auth/profile', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                              body: JSON.stringify({prefs: {guide_viewer: 'done'}})}).catch(() => {});
+}
+async function startGuideTour(mode = 'quick', at = null){
+  const {createGuide} = await loadGuide();
+  viewerGuide?.stop();
+  closeHelp(false);
+  if(presenting) setPresent(false);
+  const all = viewerSteps();
+  const steps = mode === 'quick' ? QUICK.map(id => all.find(s => s.id === id)).filter(Boolean) : all;
+  const start = at ? Math.max(0, steps.findIndex(s => s.id === at)) : 0;
+  viewerGuide = createGuide({steps, dim: 0.22, label: mode === 'quick' ? tr('Бърз старт в 3D огледа') : tr('Всички функции на 3D огледа'),
+                             onEnd: () => { rememberGuide(); viewerGuide = null; }});
+  viewerGuide.start(start);
+}
+async function offerTour(){
+  const {createGuide} = await loadGuide();
+  let chosen = false;
+  const pick = mode => g => { chosen = true; g.stop(); startGuideTour(mode); };
+  const quick = viewerSteps().filter(s => QUICK.includes(s.id)).length;
+  const chooser = createGuide({label: tr('Разходка из 3D огледа'), dim: 0.22, steps: [{center: true,
+    title: tr('Добре дошли в 3D огледа'),
+    text: tr('Кратка разходка показва как да се движите и какво може да се сменя. Изберете колко подробно — можете да я пуснете отново от „Помощ“ горе.'),
+    skipLabel: tr('Не сега'),
+    buttons: [{label: tr('Всички функции'), action: pick('full')},
+              {label: tr('Бърз старт · {брой} стъпки', {брой: quick}), primary: true, action: pick('quick')}]}],
+    onEnd: () => { if(!chosen) rememberGuide(); }});
+  chooser.start(0);
+}
+
+/* помощта: всички функции с търсене */
+let helpReturn = null;
+function renderHelp(){
+  const q = el('helpSearch').value.trim().toLowerCase();
+  const steps = viewerSteps();
+  const shown = steps.filter(s => !q || (s.title + ' ' + s.text + ' ' + s.group).toLowerCase().includes(q));
+  el('helpQuickCount').textContent = tr('{брой} стъпки · около минута', {брой: QUICK.filter(id => steps.some(s => s.id === id)).length});
+  el('helpFullCount').textContent = tr('{брой} стъпки по групи', {брой: steps.length});
+  const groups = [...new Set(shown.map(s => s.group))];
+  el('helpList').innerHTML = groups.map(g => `<h3>${esc(g)}</h3>` + shown.filter(s => s.group === g).map(s =>
+    `<div class="help-item"><b>${esc(s.title)}</b><button type="button" data-help-show="${esc(s.id)}">${esc(tr('Покажи'))}</button>
+      <p>${esc(s.text).replace(/&lt;(\/?)kbd&gt;/g, '<$1kbd>')}</p></div>`).join('')).join('')
+    || `<p class="help-empty">${esc(tr('Няма такава функция — опитайте с друга дума.'))}</p>`;
+}
+function openHelp(){
+  helpReturn = document.activeElement;
+  viewerGuide?.stop();
+  el('help').hidden = false;
+  el('helpSearch').value = '';
+  renderHelp();
+  el('helpSearch').focus();
+}
+function closeHelp(restore = true){
+  if(el('help').hidden) return;
+  el('help').hidden = true;
+  if(restore) helpReturn?.focus?.();
+}
+el('helpOpen').addEventListener('click', openHelp);
+el('helpSearch').addEventListener('input', renderHelp);
+el('help').addEventListener('click', event => {
+  if(event.target.closest('[data-help-close]')) return closeHelp();
+  const tour = event.target.closest('[data-tour]')?.dataset.tour;
+  if(tour) return startGuideTour(tour);
+  const show = event.target.closest('[data-help-show]')?.dataset.helpShow;
+  if(show) startGuideTour('full', show);
+});
+el('help').addEventListener('keydown', event => {
+  if(event.key === 'Escape'){ event.stopPropagation(); closeHelp(); }
+  if(event.key === 'Tab'){
+    const items = [...el('help').querySelectorAll('button, input')].filter(x => x.offsetParent);
+    const first = items[0], last = items[items.length - 1];
+    if(event.shiftKey && document.activeElement === first){ event.preventDefault(); last.focus(); }
+    else if(!event.shiftKey && document.activeElement === last){ event.preventDefault(); first.focus(); }
+  }
+});
+
+if(guideAllowed){
+  el('helpOpen').hidden = false;
+  (async () => {
+    // след като моделът и обзавеждането са заредени
+    for(let i = 0; i < 240 && (loadingEl.style.display !== 'none' || !furniturePieces().length); i++) await wait(500);
+    if(loadingEl.style.display !== 'none') return;
+    let done = false;
+    try{ done = localStorage.getItem(GUIDE_KEY) === 'done'; }catch{ /* */ }
+    try{
+      const {user} = await (await fetch('/api/auth/me')).json();
+      if(user){ guideUser = true; done = user.prefs?.guide_viewer === 'done'; }   // с профил — профилът решава
+    }catch{ /* без профил — браузърът */ }
+    if(!done && !presenting) setTimeout(offerTour, 700);
+  })();
+}
+
+el('repCopy').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText(el('repLink').value); el('repMsg').textContent = tr('Линкът е копиран'); }
+  catch{ el('repLink').select(); el('repMsg').textContent = tr('Копирайте линка с Ctrl+C'); }
+});
 </script>
 </body>
 </html>

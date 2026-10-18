@@ -1,0 +1,262 @@
+{
+  "name": "План по чертеж (4 помещения)",
+  "ceiling_mm": 2700.0,
+  "slab_mm": 200.0,
+  "walls": [
+    {
+      "id": "W_EXT_LEFT",
+      "start": [
+        0.0,
+        8596.456203892334
+      ],
+      "end": [
+        0.0,
+        0.0
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "W_INT_VERT_MID",
+      "start": [
+        5011.383091105806,
+        8596.456203892334
+      ],
+      "end": [
+        5011.383091105806,
+        535.0855392218689
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "W_EXT_RIGHT",
+      "start": [
+        8017.260568697138,
+        4555.119285881725
+      ],
+      "end": [
+        8017.260568697138,
+        0.0
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "W_EXT_TOP",
+      "start": [
+        0.0,
+        8061.370664670463
+      ],
+      "end": [
+        5563.63648018093,
+        8061.370664670463
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "W_INT_HORIZ_MID",
+      "start": [
+        0.0,
+        4555.119285881725
+      ],
+      "end": [
+        8546.080469286435,
+        4555.119285881725
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "W_INT_BATH_TOP",
+      "start": [
+        5011.383091105806,
+        2545.102412551798
+      ],
+      "end": [
+        8017.260568697138,
+        2545.102412551798
+      ],
+      "thickness_mm": 120.0,
+      "exterior": false
+    },
+    {
+      "id": "W_EXT_BOTTOM_LEFT",
+      "start": [
+        0.0,
+        535.0855392218689
+      ],
+      "end": [
+        8546.080469286435,
+        535.0855392218689
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "GAP1",
+      "start": [
+        8017.260568697138,
+        0.0
+      ],
+      "end": [
+        8017.260568697138,
+        535.0855392218689
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "GAP2",
+      "start": [
+        8017.260568697138,
+        535.0855392218689
+      ],
+      "end": [
+        8546.080469286435,
+        535.0855392218689
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "GAP3",
+      "start": [
+        5011.383091105806,
+        8596.456203892334
+      ],
+      "end": [
+        5011.383091105806,
+        8061.370664670463
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    },
+    {
+      "id": "GAP4",
+      "start": [
+        5011.383091105806,
+        8061.370664670463
+      ],
+      "end": [
+        5563.63648018093,
+        8061.370664670463
+      ],
+      "thickness_mm": 250.0,
+      "exterior": true
+    }
+  ],
+  "openings": [
+    {
+      "id": "WIN2",
+      "kind": "window",
+      "wall_id": "W_EXT_LEFT",
+      "offset_mm": 6058.872557699626,
+      "width_mm": 1516.2845490830505,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "D2",
+      "kind": "window",
+      "wall_id": "W_INT_VERT_MID",
+      "offset_mm": 5056.370376487692,
+      "width_mm": 889.7206858255913,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "D_EXT",
+      "kind": "window",
+      "wall_id": "W_EXT_RIGHT",
+      "offset_mm": 1015.0334584770831,
+      "width_mm": 889.7206858255913,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "WIN1",
+      "kind": "window",
+      "wall_id": "W_EXT_TOP",
+      "offset_mm": 2512.2704661171065,
+      "width_mm": 2418.5365121737914,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "D1",
+      "kind": "window",
+      "wall_id": "W_INT_HORIZ_MID",
+      "offset_mm": 3514.7726473290413,
+      "width_mm": 1190.4713401891718,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "D3",
+      "kind": "window",
+      "wall_id": "W_INT_BATH_TOP",
+      "offset_mm": 1510.8960998590364,
+      "width_mm": 689.2202495832053,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "WIN3",
+      "kind": "window",
+      "wall_id": "W_EXT_BOTTOM_LEFT",
+      "offset_mm": 2512.270466117107,
+      "width_mm": 1817.0352034466307,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    },
+    {
+      "id": "WIN4",
+      "kind": "window",
+      "wall_id": "W_EXT_BOTTOM_LEFT",
+      "offset_mm": 6522.279190964842,
+      "width_mm": 614.0325859923096,
+      "height_mm": 1500.0,
+      "sill_mm": 800.0
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "Кухня",
+      "marker": [
+        2509.513585118774,
+        6292.204940376704
+      ],
+      "stated_area_m2": 15.75
+    },
+    {
+      "id": "R2",
+      "name": "Дневна",
+      "marker": [
+        2540.340527191041,
+        2607.257547786937
+      ],
+      "stated_area_m2": 18.37
+    },
+    {
+      "id": "R3",
+      "name": "Антре",
+      "marker": [
+        6475.9134650837905,
+        3545.5995894013076
+      ],
+      "stated_area_m2": 5.11
+    },
+    {
+      "id": "R4",
+      "name": "Санузел",
+      "marker": [
+        6475.9134650837905,
+        1629.817921105301
+      ],
+      "stated_area_m2": 5.11
+    }
+  ]
+}
