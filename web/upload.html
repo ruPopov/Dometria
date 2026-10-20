@@ -464,6 +464,7 @@
             <a href="#nastroiki/profil" data-tab="profil"><svg aria-hidden="true"><use href="/assets/icons.svg#user"/></svg>Профил</a>
             <a href="#nastroiki/plan" data-tab="plan"><svg aria-hidden="true"><use href="/assets/icons.svg#chart"/></svg>План и използване</a>
             <a href="#nastroiki/predpochitaniya" data-tab="predpochitaniya"><svg aria-hidden="true"><use href="/assets/icons.svg#sliders"/></svg>Предпочитания</a>
+            <a href="#nastroiki/sigurnost" data-tab="sigurnost"><svg aria-hidden="true"><use href="/assets/icons.svg#shield-check"/></svg>Сигурност</a>
             <a href="#nastroiki/akaunt" data-tab="akaunt"><svg aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg>Акаунт</a>
           </nav>
 
@@ -549,6 +550,43 @@
                 </span>
               </div>
               <p class="set-status" id="pref-status" role="status"></p>
+            </section>
+
+            <!-- Сигурност: паролата и двуфакторната защита -->
+            <section class="dash-panel set-pane" data-pane="sigurnost" aria-labelledby="ss-h" hidden>
+              <h2 class="set-h" id="ss-h">Сигурност</h2>
+              <div class="set-line">
+                <span><b>Парола</b><small class="dash-muted" id="pw-note"></small></span>
+                <button class="dash-btn" type="button" id="pw-open">Задай парола</button>
+              </div>
+              <form class="set-form" id="pw-form" hidden>
+                <label class="dash-field" id="pw-current-field">Сегашна парола
+                  <input id="pw-current" type="password" autocomplete="current-password"></label>
+                <label class="dash-field">Нова парола <small>поне 8 знака</small>
+                  <input id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
+                <div class="set-actions">
+                  <button class="dash-btn" type="button" id="pw-cancel">Откажи</button>
+                  <button class="dash-btn dash-btn-gold" type="submit" id="pw-save">Запази паролата</button>
+                </div>
+                <div class="dash-alert" id="pw-error" role="alert" hidden></div>
+              </form>
+              <div class="set-line">
+                <span><b>Двуфакторна защита <em class="set-badge" id="tfa-badge" hidden>Включена</em></b>
+                  <small class="dash-muted" id="tfa-note"></small></span>
+                <button class="dash-btn" type="button" id="tfa-toggle">Включи</button>
+              </div>
+              <form class="set-form" id="tfa-form" hidden>
+                <p class="dash-muted" id="tfa-lead"></p>
+                <label class="dash-field">Код от писмото
+                  <input id="tfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"></label>
+                <div class="set-actions">
+                  <button class="dash-btn" type="button" id="tfa-cancel">Откажи</button>
+                  <button class="dash-btn" type="button" id="tfa-resend">Изпрати нов код</button>
+                  <button class="dash-btn dash-btn-gold" type="submit" id="tfa-go">Потвърди</button>
+                </div>
+                <div class="dash-alert" id="tfa-error" role="alert" hidden></div>
+              </form>
+              <p class="set-status" id="sec-status" role="status"></p>
             </section>
 
             <!-- Акаунт -->

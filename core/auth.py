@@ -97,6 +97,8 @@ def _db(path: Path | None = None) -> sqlite3.Connection:
             con.execute("ALTER TABLE users ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
         if "bonus" not in колони:                # подарени генерирания (add_bonus) — не изтичат с месеца
             con.execute("ALTER TABLE users ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0")
+        if "two_factor" not in колони:           # двуфакторна защита: код на имейла при всеки вход
+            con.execute("ALTER TABLE users ADD COLUMN two_factor INTEGER NOT NULL DEFAULT 0")
         if "kind" not in {r["name"] for r in con.execute("PRAGMA table_info(usage_log)")}:
             # gen — от месечния лимит; bonus — от подарените; admin — отнето от администратор
             con.execute("ALTER TABLE usage_log ADD COLUMN kind TEXT NOT NULL DEFAULT 'gen'")
@@ -118,7 +120,8 @@ def _public(row) -> dict:
             # само ако файлът го има — иначе снимката е празно кръгче вместо началната буква
             "avatar": (f"/api/auth/avatar?v={int(row['avatar'])}"
                        if row["avatar"] and avatar_path(row["id"]).exists() else None),
-            "prefs": _prefs(row["prefs"]), "created_at": row["created_at"]}
+            "prefs": _prefs(row["prefs"]), "created_at": row["created_at"],
+            "two_factor": bool(row["two_factor"])}
 
 
 # --- плановете ------------------------------------------------------------------
@@ -404,8 +407,8 @@ def register(email: str, password: str, name: str = "", path: Path | None = None
         row = con.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if row and row["password"]:
             raise AuthError("Вече има профил с този имейл — влезте с паролата си.", 409)
-        if row:                                     # влизал е с Google — влиза само оттам
-            raise AuthError("Този имейл е свързан с вход през Google — влезте оттам.", 409)
+        if row:                                     # влизал е с Google — паролата си я задава от настройките
+            raise AuthError(САМО_GOOGLE, 409)
         cur = con.execute("INSERT INTO users(email, name, password, created_at) VALUES(?, ?, ?, ?)",
                           (email, name, hash_password(password), time.time()))
         user_id = cur.lastrowid
@@ -424,6 +427,121 @@ def login(email: str, password: str, ip: str = "", path: Path | None = None) -> 
         _failed(ip)
         raise AuthError("Грешен имейл или парола.", 401)
     return _public(row), new_session(row["id"], path)
+
+
+# --- код на имейла: регистрация, двуфакторен вход, парола (core/email_codes.py) ----
+# `register` и `login` създават профил и сесия веднага — за админ панела и
+# тестовете. През сайта минава всичко през тези: регистрацията чака кода,
+# а при включена двуфакторна защита входът — също.
+
+САМО_GOOGLE = ("Този имейл е свързан с вход през Google — влезте оттам; парола може да си зададете "
+               "от Настройки → Сигурност.")
+
+
+def _нова_парола(password: str) -> None:
+    if len(password or "") < MIN_PASSWORD:
+        raise AuthError(f"Паролата трябва да е поне {MIN_PASSWORD} знака.")
+    if len(password) > 256:
+        raise AuthError("Паролата е твърде дълга.")
+
+
+def start_registration(email: str, password: str, name: str = "", ip: str = "", lang: str = "bg",
+                       path: Path | None = None) -> dict:
+    """Регистрацията през сайта: код на имейла; профилът се създава с него (`complete`)."""
+    from core import email_codes
+
+    _throttle(ip)
+    email = _normal_email(email)
+    _нова_парола(password)
+    name = (name or "").strip()[:80]
+    with _db(path) as con:
+        row = con.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if row and row["password"]:
+        raise AuthError("Вече има профил с този имейл — влезте с паролата си.", 409)
+    if row:
+        raise AuthError(САМО_GOOGLE, 409)
+    return email_codes.start("register", email, name=name, ip=ip, lang=lang, path=path,
+                             data={"name": name, "password": hash_password(password)})
+
+
+def password_login(email: str, password: str, ip: str = "", lang: str = "bg", path: Path | None = None) -> dict:
+    """Входът през сайта: {"user", "token"} — или {"verify"} (код на имейла) при двуфакторна защита."""
+    from core import email_codes
+
+    _throttle(ip)
+    email = _normal_email(email)
+    with _db(path) as con:
+        row = con.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    ok = check_password(password or "", row["password"] if row else hash_password("x" * 12))
+    if not row or not ok:
+        _failed(ip)
+        raise AuthError("Грешен имейл или парола.", 401)
+    if row["two_factor"]:
+        return {"verify": email_codes.start("login", email, user_id=row["id"], name=row["name"] or "",
+                                            ip=ip, lang=lang, path=path)}
+    return {"user": _public(row), "token": new_session(row["id"], path)}
+
+
+def complete(ticket: str, code: str, user_id: int | None = None, ip: str = "", path: Path | None = None) -> dict:
+    """Кодът от писмото → новият профил, входът или смяната на защитата.
+    Връща {"user", "token"} (нова сесия) или {"user"} (смяна от настройките)."""
+    from core import email_codes
+
+    заявка = email_codes.verify(ticket, code, ip, path)
+    цел = заявка["purpose"]
+    if цел == "register":
+        данни = json.loads(заявка["data"] or "{}")
+        with _db(path) as con:
+            if con.execute("SELECT 1 FROM users WHERE email = ?", (заявка["email"],)).fetchone():
+                raise AuthError("Вече има профил с този имейл — влезте с паролата си.", 409)
+            cur = con.execute("INSERT INTO users(email, name, password, created_at) VALUES(?, ?, ?, ?)",
+                              (заявка["email"], данни.get("name", ""), данни["password"], time.time()))
+            row = con.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
+        return {"user": _public(row), "token": new_session(row["id"], path), "created": True}
+    with _db(path) as con:
+        row = con.execute("SELECT * FROM users WHERE id = ?", (заявка["user_id"],)).fetchone()
+    if row is None:
+        raise AuthError("Профилът вече го няма.", 410)
+    if цел == "login":
+        return {"user": _public(row), "token": new_session(row["id"], path)}
+    if user_id != row["id"]:                        # защитата се сменя само от самия профил
+        raise AuthError("Влезте в профила си, за да смените защитата.", 403)
+    with _db(path) as con:
+        con.execute("UPDATE users SET two_factor = ? WHERE id = ?", (int(цел == "2fa-on"), row["id"]))
+        row = con.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
+    return {"user": _public(row)}
+
+
+def start_two_factor(user_id: int, enable: bool, ip: str = "", lang: str = "bg", path: Path | None = None) -> dict:
+    """Включване или изключване на двуфакторната защита — и двете с код на имейла."""
+    from core import email_codes
+
+    row = _row(user_id, path)
+    if bool(row["two_factor"]) == bool(enable):
+        raise AuthError("Двуфакторната защита вече е включена." if enable
+                        else "Двуфакторната защита вече е изключена.", 409)
+    return email_codes.start("2fa-on" if enable else "2fa-off", row["email"], user_id=user_id,
+                             name=row["name"] or "", ip=ip, lang=lang, path=path)
+
+
+def set_password(user_id: int, password: str, current: str | None = None, keep_token: str | None = None,
+                 lang: str = "bg", path: Path | None = None) -> dict:
+    """Парола от настройките. Профил само с Google си задава първа парола — влязъл
+    е, това стига; иначе трябва и сегашната. Другите сесии излизат; идва писмо."""
+    from core import email_codes
+
+    _нова_парола(password)
+    row = _row(user_id, path)
+    имаше = bool(row["password"])
+    if имаше and not check_password(current or "", row["password"]):
+        raise AuthError("Сегашната парола не е вярна.", 403)
+    запази = hashlib.sha256(keep_token.encode()).hexdigest() if keep_token else ""
+    with _db(path) as con:
+        con.execute("UPDATE users SET password = ? WHERE id = ?", (hash_password(password), user_id))
+        con.execute("DELETE FROM sessions WHERE user_id = ? AND token != ?", (user_id, запази))
+        row = con.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    email_codes.tell("password-changed" if имаше else "password-set", row["email"], row["name"] or "", lang)
+    return _public(row)
 
 
 def new_session(user_id: int, path: Path | None = None) -> str:
@@ -581,6 +699,13 @@ def _jwt_claims(token: str) -> dict:
 
 def finish(params: dict, path: Path | None = None) -> tuple[dict, str, str]:
     """Връщането от Google → (профил, сесия, накъде)."""
+    row, напред = google_user(params, path)
+    return _public(row), new_session(row["id"], path), напред
+
+
+def google_user(params: dict, path: Path | None = None):
+    """Връщането от Google → (редът на профила, накъде) — без сесия: при
+    двуфакторна защита сървърът първо иска кода от имейла."""
     if params.get("error"):
         raise AuthError("Входът беше отказан.")
     state = _take_state(params.get("state", ""))
@@ -608,4 +733,4 @@ def finish(params: dict, path: Path | None = None) -> tuple[dict, str, str]:
             row = con.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
         if not row:
             raise AuthError("Google не даде имейл — не може да се създаде профил.")
-    return _public(row), new_session(row["id"], path), state["next"]
+    return row, state["next"]

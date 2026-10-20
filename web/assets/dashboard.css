@@ -542,6 +542,11 @@
   .set-line{flex-direction:column;align-items:flex-start}
 }
 .set-line .dash-btn{flex:none;white-space:nowrap}
+/* сигурност: формите за паролата и за кода — под реда си */
+.set-form{display:grid;gap:12px;max-width:440px;padding:14px 0 16px;border-bottom:1px solid var(--d-line)}
+.set-form .set-actions{display:flex;flex-wrap:wrap;gap:8px}
+.set-badge{margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(98,214,160,.14);color:var(--d-good);
+  font:600 11.5px/1.5 var(--font-sans,inherit);font-style:normal;vertical-align:middle}
 .dash-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--d-line-2)}
 
 /* --- проверката на разчетения план (#proverka, web/assets/review.js) -------------------- */

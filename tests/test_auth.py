@@ -143,10 +143,31 @@ def заявка(port, method, path, data=None, headers=None):
     return отговор.status, dict(отговор.getheaders()), json.loads(тяло) if тяло.startswith(b"{") else тяло
 
 
-def test_целият_път_през_сървъра(сървър):
+@pytest.fixture
+def писма(monkeypatch):
+    """Писмата с кодове — тук, не по пощата (core/email_codes.py)."""
+    from core import email_codes, password_reset
+
+    кутия = []
+    monkeypatch.setattr(password_reset, "_send", lambda до, тема, html, текст: кутия.append((до, тема, html, текст)))
+    email_codes._писма.clear()
+    return кутия
+
+
+def регистрация(port, писма, данни):
+    """Регистрацията през сайта: заявка → кодът от писмото → профилът и сесията."""
+    import re
+
+    status, _, отговор = заявка(port, "POST", "/api/auth/register", данни)
+    assert status == 202, отговор
+    код = "".join(re.search(r"\b(\d{3}) (\d{3})\b", писма[-1][3]).groups())
+    return заявка(port, "POST", "/api/auth/verify", {"ticket": отговор["verify"]["ticket"], "code": код})
+
+
+def test_целият_път_през_сървъра(сървър, писма):
     assert заявка(сървър, "POST", "/api/auth/check", {"email": "ana@primer.bg"})[2] == {"exists": False}
-    status, headers, отговор = заявка(сървър, "POST", "/api/auth/register",
-                                      {"email": "ana@primer.bg", "password": "dulga-parola-1", "name": "Ана"})
+    status, headers, отговор = регистрация(сървър, писма,
+                                           {"email": "ana@primer.bg", "password": "dulga-parola-1", "name": "Ана"})
     assert status == 201 and отговор["user"]["name"] == "Ана"
     бисквитка = headers["Set-Cookie"]
     assert "HttpOnly" in бисквитка and "SameSite=Lax" in бисквитка
@@ -177,9 +198,9 @@ def test_неналичен_доставчик_връща_към_входа(съ
     assert заявка(сървър, "GET", "/auth/apple")[0] == 404
 
 
-def test_бисквитката_е_secure_само_по_https(сървър):
+def test_бисквитката_е_secure_само_по_https(сървър, писма):
     данни = {"email": "ana@primer.bg", "password": "dulga-parola-1"}
-    _, headers, _ = заявка(сървър, "POST", "/api/auth/register", данни)
+    _, headers, _ = регистрация(сървър, писма, данни)
     assert "Secure" not in headers["Set-Cookie"]                 # домашната мрежа, http
     _, headers, _ = заявка(сървър, "POST", "/api/auth/login", данни, headers={"X-Forwarded-Proto": "https"})
     assert "Secure" in headers["Set-Cookie"]                     # през Apache, https
