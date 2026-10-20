@@ -107,6 +107,7 @@ function showUser(user){
   $('#pref-units').value = prefs.units || '';
   $('#pref-style-why').textContent = paid ? t('при вашия план се генерират и трите — с този се отваря 3D огледът')
                                           : t('безплатният план генерира един стил — този е избран в „Нов план“');
+  syncSecurity();
   if(!prefsApplied){ prefsApplied = true; applyPrefs(); }
 }
 /* Предпочитанията → празния „Нов план“ (не пипа започнат). */
@@ -735,7 +736,7 @@ async function showStyles(){
 }
 
 /* =================== настройките =================== */
-const TABS = ['profil', 'plan', 'predpochitaniya', 'akaunt'];
+const TABS = ['profil', 'plan', 'predpochitaniya', 'sigurnost', 'akaunt'];
 function showSettings(tab){
   const now = TABS.includes(tab) ? tab : 'profil';
   $$('.set-tabs a').forEach(link => {
@@ -746,6 +747,7 @@ function showSettings(tab){
   $$('.set-pane').forEach(pane => { pane.hidden = pane.dataset.pane !== now; });
   if(now === 'plan') loadUsage();
   if(now !== 'akaunt') closeDelete();
+  if(now !== 'sigurnost'){ closePassword(); closeTwoFactor(); }
 }
 const timers = {};
 function say(where, message, bad = false){
@@ -850,6 +852,92 @@ $('#lang-switch').lang = lang === 'en' ? 'bg' : 'en';
 $('#lang-switch').addEventListener('click', () => setLang(lang === 'en' ? 'bg' : 'en'));
 $('#pref-lang').value = lang;
 $('#pref-lang').addEventListener('change', event => setLang(event.target.value));
+
+// --- сигурност: паролата и двуфакторната защита (core/email_codes.py)
+const digitsOnly = input => { const d = input.value.replace(/\D/g, '').slice(0, 6); if(input.value !== d) input.value = d; return d; };
+function syncSecurity(){
+  if(!me) return;
+  const hasPassword = (me.providers || []).includes('password');
+  $('#pw-note').textContent = hasPassword ? t('Влизате с имейл и парола.')
+    : t('Профилът е създаден с Google — задайте парола, за да влизате и с имейл и парола.');
+  $('#pw-open').textContent = hasPassword ? t('Смени паролата') : t('Задай парола');
+  $('#pw-current-field').hidden = !hasPassword;
+  $('#tfa-badge').hidden = !me.two_factor;
+  $('#tfa-note').textContent = me.two_factor ? t('При всеки вход — и с парола, и с Google — идва код на имейла ви.')
+    : t('Освен паролата, при всеки вход се иска и код, пратен на имейла ви.');
+  $('#tfa-toggle').textContent = me.two_factor ? t('Изключи') : t('Включи');
+}
+function closePassword(){
+  $('#pw-form').hidden = true;
+  $('#pw-open').hidden = false;
+  $('#pw-current').value = $('#pw-new').value = '';
+  $('#pw-error').hidden = true;
+}
+$('#pw-open').addEventListener('click', () => {
+  $('#pw-form').hidden = false;
+  $('#pw-open').hidden = true;
+  ($('#pw-current-field').hidden ? $('#pw-new') : $('#pw-current')).focus();
+});
+$('#pw-cancel').addEventListener('click', closePassword);
+$('#pw-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('#pw-error').hidden = true;
+  if($('#pw-new').value.length < 8) return fail('#pw-error', t('Паролата трябва да е поне 8 знака.'));
+  const hadPassword = (me.providers || []).includes('password');
+  $('#pw-save').disabled = true;
+  try{
+    const {user} = await post('/api/auth/password', {password: $('#pw-new').value, current: $('#pw-current').value || null});
+    showUser(user);
+    closePassword();
+    say('#sec-status', hadPassword ? t('Паролата е сменена. Другите устройства излязоха от профила.')
+                                   : t('Паролата е зададена — вече влизате и с имейл и парола.'));
+  }catch(error){ fail('#pw-error', error.message); }
+  finally{ $('#pw-save').disabled = false; }
+});
+
+let tfaTicket = '';
+function closeTwoFactor(){
+  $('#tfa-form').hidden = true;
+  $('#tfa-toggle').hidden = false;
+  $('#tfa-error').hidden = true;
+  $('#tfa-code').value = '';
+  tfaTicket = '';
+}
+$('#tfa-toggle').addEventListener('click', async () => {
+  $('#tfa-toggle').disabled = true;
+  try{
+    const {verify} = await post('/api/auth/2fa', {enable: !me.two_factor});
+    tfaTicket = verify.ticket;
+    $('#tfa-lead').textContent = me.two_factor
+      ? t('За да изключите защитата, въведете кода, който пратихме на {имейл}.', {имейл: me.email})
+      : t('За да включите защитата, въведете кода, който пратихме на {имейл}.', {имейл: me.email});
+    $('#tfa-form').hidden = false;
+    $('#tfa-toggle').hidden = true;
+    $('#tfa-code').focus();
+  }catch(error){ say('#sec-status', error.message, true); }
+  finally{ $('#tfa-toggle').disabled = false; }
+});
+$('#tfa-cancel').addEventListener('click', closeTwoFactor);
+$('#tfa-code').addEventListener('input', () => { if(digitsOnly($('#tfa-code')).length === 6) $('#tfa-form').requestSubmit(); });
+$('#tfa-resend').addEventListener('click', async () => {
+  $('#tfa-error').hidden = true;
+  try{ await post('/api/auth/resend', {ticket: tfaTicket}); say('#sec-status', t('Пратихме нов код.')); }
+  catch(error){ fail('#tfa-error', error.message); }
+});
+$('#tfa-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('#tfa-error').hidden = true;
+  const code = digitsOnly($('#tfa-code'));
+  if(code.length !== 6) return fail('#tfa-error', t('Въведете 6-цифрения код от писмото.'));
+  $('#tfa-go').disabled = true;
+  try{
+    const {user} = await post('/api/auth/verify', {ticket: tfaTicket, code});
+    showUser(user);
+    closeTwoFactor();
+    say('#sec-status', me.two_factor ? t('Двуфакторната защита е включена.') : t('Двуфакторната защита е изключена.'));
+  }catch(error){ fail('#tfa-error', error.message); $('#tfa-code').select(); }
+  finally{ $('#tfa-go').disabled = false; }
+});
 
 // --- акаунт
 $('#logout-all').addEventListener('click', async () => {

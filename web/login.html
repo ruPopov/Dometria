@@ -135,6 +135,31 @@
           <p class="auth-error" id="register-error" role="alert" hidden></p>
         </form>
 
+        <!-- 2д. кодът от имейла: потвърждение при регистрация или вход с двуфакторна защита -->
+        <form class="auth-step" data-step="code" novalidate hidden>
+          <header class="auth-head">
+            <h1 data-code-for="register">Потвърдете имейла</h1>
+            <h1 data-code-for="login" hidden>Код за вход</h1>
+            <p data-code-for="register">Пратихме 6-цифрен код на <b data-email></b>. Въведете го, за да създадем профила.</p>
+            <p data-code-for="login" hidden>Двуфакторната защита е включена — пратихме 6-цифрен код на <b data-email></b>.</p>
+          </header>
+          <div class="auth-group">
+            <label class="auth-label" for="auth-code">Код</label>
+            <div class="auth-field">
+              <input id="auth-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
+                     placeholder="123456" spellcheck="false" aria-describedby="code-hint code-error">
+            </div>
+            <p class="auth-hint" id="code-hint">Важи 10 минути. Не идва? Погледнете и в „Спам“ или „Промоции“.</p>
+          </div>
+          <button class="auth-submit" type="submit">
+            <span>Потвърди</span><i class="auth-spin"></i>
+          </button>
+          <button class="auth-submit auth-ghost" type="button" data-code-resend><span>Изпрати нов код</span><i class="auth-spin"></i></button>
+          <p class="auth-ok" data-code-sent role="status" hidden></p>
+          <p class="auth-error" id="code-error" role="alert" hidden></p>
+          <button class="auth-link" type="button" data-back>Назад</button>
+        </form>
+
         <!-- 2в. имейлът е от Google -->
         <div class="auth-step" data-step="provider" hidden>
           <header class="auth-head">
@@ -143,6 +168,9 @@
               е създаден без парола. Влезте с бутона отдолу.</p>
           </header>
           <div class="auth-quick" data-provider-buttons></div>
+          <p class="auth-hint">Искате да влизате и с парола? Изпратете си връзка, задайте парола — и влизате и с двете.</p>
+          <button class="auth-submit auth-ghost" type="button" data-provider-password><span>Изпрати ми връзка за парола</span><i class="auth-spin"></i></button>
+          <p class="auth-error" role="alert" hidden></p>
         </div>
 
         <!-- 3. готово -->

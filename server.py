@@ -1115,6 +1115,13 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._json({"user": профил})
             if път == "/api/auth/providers":
                 return self._json(auth.providers())
+            if път == "/api/auth/challenge":                 # заявката с код — за кой (скрит) имейл е
+                from core import email_codes
+
+                try:
+                    return self._json(email_codes.peek(параметри.get("t", "")))
+                except auth.AuthError as error:
+                    return self._грешка(error.code, str(error))
             if път == "/api/auth/reset":                     # важи ли връзката от писмото
                 from core import password_reset
 
@@ -1148,7 +1155,16 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._страница_404()
             try:
                 if път.endswith("/callback"):
-                    _, знак, напред = auth.finish(параметри)
+                    from urllib.parse import quote
+
+                    from core import email_codes
+
+                    ред, напред = auth.google_user(параметри)
+                    if ред["two_factor"]:                  # двуфакторна защита — първо кодът от имейла
+                        заявка = email_codes.start("login", ред["email"], user_id=ред["id"], name=ред["name"] or "",
+                                                   ip=self._клиент(), lang=self._език())
+                        return self._пренасочи(f"/login?next={quote(напред, safe='/')}#verify={заявка['ticket']}")
+                    знак = auth.new_session(ред["id"])
                     return self._пренасочи(напред, auth.cookie(знак, self._защитена(), self._домейн()))
                 return self._пренасочи(auth.start_url(параметри.get("next")))
             except auth.AuthError as error:
@@ -1173,7 +1189,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.end_headers()
                 self.wfile.write(тяло)
                 return None
-            if път in ("/api/auth/profile", "/api/auth/avatar", "/api/auth/logout-all", "/api/auth/delete"):
+            if път in ("/api/auth/profile", "/api/auth/avatar", "/api/auth/logout-all", "/api/auth/delete",
+                       "/api/auth/password", "/api/auth/2fa"):
                 return self._настройки(път)
             тяло = self._тяло(16 * 1024)
             if тяло is None:
@@ -1199,13 +1216,26 @@ def направи_обработчик(данни: Данни, опашка: О
                 if път == "/api/auth/check":
                     auth._throttle(ip)
                     return self._json(auth.email_status(str(данни_.get("email", ""))))
-                if път == "/api/auth/register":
-                    профил, знак = auth.register(str(данни_.get("email", "")), str(данни_.get("password", "")),
-                                                 str(данни_.get("name", "")))
-                    return self._вход_json(профил, знак, 201)
+                if път == "/api/auth/register":           # код на имейла — профилът идва с него
+                    заявка = auth.start_registration(str(данни_.get("email", "")), str(данни_.get("password", "")),
+                                                     str(данни_.get("name", "")), ip, self._език())
+                    return self._json({"verify": заявка}, 202)
                 if път == "/api/auth/login":
-                    профил, знак = auth.login(str(данни_.get("email", "")), str(данни_.get("password", "")), ip)
-                    return self._вход_json(профил, знак)
+                    вход = auth.password_login(str(данни_.get("email", "")), str(данни_.get("password", "")),
+                                               ip, self._език())
+                    if "verify" in вход:                  # двуфакторна защита — код на имейла
+                        return self._json(вход, 202)
+                    return self._вход_json(вход["user"], вход["token"])
+                if път == "/api/auth/verify":             # кодът от писмото
+                    готово = auth.complete(str(данни_.get("ticket", "")), str(данни_.get("code", "")),
+                                           self._номер(), ip)
+                    if "token" in готово:
+                        return self._вход_json(готово["user"], готово["token"], 201 if готово.get("created") else 200)
+                    return self._json({"user": готово["user"]})
+                if път == "/api/auth/resend":             # нов код за същата заявка
+                    from core import email_codes
+
+                    return self._json({"verify": email_codes.resend(str(данни_.get("ticket", "")), ip, self._език())})
             except auth.AuthError as error:
                 return self._грешка(error.code, str(error))
             return self._грешка(404, "няма такъв адрес")
@@ -1246,6 +1276,13 @@ def направи_обработчик(данни: Данни, опашка: О
                 if път == "/api/auth/logout-all":
                     auth.logout_all(номер)
                     return self._изход_json()
+                if път == "/api/auth/password":            # нова парола; профил само с Google — първа
+                    return self._json({"user": auth.set_password(
+                        номер, str(данни_.get("password", "")), данни_.get("current"),
+                        auth.token_from_cookie(self.headers.get("Cookie")), self._език())})
+                if път == "/api/auth/2fa":                 # включване/изключване — с код на имейла
+                    return self._json({"verify": auth.start_two_factor(
+                        номер, bool(данни_.get("enable")), self._клиент(), self._език())})
                 # изтриване: с имейла за потвърждение; не и при платен абонамент или работещ план
                 профил = self._профил()
                 if str(данни_.get("confirm", "")).strip().lower() != профил["email"].lower():

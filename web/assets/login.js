@@ -16,7 +16,7 @@ const next = (n => n && n.startsWith('/') && !n.startsWith('//') ? n : '/upload'
 
 // --- стъпките -----------------------------------------------------------------
 const steps = $('.auth-steps');
-const order = ['start', 'login', 'sent', 'register', 'provider', 'done'];
+const order = ['start', 'login', 'sent', 'register', 'code', 'provider', 'done'];
 let current = $('.auth-step.on');
 let email = '';
 
@@ -132,8 +132,9 @@ loginForm.addEventListener('submit', async event => {
   if(!input.value) return fail(loginForm, t('Въведете паролата.'), input);
   busy(loginForm, true);
   try{
-    const {user} = await post('/api/auth/login', {email, password: input.value});
-    done(user, false);
+    const reply = await post('/api/auth/login', {email, password: input.value});
+    if(reply.verify) askCode(reply.verify);         // двуфакторна защита — код на имейла
+    else done(reply.user, false);
   }catch(error){
     input.select();
     fail(loginForm, error.message, input);
@@ -214,12 +215,101 @@ registerForm.addEventListener('submit', async event => {
   if(input.value.length < 8) return fail(registerForm, t('Паролата трябва да е поне 8 знака.'), input);
   busy(registerForm, true);
   try{
-    const {user} = await post('/api/auth/register', {email, password: input.value, name: $('#auth-name').value});
-    done(user, true);
+    const reply = await post('/api/auth/register', {email, password: input.value, name: $('#auth-name').value});
+    if(reply.verify) askCode(reply.verify);         // профилът идва с кода от имейла
+    else done(reply.user, true);
   }catch(error){
     fail(registerForm, error.message, error.status === 409 ? null : input);
   }finally{
     busy(registerForm, false);
+  }
+});
+
+// 2д. кодът от имейла (core/email_codes.py): регистрация или вход с двуфакторна защита.
+// Шестте цифри се изпращат сами; „Изпрати нов код“ — след 45 секунди.
+const codeForm = $('.auth-step[data-step="code"]');
+const codeInput = $('#auth-code');
+const codeResend = $('[data-code-resend]', codeForm);
+let ticket = '', codePurpose = 'login', codeWait = null;
+function askCode(verify){
+  ticket = verify.ticket;
+  codePurpose = verify.purpose === 'register' ? 'register' : 'login';
+  $$('[data-code-for]', codeForm).forEach(el => { el.hidden = el.dataset.codeFor !== codePurpose; });
+  codeInput.value = '';
+  $('[data-code-sent]', codeForm).hidden = true;
+  clear(codeForm);
+  go('code');
+  codeCooldown();
+}
+function codeCooldown(seconds = 45){
+  clearInterval(codeWait);
+  let left = seconds;
+  const tick = () => {
+    codeResend.disabled = left > 0;
+    $('span', codeResend).textContent = left > 0 ? t('Нов код след {сек} с', {сек: left}) : t('Изпрати нов код');
+    if(left-- <= 0) clearInterval(codeWait);
+  };
+  tick();
+  codeWait = setInterval(tick, 1000);
+}
+codeInput.addEventListener('input', () => {
+  const digits = codeInput.value.replace(/\D/g, '').slice(0, 6);
+  if(codeInput.value !== digits) codeInput.value = digits;
+  if(digits.length === 6 && !codeForm.querySelector('.auth-submit').disabled) codeForm.requestSubmit();
+});
+codeForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  clear(codeForm);
+  const code = codeInput.value.replace(/\D/g, '');
+  if(code.length !== 6) return fail(codeForm, t('Въведете 6-цифрения код от писмото.'), codeInput);
+  busy(codeForm, true);
+  try{
+    const {user} = await post('/api/auth/verify', {ticket, code});
+    done(user, codePurpose === 'register');
+  }catch(error){
+    codeInput.select();
+    fail(codeForm, error.message, codeInput);
+  }finally{
+    busy(codeForm, false);
+  }
+});
+codeResend.addEventListener('click', async () => {
+  clear(codeForm);
+  codeResend.classList.add('busy');
+  codeResend.disabled = true;
+  try{
+    await post('/api/auth/resend', {ticket});
+    const ok = $('[data-code-sent]', codeForm);
+    ok.textContent = t('Пратихме нов код.');
+    ok.hidden = false;
+    codeInput.value = '';
+    codeInput.focus();
+    codeCooldown();
+  }catch(error){
+    fail(codeForm, error.message);
+    codeResend.disabled = false;
+  }finally{
+    codeResend.classList.remove('busy');
+  }
+});
+// след Google с двуфакторна защита сървърът праща тук с #verify=<знак>
+const fromGoogle = /^#verify=([\w-]+)$/.exec(location.hash);
+if(fromGoogle){
+  history.replaceState(null, '', location.pathname + location.search);     // знакът — не в историята
+  api('/api/auth/challenge?t=' + encodeURIComponent(fromGoogle[1]))
+    .then(info => { email = info.email; askCode({ticket: fromGoogle[1], purpose: info.purpose}); })
+    .catch(error => fail(start, error.message));
+}
+
+// 2в. профил само с Google — може да си зададе и парола: връзка по имейла (като „Забравена парола“)
+const providerStep = $('.auth-step[data-step="provider"]');
+$('[data-provider-password]', providerStep).addEventListener('click', async event => {
+  clear(providerStep);
+  if(await forgot(event.currentTarget, providerStep)){
+    $('[data-resent]', sent).hidden = true;
+    sent.classList.remove('play'); void sent.offsetWidth; sent.classList.add('play');
+    go('sent');
+    cooldown();
   }
 });
 

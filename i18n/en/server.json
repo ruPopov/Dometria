@@ -268,5 +268,18 @@
  "влезте в профила си, за да създадете доклад": "sign in to create a report",
  "няма такъв доклад": "no such report",
  "докладът е за готов план с 3D модел": "reports are for finished plans with a 3D model",
- "няма такъв доклад — може да е изтрит": "no such report — it may have been deleted"
+ "няма такъв доклад — може да е изтрит": "no such report — it may have been deleted",
+ "Този имейл е свързан с вход през Google — влезте оттам; парола може да си зададете от Настройки → Сигурност.": "This email is linked to Google sign-in — sign in there; you can set a password in Settings → Security.",
+ "Пратихме ви вече няколко кода — опитайте отново след малко.": "We've already sent you several codes — please try again in a little while.",
+ "Писмото с кода не тръгна — опитайте пак след малко.": "The email with the code didn't go out — please try again shortly.",
+ "Заявката е изтекла — започнете отначало.": "This request has expired — please start again.",
+ "Изчакайте {сек} секунди за нов код.": "Wait {сек} seconds for a new code.",
+ "Твърде много грешни опити — поискайте нов код.": "Too many wrong attempts — ask for a new code.",
+ "Кодът е изтекъл — поискайте нов.": "The code has expired — ask for a new one.",
+ "Грешен код. Остават {брой} опита.": "Wrong code. {брой} attempts left.",
+ "Профилът вече го няма.": "This account no longer exists.",
+ "Влезте в профила си, за да смените защитата.": "Sign in to change the protection.",
+ "Двуфакторната защита вече е включена.": "Two-step verification is already on.",
+ "Двуфакторната защита вече е изключена.": "Two-step verification is already off.",
+ "Сегашната парола не е вярна.": "The current password is wrong."
 }
