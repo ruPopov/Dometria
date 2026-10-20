@@ -29,7 +29,9 @@ const TOOL_HELP = {
   window: t('Прозорец: щракнете върху стена, където е прозорецът.'),
   passage: t('Проход: щракнете върху стена, където е отворът без врата.'),
   room: t('Помещение: щракнете вътре в стая, която не е разпозната, и я наименувайте вдясно.'),
+  measure: t('Размер: щракнете в двата края на размер, който знаете от чертежа (например линията с „11000“), и въведете истинската му дължина — така се нагласява мащабът.'),
 };
+const TOOL_KEYS = {v: 'select', w: 'wall', d: 'door', o: 'window', p: 'passage', r: 'room', m: 'measure'};
 
 let state = null;          // {id, k, k_read, origin, walls, openings, rooms, ceiling, name}
 let check = null;          // последната проверка от сървъра
@@ -43,6 +45,12 @@ let img = {w: 1000, h: 800};
 let drag = null, draft = null, hover = null;
 let checkTimer = null, checkSeq = 0;
 let currentId = null;
+let showDims = true;       // дължините по стените
+let viewMode = 'both';     // drawing | both | plan
+let measure = null;        // {a, b, done} — мярката за мащаба
+let typed = '';            // набраната дължина, докато се чертае стена
+let fitS = 1;              // мащабът на „целият чертеж“ — за процента
+let ping = null;           // {p, r} — кръгът около намерената грешка
 
 const svg = () => $('#rv-svg');
 const world = () => $('#rv-world');
@@ -97,7 +105,10 @@ export async function openReview(id){
     return;
   }
   if(currentId !== id) return;
-  meta = {image: data.image, editable: data.editable, stage: data.stage, warnings: data.warnings || []};
+  meta = {image: data.image, editable: data.editable, stage: data.stage, warnings: data.warnings || [],
+          calibration: data.calibration || {}};
+  measure = null; typed = ''; ping = null;
+  $('#rv-measure').hidden = true;
   state = {id};
   state.k_read = data.mm_per_px_read;
   fromPlan(data.plan, data.mm_per_px, data.origin_px);
@@ -117,6 +128,7 @@ export async function openReview(id){
   render();
   renderSide();
   syncButtons();
+  requestAnimationFrame(placePill);
 }
 
 function loadImage(src){
@@ -141,9 +153,10 @@ function render(){
   const root = svg();
   if(!root || !state) return;
   root.textContent = '';
+  root.classList.toggle('only-drawing', viewMode === 'drawing');
+  $('#rv-zoom-level').textContent = `${Math.round(view.s / fitS * 100)} %`;
   const g = el('g', {id: 'rv-world', transform: `translate(${view.x} ${view.y}) scale(${view.s})`}, root);
-  el('image', {href: meta.image, x: 0, y: 0, width: img.w, height: img.h, class: 'rv-img',
-               style: `opacity:${$('#rv-opacity').value / 100}`}, g);
+  el('image', {href: meta.image, x: 0, y: 0, width: img.w, height: img.h, class: 'rv-img', style: `opacity:${imageOpacity()}`}, g);
   // помещенията — светлата площ от последната проверка
   const rooms = el('g', {class: 'rv-rooms'}, g);
   for(const room of check?.rooms || []){
@@ -176,7 +189,9 @@ function render(){
     const [x, y] = toPx(p);
     el('circle', {cx: x, cy: y, r: screenPx(7), class: 'rv-dangle'}, ends);
   }
-  // точките и имената на помещенията
+  // дължините по стените — до стената, от страната навън от плана, винаги четими (не наопаки)
+  if(showDims) renderDims(el('g', {class: 'rv-dims'}, g));
+  // точките и имената на помещенията — името над точката, площта под нея
   const marks = el('g', {class: 'rv-marks'}, g);
   for(const r of state.rooms){
     const info = check?.rooms?.find(x => x.id === r.id);
@@ -184,24 +199,37 @@ function render(){
     const on = selected?.type === 'room' && selected.id === r.id;
     const gr = el('g', {class: 'rv-mark' + (bad ? ' bad' : '') + (on ? ' on' : ''), 'data-room': r.id}, marks);
     el('circle', {cx: r.p[0], cy: r.p[1], r: screenPx(on ? 8 : 6)}, gr);
-    const label = el('text', {x: r.p[0] + screenPx(10), y: r.p[1] - screenPx(8), 'font-size': screenPx(13)}, gr);
-    label.textContent = t(r.name) + (info?.area_m2 ? ` · ${number(info.area_m2, 1)} ${t('м²')}` : '');
+    const label = el('text', {x: r.p[0], y: r.p[1] - screenPx(11), 'font-size': screenPx(13), 'text-anchor': 'middle'}, gr);
+    label.textContent = t(r.name);
+    const area = el('text', {x: r.p[0], y: r.p[1] + screenPx(22), 'font-size': screenPx(12), 'text-anchor': 'middle'}, gr);
+    area.textContent = info?.area_m2 ? `${number(info.area_m2, 1)} ${t('м²')}` : (bad ? t('не е затворено') : '');
   }
   // краищата на избраната стена — за влачене
   if(selected?.type === 'wall' && meta.editable){
     const w = wallById(selected.id);
+    const handles = el('g', {class: 'rv-handles'}, g);
     if(w) for(const end of ['a', 'b'])
-      el('circle', {cx: w[end][0], cy: w[end][1], r: screenPx(7), class: 'rv-handle', 'data-handle': `${w.id}:${end}`}, g);
+      el('circle', {cx: w[end][0], cy: w[end][1], r: screenPx(7), class: 'rv-handle', 'data-handle': `${w.id}:${end}`}, handles);
   }
-  // чернова на нова стена и подсказки
+  // чернова на нова стена и подсказки; набраната дължина се вижда до курсора
   if(draft){
     el('line', {x1: draft.a[0], y1: draft.a[1], x2: draft.b[0], y2: draft.b[1], class: 'rv-draft',
                 'stroke-width': Math.max(120 / state.k, screenPx(2.5))}, g);
     el('circle', {cx: draft.a[0], cy: draft.a[1], r: screenPx(5), class: 'rv-snap'}, g);
     const len = dist(draft.a, draft.b) * state.k;
     const tip = el('text', {x: draft.b[0] + screenPx(10), y: draft.b[1] + screenPx(18), 'font-size': screenPx(12), class: 'rv-tip'}, g);
-    tip.textContent = `${number(len / 1000, 2)} ${t('м')}`;
+    tip.textContent = typed ? `${typed} ${t('м')} ↵` : `${number(len / 1000, 2)} ${t('м')}`;
   }
+  // мярката за мащаба
+  if(measure){
+    el('line', {x1: measure.a[0], y1: measure.a[1], x2: measure.b[0], y2: measure.b[1], class: 'rv-measure-line',
+                'stroke-width': screenPx(2.5)}, g);
+    for(const p of [measure.a, measure.b]) el('circle', {cx: p[0], cy: p[1], r: screenPx(5), class: 'rv-measure-end'}, g);
+    const tip = el('text', {x: (measure.a[0] + measure.b[0]) / 2 + screenPx(8), y: (measure.a[1] + measure.b[1]) / 2 - screenPx(8),
+                            'font-size': screenPx(12), class: 'rv-measure-tip'}, g);
+    tip.textContent = t('{м} м при сегашния мащаб', {м: number(dist(measure.a, measure.b) * state.k / 1000, 2)});
+  }
+  if(ping) el('circle', {cx: ping.p[0], cy: ping.p[1], r: ping.r, class: 'rv-ping'}, g);
   if(hover?.snap) el('circle', {cx: hover.snap[0], cy: hover.snap[1], r: screenPx(6), class: 'rv-snap'}, g);
   if(hover?.wall && ['door', 'window', 'passage'].includes(tool)){
     const w = wallById(hover.wall);
@@ -216,6 +244,36 @@ function openingEnds(o, w){
   const t0 = Math.max(0, o.t - half), t1 = Math.min(1, o.t + half);
   const at = tt => [w.a[0] + (w.b[0] - w.a[0]) * tt, w.a[1] + (w.b[1] - w.a[1]) * tt];
   return [at(t0), at(t1)];
+}
+
+function imageOpacity(){
+  if(viewMode === 'plan') return 0;
+  if(viewMode === 'drawing') return 1;
+  return $('#rv-opacity').value / 100;
+}
+
+function renderDims(group){
+  if(!state.walls.length) return;
+  const ends = state.walls.flatMap(w => [w.a, w.b]);
+  const mid = [ends.reduce((s, p) => s + p[0], 0) / ends.length, ends.reduce((s, p) => s + p[1], 0) / ends.length];
+  const size = screenPx(11);
+  for(const w of state.walls){
+    const len = dist(w.a, w.b);
+    const label = `${number(wallLenMm(w) / 1000, 2)}`;
+    if(len * view.s < label.length * 7 + 18) continue;          // късата стена няма място за надпис
+    const c = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
+    let n = [-(w.b[1] - w.a[1]) / len, (w.b[0] - w.a[0]) / len];
+    if((c[0] - mid[0]) * n[0] + (c[1] - mid[1]) * n[1] < 0) n = [-n[0], -n[1]];
+    const off = w.thickness_mm / state.k / 2 + screenPx(9);
+    const p = [c[0] + n[0] * off, c[1] + n[1] * off];
+    let angle = Math.atan2(w.b[1] - w.a[1], w.b[0] - w.a[0]) * 180 / Math.PI;
+    if(angle > 90) angle -= 180;
+    if(angle <= -90) angle += 180;
+    const on = selected?.type === 'wall' && selected.id === w.id;
+    const tx = el('text', {x: p[0], y: p[1], 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+                           transform: `rotate(${r1(angle)} ${p[0]} ${p[1]})`, class: 'rv-dim' + (on ? ' on' : '')}, group);
+    tx.textContent = label;
+  }
 }
 
 /* =================== страничната колона =================== */
@@ -261,7 +319,43 @@ function renderSide(){
   $('#rv-scale-fit').dataset.factor = pairs.length ? String(Math.sqrt(stated / computed)) : '1';
   $('#rv-scale-back').hidden = !(meta.editable && Math.abs(state.k - state.k_read) > 1e-9);
 
+  // несигурният мащаб е най-честата грешка — затова е най-горе, а не скрит в „Мащаб“
+  const changed = Math.abs(state.k - state.k_read) > 1e-9;
+  const unsure = !changed && (['median_fallback', 'single'].includes(meta.calibration.method)
+                              || meta.warnings.some(w => w.includes('мащабът е несигурен')));
+  const offBig = pairs.length && Math.abs(off) >= 5;
+  const alert = $('#rv-scale-alert');
+  alert.hidden = !(meta.editable && (offBig || unsure));
+  $('#rv-scale-fit2').hidden = !(meta.editable && pairs.length && Math.abs(off) >= 2);
+  $('#rv-scale-alert-text').textContent = [
+    offBig ? t('Площите от чертежа са средно {п} % {посока} от изчислените.',
+               {п: number(Math.abs(off), 1), посока: off > 0 ? t('по-големи') : t('по-малки')}) : '',
+    unsure ? t('Размерите по чертежа не съвпадат помежду си, затова мащабът е приблизителен.') : '',
+    t('Нагласете го по площите или измерете един размер, който знаете.'),
+  ].filter(Boolean).join(' ');
+  if(!alert.hidden) $('#rv-scale').open = true;
+
+  // лентата под чертежа — накратко какво е състоянието
+  const stProblems = $('#rv-st-problems');
+  stProblems.textContent = problems.length ? t('{брой} за поправяне', {брой: problems.length}) : t('Няма грешки');
+  stProblems.className = 'rv-st ' + (problems.length ? 'bad' : 'ok');
+  stProblems.disabled = !problems.length;
+  const totalStated = state.rooms.reduce((s, r) => s + (r.stated || 0), 0);
+  $('#rv-st-area').textContent = total
+    ? t('Площ {м} м²', {м: number(total, 1)}) + (totalStated ? ' · ' + t('по чертежа {м} м²', {м: number(totalStated, 1)}) : '')
+    : '';
+  $('#rv-st-area').className = 'rv-st' + (offBig ? ' warn' : '');
+  $('#rv-st-scale').textContent = t('Мащаб 1 px = {мм} мм', {мм: number(state.k, 2)});
+  $('#rv-st-scale').className = 'rv-st' + (unsure ? ' warn' : '');
+
   renderProps();
+}
+
+function fitScaleToAreas(){
+  const factor = Number($('#rv-scale-fit').dataset.factor) || 1;
+  if(Math.abs(factor - 1) < 1e-6) return;
+  change(() => { state.k *= factor; });
+  say(t('Мащабът е нагласен по въведените площи.'));
 }
 
 function renderProps(){
@@ -276,8 +370,10 @@ function renderProps(){
     if(!w){ selected = null; return renderProps(); }
     const n = state.openings.filter(o => o.wall === w.id).length;
     box.innerHTML = `<h3>${text(t('Стена'))}</h3>
-      <dl class="rv-facts"><div><dt>${text(t('Дължина'))}</dt><dd>${number(wallLenMm(w) / 1000, 2)} ${t('м')}</dd></div>
-        <div><dt>${text(t('Отвори'))}</dt><dd>${n}</dd></div></dl>
+      <label class="dash-field">${text(t('Дължина, м'))}<span class="rv-len"><input class="input" type="number" min="0.1" max="100" step="0.01"
+        value="${(wallLenMm(w) / 1000).toFixed(2)}" data-prop="length" ${off}></span></label>
+      ${meta.editable ? `<p class="dash-muted rv-small">${text(t('Новата дължина мести втория край по посоката на стената — заедно със стените, закачени за него.'))}</p>` : ''}
+      <dl class="rv-facts"><div><dt>${text(t('Отвори'))}</dt><dd>${n}</dd></div></dl>
       <label class="dash-field">${text(t('Дебелина, мм'))}<input class="input" type="number" min="40" max="800" step="10" value="${w.thickness_mm}" data-prop="thickness_mm" ${off}></label>
       <label class="rv-check"><input type="checkbox" data-prop="exterior" ${w.exterior ? 'checked' : ''} ${off}> ${text(t('Външна стена'))}</label>
       ${meta.editable ? `<button type="button" class="dash-btn dash-btn-sm dash-btn-danger" data-delete-selected>${text(n ? t('Изтрий стената и отворите ѝ') : t('Изтрий стената'))}</button>` : ''}`;
@@ -477,17 +573,26 @@ function onDown(event){
     return;
   }
   if(tool === 'wall'){
-    const s = snapPoint(p, draft?.a);
+    const s = event.shiftKey ? {p} : snapPoint(p, draft?.a);
+    typed = '';
     if(!draft){ draft = {a: s.p, b: s.p}; render(); return; }
     if(dist(draft.a, s.p) < screenPx(4)){ draft = null; render(); return; }
-    const a = draft.a, b = s.p;
-    change(() => {
-      const id = nextId('W', state.walls);
-      state.walls.push({id, a, b, thickness_mm: 120, exterior: false});
-      selected = {type: 'wall', id};
-    });
-    draft = {a: b, b};
-    say(t('Добавена стена, {м} м.', {м: number(dist(a, b) * state.k / 1000, 2)}));
+    addWall(draft.a, s.p);
+    return;
+  }
+  if(tool === 'measure'){
+    const s = event.shiftKey ? {p} : snapPoint(p, measure && !measure.done ? measure.a : null);
+    if(!measure || measure.done){
+      measure = {a: s.p, b: s.p, done: false};
+      $('#rv-measure').hidden = true;
+    }else if(dist(measure.a, s.p) >= screenPx(6)){
+      measure.b = s.p; measure.done = true;
+      $('#rv-measure').hidden = false;
+      const input = $('#rv-measure-m');
+      input.value = '';
+      requestAnimationFrame(() => input.focus());
+    }
+    render();
     return;
   }
   if(DEFAULTS[tool]){
@@ -515,6 +620,91 @@ function onDown(event){
     setTool('select');
     requestAnimationFrame(() => { const input = $('#rv-props-body [data-prop="name"]'); input?.focus(); input?.select(); });
   }
+}
+function addWall(a, b){
+  change(() => {
+    const id = nextId('W', state.walls);
+    state.walls.push({id, a, b, thickness_mm: 120, exterior: false});
+    selected = {type: 'wall', id};
+  });
+  draft = {a: b, b};
+  typed = '';
+  say(t('Добавена стена, {м} м.', {м: number(dist(a, b) * state.k / 1000, 2)}));
+}
+/* „3,5“ или „3.5“ е в метри; над 100 е в милиметри (както по чертежа: „3500“). */
+function parseLength(value){
+  const v = Number(String(value).trim().replace(',', '.'));
+  if(!Number.isFinite(v) || v <= 0) return null;
+  return v > 100 ? v : v * 1000;
+}
+/* Набраната дължина: стената върви натам, накъдето сочи курсорът. */
+function wallFromTyped(){
+  const mm = parseLength(typed);
+  const len = dist(draft.a, draft.b);
+  if(!mm || len < 1e-6){ say(t('Насочете стената с мишката, после въведете дължината.')); return; }
+  const k = mm / state.k / len;
+  addWall(draft.a, [draft.a[0] + (draft.b[0] - draft.a[0]) * k, draft.a[1] + (draft.b[1] - draft.a[1]) * k]);
+}
+/* Нова дължина на стена: вторият край се мести по посоката ѝ, а с него и закачените стени. */
+function setWallLength(w, mm){
+  const len = dist(w.a, w.b);
+  if(len < 1e-6) return;
+  const old = [...w.b];
+  const k = mm / state.k / len;
+  const b = [w.a[0] + (w.b[0] - w.a[0]) * k, w.a[1] + (w.b[1] - w.a[1]) * k];
+  const oldMm = wallLenMm(w);
+  for(const x of state.walls) for(const end of ['a', 'b']) if(dist(x[end], old) < 0.5) x[end] = [...b];
+  for(const o of state.openings) if(o.wall === w.id) o.t = Math.min(1, o.t * oldMm / mm);
+}
+function applyMeasure(){
+  const mm = parseLength($('#rv-measure-m').value);
+  if(!mm || !measure?.done){ $('#rv-measure-m').focus(); return; }
+  const px = dist(measure.a, measure.b);
+  change(() => { state.k = mm / px; });
+  measure = null;
+  $('#rv-measure').hidden = true;
+  setTool('select');
+  say(t('Мащабът е нагласен: 1 пиксел = {мм} мм.', {мм: number(state.k, 2)}));
+}
+function cancelMeasure(){
+  measure = null;
+  $('#rv-measure').hidden = true;
+  render();
+}
+/* Щракване по грешка: чертежът отива при нея и я огражда за миг. */
+function focusItem(type, id){
+  let pts = [];
+  if(type === 'wall'){ const w = wallById(id); if(w) pts = [w.a, w.b]; }
+  else if(type === 'opening'){
+    const o = state.openings.find(x => x.id === id), w = o && wallById(o.wall);
+    if(w) pts = openingEnds(o, w);
+  }else{
+    const r = state.rooms.find(x => x.id === id);
+    const poly = check?.rooms?.find(x => x.id === id)?.polygon;
+    if(poly) pts = poly.map(toPx);
+    else if(r){ const d = 2500 / state.k; pts = [[r.p[0] - d, r.p[1] - d], [r.p[0] + d, r.p[1] + d]]; }
+  }
+  if(!pts.length) return;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const c = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  const area = svg().getBoundingClientRect();
+  const W = area.width || 800, H = area.height || 560;
+  const need = Math.max(box[2] - box[0], box[3] - box[1], 1500 / state.k);
+  const s = Math.min(20, Math.max(fitS, Math.min(W, H) * 0.6 / need));
+  const target = {s, x: W / 2 - c[0] * s, y: H / 2 - c[1] * s};
+  ping = {p: c, r: need * 0.6};
+  clearTimeout(focusItem.timer);
+  focusItem.timer = setTimeout(() => { ping = null; render(); }, 2400);
+  if(reducedMotion()){ view = target; render(); return; }
+  const from = {...view}, start = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - start) / 320), e = 1 - (1 - k) ** 3;
+    view = {s: from.s + (target.s - from.s) * e, x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e};
+    render();
+    if(k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 function onMove(event){
   if(!state) return;
@@ -563,9 +753,14 @@ function onMove(event){
     return;
   }
   if(tool === 'wall'){
-    const s = snapPoint(p, draft?.a);
+    const s = event.shiftKey ? {p, snap: null} : snapPoint(p, draft?.a);
     hover = {snap: s.snap};
     if(draft) draft.b = s.p;
+    render();
+  }else if(tool === 'measure'){
+    const s = event.shiftKey ? {p, snap: null} : snapPoint(p, measure && !measure.done ? measure.a : null);
+    hover = {snap: s.snap};
+    if(measure && !measure.done) measure.b = s.p;
     render();
   }else if(DEFAULTS[tool]){
     hover = {wall: nearestWall(p, screenPx(SNAP * 1.5))?.wall.id};
@@ -600,6 +795,7 @@ function fit(){
   const box = svg().getBoundingClientRect();
   const w = box.width || 800, h = box.height || 560;
   const s = Math.min(w / img.w, h / img.h) * 0.94;
+  fitS = s;
   view = {s, x: (w - img.w * s) / 2, y: (h - img.h * s) / 2};
   render();
 }
@@ -611,11 +807,56 @@ function select(what){
 function setTool(name){
   if(!meta?.editable) name = 'select';
   tool = name;
-  draft = null; hover = null;
+  draft = null; hover = null; typed = '';
+  if(name !== 'measure'){ measure = null; $('#rv-measure').hidden = true; }
   $$('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === name)));
   $('#rv-help').textContent = TOOL_HELP[name];
   $('#rv-canvas').dataset.tool = name;
+  placePill();
   render();
+}
+/* Плъзгащото се петно под избрания инструмент (като „Toolbar Dock“). */
+function placePill(){
+  const on = $('.rv-dock [data-tool][aria-pressed="true"]'), pill = $('.rv-dock-pill');
+  if(!on || !pill || !on.offsetWidth) return;
+  pill.style.width = on.offsetWidth + 'px';
+  pill.style.transform = `translateX(${on.offsetLeft}px)`;
+}
+/* Една подсказка за цялата лента — плъзга се към бутона и казва клавиша му. */
+function showTip(button){
+  const dock = button.closest('.rv-dock');
+  const tip = dock ? $('#rv-tiprail') : $('#rv-hudtip');
+  if(!tip || !button.dataset.label) return;
+  tip.querySelector('b').textContent = button.dataset.label;
+  tip.querySelector('kbd').textContent = button.dataset.key || '';
+  tip.classList.add('on');
+  if(dock){
+    const x = button.offsetLeft + button.offsetWidth / 2 - tip.offsetWidth / 2;
+    tip.style.transform = `translateX(${Math.max(0, Math.min(dock.offsetWidth - tip.offsetWidth, x))}px)`;
+    return;
+  }
+  const canvas = $('#rv-canvas').getBoundingClientRect(), b = button.getBoundingClientRect();
+  const x = Math.max(6, Math.min(canvas.width - tip.offsetWidth - 6, b.left - canvas.left + b.width / 2 - tip.offsetWidth / 2));
+  const below = b.top - canvas.top < canvas.height / 2;
+  const y = below ? b.bottom - canvas.top + 8 : b.top - canvas.top - tip.offsetHeight - 8;
+  tip.style.transform = `translate(${x}px, ${y}px)`;
+}
+function hideTip(){ $$('#rv-tiprail, #rv-hudtip').forEach(x => x.classList.remove('on')); }
+function setViewMode(mode){
+  viewMode = mode;
+  $$('[data-view-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewMode === mode)));
+  render();
+}
+function toggleDims(){
+  showDims = !showDims;
+  $('#rv-dims').setAttribute('aria-pressed', String(showDims));
+  render();
+}
+function toggleKeys(force){
+  const box = $('#rv-keys');
+  const open = force ?? box.hidden;
+  box.hidden = !open;
+  $('#rv-keys-btn').setAttribute('aria-expanded', String(open));
 }
 
 function onKey(event){
@@ -628,10 +869,21 @@ function onKey(event){
   }
   if((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y' && !typing){ event.preventDefault(); redo(); return; }
   if(typing || event.ctrlKey || event.metaKey || event.altKey) return;
-  const keys = {v: 'select', w: 'wall', d: 'door', o: 'window', p: 'passage', r: 'room'};
-  if(keys[event.key.toLowerCase()] && meta.editable){ setTool(keys[event.key.toLowerCase()]); return; }
+  // докато се чертае стена, цифрите са дължината ѝ: „3,5“ и Enter
+  if(tool === 'wall' && draft && dist(draft.a, draft.b) > 0){
+    if(/^[0-9.,]$/.test(event.key)){ event.preventDefault(); typed += event.key; render(); return; }
+    if(event.key === 'Backspace' && typed){ event.preventDefault(); typed = typed.slice(0, -1); render(); return; }
+    if(event.key === 'Enter' && typed){ event.preventDefault(); wallFromTyped(); return; }
+  }
+  const key = event.key.toLowerCase();
+  if(TOOL_KEYS[key] && meta.editable){ setTool(TOOL_KEYS[key]); return; }
+  if(key === 'l'){ toggleDims(); return; }
+  if(event.key === '?'){ toggleKeys(); return; }
   if(event.key === 'Escape'){
-    if(draft){ draft = null; render(); }
+    if(!$('#rv-keys').hidden) toggleKeys(false);
+    else if(typed){ typed = ''; render(); }
+    else if(draft){ draft = null; render(); }
+    else if(measure) cancelMeasure();
     else if(tool !== 'select') setTool('select');
     else select(null);
     return;
@@ -716,15 +968,35 @@ function wire(){
   $('#rv-fit').addEventListener('click', fit);
   $('#rv-zoom-in').addEventListener('click', () => { const b = svg().getBoundingClientRect(); zoomAt(b.width / 2, b.height / 2, 1.25); });
   $('#rv-zoom-out').addEventListener('click', () => { const b = svg().getBoundingClientRect(); zoomAt(b.width / 2, b.height / 2, 0.8); });
-  $('#rv-opacity').addEventListener('input', () => { const image = $('#rv-svg .rv-img'); if(image) image.style.opacity = $('#rv-opacity').value / 100; });
+  $('#rv-opacity').addEventListener('input', () => {
+    if(viewMode !== 'both') return setViewMode('both');
+    const image = $('#rv-svg .rv-img');
+    if(image) image.style.opacity = imageOpacity();
+  });
+  $$('[data-view-mode]').forEach(b => b.addEventListener('click', () => setViewMode(b.dataset.viewMode)));
+  $('#rv-dims').addEventListener('click', toggleDims);
+  $('#rv-keys-btn').addEventListener('click', () => toggleKeys());
+  $$('.rv-dock [data-label], .rv-hud [data-label]').forEach(b => {
+    b.addEventListener('pointerenter', () => showTip(b));
+    b.addEventListener('focus', () => showTip(b));
+    b.addEventListener('pointerleave', hideTip);
+    b.addEventListener('blur', hideTip);
+  });
+  $('#rv-measure').addEventListener('submit', event => { event.preventDefault(); applyMeasure(); });
+  $('#rv-measure-cancel').addEventListener('click', cancelMeasure);
+  $('#rv-measure').addEventListener('keydown', event => { if(event.key === 'Escape'){ event.stopPropagation(); cancelMeasure(); $('#rv-canvas').focus(); } });
+  $('#rv-st-problems').addEventListener('click', () => $('#rv-problems [data-problem]')?.click());
+  $$('[data-tool-go]').forEach(b => b.addEventListener('click', () => {
+    setTool(b.dataset.toolGo);
+    $('#rv-canvas').scrollIntoView({block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth'});
+    $('#rv-canvas').focus({preventScroll: true});
+  }));
+  addEventListener('resize', placePill);
   $('#rv-save').addEventListener('click', save);
   $('#rv-confirm').addEventListener('click', confirmPlan);
   $('#rv-reset').addEventListener('click', resetPlan);
-  $('#rv-scale-fit').addEventListener('click', () => {
-    const factor = Number($('#rv-scale-fit').dataset.factor) || 1;
-    change(() => { state.k *= factor; });
-    say(t('Мащабът е нагласен по въведените площи.'));
-  });
+  $('#rv-scale-fit').addEventListener('click', fitScaleToAreas);
+  $('#rv-scale-fit2').addEventListener('click', fitScaleToAreas);
   $('#rv-scale-back').addEventListener('click', () => { change(() => { state.k = state.k_read; }); });
   // полетата вдясно — промяната се записва при напускане на полето (без история за всяка буква)
   document.addEventListener('change', event => {
@@ -745,6 +1017,10 @@ function wire(){
       if(selected.type === 'wall'){
         const w = wallById(selected.id);
         if(prop === 'exterior') w.exterior = field.checked;
+        else if(prop === 'length'){
+          const mm = parseLength(field.value);
+          if(mm) setWallLength(w, Math.max(100, Math.min(100000, mm)));
+        }
         else w.thickness_mm = Math.max(40, Math.min(800, Number(field.value) || w.thickness_mm));
       }else if(selected.type === 'opening'){
         const o = state.openings.find(x => x.id === selected.id);
@@ -775,6 +1051,8 @@ function wire(){
       const id = problem.dataset.problem;
       const type = state.rooms.some(r => r.id === id) ? 'room' : state.openings.some(o => o.id === id) ? 'opening' : 'wall';
       select({type, id});
+      focusItem(type, id);
+      if(matchMedia('(max-width: 1100px)').matches) $('#rv-canvas').scrollIntoView({block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth'});
     }
   });
   $('#rv-rooms').addEventListener('focusin', event => {

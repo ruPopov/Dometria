@@ -412,5 +412,19 @@
  "За да изключите защитата, въведете кода, който пратихме на {имейл}.": "To turn off the protection, enter the code we sent to {имейл}.",
  "За да включите защитата, въведете кода, който пратихме на {имейл}.": "To turn on the protection, enter the code we sent to {имейл}.",
  "Двуфакторната защита е включена.": "Two-step verification is on.",
- "Двуфакторната защита е изключена.": "Two-step verification is off."
+ "Двуфакторната защита е изключена.": "Two-step verification is off.",
+ "Размер: щракнете в двата края на размер, който знаете от чертежа (например линията с „11000“), и въведете истинската му дължина — така се нагласява мащабът.": "Measure: click both ends of a dimension you know from the drawing (for example the line marked “11000”) and enter its real length — this sets the scale.",
+ "{м} м при сегашния мащаб": "{м} m at the current scale",
+ "Площите от чертежа са средно {п} % {посока} от изчислените.": "The areas on the drawing are on average {п} % {посока} than the computed ones.",
+ "Размерите по чертежа не съвпадат помежду си, затова мащабът е приблизителен.": "The dimensions on the drawing disagree with each other, so the scale is approximate.",
+ "Нагласете го по площите или измерете един размер, който знаете.": "Fit it to the areas or measure one dimension you know.",
+ "{брой} за поправяне": "{брой} to fix",
+ "Няма грешки": "No errors",
+ "Площ {м} м²": "Area {м} m²",
+ "по чертежа {м} м²": "on the drawing {м} m²",
+ "Мащаб 1 px = {мм} мм": "Scale 1 px = {мм} mm",
+ "Дължина, м": "Length, m",
+ "Новата дължина мести втория край по посоката на стената — заедно със стените, закачени за него.": "A new length moves the second end along the wall — together with the walls attached to it.",
+ "Насочете стената с мишката, после въведете дължината.": "Point the wall with the mouse, then type the length.",
+ "Мащабът е нагласен: 1 пиксел = {мм} мм.": "The scale is set: 1 pixel = {мм} mm."
 }

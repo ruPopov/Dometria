@@ -65,6 +65,7 @@ def load(folder: Path) -> dict:
     return {"image": сведения["image"], "mm_per_px": сведения["mm_per_px"],
             "mm_per_px_read": сведения.get("mm_per_px_read", сведения["mm_per_px"]),
             "origin_px": сведения["origin_px"], "warnings": сведения.get("warnings", []),
+            "calibration": сведения.get("calibration", {}),
             "edited": bool(сведения.get("edited")), "plan": json.loads(project.model_dump_json(exclude_none=True)),
             "check": check(project)}
 
