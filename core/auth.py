@@ -84,6 +84,9 @@ def _db(path: Path | None = None) -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS usage_log(
             id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             plan_id TEXT, at REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS ai_render_log(
+            id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            plan_id TEXT, job TEXT, at REAL NOT NULL);
     """)
     колони = {r["name"] for r in con.execute("PRAGMA table_info(users)")}
     with con:
@@ -201,6 +204,29 @@ def record_generation(user_id: int, plan_id: str, path: Path | None = None) -> d
                     (user_id, plan_id, time.time(), вид))
         con.commit()
     return usage(user_id, path)
+
+
+# --- фотореалистичният изглед (core/ai_render.py) ---------------------------------
+# Отделен месечен брой за всеки план (pricing.json → ai_renders), отделно от
+# генериранията: изображение от Gemini струва пари, генерирането на план — не.
+# Записва се само сполучлив рендер.
+
+def ai_render_usage(user_id: int, path: Path | None = None) -> dict:
+    сега = usage(user_id, path)
+    plan = next((p for p in pricing()["plans"] if p["id"] == сега["plan"]), pricing()["plans"][0])
+    with _db(path) as con:
+        used = con.execute("SELECT COUNT(*) FROM ai_render_log WHERE user_id = ? AND at >= ?",
+                           (user_id, _month_start())).fetchone()[0]
+    return {"plan": сега["plan"], "plan_name": сега["plan_name"], "limit": int(plan.get("ai_renders", 0)),
+            "used": used, "resets": _next_month_start()}
+
+
+def record_ai_render(user_id: int, job: str, path: Path | None = None) -> dict:
+    сега = ai_render_usage(user_id, path)
+    with _db(path) as con:
+        con.execute("INSERT INTO ai_render_log(user_id, plan_id, job, at) VALUES(?, ?, ?, ?)",
+                    (user_id, сега["plan"], job, time.time()))
+    return ai_render_usage(user_id, path)
 
 
 def add_bonus(user_id: int, count: int, path: Path | None = None) -> dict:
@@ -337,7 +363,7 @@ def delete_account(user_id: int, path: Path | None = None) -> None:
     with _db(path) as con:
         con.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
         con.execute("DELETE FROM usage_log WHERE user_id = ?", (user_id,))
-        for таблица in ("billing", "discord_links", "password_resets"):    # външните ключове не са включени в SQLite
+        for таблица in ("billing", "discord_links", "password_resets", "ai_render_log"):    # външните ключове не са включени в SQLite
             if con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (таблица,)).fetchone():
                 con.execute(f"DELETE FROM {таблица} WHERE user_id = ?", (user_id,))
         con.execute("DELETE FROM users WHERE id = ?", (user_id,))

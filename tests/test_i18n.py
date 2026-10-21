@@ -34,7 +34,7 @@ def test_българският_изглед_е_изходният_текст(с
 
 
 def _js():
-    files = sorted((ROOT / "web" / "assets").glob("*.js")) + [ROOT / "viewer" / "viewer.html"]
+    files = sorted((ROOT / "web" / "assets").glob("*.js")) + [ROOT / "viewer" / "viewer.html", ROOT / "viewer" / "ai-render.js"]
     for f in files:
         for m in ЛИТЕРАЛ.finditer(f.read_text(encoding="utf-8")):
             text = m.group(2)
