@@ -686,6 +686,7 @@
     <button class="dock-btn" id="resetAll" disabled title="Върни по местата"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Върни</span><em id="resetCount" hidden></em></button>
   </div>
   <div class="dock-group">
+    <button class="dock-btn" id="dockAi" title="Фотореалистичен изглед — този кадър като снимка (AI)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg><span>AI рендер</span></button>
     <button class="dock-btn" id="dockShop" title="Каталог — добави, махни, смени"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Каталог</span></button>
   </div>
 </nav>
@@ -815,6 +816,7 @@
           <button class="pv-time" data-time="day" aria-pressed="true">Ден</button>
           <button class="pv-time" data-time="night" aria-pressed="false">Нощ</button>
         </div>
+        <button class="pv-btn" id="pvAi" title="Фотореалистичен изглед — този кадър като снимка (AI)">AI рендер</button>
         <button class="pv-btn" id="pvExit" title="Към редактирането (Esc)">Изход</button>
       </div>
     </div>
@@ -844,6 +846,7 @@ import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, floorThumbUrl,
 import {Occlusion} from './ao.js';
 import {World} from './world.js';
 import {Probes} from './probes.js';
+import {setupAiRender} from './ai-render.js';
 
 /* Езикът — `/assets/i18n.js` на сайта (английски по подразбиране). Пуснат
    без сървъра на сайта (python -m http.server) огледът е на български. */
@@ -1947,6 +1950,23 @@ fetch('./model.json', {cache: 'no-cache'})
   if(parts.walls) dressWalls(parts.walls.material);
   if(PARAMS.get('debug') === 'scene')
     window.dbg = {parts, scene, renderer, camera, THREE, windowLights, key, hemi, occlusion, draw, orbit};
+  // фотореалистичният изглед (ai-render.js): точният кадър от камерата → Gemini → сравнение
+  if(!EMBED && !CAPTURE){
+    const aiRender = setupAiRender({
+      THREE, renderer, scene, camera, tr, draw, resize,
+      helpers: () => [selection, heatGroup],
+      fullDetail: on => { setDetail(furnitureGroup, on ? 0 : 'auto'); if(!on && picked) setDetail(picked, 0); },
+      furniture: () => furnitureGroup, meta: () => meta, style: () => currentStyle,
+      mode: () => mode, night: () => night, cut: () => cutPlane,
+      finishes: () => {
+        const floor = (meta.floors || []).find(f => f.id === el('floorSelect').value);
+        return {style: STYLE_NAMES[currentStyle] || currentStyle, floor: floor ? tr(floor.name) : null,
+                walls: el('wallColor').value || null};
+      },
+    });
+    el('dockAi').addEventListener('click', () => { closePops(); aiRender.open(); });
+    el('pvAi').addEventListener('click', () => aiRender.open());
+  }
   // ?film=1 — за заснемане на видео: камерата и действията, които потребителят има в интерфейса
   if(PARAMS.get('film') === '1')
     window.film = {THREE, camera, orbit, scene, renderer, draw, look, applyLook, setMode, goToCamera, findCamera,

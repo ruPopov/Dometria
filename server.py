@@ -79,6 +79,7 @@ QA = ROOT / "docs" / "visual-qa"          # кадрите „преди/сле�
 VIEWER = ROOT / "viewer"
 
 МАКС_ЧЕРТЕЖ = 15 * 1024 * 1024          # 15 MB — снимка от телефон е 3–6 MB
+МАКС_AI_ЗАЯВКА = 40 * 1024 * 1024       # фотореалистичният изглед: кадър до 4K + маска, в base64
 РАЗШИРЕНИЕ = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 ИД = re.compile(r"^[0-9a-f]{12}$")
 
@@ -876,6 +877,98 @@ def направи_обработчик(данни: Данни, опашка: О
             опашка.забрави(ид)
             return self._json({"deleted": ид})
 
+        # --- фотореалистичният изглед (core/ai_render.py) ---------------------------
+        def _ai_работа(self, ид: str) -> tuple[int | None, Работа | None, str | None]:
+            """(номер, работа, грешка) — само собственикът, само готов план."""
+            номер = self._номер()
+            if номер is None:
+                return None, None, "влезте в профила си"
+            работа = опашка.вземи(ид) if ИД.match(ид or "") else None
+            if работа is None or работа.собственик != номер:
+                return номер, None, "фотореалистичният изглед е за вашите планове"
+            if not (работа.папка / "model.json").exists():
+                return номер, None, "планът още не е построен"
+            return номер, работа, None
+
+        def _ai_състояние(self, ид: str) -> None:
+            from core import ai_render, auth
+
+            номер, работа, грешка = self._ai_работа(ид)
+            if работа is None:
+                return self._json({"allowed": False, "reason": "login" if номер is None else "owner", "message": грешка})
+            брой = auth.ai_render_usage(номер)
+            причина = None
+            if брой["limit"] <= 0:
+                причина = "plan"
+            elif брой["used"] >= брой["limit"]:
+                причина = "limit"
+            elif not ключ_за(True):
+                причина = "unavailable"
+            return self._json({"allowed": причина is None, "reason": причина, "plan": брой["plan"],
+                               "plan_name": брой["plan_name"], "used": брой["used"], "limit": брой["limit"],
+                               "resets": брой["resets"], "aspects": list(ai_render.ASPECTS), "size": ai_render.IMAGE_SIZE})
+
+        def _ai_старт(self) -> None:
+            from core import ai_render, auth
+
+            тяло = self._тяло(МАКС_AI_ЗАЯВКА)
+            if тяло is None:
+                return None
+            try:
+                данни_ = json.loads(тяло)
+            except ValueError:
+                return self._грешка(400, "заявката не е JSON")
+            if not isinstance(данни_, dict):
+                return self._грешка(400, "заявката не е JSON")
+            номер, работа, грешка = self._ai_работа(str(данни_.get("plan") or ""))
+            if работа is None:
+                return self._грешка(401 if номер is None else 404, грешка)
+            брой = auth.ai_render_usage(номер)
+            if брой["limit"] <= 0:
+                return self._грешка(402, "Фотореалистичният изглед е за плановете Про и Макс.")
+            if брой["used"] + ai_render.JOBS.running_for(номер) >= брой["limit"]:
+                return self._грешка(402, f"Използвахте {брой['used']} от {брой['limit']} фотореалистични изгледа "
+                                         "за този месец.")
+            if ai_render.JOBS.running_for(номер) >= 2:
+                return self._грешка(429, "Вече се правят два изгледа — изчакайте единия.")
+            ключ = ключ_за(True)
+            if not ключ:
+                return self._грешка(503, "Услугата за фотореалистичен изглед не е настроена.")
+            try:
+                кадър, маска, омекотяване, контекст = ai_render.check_request(данни_)
+            except ai_render.RenderError as error:
+                return self._грешка(error.status, str(error))
+            модел = json.loads((работа.папка / "model.json").read_text(encoding="utf-8"))
+            ид_задача = ai_render.new_job_id()
+            задача = ai_render.Job(id=ид_задача, owner=номер, plan=работа.id, folder=работа.папка / "ai-renders" / ид_задача)
+            ai_render.JOBS.start(задача, lambda j: ai_render.run_job(
+                j, key=ключ, capture=кадър, mask=маска, feather=омекотяване, context=контекст, model=модел,
+                record=lambda: auth.record_ai_render(номер, j.id)))
+            return self._json({"job": задача.id, "stage": задача.stage}, код=202)
+
+        def _ai_задача(self, ид: str, част: str | None) -> None:
+            from core import ai_render
+
+            номер = self._номер()
+            задача = ai_render.JOBS.get(ид) if re.fullmatch(r"[0-9a-f]{16}", ид or "") else None
+            if номер is None or задача is None or задача.owner != номер:
+                return self._грешка(404, "няма такъв изглед")
+            if част is None:
+                return self._json({"job": задача.id, "stage": задача.stage, "status": задача.status,
+                                   "error": задача.error, "model": задача.model,
+                                   "result": f"/api/render/realistic/{задача.id}/result.jpg" if задача.status == "done" else None,
+                                   "elapsed": round((задача.finished or time.time()) - задача.created, 1)})
+            if част != "result.jpg" or задача.status != "done":
+                return self._грешка(404, "няма такъв изглед")
+            тяло = (задача.folder / "result.jpg").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(тяло)))
+            self.send_header("Cache-Control", "private, max-age=86400")
+            self.send_header("Content-Disposition", f'inline; filename="dometria-realistic-{задача.id}.jpg"')
+            self.end_headers()
+            self.wfile.write(тяло)
+
         def _проверка(self, ид: str, действие: str) -> None:
             """Проверката на разчетения план (core/review.py) — само собственикът.
 
@@ -1553,6 +1646,11 @@ def направи_обработчик(данни: Данни, опашка: О
                     return self._json(discord.preview(parse_qs(адрес.query).get("t", [None])[0]))
                 except discord.DiscordError as error:
                     return self._грешка(error.code, str(error))
+            if път == "/api/render/realistic/status":         # огледът: може ли и колко остават
+                return self._ai_състояние(parse_qs(адрес.query).get("plan", [""])[0])
+            if път.startswith("/api/render/realistic/"):
+                части = път.split("/")                      # /api/render/realistic/<задача>[/result.jpg]
+                return self._ai_задача(части[4], части[5] if len(части) > 5 else None)
             if път.startswith("/api/plans/"):
                 ид = път.rsplit("/", 1)[-1]
                 работа = опашка.вземи(ид) if ИД.match(ид) else None
@@ -1596,6 +1694,10 @@ def направи_обработчик(данни: Данни, опашка: О
                     return self._грешка(403, "заявката не е от този сайт")
                 return self._доклади(части[4], "create" if len(части) == 6 else "delete",
                                      части[6] if len(части) == 8 else None)
+            if адрес.path == "/api/render/realistic":
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return self._ai_старт()
             if адрес.path.startswith("/api/auth/"):
                 return self._auth_post(адрес.path)
             if адрес.path.startswith("/api/billing/"):
