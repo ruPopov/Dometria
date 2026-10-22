@@ -2334,7 +2334,7 @@
         "url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-bror-o7xv9-sm-asorti",
         "price": 1.0,
         "currency": "EUR",
-        "checked_on": "2026-10-22",
+        "checked_on": "2026-10-23",
         "match": "exact",
         "image": "https://cdn2.jysk.com/getimage/wd3.large/235619",
         "name": "Изкуствено растение BROR Ø7xВ9 см асорти"
@@ -6805,6 +6805,180 @@
         "name": "Трапезна маса Victor – МДФ, дъб небраска"
       },
       "note": "намерен през търсенето на магазина; размерите — от страницата"
+    },
+    {
+      "id": "bed-leglo-s-myasto-za-sa",
+      "name": "Легло с място за съхранение BILLUND 90x200 травертин/бежов",
+      "category": "bed",
+      "model": "photo:bed-leglo-s-myasto-za-sa",
+      "natural_mm": [
+        990.0,
+        2050.0,
+        750.0
+      ],
+      "size_mm": [
+        990.0,
+        2050.0,
+        750.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/spalnya/legla/detski-legla/leglo-s-myasto-za-skhranenie-billund-90x200-travertin-bezhov",
+        "price": 149.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-23",
+        "match": "exact",
+        "image": "https://cdn1.jysk.com/getimage/wd3.large/262894",
+        "name": "Легло с място за съхранение BILLUND 90x200 травертин/бежов"
+      },
+      "note": "намерен през търсенето на магазина",
+      "rooms": [
+        "kids"
+      ]
+    },
+    {
+      "id": "desk-byuro-vandborg-60x12",
+      "name": "Бюро VANDBORG 60x120 цвят натурален дъб/бежово",
+      "category": "desk",
+      "model": "photo:desk-byuro-vandborg-60x12",
+      "natural_mm": [
+        1200.0,
+        600.0,
+        748.7
+      ],
+      "size_mm": [
+        1200.0,
+        600.0,
+        750.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "modern"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/ofis/byura/byuro-vandborg-60x120-cvyat-naturalen-db-bezhovo",
+        "price": 35.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-23",
+        "match": "exact",
+        "image": "https://cdn3.jysk.com/getimage/wd3.large/263762",
+        "name": "Бюро VANDBORG 60x120 цвят натурален дъб/бежово"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "shoe_rack-shkaf-za-obuvki-olde",
+      "name": "Шкаф за обувки OLDEKROG 3 отделения бял/цвят див натурален дъб",
+      "category": "shoe_rack",
+      "model": "photo:shoe_rack-shkaf-za-obuvki-olde",
+      "natural_mm": [
+        550.0,
+        253.0,
+        1320.0
+      ],
+      "size_mm": [
+        550.0,
+        250.0,
+        1320.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-oldekrog-3-otdeleniya-byal-cvyat-div-nat-db",
+        "price": 119.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-23",
+        "match": "exact",
+        "image": "https://cdn3.jysk.com/getimage/wd3.large/246430",
+        "name": "Шкаф за обувки OLDEKROG 3 отделения бял/цвят див нат. дъб"
+      },
+      "note": "намерен през търсенето на магазина"
+    },
+    {
+      "id": "cabinet-etazherka-skals-4-ot",
+      "name": "Етажерка SKALS 4 отделения цвят див натурален дъб",
+      "category": "cabinet",
+      "model": "photo:cabinet-etazherka-skals-4-ot",
+      "natural_mm": [
+        710.0,
+        350.0,
+        710.0
+      ],
+      "size_mm": [
+        710.0,
+        350.0,
+        710.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/skhranenie/etazherki/etazherka-skals-4-otdeleniya-cvyat-div-naturalen-db",
+        "price": 37.5,
+        "currency": "EUR",
+        "checked_on": "2026-10-23",
+        "match": "exact",
+        "image": "https://cdn2.jysk.com/getimage/wd3.large/245788",
+        "name": "Етажерка SKALS 4 отделения цвят див натурален дъб"
+      },
+      "note": "намерен през търсенето на магазина",
+      "rooms": [
+        "kids"
+      ]
+    },
+    {
+      "id": "desk-byuro-knabstrup-40x1",
+      "name": "Бюро KNABSTRUP 40x100 1 чекмедже бяло",
+      "category": "desk",
+      "model": "photo:desk-byuro-knabstrup-40x1",
+      "natural_mm": [
+        1000.0,
+        400.0,
+        748.7
+      ],
+      "size_mm": [
+        1000.0,
+        400.0,
+        750.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/ofis/byura/byuro-knabstrup-40x100-1-chekmedzhe-byalo",
+        "price": 35.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-23",
+        "match": "exact",
+        "image": "https://cdn2.jysk.com/getimage/wd3.large/263752",
+        "name": "Бюро KNABSTRUP 40x100 1 чекмедже бяло"
+      },
+      "note": "намерен през търсенето на магазина",
+      "rooms": [
+        "kids"
+      ]
     }
   ]
 }

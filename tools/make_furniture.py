@@ -137,6 +137,8 @@ class Доклад:
     ("шкаф за мивка", ("kitchen_sink_base", 1)),
     ("стойка за дрехи", ("coat_rack", 0)),
     ("конзолна маса", ("table", 0)),
+    # бюрото е плот на крака (с чекмедже или без), не скрин
+    ("бюро", ("table", 0)),
     ("тоалетка", ("drawers", 4)),
     ("бюфет", ("wardrobe", 2)),
     ("етажерк", ("shelf", 4)),
@@ -202,7 +204,8 @@ def отворена_конструкция(item, име: str, избор) -> tu
             "verner": ("sconce_arm", 0), "nivaro": ("sconce_tube", 0),
             "wimea": ("sconce_slats", 0), "woody": ("sconce_bulb", 0),
             "robby": ("sconce_spot", 0),
-            "billund": ("wardrobe_drawers", 2),
+            # само гардеробът: леглото и бюрото BILLUND са друга мебел
+            "гардероб billund": ("wardrobe_drawers", 2),
             "kent": ("lamp_dome", 0),
             "risskov": ("chair_shell", 0), "adslev": ("chair_shell_ribs", 0),
             # SIMON е конзола с метална рамка, не корпус с чекмеджета

@@ -691,3 +691,21 @@ def test_телевизорът_стои_на_шкафа():
     assert по_вид.get("tv") and по_вид.get("tv_stand")
     тв, шкаф = по_вид["tv"][0], по_вид["tv_stand"][0]
     assert тв.elevation_mm >= 300 and abs(тв.centre_mm[0] - шкаф.centre_mm[0]) < 50
+
+
+def test_детските_продукти_са_само_в_детската_стая():
+    """Детското легло 90×200 не отива в спалнята на възрастните, а в стая
+    „Детска“ е първо — после другите легла, ако за него няма място."""
+    from core.catalogue import load
+    from core.furnish import _кандидати, детска
+
+    каталог = load()
+    детски = {i.id for i in каталог.items if "kids" in i.rooms}
+    assert детски, "в каталога има продукти само за детската стая"
+    for вид in ("bed", "desk", "cabinet"):
+        спалня = _кандидати(каталог, вид, "modern", None, "against_wall", None)
+        assert not детски & {i.id for i in спалня}
+        стая = _кандидати(каталог, вид, "modern", None, "against_wall", None, за_деца=True)
+        if детски & {i.id for i in стая}:
+            assert стая[0].id in детски
+    assert детска("Детска стая") and детска("ДЕТСКА 2") and not детска("Спалня")
