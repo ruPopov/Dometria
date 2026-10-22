@@ -829,6 +829,10 @@
           <button class="pv-time" data-time="day" aria-pressed="true">Ден</button>
           <button class="pv-time" data-time="night" aria-pressed="false">Нощ</button>
         </div>
+        <div class="pv-seg" id="pvLens" role="group" aria-label="Обектив">
+          <button data-lens="0.5" aria-pressed="false" title="Широкоъгълно — като 0.5× на телефона">0.5×</button>
+          <button data-lens="1" aria-pressed="true" title="Нормален обектив (1×)">1×</button>
+        </div>
         <button class="pv-btn" id="pvAi" title="Фотореалистичен изглед — този кадър като снимка (AI)">AI рендер</button>
         <button class="pv-btn" id="pvExit" title="Към редактирането (Esc)">Изход</button>
       </div>
@@ -3978,7 +3982,7 @@ function setMode(next){
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   el('viewsItem').classList.toggle('hidden', walking);
   el('walkLens').classList.toggle('hidden', !walking);
-  camera.userData.zoom = walking && !presenting ? walkLens : 1;   // визуализацията — подбраните кадри, 1×
+  camera.userData.zoom = walking ? walkLens : 1;      // и в разходката, и в кадрите на стаите на визуализацията
   el('editing').classList.toggle('hidden', walking);
   document.body.classList.toggle('walk-ready', walking);
   labelGroup.visible = !walking && el('t-labels').checked;
@@ -4024,7 +4028,7 @@ el('modes').addEventListener('click', event => {
 function setWalkLens(lens){
   if(!WALK_LENSES.includes(lens)) return;
   walkLens = lens;
-  document.querySelectorAll('#walkLens button')
+  document.querySelectorAll('#walkLens button, #pvLens button')
           .forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lens) === lens)));
   try{ localStorage.setItem(LENS_KEY, String(lens)); }catch{ /* без памет — само за този път */ }
   if(mode === 'walk'){
@@ -4032,11 +4036,11 @@ function setWalkLens(lens){
     camera.updateProjectionMatrix();
   }
 }
-el('walkLens').addEventListener('click', event => {
+['walkLens', 'pvLens'].forEach(id => el(id).addEventListener('click', event => {
   const button = event.target.closest('button[data-lens]');
   if(button) setWalkLens(Number(button.dataset.lens));
-});
-document.querySelectorAll('#walkLens button')
+}));
+document.querySelectorAll('#walkLens button, #pvLens button')
         .forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lens) === walkLens)));
 
 const pressed = new Set();
