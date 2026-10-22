@@ -943,7 +943,7 @@ def направи_обработчик(данни: Данни, опашка: О
             задача = ai_render.Job(id=ид_задача, owner=номер, plan=работа.id, folder=работа.папка / "ai-renders" / ид_задача)
             ai_render.JOBS.start(задача, lambda j: ai_render.run_job(
                 j, key=ключ, capture=кадър, mask=маска, feather=омекотяване, context=контекст, model=модел,
-                record=lambda: auth.record_ai_render(номер, j.id)))
+                record=lambda: auth.record_ai_render(номер, j.id, работа.id)))
             return self._json({"job": задача.id, "stage": задача.stage}, код=202)
 
         def _ai_задача(self, ид: str, част: str | None) -> None:
@@ -1242,6 +1242,7 @@ def направи_обработчик(данни: Данни, опашка: О
                     return self._грешка(401, "влезте в профила си")
                 абонамент = billing.subscription(номер)
                 return self._json({**auth.usage(номер), "history": auth.usage_history(номер),
+                                   "ai_renders": {**auth.ai_render_usage(номер), "history": auth.ai_render_history(номер)},
                                    "subscription": {k: абонамент[k] for k in ("plan", "status", "period_end")}
                                    if абонамент else None})
             if път not in ("/auth/google", "/auth/google/callback"):

@@ -831,6 +831,18 @@ async function loadUsage(){
   $('#set-history').hidden = !u.history.length;
   $('#set-history tbody').innerHTML = u.history.map(h => `<tr><td>${new Date(h.at * 1000).toLocaleString(locale, DATE)}</td>
     <td>${text(names[h.plan] || h.plan || '—')}</td></tr>`).join('');
+  // фотореалистичните изгледи (AI рендер) — отделен месечен брой
+  const ai = u.ai_renders || {limit: 0, used: 0, history: []};
+  $('#set-ai-count').textContent = ai.limit ? t('{използвани} от {лимит}', {използвани: ai.used, лимит: ai.limit}) : t('не е включено');
+  $('#set-ai-bar').style.setProperty('--p', ai.limit ? Math.min(100, ai.used / ai.limit * 100) + '%' : '0%');
+  $('#set-ai-bar').parentElement.classList.toggle('full', ai.limit > 0 && ai.used >= ai.limit);
+  $('#set-ai-note').textContent = ai.limit
+    ? [ai.used >= ai.limit ? t('Лимитът за месеца е изчерпан') : t('Остават {брой}', {брой: ai.limit - ai.used}),
+       t('броячът се нулира на {дата}', {дата: day(ai.resets)})].join(' · ') + '.'
+    : t('Фотореалистичният AI изглед е в плановете Про (20 на месец) и Макс (60 на месец).');
+  $('#set-ai-history-box').hidden = !ai.history.length;
+  $('#set-ai-history tbody').innerHTML = ai.history.map(h => `<tr><td>${new Date(h.at * 1000).toLocaleString(locale, DATE)}</td>
+    <td>${text(h.plan || '—')}</td></tr>`).join('');
   showUser({plan: u.plan, plan_name: u.plan_name, used: u.used, limit: u.limit});
 }
 

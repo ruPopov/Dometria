@@ -517,6 +517,7 @@
 .set-usage .dash-bar{height:8px;margin:0}
 .dash-bar.full i{background:var(--d-bad)}
 .set-history td{white-space:normal}
+#set-ai-history-box:not([hidden]){display:grid;gap:inherit}
 .set-styles{margin-top:0}
 .set-units{max-width:440px}
 .set-line{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--d-line)}
