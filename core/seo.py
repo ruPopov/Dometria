@@ -58,6 +58,10 @@ LOCALE = {"en": "en_US", "bg": "bg_BG"}
     "/privacy": {"файл": WEB / "privacy.html", "вид": "WebPage"},
     "/terms": {"файл": WEB / "terms.html", "вид": "WebPage"},
     "/tochnost": {"файл": WEB / "tochnost.html", "вид": "WebPage"},
+    # страниците за търсенията — всяка за едно търсене, с истинския пример
+    "/3d-ot-chertezh": {"файл": WEB / "3d-ot-chertezh.html", "вид": "WebPage"},
+    "/obzavezhdane": {"файл": WEB / "obzavezhdane.html", "вид": "WebPage"},
+    "/za-brokeri": {"файл": WEB / "za-brokeri.html", "вид": "WebPage"},
 }
 
 # Частните части на сайта; публичните API (/api/site, /api/pricing,

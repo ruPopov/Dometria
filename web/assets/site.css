@@ -650,3 +650,17 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 
 /* „Как се мери точността“ под увода на раздела (index.html → /tochnost) */
 .split-intro + .text-link{margin-top:var(--s-4)}
+
+/* страниците за търсенията (/3d-ot-chertezh, /obzavezhdane, /za-brokeri) */
+.lp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--s-7);align-items:center;padding-block:var(--s-8) var(--s-7)}
+.lp-eyebrow{margin-bottom:var(--s-3);font:500 var(--fs-sm)/1 var(--font-mono);color:var(--primary);text-transform:uppercase;letter-spacing:.06em}
+.lp-hero h1{font:600 var(--fs-3xl)/1.08 var(--font-display);letter-spacing:-.025em}
+.lp-lead{max-width:36rem;margin-top:var(--s-4);font-size:var(--fs-lg);line-height:1.6;color:var(--text-2)}
+.lp-hero .actions{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}
+.lp-free{margin-top:var(--s-3);color:var(--text-3);font-size:var(--fs-sm)}
+.lp-media{margin:0}
+.lp-media img{display:block;width:100%;height:auto;border-radius:var(--r-lg);border:1px solid var(--border)}
+.lp-list{margin-top:0}
+@media (max-width:900px){
+  .lp-hero{grid-template-columns:1fr;gap:var(--s-6);padding-block:var(--s-6)}
+}

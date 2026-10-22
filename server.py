@@ -90,7 +90,10 @@ mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
             "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html", "/discord": "discord.html",
-            "/reset": "reset.html", "/tochnost": "tochnost.html"}
+            "/reset": "reset.html", "/tochnost": "tochnost.html",
+            # страниците за търсенията (core/seo.py)
+            "/3d-ot-chertezh": "3d-ot-chertezh.html", "/obzavezhdane": "obzavezhdane.html",
+            "/za-brokeri": "za-brokeri.html"}
 САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
@@ -103,7 +106,8 @@ mimetypes.add_type("image/webp", ".webp")
 # app.dometria.app): страниците му са там, а тези на сайта — на
 # ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
 ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord")
-САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", *ПРЕНАСОЧВАНИЯ}
+САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", "/3d-ot-chertezh", "/obzavezhdane",
+          "/za-brokeri", *ПРЕНАСОЧВАНИЯ}
 
 
 # --- обработката на чертеж -----------------------------------------------------
