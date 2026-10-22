@@ -241,3 +241,47 @@ def карта(основа: str) -> bytes:
                           f"<lastmod>{дата}</lastmod>{връзки}</url>")
     редове.append("</urlset>")
     return ("\n".join(редове) + "\n").encode("utf-8")
+
+
+СТИЛОВЕ = {"modern": "Модерен", "classic": "Класически", "nordic": "Скандинавски"}
+
+
+def с_глава_на_доклад(тяло: bytes, доклад: dict, път: str, език: str, основа: str) -> bytes:
+    """Споделеният доклад (/r/<знак>): заглавие, описание и първият 3D кадър за
+    прегледа на линка във Viber, WhatsApp, Messenger. Търсачките остават
+    отвън — noindex от файла не се пипа, адресът е само по линка."""
+    if b"</head>" not in тяло:
+        return тяло
+    текст = тяло.decode("utf-8")
+    име = (доклад.get("title") or i18n.tr(доклад.get("plan_name") or "", език)
+           or i18n.tr("Проект за обзавеждане", език))
+    заглавие = f"{име} — {ИМЕ}"
+    части = []
+    if доклад.get("style") in СТИЛОВЕ:
+        части.append(i18n.tr(СТИЛОВЕ[доклад["style"]], език))
+    if isinstance(доклад.get("area_m2"), (int, float)):
+        части.append(f"{доклад['area_m2']:.0f} " + ("m²" if език == "en" else "м²"))
+    сума = (доклад.get("totals") or {}).get("total_eur")
+    if isinstance(сума, (int, float)) and сума > 0:
+        части.append(f"€{сума:,.0f}" if език == "en" else f"{сума:,.0f} €".replace(",", " "))
+    описание = " · ".join(части + [i18n.tr("план, 3D изгледи и продуктите с цените им", език)])
+    url = основа + път
+    кадри = доклад.get("shots") or []
+    картинка = f"{url}/{кадри[0]}" if кадри else основа + КАРТИНКА[0]
+    meta = [
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{ИМЕ}">',
+        f'<meta property="og:url" content="{_атрибут(url)}">',
+        f'<meta property="og:title" content="{_атрибут(заглавие)}">',
+        f'<meta property="og:description" content="{_атрибут(описание)}">',
+        f'<meta property="og:locale" content="{LOCALE[език]}">',
+        f'<meta property="og:image" content="{_атрибут(картинка)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{_атрибут(заглавие)}">',
+        f'<meta name="twitter:description" content="{_атрибут(описание)}">',
+        f'<meta name="twitter:image" content="{_атрибут(картинка)}">',
+    ]
+    текст = TITLE.sub(lambda m: m.group(1) + html.escape(заглавие, quote=False) + m.group(3), текст, count=1)
+    текст = DESCRIPTION.sub(lambda m: m.group(1) + _атрибут(описание) + m.group(3), текст, count=1)
+    текст = текст.replace("</head>", "\n".join(meta) + "\n</head>", 1)
+    return текст.encode("utf-8")
