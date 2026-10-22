@@ -254,6 +254,10 @@ class Item(BaseModel):
         default=0, description="Завъртане на самия файл, за да легне ширината по X"
     )
     styles: list[str] = Field(default_factory=list)
+    # Само за тези помещения (засега „kids“ — детската стая, по името ѝ).
+    # Празно — където подхожда видът: детското легло 90×200 не е за
+    # спалнята на възрастните, а бюрото VANDBORG става и за двете.
+    rooms: list[Literal["kids"]] = Field(default_factory=list)
     product: Product | None = None
     options: list[Option] = Field(
         default_factory=list, description="Другите потвърдени варианти за същия предмет"

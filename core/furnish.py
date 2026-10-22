@@ -2280,13 +2280,25 @@ def отворен_стелаж(item: Item) -> bool:
     return строител == "shelf" or строител.startswith("rack")
 
 
+def детска(име: str) -> bool:
+    """Детската стая е спалня по рецепта, но с детските продукти (`Item.rooms`)."""
+    return "детск" in (име or "").lower()
+
+
 def _кандидати(catalogue: Catalogue, category: str, style: str, sources, rule: str, argument,
-               цени: str = ""):
+               цени: str = "", за_деца: bool = False):
     """Кандидатите за един ред от рецептата, по реда на предпочитание.
 
     Килимът под седящата група е голям: първо най-големият от стила, после
-    по-малките — пътеката 80×200 под диван изглежда забравена."""
+    по-малките — пътеката 80×200 под диван изглежда забравена.
+
+    Продукт само за детската стая (`rooms: ["kids"]`) не влиза другаде; в
+    детската стая той е пръв — после останалите, ако за него няма място."""
     кандидати = pick_all(catalogue, category, style, sources, цени)
+    if за_деца:
+        кандидати.sort(key=lambda i: "kids" not in i.rooms)
+    else:
+        кандидати = [i for i in кандидати if "kids" not in i.rooms]
     if category == "rug" and rule == "under" and argument == "sofa":
         кандидати.sort(key=lambda i: (style not in i.styles, -i.width_mm * i.depth_mm))
     if rule in ("shelving", "optional_against_wall"):
@@ -2665,7 +2677,8 @@ def furnish(project: Project, catalogue: Catalogue, style: str = "",
         furnisher = room_furnisher(project, room, catalogue, style, облицовки)
         редове = []
         for category, rule, argument in recipe:
-            кандидати = _кандидати(catalogue, category, style, sources, rule, argument, цени)
+            кандидати = _кандидати(catalogue, category, style, sources, rule, argument, цени,
+                                   за_деца=детска(room.name))
             if category == "wall_art":
                 # всяка стая — своя картина: вече окачените отиват най-отзад
                 кандидати.sort(key=lambda i: i.id in окачени)
