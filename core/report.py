@@ -36,9 +36,10 @@ class ReportError(ValueError):
         self.code = code
 
 
-def create(folder: Path, data: dict, catalogue, categories: dict[str, str]) -> dict:
+def create(folder: Path, data: dict, catalogue, categories: dict[str, str], lang: str | None = None) -> dict:
     """Нов доклад в папката на плана. ``data`` е от огледа: {style, items: [{id, room}],
-    shots: [байтове на JPEG], title?}. Връща {token, created}."""
+    shots: [байтове на JPEG], title?}; ``lang`` — езикът на създателя (за прегледа
+    на линка, когато гледащият не е избрал език). Връща {token, created}."""
     from core.build3d import to_eur
 
     модел = _model(folder)
@@ -103,7 +104,7 @@ def create(folder: Path, data: dict, catalogue, categories: dict[str, str]) -> d
     if чертеж:
         (папка / "plan.svg").write_text(чертеж, encoding="utf-8")
     отчет = {
-        "token": знак, "created": time.time(), "plan_name": модел.get("name") or "",
+        "token": знак, "created": time.time(), "lang": lang, "plan_name": модел.get("name") or "",
         "title": " ".join(str(data.get("title") or "").split())[:80] or None,
         "style": стил, "area_m2": модел.get("total_area_m2"), "ceiling_m": модел.get("ceiling_m"),
         "rooms": [{"name": r["name"], "area_m2": r.get("area_m2")} for r in модел.get("rooms", [])],

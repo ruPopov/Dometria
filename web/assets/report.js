@@ -85,6 +85,7 @@ function render(r){
   }).join('');
   $('#rp-loading').hidden = true;
   $('#rp-doc').hidden = false;
+  $('#rp-cta').hidden = false;
 }
 
 async function main(){

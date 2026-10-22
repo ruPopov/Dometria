@@ -303,5 +303,7 @@
  "Услугата за фотореалистичен изглед временно не е достъпна (квота). Опитайте по-късно.": "The realistic preview service is temporarily unavailable (quota). Try again later.",
  "Моделът не върна изображение. Опитайте отново или маркирайте по-малка зона.": "The model didn't return an image. Try again or select a smaller area.",
  "Gemini не отговори навреме. Опитайте отново.": "Gemini didn't respond in time. Try again.",
- "неочаквана грешка": "unexpected error"
+ "неочаквана грешка": "unexpected error",
+ "Проект за обзавеждане": "Furnishing project",
+ "план, 3D изгледи и продуктите с цените им": "floor plan, 3D views and the products with their prices"
 }

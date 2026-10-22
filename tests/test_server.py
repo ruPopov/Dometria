@@ -7,6 +7,7 @@ Gemini се подменя с доставчик, който връща запи
 """
 import http.client
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -1149,8 +1150,17 @@ def test_докладът_взима_цените_от_каталога_и_се_
     assert sum(отчет["totals"]["by_room"].values()) == pytest.approx(отчет["totals"]["total_eur"], abs=0.1)
     assert отчет["title"] == "Проба <b>за</b> клиент"           # текст, а не HTML — страницата го екранира
     assert отчет["plan_svg"] == "plan.svg" and отчет["shots"] == ["shot-1.jpg", "shot-2.jpg"]
-    код, заглавки, _ = заявка(сървър, "GET", f"/r/{знак_д}")
+    код, заглавки, страница = заявка(сървър, "GET", f"/r/{знак_д}", headers={"Cookie": "lang=bg"})
     assert код == 200 and "text/html" in заглавки.get("Content-Type", "")
+    # прегледът на линка (Viber, WhatsApp): заглавието, сумата и първият кадър; търсачките — не
+    страница = страница.decode("utf-8")
+    assert "<title>Проба &lt;b&gt;за&lt;/b&gt; клиент — Dometria</title>" in страница
+    assert re.search(rf'<meta property="og:image" content="http[^"]+/r/{знак_д}/shot-1\.jpg">', страница)
+    assert 'content="noindex, nofollow"' in страница and 'id="rp-cta"' in страница
+    # без избран език (роботът на линка): страницата е на английски, а прегледът —
+    # на езика, на който е създаден докладът (тук български)
+    без_език = заявка(сървър, "GET", f"/r/{знак_д}", headers={"Cookie": "lang="})[2].decode("utf-8")
+    assert '<html lang="en"' in без_език and "план, 3D изгледи и продуктите" in без_език
     assert заявка(сървър, "GET", f"/r/{знак_д}/plan.svg")[0] == 200
     assert заявка(сървър, "GET", f"/r/{знак_д}/shot-1.jpg")[0] == 200
     assert заявка(сървър, "GET", f"/r/{знак_д}/report.json")[0] == 404         # само кадрите и чертежът

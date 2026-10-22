@@ -1079,7 +1079,7 @@ def направи_обработчик(данни: Данни, опашка: О
 
             видове = ВИДОВЕ | {k: v.get("name", k) for k, v in custom_categories().items()}
             try:
-                създаден = report.create(работа.папка, данни_, данни.каталог(), видове)
+                създаден = report.create(работа.папка, данни_, данни.каталог(), видове, self._език())
             except report.ReportError as error:
                 return self._грешка(error.code, str(error))
             return self._json({**създаден, "url": f"/r/{създаден['token']}"}, 201)
@@ -1477,6 +1477,17 @@ def направи_обработчик(данни: Данни, опашка: О
                     тяло = accuracy.render(тяло, език, данни.тестове)
                 if маршрут in seo.СТРАНИЦИ:
                     тяло = seo.с_глава(тяло, маршрут, език, self._основа())
+                if път.name == "report.html" and re.fullmatch(r"/r/[^/]+", маршрут):
+                    from core import report
+
+                    if папка := report.find(PLANS_DIR, маршрут[3:]):   # прегледът на линка
+                        доклад = report.load(папка)
+                        # роботът на Viber/WhatsApp идва без език — на езика на създателя
+                        избран = заявен in i18n.LANGS or any(
+                            ч.strip() in {f"{i18n.COOKIE}={е}" for е in i18n.LANGS}
+                            for ч in (self.headers.get("Cookie") or "").split(";"))
+                        тяло = seo.с_глава_на_доклад(тяло, доклад, маршрут,
+                                                     език if избран else доклад.get("lang") or език, self._основа())
                 if път.parent == WEB.resolve():
                     тяло = с_печат_на_ресурсите(тяло)
                 if домейн := self._домейн():         # за езика от JS (assets/i18n.js → setLang)
