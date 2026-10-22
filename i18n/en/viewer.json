@@ -436,5 +436,10 @@
  "Фотореалистичен изглед — използвахте всички за този месец": "Realistic preview — you've used them all this month",
  "Фотореалистичен изглед — влезте в профила си": "Realistic preview — sign in",
  "Фотореалистичен изглед — за вашите собствени планове": "Realistic preview — for your own plans",
- "Фотореалистичен изглед — временно недостъпен": "Realistic preview — temporarily unavailable"
+ "Фотореалистичен изглед — временно недостъпен": "Realistic preview — temporarily unavailable",
+ "Скорост на разходката": "Walking speed",
+ "Бавна разходка — половин скорост": "Slow walk — half speed",
+ "Нормална скорост на разходката": "Normal walking speed",
+ "бавно": "slow",
+ "нормално": "normal"
 }
