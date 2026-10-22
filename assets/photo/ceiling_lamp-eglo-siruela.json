@@ -5,15 +5,15 @@
   "product_url": "https://bauhaus.bg/pendel-eglo-siruela/p/155220",
   "photo_used": "",
   "size_mm": [
-    800.0,
     600.0,
+    800.0,
     1100.0
   ],
   "size_from": "от реда в каталога",
   "parts": 0,
   "faces": 1864,
-  "built_on": "2026-10-14",
+  "built_on": "2026-10-22",
   "verdict": "годен",
-  "why": "800×600×1100 мм от реда в каталога, построен в Blender, на крака",
+  "why": "600×800×1100 мм от реда в каталога, построен в Blender, на крака",
   "faces_minus_z": true
 }
