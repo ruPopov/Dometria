@@ -112,9 +112,9 @@
   .dock-group{display:flex;gap:2px;align-items:stretch}
   .dock-group + .dock-group{padding-left:6px;border-left:1px solid var(--line)}
   .dock-group.hidden,#dockMenus:has(#viewsItem.hidden) #viewsItem{display:none}
-  /* скоростта на разходката — само докато се разхождаш */
-  .dock-btn.pace{min-width:46px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .dock-btn.pace small{font-size:10.5px;font-weight:500;opacity:.75}
+  /* обективът при разходката (0.5× широкоъгълен / 1×) — само докато се разхождаш */
+  .dock-btn.lens{min-width:46px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .dock-btn.lens small{font-size:10.5px;font-weight:500;opacity:.75}
   .dock-item{position:relative;display:flex}
   .dock-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
             min-width:58px;height:54px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--ink);
@@ -638,9 +638,9 @@
     <button class="dock-btn" data-mode="orbit" aria-pressed="true" title="Оглед — въртене около апартамента"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg><span>Оглед</span></button>
     <button class="dock-btn" data-mode="walk" aria-pressed="false" title="Разходка — отвътре, като на крака"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="1.8"/><path d="m9 21 2.5-6 2.5 2.5V21M8 11l3-3.5 3.5 2 2.5 3M11.5 7.5 10 14"/></svg><span>Разходка</span></button>
   </div>
-  <div class="dock-group hidden" id="walkSpeed" role="group" aria-label="Скорост на разходката">
-    <button class="dock-btn pace" data-pace="0.5" aria-pressed="false" title="Бавна разходка — половин скорост">0.5×<small>бавно</small></button>
-    <button class="dock-btn pace" data-pace="1" aria-pressed="true" title="Нормална скорост на разходката">1×<small>нормално</small></button>
+  <div class="dock-group hidden" id="walkLens" role="group" aria-label="Обектив при разходката">
+    <button class="dock-btn lens" data-lens="0.5" aria-pressed="false" title="Широкоъгълно — като 0.5× на телефона">0.5×<small>широко</small></button>
+    <button class="dock-btn lens" data-lens="1" aria-pressed="true" title="Нормален обектив (1×)">1×<small>нормално</small></button>
   </div>
   <div class="dock-group" id="dockMenus">
     <div class="dock-item" id="viewsItem">
@@ -879,10 +879,11 @@ const {t: tr, lang} = await import('/assets/i18n.js').catch(() => ({
 
 const STYLE_NAMES = {modern: tr('Модерен'), classic: tr('Класически'), nordic: tr('Скандинавски')};
 const EYE_HEIGHT = 1.6, BODY_RADIUS = 0.32, WALK_SPEED = 2.6, RUN_SPEED = 5.0;
-// скоростта на разходката: 0.5× (бавно — за оглед отблизо) или 1×; помни се в браузъра
-const WALK_PACES = [0.5, 1], PACE_KEY = 'dometria-walk-pace';
-let walkPace = 1;
-try{ const saved = Number(localStorage.getItem(PACE_KEY)); if(WALK_PACES.includes(saved)) walkPace = saved; }catch{ /* без памет — 1× */ }
+// обективът при разходката — като камерите на телефона: 1× или 0.5× (широкоъгълен,
+// половин фокусно разстояние — вижда се повече от стаята); помни се в браузъра
+const WALK_LENSES = [0.5, 1], LENS_KEY = 'dometria-walk-lens';
+let walkLens = 1;
+try{ const saved = Number(localStorage.getItem(LENS_KEY)); if(WALK_LENSES.includes(saved)) walkLens = saved; }catch{ /* без памет — 1× */ }
 // Отвън — нормален обектив; отвътре — широк, както се снима интериор:
 // с 42° стаята се вижда на парчета, с 60° — от ъгъла до ъгъла.
 const ORBIT_FOV = 42, WALK_FOV = 60;
@@ -932,7 +933,13 @@ camera.userData.shift = 0;
     const hfov = camera.userData.hfov;
     if(hfov) camera.fov = Math.min(80, THREE.MathUtils.radToDeg(
       2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov) / 2) / camera.aspect)));
+    // обективът 0.5× (разходката): половин фокусно разстояние — двойно по-широк тангенс на
+    // зрителния ъгъл; camera.fov остава 1× обективът, мени се само проекцията
+    const zoom = camera.userData.zoom || 1, base = camera.fov;
+    if(zoom !== 1) camera.fov = Math.min(150, THREE.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(base) / 2) / zoom)));
     update();
+    camera.fov = base;
     if(camera.userData.shift || camera.userData.shiftX){
       if(camera.userData.shift) camera.projectionMatrix.elements[9] = camera.userData.shift;
       // отляво на сайта стои текст — апартаментът се центрира в останалото
@@ -3970,7 +3977,8 @@ function setMode(next){
   document.querySelectorAll('#modes button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   el('viewsItem').classList.toggle('hidden', walking);
-  el('walkSpeed').classList.toggle('hidden', !walking);
+  el('walkLens').classList.toggle('hidden', !walking);
+  camera.userData.zoom = walking && !presenting ? walkLens : 1;   // визуализацията — подбраните кадри, 1×
   el('editing').classList.toggle('hidden', walking);
   document.body.classList.toggle('walk-ready', walking);
   labelGroup.visible = !walking && el('t-labels').checked;
@@ -4013,18 +4021,23 @@ el('modes').addEventListener('click', event => {
 });
 
 /* ---------- разходка ---------- */
-function setWalkPace(pace){
-  if(!WALK_PACES.includes(pace)) return;
-  walkPace = pace;
-  document.querySelectorAll('#walkSpeed button')
-          .forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.pace) === pace)));
-  try{ localStorage.setItem(PACE_KEY, String(pace)); }catch{ /* без памет — само за този път */ }
+function setWalkLens(lens){
+  if(!WALK_LENSES.includes(lens)) return;
+  walkLens = lens;
+  document.querySelectorAll('#walkLens button')
+          .forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lens) === lens)));
+  try{ localStorage.setItem(LENS_KEY, String(lens)); }catch{ /* без памет — само за този път */ }
+  if(mode === 'walk'){
+    camera.userData.zoom = lens;
+    camera.updateProjectionMatrix();
+  }
 }
-el('walkSpeed').addEventListener('click', event => {
-  const button = event.target.closest('button[data-pace]');
-  if(button) setWalkPace(Number(button.dataset.pace));
+el('walkLens').addEventListener('click', event => {
+  const button = event.target.closest('button[data-lens]');
+  if(button) setWalkLens(Number(button.dataset.lens));
 });
-setWalkPace(walkPace);
+document.querySelectorAll('#walkLens button')
+        .forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lens) === walkLens)));
 
 const pressed = new Set();
 addEventListener('keydown', e => pressed.add(e.code));
@@ -4042,7 +4055,7 @@ function blocked(from, direction, distance){
 }
 
 function moveWalker(delta){
-  const speed = (pressed.has('ShiftLeft') || pressed.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * walkPace * delta;
+  const speed = (pressed.has('ShiftLeft') || pressed.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * delta;
   let ahead = 0, side = 0;
   if(pressed.has('KeyW') || pressed.has('ArrowUp'))    ahead += 1;
   if(pressed.has('KeyS') || pressed.has('ArrowDown'))  ahead -= 1;
