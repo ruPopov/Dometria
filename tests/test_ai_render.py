@@ -77,6 +77,26 @@ def test_извън_маската_кадърът_остава_пиксел_по
     assert цял.getpixel((20, 20))[0] > 230
 
 
+def test_водният_знак_е_логото_долу_вдясно():
+    снимка = Image.open(io.BytesIO(ai_render.composite(_png((1600, 900), (235, 230, 222)), _png((1600, 900), (235, 230, 222)),
+                                                      None, 0)))
+    със_знак = Image.open(io.BytesIO(ai_render.watermark(ai_render.composite(
+        _png((1600, 900), (235, 230, 222)), _png((1600, 900), (235, 230, 222)), None, 0)))).convert("RGB")
+    assert със_знак.size == снимка.size
+    import numpy as np
+    разлика = np.abs(np.asarray(със_знак, int) - np.asarray(снимка.convert("RGB"), int)).sum(axis=2)
+    ys, xs = np.nonzero(разлика > 40)
+    assert len(xs) and xs.min() > 1600 * 0.75 and ys.min() > 900 * 0.75      # само в долния десен ъгъл
+    # лилавата къща на логото е там
+    лилави = [(x, y) for x, y in zip(xs, ys) if со_лилаво(със_знак.getpixel((int(x), int(y))))]
+    assert лилави
+
+
+def со_лилаво(rgb):
+    r, g, b = rgb
+    return b > 200 and r < 150 and g < 120
+
+
 # --- сцената и промптът ---------------------------------------------------------------
 
 МОДЕЛ = {"default_style": "modern", "styles": {"modern": {"items": [
