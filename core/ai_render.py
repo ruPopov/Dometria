@@ -32,6 +32,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REFS_CACHE = ROOT / ".cache" / "ai-refs"
+# водният знак: истинското лого за тъмен фон (бял надпис, лилавата къща) — непроменено
+WATERMARK = ROOT / "web" / "assets" / "brand" / "dometria-logo-dark.png"
+WATERMARK_WIDTH = 0.16                  # от ширината на снимката
 
 # Nano Banana Pro — „професионален двигател с разсъждение“, за прецизни
 # редакции; при претоварване или липса — Nano Banana 2.1. И двата са видими
@@ -380,6 +383,35 @@ def composite(original_png: bytes, generated: bytes, mask_png: bytes | None, fea
     return buf.getvalue()
 
 
+def watermark(jpeg: bytes) -> bytes:
+    """Логото на Dometria долу вдясно — на всяко копие (изтеглено или запазено от
+    огледа). Мека сянка под него, за да се чете и върху светъл интериор."""
+    from PIL import Image, ImageFilter
+
+    photo = Image.open(io.BytesIO(jpeg)).convert("RGB")
+    logo = Image.open(WATERMARK).convert("RGBA")
+    w = max(120, round(photo.width * WATERMARK_WIDTH))
+    logo = logo.resize((w, round(w * logo.height / logo.width)), Image.LANCZOS)
+    margin = round(photo.width * 0.022)
+    x, y = photo.width - logo.width - margin, photo.height - logo.height - margin
+    layer = Image.new("RGBA", photo.size, (0, 0, 0, 0))
+    # сянката: силуетът на логото, размит и прозрачен
+    alpha = logo.split()[3]
+    shadow = Image.new("RGBA", logo.size, (10, 8, 30, 0))
+    shadow.putalpha(alpha.point(lambda a: a * 0.45))
+    pad = round(w * 0.06)
+    padded = Image.new("RGBA", (logo.width + pad * 2, logo.height + pad * 2), (0, 0, 0, 0))
+    padded.paste(shadow, (pad, pad))
+    padded = padded.filter(ImageFilter.GaussianBlur(radius=max(2, w * 0.02)))
+    layer.alpha_composite(padded, (x - pad, y - pad + max(1, round(w * 0.006))))
+    logo.putalpha(alpha.point(lambda a: round(a * 0.92)))
+    layer.alpha_composite(logo, (x, y))
+    out = Image.alpha_composite(photo.convert("RGBA"), layer).convert("RGB")
+    buf = io.BytesIO()
+    out.save(buf, "JPEG", quality=93, subsampling=0, optimize=True)
+    return buf.getvalue()
+
+
 def _png_info(data: bytes) -> tuple[int, int]:
     from PIL import Image
 
@@ -494,7 +526,7 @@ def run_job(job: Job, *, key: str, capture: bytes, mask: bytes | None, feather: 
         raise RenderError(message, status, error.kind) from error
     job.model = model_name
     job.stage = "finalizing"
-    result = composite(capture, generated, mask, feather)
+    result = watermark(composite(capture, generated, mask, feather))
     job.folder.mkdir(parents=True, exist_ok=True)
     (job.folder / "input.png").write_bytes(capture)
     if masked:
