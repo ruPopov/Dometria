@@ -703,5 +703,7 @@
  "Спира чертането / маха избора": "Stops drawing / clears the selection",
  "Точна дължина на стената в метри, докато я чертаете": "Exact wall length in metres while drawing",
  "Трие избраното": "Deletes the selection",
- "Чертае стена — щракване по щракване": "Draws a wall, click by click"
+ "Чертае стена — щракване по щракване": "Draws a wall, click by click",
+ "AI рендери този месец": "AI renders this month",
+ "Последни AI рендери": "Recent AI renders"
 }

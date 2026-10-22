@@ -426,5 +426,7 @@
  "Дължина, м": "Length, m",
  "Новата дължина мести втория край по посоката на стената — заедно със стените, закачени за него.": "A new length moves the second end along the wall — together with the walls attached to it.",
  "Насочете стената с мишката, после въведете дължината.": "Point the wall with the mouse, then type the length.",
- "Мащабът е нагласен: 1 пиксел = {мм} мм.": "The scale is set: 1 pixel = {мм} mm."
+ "Мащабът е нагласен: 1 пиксел = {мм} мм.": "The scale is set: 1 pixel = {мм} mm.",
+ "не е включено": "not included",
+ "Фотореалистичният AI изглед е в плановете Про (20 на месец) и Макс (60 на месец).": "The photorealistic AI render comes with the Pro plan (20 a month) and Max (60 a month)."
 }

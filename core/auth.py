@@ -102,6 +102,8 @@ def _db(path: Path | None = None) -> sqlite3.Connection:
             con.execute("ALTER TABLE users ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0")
         if "two_factor" not in колони:           # двуфакторна защита: код на имейла при всеки вход
             con.execute("ALTER TABLE users ADD COLUMN two_factor INTEGER NOT NULL DEFAULT 0")
+        if "apartment" not in {r["name"] for r in con.execute("PRAGMA table_info(ai_render_log)")}:
+            con.execute("ALTER TABLE ai_render_log ADD COLUMN apartment TEXT")   # планът (апартаментът) на рендера
         if "kind" not in {r["name"] for r in con.execute("PRAGMA table_info(usage_log)")}:
             # gen — от месечния лимит; bonus — от подарените; admin — отнето от администратор
             con.execute("ALTER TABLE usage_log ADD COLUMN kind TEXT NOT NULL DEFAULT 'gen'")
@@ -221,12 +223,20 @@ def ai_render_usage(user_id: int, path: Path | None = None) -> dict:
             "used": used, "resets": _next_month_start()}
 
 
-def record_ai_render(user_id: int, job: str, path: Path | None = None) -> dict:
+def record_ai_render(user_id: int, job: str, apartment: str | None = None, path: Path | None = None) -> dict:
     сега = ai_render_usage(user_id, path)
     with _db(path) as con:
-        con.execute("INSERT INTO ai_render_log(user_id, plan_id, job, at) VALUES(?, ?, ?, ?)",
-                    (user_id, сега["plan"], job, time.time()))
+        con.execute("INSERT INTO ai_render_log(user_id, plan_id, job, apartment, at) VALUES(?, ?, ?, ?, ?)",
+                    (user_id, сега["plan"], job, apartment, time.time()))
     return ai_render_usage(user_id, path)
+
+
+def ai_render_history(user_id: int, limit: int = 10, path: Path | None = None) -> list[dict]:
+    """Последните фотореалистични изгледи — кога и от кой план (апартамент)."""
+    with _db(path) as con:
+        rows = con.execute("SELECT apartment, at FROM ai_render_log WHERE user_id = ? ORDER BY at DESC LIMIT ?",
+                           (user_id, limit)).fetchall()
+    return [{"plan": r["apartment"], "at": r["at"]} for r in rows]
 
 
 def add_bonus(user_id: int, count: int, path: Path | None = None) -> dict:

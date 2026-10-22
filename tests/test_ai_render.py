@@ -237,6 +237,10 @@ def test_изгледът_е_за_платените_планове_и_за_со
     # чужд не вижда задачата; броят е записан; файловете са при плана
     assert заявка(сървър, "GET", f"/api/render/realistic/{задача}", headers=чужд)[0] == 404
     assert auth.ai_render_usage(номер)["used"] == 1
+    # настройките → „План и използване“: втората статистика, с плана (апартамента) на рендера
+    използване = json.loads(заявка(сървър, "GET", "/api/auth/usage", headers=аз)[2])
+    assert използване["ai_renders"]["used"] == 1 and използване["ai_renders"]["limit"] == 20
+    assert използване["ai_renders"]["history"][0]["plan"] == ид
     assert (server.PLANS_DIR / ид / "ai-renders" / задача / "meta.json").exists()
     # генериранията на плана не се пипат
     assert auth.usage(номер)["used"] == 1
