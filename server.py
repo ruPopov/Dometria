@@ -1501,9 +1501,28 @@ def направи_обработчик(данни: Данни, опашка: О
             # с печата на строежа (?v=…) или на огледа (_v/…) адресът е неизменен — браузърът го пази
             адрес = urlparse(self.path)
             версия = not страница and ("v=" in (адрес.query or "") or "/_v/" in адрес.path)
-            self.send_response(200)
+            # видеото — и на части (Range): Safari на iPhone иначе изобщо не го пуска
+            размер, част = len(тяло), None
+            if вид.startswith("video/") and not свит:
+                обхват = re.fullmatch(r"bytes=(\d*)-(\d*)", (self.headers.get("Range") or "").strip())
+                if обхват and any(обхват.groups()):
+                    от, до = обхват.groups()
+                    начало = int(от) if от else max(0, размер - int(до))
+                    край = min(int(до), размер - 1) if от and до else размер - 1
+                    if начало > край:
+                        self.send_response(416)
+                        self.send_header("Content-Range", f"bytes */{размер}")
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    част, тяло = (начало, край), тяло[начало:край + 1]
+            self.send_response(206 if част else 200)
             self.send_header("Content-Type", вид)
             self.send_header("Content-Length", str(len(тяло)))
+            if вид.startswith("video/"):
+                self.send_header("Accept-Ranges", "bytes")
+            if част:
+                self.send_header("Content-Range", f"bytes {част[0]}-{част[1]}/{размер}")
             self.send_header("Cache-Control", "public, max-age=31536000, immutable" if версия else "no-cache")
             self.send_header("ETag", отпечатък)
             if свит:

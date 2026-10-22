@@ -428,5 +428,8 @@
  "Насочете стената с мишката, после въведете дължината.": "Point the wall with the mouse, then type the length.",
  "Мащабът е нагласен: 1 пиксел = {мм} мм.": "The scale is set: 1 pixel = {мм} mm.",
  "не е включено": "not included",
- "Фотореалистичният AI изглед е в плановете Про (20 на месец) и Макс (60 на месец).": "The photorealistic AI render comes with the Pro plan (20 a month) and Max (60 a month)."
+ "Фотореалистичният AI изглед е в плановете Про (20 на месец) и Макс (60 на месец).": "The photorealistic AI render comes with the Pro plan (20 a month) and Max (60 a month).",
+ "Примерният апартамент в движение": "The sample apartment in motion",
+ "Разходката в 3D е за компютър — отворете dometria.app там. Чертежа си може да качите и от телефона.": "The 3D walkthrough is made for a computer — open dometria.app there. You can upload your floor plan from your phone, too.",
+ "Качи чертеж": "Upload a floor plan"
 }
