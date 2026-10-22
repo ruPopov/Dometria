@@ -437,9 +437,9 @@
  "Фотореалистичен изглед — влезте в профила си": "Realistic preview — sign in",
  "Фотореалистичен изглед — за вашите собствени планове": "Realistic preview — for your own plans",
  "Фотореалистичен изглед — временно недостъпен": "Realistic preview — temporarily unavailable",
- "Скорост на разходката": "Walking speed",
- "Бавна разходка — половин скорост": "Slow walk — half speed",
- "Нормална скорост на разходката": "Normal walking speed",
- "бавно": "slow",
- "нормално": "normal"
+ "нормално": "normal",
+ "Обектив при разходката": "Lens while walking",
+ "Широкоъгълно — като 0.5× на телефона": "Ultra-wide — like 0.5× on a phone",
+ "Нормален обектив (1×)": "Normal lens (1×)",
+ "широко": "wide"
 }
