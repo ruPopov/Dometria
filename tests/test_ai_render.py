@@ -99,12 +99,18 @@ def test_предметите_са_от_данните_на_плана_не_от
     assert [o["node"] for o in ai_render.references_for(обекти, masked=True)] == ["Мебел__01__sofa"]
 
 
+def test_една_и_съща_снимка_се_праща_веднъж():
+    обекти = [{"node": f"завеса{i}", "reference_image": "https://cdn.example/zavesa", "in_mask": 0.05, "pixels": 0.05}
+              for i in range(4)] + [{"node": "диван", "reference_image": "https://cdn.example/divan", "in_mask": 0.1, "pixels": 0.1}]
+    assert [o["node"] for o in ai_render.references_for(обекти, masked=True)] == ["завеса0", "диван"]
+
+
 def test_промптът_пази_проекта_и_назовава_образците():
     обекти = ai_render.scene_objects(МОДЕЛ, "modern", [{"node": "Мебел__01__sofa", "pixels": 0.2, "in_mask": 0.15}])
     текст = ai_render.build_prompt({"room": "Дневна", "time": "night", "floor": "Паркет"}, обекти, обекти, masked=True)
     for задължително in ("Do NOT redesign", "Do NOT add furniture", "Do NOT move objects", "Do NOT change the camera",
                          "MASKED EDIT", "IMAGE 2 is a black-and-white mask", "IMAGE 3: sofa “Диван GEDVED 3-местен” (JYSK)",
-                         "2100×840×850 mm", "lamps are on"):
+                         "2100×840×850 mm", "lamps are on", "light oak stays light oak"):
         assert задължително in текст, задължително
     цял = ai_render.build_prompt({}, обекти, обекти, masked=False)
     assert "MASKED EDIT" not in цял and "IMAGE 2: sofa" in цял

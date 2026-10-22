@@ -429,5 +429,7 @@
  "Четка": "Brush",
  "Четка (B)": "Brush (B)",
  "Опитай пак": "Try again",
- "Вход": "Sign in"
+ "Вход": "Sign in",
+ "Засегнатият предмет влиза в маркираното цял (O)": "An object you touch is selected whole (O)",
+ "Цели предмети": "Whole objects"
 }
