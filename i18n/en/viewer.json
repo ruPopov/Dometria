@@ -431,5 +431,10 @@
  "Опитай пак": "Try again",
  "Вход": "Sign in",
  "Засегнатият предмет влиза в маркираното цял (O)": "An object you touch is selected whole (O)",
- "Цели предмети": "Whole objects"
+ "Цели предмети": "Whole objects",
+ "Фотореалистичен изглед — в плановете Про и Макс": "Realistic preview — on the Pro and Max plans",
+ "Фотореалистичен изглед — използвахте всички за този месец": "Realistic preview — you've used them all this month",
+ "Фотореалистичен изглед — влезте в профила си": "Realistic preview — sign in",
+ "Фотореалистичен изглед — за вашите собствени планове": "Realistic preview — for your own plans",
+ "Фотореалистичен изглед — временно недостъпен": "Realistic preview — temporarily unavailable"
 }

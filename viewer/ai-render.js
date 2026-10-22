@@ -47,7 +47,11 @@ const CSS = `
 .air-title{display:flex;flex-direction:column;gap:1px;margin-right:auto;min-width:0}
 .air-title b{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .air-title span{font-size:12px;color:rgba(243,238,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.air-mobile{display:none}
+.air-btn.air-mobile{display:none}
+.air.gate-only{background:rgba(15,11,38,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.air.gate-only .air-top,.air.gate-only .air-side,.air.gate-only canvas{display:none}
+.air.gate-only .air-stage{background:transparent}
+.air-gate .air-card{max-width:460px}
 .air-chip{padding:4px 10px;border-radius:999px;background:rgba(167,150,255,.14);color:#cfc6ff;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .air-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:10px;
   background:rgba(255,255,255,.06);color:#f3eeff;font:500 13px var(--font);cursor:pointer;white-space:nowrap}
@@ -124,7 +128,7 @@ const CSS = `
   .air-side{position:absolute;right:0;top:0;bottom:0;width:min(300px,86vw);background:#120e2b;transform:translateX(100%);transition:transform .2s}
   .air.side-open .air-side{transform:none}
   .air-top .air-chip{display:none}
-  .air-mobile{display:inline-flex}
+  .air-btn.air-mobile{display:inline-flex}
   .air-top{flex-wrap:wrap;gap:8px}
   .air-title{flex-basis:100%}
 }
@@ -901,6 +905,7 @@ export function setupAiRender(ctx){
 
   // ---------------------------------------------------------------- бутоните
   root.addEventListener('click', ev => {
+    if(root.classList.contains('gate-only') && !ev.target.closest('.air-card')){ close(); return; }
     const act = ev.target.closest('[data-act]')?.dataset.act;
     if(!act) return;
     if(act === 'back') close();
@@ -940,7 +945,28 @@ export function setupAiRender(ctx){
     const chip = $('[data-usage]');
     chip.hidden = !(status && status.limit > 0);
     if(!chip.hidden) chip.textContent = tr('{използвани} от {лимит} този месец', {използвани: status.used, лимит: status.limit});
+    markButtons();
     return status;
+  }
+
+  /* Бутоните в огледа: без достъп (безплатен план, изчерпан брой, демо, чужд план) —
+     сиви, с катинарче и с причината в подсказката; натиснати, само обясняват. */
+  const LOCKED = {
+    plan: 'Фотореалистичен изглед — в плановете Про и Макс',
+    limit: 'Фотореалистичен изглед — използвахте всички за този месец',
+    login: 'Фотореалистичен изглед — влезте в профила си',
+    owner: 'Фотореалистичен изглед — за вашите собствени планове',
+    unavailable: 'Фотореалистичен изглед — временно недостъпен',
+  };
+  function markButtons(){
+    const locked = status && !status.allowed && status.reason !== 'offline';
+    (ctx.buttons || []).forEach(b => {
+      if(!b) return;
+      b.dataset.title ??= b.title;
+      b.classList.toggle('locked', !!locked);
+      b.setAttribute('aria-disabled', String(!!locked));
+      b.title = locked ? tr(LOCKED[status.reason] || LOCKED.plan) : b.dataset.title;
+    });
   }
 
   function gate(reason){
@@ -966,6 +992,19 @@ export function setupAiRender(ctx){
 
   async function open(){
     if(!root.hidden) return;
+    if(status && !status.allowed && status.reason !== 'offline'){
+      // без достъп — без заснемане: само обяснението, малка карта върху размития 3D изглед
+      root.hidden = false;
+      root.classList.add('gate-only');
+      document.body.classList.add('air-open');
+      $('[data-compare]').hidden = true;
+      $('[data-progress]').hidden = true;
+      $('[data-usage]').hidden = true;
+      vg.clearRect(0, 0, view.width, view.height);
+      gate(status.reason);
+      refreshUsage().then(s => { if(s?.allowed){ close(); open(); } });     // докато е бил отворен, е взел план
+      return;
+    }
     ops = []; undone = []; live = null; base = null; lastRequest = null; phase = 'select';
     // кадърът — веднага, от точната камера, преди каквото и да е друго
     shot = capture();
@@ -993,11 +1032,14 @@ export function setupAiRender(ctx){
     job = null;
     phase = 'select';
     root.hidden = true;
-    root.classList.remove('side-open');
+    root.classList.remove('side-open', 'gate-only');
     document.body.classList.remove('air-open');
     if(document.fullscreenElement) document.exitFullscreen();
     shot = null; base = null; ops = []; undone = [];
   }
+
+  // състоянието още при зареждането — бутонът е сив отначало, ако няма достъп
+  if(planId) refreshUsage(); else { status = {allowed: false, reason: 'owner'}; markButtons(); }
 
   return {open, close};
 }

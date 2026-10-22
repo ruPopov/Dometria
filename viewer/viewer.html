@@ -122,6 +122,12 @@
   .dock-btn:hover{background:var(--chip)}
   .dock-btn[aria-pressed="true"],.dock-btn[aria-expanded="true"],.dock-check:has(input:checked){background:var(--accent);color:var(--accent-ink)}
   .dock-btn:disabled{opacity:.38;cursor:default;background:transparent}
+  /* AI рендер без достъп (безплатен план, изчерпан брой, демо): сив, с катинарче — натиснат, само обяснява */
+  .dock-btn.locked,.pv-btn.locked{opacity:.42}
+  .dock-btn.locked:hover{background:transparent}
+  .dock-btn.locked::after{content:"";position:absolute;top:6px;right:9px;width:11px;height:11px;
+    background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat}
+  .dock-btn.locked{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E")}
   .dock-btn:focus-visible,.dock-check:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
   .dock-check input{position:absolute;opacity:0;pointer-events:none}
   .dock-btn em{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
@@ -1954,6 +1960,7 @@ fetch('./model.json', {cache: 'no-cache'})
   if(!EMBED && !CAPTURE){
     const aiRender = setupAiRender({
       THREE, renderer, scene, camera, tr, draw, resize,
+      buttons: [el('dockAi'), el('pvAi')],
       helpers: () => [selection, heatGroup],
       fullDetail: on => { setDetail(furnitureGroup, on ? 0 : 'auto'); if(!on && picked) setDetail(picked, 0); },
       furniture: () => furnitureGroup, meta: () => meta, style: () => currentStyle,
