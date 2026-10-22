@@ -1206,3 +1206,17 @@ def test_лош_доклад_се_отказва(сървър, monkeypatch, ра
 def test_непознат_знак_на_доклад(сървър):
     assert заявка(сървър, "GET", "/api/reports/kratak")[0] == 404
     assert заявка(сървър, "GET", "/r/" + "A" * 22)[0] == 404
+
+
+def test_видеото_се_дава_и_на_части(сървър):
+    """Safari на iPhone пуска видео само ако сървърът дава части (Range → 206)."""
+    път = "/assets/media/demo-9x16.mp4"
+    код, заглавки, цяло = заявка(сървър, "GET", път)
+    assert код == 200 and заглавки["Accept-Ranges"] == "bytes" and заглавки["Content-Type"] == "video/mp4"
+    код, заглавки, част = заявка(сървър, "GET", път, headers={"Range": "bytes=0-1"})
+    assert код == 206 and част == цяло[:2] and заглавки["Content-Range"] == f"bytes 0-1/{len(цяло)}"
+    код, _, опашка = заявка(сървър, "GET", път, headers={"Range": "bytes=-10"})
+    assert код == 206 and опашка == цяло[-10:]
+    код, _, нататък = заявка(сървър, "GET", път, headers={"Range": f"bytes={len(цяло) - 5}-"})
+    assert код == 206 and нататък == цяло[-5:]
+    assert заявка(сървър, "GET", път, headers={"Range": f"bytes={len(цяло)}-"})[0] == 416

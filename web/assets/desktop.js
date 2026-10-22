@@ -11,6 +11,8 @@ export function isPhone(){
 }
 
 const VIEWER = /^\/(demo\/viewer\.html|demo\/?|viewer|materials|lighting|plans\/[0-9a-f]{12}\/(viewer\.html)?)$/;
+// примерният апартамент — за него на телефона има видео (от рекламата, 9:16)
+const DEMO = /^\/(demo\/viewer\.html|demo\/?|viewer|materials|lighting)$/;
 
 /* Води ли линкът към 3D огледа (на сайта или в таблото). */
 export function opens3d(link){
@@ -32,6 +34,9 @@ const CSS = `
 .desk-note button,.desk-note a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;
   font:600 1rem/1 inherit;text-decoration:none;cursor:pointer;border:1px solid rgba(243,238,255,.22);background:transparent;color:#f3eeff}
 .desk-note .desk-main{background:#6e55ff;border-color:#6e55ff;color:#fff}
+.desk-note video{display:block;width:auto;max-width:100%;height:min(52dvh,440px);aspect-ratio:9/16;margin:-8px auto 18px;border-radius:14px;
+  background:#0d0a26 center/cover;object-fit:cover}
+.desk-note.has-video h2{font-size:1.15rem}
 `;
 
 function style(){
@@ -57,6 +62,17 @@ export function desktopNotice({url = location.href, page = false} = {}){
     <div class="desk-actions"><button type="button" class="desk-main" data-copy></button></div>`;
   box.querySelector('h2').textContent = t('Отворете на компютър');
   box.querySelector('p').textContent = t('3D огледът е направен за голям екран и мишка. Отворете dometria.app на компютър, за да разгледате апартамента в 3D.');
+  let demo = false;
+  try{ demo = DEMO.test(new URL(url, location.href).pathname); }catch{ /* чужд адрес — без видео */ }
+  if(demo){
+    // примерът в движение (без звук, докато не го пуснат) и пътят нататък — от телефона
+    box.classList.add('has-video');
+    box.querySelector('svg').replaceWith(Object.assign(document.createElement('video'), {
+      src: '/assets/media/demo-9x16.mp4', poster: '/assets/media/demo-9x16.webp',
+      muted: true, autoplay: true, loop: true, playsInline: true, controls: true, preload: 'metadata'}));
+    box.querySelector('h2').textContent = t('Примерният апартамент в движение');
+    box.querySelector('p').textContent = t('Разходката в 3D е за компютър — отворете dometria.app там. Чертежа си може да качите и от телефона.');
+  }
   const copy = box.querySelector('[data-copy]');
   copy.textContent = t('Копирай линка');
   copy.addEventListener('click', async () => {
@@ -64,6 +80,10 @@ export function desktopNotice({url = location.href, page = false} = {}){
     catch{ prompt(t('Копирай линка'), url); }
   });
   const actions = box.querySelector('.desk-actions');
+  if(demo && location.pathname !== '/upload'){
+    actions.prepend(Object.assign(document.createElement('a'), {href: '/upload', className: 'desk-main', textContent: t('Качи чертеж')}));
+    copy.classList.remove('desk-main');
+  }
   if(page){
     const home = Object.assign(document.createElement('a'), {href: '/', textContent: t('Към сайта')});
     actions.append(home);
