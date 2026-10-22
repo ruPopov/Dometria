@@ -13,7 +13,8 @@
 const ASPECTS = {'1:1': 1, '4:3': 4 / 3, '3:4': 3 / 4, '3:2': 3 / 2, '2:3': 2 / 3, '5:4': 5 / 4, '4:5': 4 / 5,
                  '16:9': 16 / 9, '9:16': 9 / 16, '21:9': 21 / 9};
 const LONG_EDGE = 2048;            // кадърът — 2K по дългата страна (моделът връща 2K)
-const ID_SCALE = 4;                // проходът „кой предмет е тук“ — на четвърт резолюция
+const ID_SCALE = 2;                // проходът „кой предмет е тук“ — на половин резолюция (и силуетите на предметите)
+const SNAP_SHARE = 0.08;           // маркирана част от предмет, над която той влиза в маската цял
 const TOOLS = ['brush', 'lasso', 'polygon', 'rect'];
 const KEYS = {b: 'brush', l: 'lasso', p: 'polygon', r: 'rect'};
 
@@ -33,6 +34,7 @@ const ICON = {
   zoomOut: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M8 11h6"/>',
   fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  snap: '<path d="M6 19V9l6-5 6 5v10z" stroke-dasharray="2.6 2"/><path d="M9 19v-5h6v5"/>',
 };
 const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
 
@@ -158,6 +160,7 @@ export function setupAiRender(ctx){
           <div class="air-group" role="group" aria-label="${tr('Действие')}">
             <button class="air-tool" data-mode="add" aria-pressed="true" title="${tr('Добави към маркираното (Shift)')}">${svg('add')}<span>${tr('Добави')}</span></button>
             <button class="air-tool" data-mode="sub" aria-pressed="false" title="${tr('Извади от маркираното (Alt)')}">${svg('sub')}<span>${tr('Извади')}</span></button>
+            <button class="air-tool" data-act="snap" aria-pressed="true" title="${tr('Засегнатият предмет влиза в маркираното цял (O)')}">${svg('snap')}<span>${tr('Цели предмети')}</span></button>
           </div>
           <div class="air-group">
             <label class="air-range" data-size-wrap>${tr('Четка')} <input type="range" min="4" max="400" value="60" data-size aria-label="${tr('Размер на четката')}"></label>
@@ -224,6 +227,7 @@ export function setupAiRender(ctx){
   let ops = [], undone = [], live = null;
   let tool = 'brush', mode = 'add', brush = 60, feather = 8;
   let base = null;          // растерът на приетите операции (в пикселите на кадъра)
+  let snap = true, snapped = null;   // „цели предмети“: маркираното + силуетите на засегнатите предмети
   let vt = {s: 1, x: 0, y: 0};
   let status = null, job = null, poll = null, started = 0, lastRequest = null, phase = 'select';
   const pointers = new Map();
@@ -397,11 +401,50 @@ export function setupAiRender(ctx){
     g.clearRect(0, 0, shot.w, shot.h);
     ops.forEach(op => drawOp(g, op));
     g.globalCompositeOperation = 'source-over';
+    snapped = snap ? withObjects() : null;
+  }
+
+  /* Четката, минала през половин стол, оставяше половин нов и половин стар стол
+     (моделът прерисува предмета, слепването реже по маската). Затова предмет,
+     маркиран поне от SNAP_SHARE, влиза в маската с целия си силует. */
+  function withObjects(){
+    if(maskEmpty()) return null;
+    const {ids, idW, idH} = shot;
+    const small = rawSmall(base);
+    const n = new Map(), m = new Map();
+    for(let i = 0; i < ids.length; i++){
+      const id = ids[i];
+      if(!id) continue;
+      n.set(id, (n.get(id) || 0) + 1);
+      if(small[i]) m.set(id, (m.get(id) || 0) + 1);
+    }
+    const chosen = new Set([...m].filter(([id, k]) => k / n.get(id) >= SNAP_SHARE && n.get(id) >= 20).map(([id]) => id));
+    if(!chosen.size) return null;
+    const sil = newCanvas(idW, idH), sg = sil.getContext('2d');
+    const img = sg.createImageData(idW, idH);
+    for(let i = 0; i < ids.length; i++) if(chosen.has(ids[i])){ img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = img.data[i * 4 + 3] = 255; }
+    sg.putImageData(img, 0, 0);
+    const out = newCanvas(shot.w, shot.h), g = out.getContext('2d');
+    g.drawImage(base, 0, 0);
+    g.imageSmoothingEnabled = true;
+    // силуетът — леко разширен, за да хване и изгладените ръбове на предмета
+    const k = ID_SCALE * 1.5;
+    for(const [dx, dy] of [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k]]) g.drawImage(sil, dx, dy, shot.w, shot.h);
+    return out;
+  }
+
+  function rawSmall(canvas){
+    const c = newCanvas(shot.idW, shot.idH), g = c.getContext('2d');
+    g.drawImage(canvas, 0, 0, shot.idW, shot.idH);
+    const d = g.getImageData(0, 0, shot.idW, shot.idH).data;
+    const out = new Uint8Array(shot.idW * shot.idH);
+    for(let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+    return out;
   }
 
   function currentMask(){
     if(!base) rebuild();
-    if(!live) return base;
+    if(!live) return snapped || base;
     const c = newCanvas(shot.w, shot.h), g = c.getContext('2d');
     g.drawImage(base, 0, 0);
     drawOp(g, live);
@@ -632,6 +675,13 @@ export function setupAiRender(ctx){
   $('[data-size]').addEventListener('input', e => { brush = +e.target.value; paint(); });
   $('[data-feather]').addEventListener('input', e => { feather = +e.target.value; paint(); });
 
+  function toggleSnap(){
+    snap = !snap;
+    root.querySelector('[data-act="snap"]').setAttribute('aria-pressed', String(snap));
+    rebuild();
+    afterChange();
+  }
+
   function undo(){ if(!ops.length) return; undone.push(ops.pop()); rebuild(); afterChange(); }
   function redo(){ if(!undone.length) return; ops.push(undone.pop()); rebuild(); afterChange(); }
 
@@ -651,6 +701,7 @@ export function setupAiRender(ctx){
     if(ev.ctrlKey || ev.metaKey) return;
     if(KEYS[k]){ setTool(KEYS[k]); return; }
     if(k === 'i'){ commit({type: 'invert'}); return; }
+    if(k === 'o'){ toggleSnap(); return; }
     if(k === 'x'){ setMode(mode === 'add' ? 'sub' : 'add'); return; }
     if(ev.key === 'Delete' || (ev.key === 'Backspace' && !(live && tool === 'polygon'))){ commit({type: 'clear'}); return; }
     if(ev.key === 'Backspace' && live?.pts.length > 1){ live.pts.pop(); paint(); return; }
@@ -689,12 +740,7 @@ export function setupAiRender(ctx){
   /* Маската на резолюцията на прохода с предметите (за „колко от предмета е маркирано“). */
   function maskSmall(){
     if(!base || maskEmpty()) return null;
-    const c = newCanvas(shot.idW, shot.idH), g = c.getContext('2d');
-    g.drawImage(base, 0, 0, shot.idW, shot.idH);
-    const d = g.getImageData(0, 0, shot.idW, shot.idH).data;
-    const out = new Uint8Array(shot.idW * shot.idH);
-    for(let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 127 ? 1 : 0;
-    return out;
+    return rawSmall(currentMask());
   }
 
   /* Маската за сървъра: бяло — маркираното, черно — останалото; размерът на кадъра. */
@@ -703,7 +749,7 @@ export function setupAiRender(ctx){
     g.fillStyle = '#000';
     g.fillRect(0, 0, shot.w, shot.h);
     const white = newCanvas(shot.w, shot.h), wg = white.getContext('2d');
-    wg.drawImage(base, 0, 0);
+    wg.drawImage(currentMask(), 0, 0);
     // твърд ръб: прозрачността на растера става 0 или 255 — мекият ръб го прави сървърът (feather)
     const img = wg.getImageData(0, 0, shot.w, shot.h), d = img.data;
     for(let i = 0; i < d.length; i += 4){ const on = d[i + 3] > 127 ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = on; d[i + 3] = 255; }
@@ -862,6 +908,7 @@ export function setupAiRender(ctx){
     if(act === 'redo') redo();
     if(act === 'clear') commit({type: 'clear'});
     if(act === 'invert') commit({type: 'invert'});
+    if(act === 'snap') toggleSnap();
     const r = stage.getBoundingClientRect();
     if(act === 'zoomIn') zoomAt(r.width / 2, r.height / 2, 1.25);
     if(act === 'zoomOut') zoomAt(r.width / 2, r.height / 2, 0.8);

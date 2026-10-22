@@ -132,14 +132,15 @@ def scene_objects(model: dict, style: str | None, seen: list[dict]) -> list[dict
 def references_for(objects: list[dict], masked: bool) -> list[dict]:
     """Кои продукти получават снимка за образец: истински продукт със снимка,
     видим поне малко (в маската, ако има маска), най-видимите първо."""
-    chosen = []
+    chosen, seen_urls = [], set()
     for o in objects:
-        if not o["reference_image"]:
+        if not o["reference_image"] or o["reference_image"] in seen_urls:   # четири завеси — една снимка
             continue
         share = o["in_mask"] if masked else o["pixels"]
         if share < 0.004:                      # под 0,4 % от кадъра — снимката не помага
             continue
         chosen.append(o)
+        seen_urls.add(o["reference_image"])
         if len(chosen) >= MAX_REFERENCES:
             break
     return chosen
@@ -205,6 +206,10 @@ def build_prompt(context: dict, objects: list[dict], refs: list[dict], masked: b
         "Only increase visual realism. Replace the synthetic 3D appearance with physically believable real-world "
         "materials, lighting, shadows, reflections and surface detail. The result should look like a photograph "
         "taken with a high-quality full-frame camera in a real, completed interior.",
+        "",
+        "Colours and materials: keep the colour, tone and material of every surface and every object exactly as "
+        "in IMAGE 1 (light oak stays light oak, white stays white, the same paint colour on the walls), unless a "
+        "product photograph below shows that real product — then match the photograph.",
         "",
         "Do NOT add furniture. Do NOT remove furniture. Do NOT move objects. Do NOT invent architectural elements, "
         "decorations, plants, artworks or accessories. Do NOT alter the layout. Do NOT change the camera. "
