@@ -1,0 +1,36 @@
+{
+  "model": "gemini-3.8-flash",
+  "photos": [
+    {
+      "index": 0,
+      "kind": "product_plain"
+    },
+    {
+      "index": 1,
+      "kind": "product_plain"
+    },
+    {
+      "index": 2,
+      "kind": "room"
+    },
+    {
+      "index": 3,
+      "kind": "detail"
+    }
+  ],
+  "body_colour": "#f7f7f8",
+  "body_material": "painted",
+  "front_colour": "#9f764a",
+  "front_material": "wood",
+  "top_colour": null,
+  "frame_colour": null,
+  "base": "plinth",
+  "leg_height_mm": null,
+  "drawers": 0,
+  "drawer_place": "none",
+  "grid_cols": 0,
+  "grid_rows": 0,
+  "headboard": null,
+  "confidence": 0.9,
+  "notes": "Shoe cabinet with three flip-down shoe compartments featuring wood-effect slatted front panels and cut-out handles."
+}

@@ -1,0 +1,32 @@
+{
+  "model": "gemini-3.8-flash",
+  "photos": [
+    {
+      "index": 0,
+      "kind": "product_plain"
+    },
+    {
+      "index": 1,
+      "kind": "room"
+    },
+    {
+      "index": 2,
+      "kind": "detail"
+    }
+  ],
+  "body_colour": "#d8c4ab",
+  "body_material": "wood",
+  "front_colour": null,
+  "front_material": null,
+  "top_colour": null,
+  "frame_colour": "#cecbbb",
+  "base": "metal_frame_x_brace",
+  "leg_height_mm": 730,
+  "drawers": 0,
+  "drawer_place": "none",
+  "grid_cols": 0,
+  "grid_rows": 0,
+  "headboard": null,
+  "confidence": 0.95,
+  "notes": "Minimalist desk with an oak-finish tabletop supported by a beige metal frame with an X-cross back brace."
+}

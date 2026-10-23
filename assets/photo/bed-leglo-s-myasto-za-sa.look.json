@@ -1,0 +1,40 @@
+{
+  "model": "gemini-3.8-flash",
+  "photos": [
+    {
+      "index": 0,
+      "kind": "product_plain"
+    },
+    {
+      "index": 1,
+      "kind": "room"
+    },
+    {
+      "index": 2,
+      "kind": "detail"
+    },
+    {
+      "index": 3,
+      "kind": "product_plain"
+    },
+    {
+      "index": 4,
+      "kind": "detail"
+    }
+  ],
+  "body_colour": "#d6d1cb",
+  "body_material": "painted",
+  "front_colour": null,
+  "front_material": null,
+  "top_colour": null,
+  "frame_colour": null,
+  "base": "solid_to_floor",
+  "leg_height_mm": null,
+  "drawers": 2,
+  "drawer_place": "under_bed",
+  "grid_cols": 0,
+  "grid_rows": 0,
+  "headboard": "plain",
+  "confidence": 0.95,
+  "notes": "Single bed frame in beige featuring a travertine-patterned side rail and two under-bed storage drawers on casters."
+}

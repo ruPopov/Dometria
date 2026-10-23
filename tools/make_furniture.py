@@ -391,7 +391,7 @@ def вариант_за(item, видове) -> str | None:
 def построй(item, size, builder: str, parts: int,
             цвят=None, детайл=None, legs: str | None = None,
             видове: tuple[str, str] | None = None, вариант: str | None = None,
-            папка: Path = MODELS) -> Path:
+            папка: Path = MODELS, параметри: Path | None = None) -> Path:
     """Пуска Blender без екран и връща готовия модел. ``папка`` — къде:
     каталогът (`MODELS`) или работната папка на внос (`products/<id>/model`)."""
     папка.mkdir(parents=True, exist_ok=True)
@@ -413,6 +413,8 @@ def построй(item, size, builder: str, parts: int,
         команда += ["--legs", legs]
     if вариант:
         команда += ["--variant", вариант]
+    if параметри:
+        команда += ["--params", str(параметри)]
     if видове:
         # от какво е — „зелено кадифе/цвят натурален дъб" е кадифе и дърво;
         # огледът избира по това текстура и отражение
@@ -477,8 +479,17 @@ def one_item(item, write: bool) -> Доклад | None:
         цвят = None                 # хромът и бялата керамика не са „бежово"
     стъпва = крака_за(item, builder, откъде_цвят)
     видове = материали_от_името(item.name, item.category)
+    # Прочетеното по снимките (tools/look_from_photos.py): цветовете и на
+    # какво стъпва — по-точни от думите в името; формата остава от вида.
+    по_снимки = прочетен_вид(item) if builder in С_ПАРАМЕТРИ else None
+    if по_снимки:
+        цвят = _rgb(по_снимки.get("body_colour")) or цвят
+        обявен_детайл = _rgb(по_снимки.get("frame_colour")) or обявен_детайл
+        стъпва = ОСНОВА_КЪМ_СТЪПВА.get(по_снимки.get("base"), стъпва)
+        откъде_цвят = "снимките (Gemini)"
     цел = построй(item, size, builder, parts, цвят, обявен_детайл, стъпва, видове,
-                  вариант_за(item, видове))
+                  вариант_за(item, видове),
+                  параметри=MODELS / f"{item.id}.look.json" if по_снимки else None)
 
     import trimesh
 
@@ -490,13 +501,15 @@ def one_item(item, write: bool) -> Доклад | None:
     доклад = Доклад(
         item_id=item.id, category=item.category, builder=builder,
         product_url=item.product.url if item.product else "",
-        photo_used=f"цвят „{откъде_цвят}“ от името" if откъде_цвят else "",
+        photo_used=("форма и цветове от снимките (Gemini)" if по_снимки
+                    else f"цвят „{откъде_цвят}“ от името" if откъде_цвят else ""),
         size_mm=list(size),
         size_from=откъде, parts=parts, faces=len(мрежа.faces),
         built_on=date.today().isoformat(), verdict="годен",
         why=(f"{size[0]:.0f}×{size[1]:.0f}×{size[2]:.0f} мм {откъде}, "
              f"построен в Blender"
-             + (f", цвят „{откъде_цвят}“ от името" if откъде_цвят else "")
+             + (", детайлите и цветовете — по снимките (Gemini)" if по_снимки
+                else f", цвят „{откъде_цвят}“ от името" if откъде_цвят else "")
              + f", {СТЪПВАНЕ.get(стъпва, 'на крака')}"),
     )
     print(f"  {item.id}: {доклад.verdict} — {доклад.why}  ({доклад.faces} стени)")
@@ -513,6 +526,29 @@ def one_item(item, write: bool) -> Доклад | None:
         patch_item(item.id, промени)
         print(f"      приет · габарит {[round(v) for v in промени['natural_mm']]}")
     return доклад
+
+
+# Строителите, които разбират прочетеното по снимките (`--params`), и как
+# основата от снимките се превежда в „на какво стъпва“.
+С_ПАРАМЕТРИ = {"table", "bed", "shelf", "drawers"}
+ОСНОВА_КЪМ_СТЪПВА = {"wooden_legs": "wood", "metal_legs": "metal", "metal_frame_x_brace": "metal",
+                     "side_panels": "none", "plinth": "plinth", "solid_to_floor": "none", "none": "none"}
+
+
+def прочетен_вид(item) -> dict | None:
+    """`assets/photo/<id>.look.json` — какво Gemini е видял на снимките."""
+    файл = MODELS / f"{item.id}.look.json"
+    if not файл.exists():
+        return None
+    return json.loads(файл.read_text(encoding="utf-8"))
+
+
+def _rgb(текст: str | None):
+    """„#rrggbb“ → 0..1, в същия вид като цветовете от името (белият до 0,9)."""
+    чисто = (текст or "").lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", чисто):
+        return None
+    return tuple(min(int(чисто[i:i + 2], 16) / 255, 0.9) for i in (0, 2, 4))
 
 
 # строители, които работят по снимките на продукта, не по размерите му
