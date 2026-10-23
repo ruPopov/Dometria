@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "photos": [
+    {
+      "index": 0,
+      "kind": "product_plain"
+    },
+    {
+      "index": 1,
+      "kind": "product_plain"
+    },
+    {
+      "index": 2,
+      "kind": "room"
+    },
+    {
+      "index": 3,
+      "kind": "detail"
+    },
+    {
+      "index": 4,
+      "kind": "other"
+    },
+    {
+      "index": 5,
+      "kind": "room"
+    }
+  ],
+  "body_colour": "#b5926b",
+  "body_material": "wood",
+  "front_colour": null,
+  "front_material": null,
+  "top_colour": null,
+  "frame_colour": null,
+  "base": "wooden_legs",
+  "leg_height_mm": 90,
+  "drawers": 0,
+  "drawer_place": "none",
+  "grid_cols": 2,
+  "grid_rows": 2,
+  "headboard": null,
+  "confidence": 0.95,
+  "notes": "Four open storage compartments in a 2x2 layout on short wooden block legs."
+}
