@@ -99,6 +99,7 @@
              linear-gradient(20deg,rgba(32,40,27,.86) 0%,rgba(32,40,27,.45) 34%,rgba(32,40,27,0) 62%)}
 .hp-hero-in{max-width:46rem;display:grid;gap:26px;justify-items:start}
 .hp-hero-in > *{max-width:100%}
+.hp-hero .hp-label{color:rgba(253,252,249,.88);text-shadow:0 1px 14px rgba(20,26,16,.7)}
 .hp-tools .nav-account{white-space:nowrap}
 .hp-hero h1{font-size:clamp(3rem,1.6rem + 5.4vw,6.6rem);line-height:.96;letter-spacing:-.02em}
 .hp-hero h1 em{display:block;color:#e6e9dc}
@@ -343,7 +344,7 @@
 }
 @media (max-width: 900px){
   .hp .hp-nav .menu-btn{display:inline-grid;place-items:center}
-  .hp-tools .hp-demo,.hp-tools > .hp-cta{display:none}
+  .hp-tools .hp-demo{display:none}
   .hp-hero{grid-template-columns:1fr;padding-top:120px}
   .hp-annot{min-width:0;width:100%}
   .hp-method-grid,.hp-split,.hp-prec-grid,.hp-faq-grid{grid-template-columns:1fr}
