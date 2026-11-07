@@ -192,52 +192,48 @@ def test_сайтът_не_показва_суми_на_демото(сървъ�
     assert "Колко струва демо" not in страница.decode("utf-8")
 
 
-def test_героят_е_планът_и_истинският_модел(сървър):
-    """Началото е историята от самия модел — живият оглед (обиколка) или
-    кадрите от него, с едно главно заглавие; не рисувана картинка."""
+def test_героят_е_истински_кадър_от_модела(сървър):
+    """Началото е кадър от огледа на примерния апартамент, с едно главно
+    заглавие; живият оглед се зарежда чак при клик (без src в страницата)."""
     import re
 
     _, _, тяло = заявка(сървър, "GET", "/")
     страница = тяло.decode("utf-8")
     assert страница.count("<h1") == 1 and 'id="nachalo"' in страница
-    assert 'class="tour"' in страница and 'class="tour-frames"' in страница
-    assert "<iframe" not in страница.split('class="tour"', 1)[1].split("</section>", 1)[0]   # леко: без жив оглед
-    assert страница.count('class="tour-beat"') == 4
+    герой = re.search(r'<section class="hp-hero".*?</section>', страница, re.S).group(0)
+    assert "/assets/home/hero-" in герой and "<iframe" not in герой
+    рамка = re.search(r"<iframe[^>]*>", страница).group(0)
+    assert " src=" not in рамка and "hidden" in рамка
     assert "hero-apartment" not in страница and "hero-thumb" not in страница
-    # огледът има обиколката, която страницата иска
-    _, _, оглед = заявка(сървър, "GET", "/demo/viewer.html")
-    assert b"tour=1" in оглед or b"'tour') === '1'" in оглед
-    # всяка картинка на страницата я има
-    for път in re.findall(r'(?:src|href)="(/assets/[^"]+\.(?:svg|webp|png))"', страница):
-        if "{" in път:                    # шаблон за поредица — проверява се отделно
-            continue
+    # всяка картинка на страницата я има — и в srcset, и шаблоните по език
+    пътища = set(re.findall(r'(?<![\w-])(?:src|href)="(/assets/[^"?]+\.(?:svg|webp|png|woff2))', страница))
+    for srcset in re.findall(r'srcset="([^"]+)"', страница):
+        пътища |= {част.split()[0] for част in srcset.split(",")}
+    for шаблон in re.findall(r'data-lang-src="([^"]+)"', страница):
+        пътища |= {шаблон.replace("{lang}", език) for език in ("bg", "en")}
+    assert len(пътища) > 20
+    for път in пътища:
         status, _, _ = заявка(сървър, "GET", път)
         assert status == 200, път
 
 
-def test_поредицата_на_началния_екран_е_цяла(сървър):
-    """Началото превърта кадрите, заснети от огледа: всеки го има, точките
-    на стаите са до тях, а скриптът е при нас — без чужд сървър."""
+def test_началната_е_само_с_наши_ресурси(сървър):
+    """Шрифтовете, картинките и скриптовете са при нас — без чужд сървър;
+    навън водят само линковете към магазините и социалните мрежи."""
     import re
 
     _, _, тяло = заявка(сървър, "GET", "/")
     страница = тяло.decode("utf-8")
-    брой = int(re.search(r'data-frames="(\d+)"', страница).group(1))
-    шаблон = re.search(r'data-src="(/assets/renders/tour/[^"]+)"', страница).group(1)
-    точки = re.search(r'data-pins="([^"]+)"', страница).group(1)
-    status, _, данни = заявка(сървър, "GET", точки)
-    assert status == 200 and {"name", "x", "y"} <= set(json.loads(данни)[0])
-    assert re.search(r'data-version="\w+"', страница)       # нова поредица не идва от кеша
-    assert брой >= 60
-    for i in (1, брой // 2, брой):
-        status, _, данни = заявка(сървър, "GET", шаблон.replace("{n}", f"{i:04d}"))
-        assert status == 200 and данни[:4] == b"RIFF", i
-    status, _, _ = заявка(сървър, "GET", шаблон.replace("{n}", f"{брой + 1:04d}"))
-    assert status == 404                  # точно толкова, колкото казва страницата
-    assert заявка(сървър, "GET", "/assets/tour.js")[0] == 200
-    секция = re.search(r'<section class="tour".*?</section>', страница, re.S).group(0)
-    assert "https://" not in секция
-
+    assert not re.search(r'(?:src|srcset)="https?://', страница)
+    assert not re.search(r'<link[^>]+href="https?://(?!dometria\.app)', страница)
+    уеб = Path(server.__file__).parent / "web"
+    css = (уеб / "assets" / "home.css").read_text(encoding="utf-8")
+    assert "url(http" not in css and css.count("@font-face") == 6
+    for шрифт in re.findall(r"url\('/assets/fonts/([^']+)'\)", css):
+        assert (уеб / "assets" / "fonts" / шрифт).is_file(), шрифт
+    # котвите, към които водят другите страници
+    for котва in ("kak-raboti", "ogled", "stilove", "ceni", "vaprosi"):
+        assert f'id="{котва}"' in страница, котва
 
 def test_каталогът_е_пълен(сървър):
     _, _, тяло = заявка(сървър, "GET", "/api/catalogue")
@@ -577,7 +573,7 @@ def test_плановете_са_публични(сървър):
     assert status == 200 and [p["id"] for p in цени["plans"]] == ["free", "pro", "max"]
     assert all(p["limit"] > 0 and p["features"] for p in цени["plans"])
     status, _, страница = заявка(сървър, "GET", "/")
-    assert 'id="ceni"' in страница.decode() and "pr-cards" in страница.decode()
+    assert 'id="ceni"' in страница.decode() and 'id="hp-plans"' in страница.decode()
 
 
 def test_безплатният_план_строи_един_стил_с_безплатния_ключ(сървър, monkeypatch):

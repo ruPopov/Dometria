@@ -431,5 +431,15 @@
  "Фотореалистичният AI изглед е в плановете Про (20 на месец) и Макс (60 на месец).": "The photorealistic AI render comes with the Pro plan (20 a month) and Max (60 a month).",
  "Примерният апартамент в движение": "The sample apartment in motion",
  "Разходката в 3D е за компютър — отворете dometria.app там. Чертежа си може да качите и от телефона.": "The 3D walkthrough is made for a computer — open dometria.app there. You can upload your floor plan from your phone, too.",
- "Качи чертеж": "Upload a floor plan"
+ "Качи чертеж": "Upload a floor plan",
+ "Отворете на цял екран": "Open full screen",
+ "Ден": "Day",
+ "Здрач": "Dusk",
+ "Нощ": "Night",
+ "проверена {дата}": "checked {дата}",
+ "Генерирания на месец": "Generations a month",
+ "Фотореалистичен AI изглед": "Photorealistic AI render",
+ "Цена на генериране": "Cost per generation",
+ "безплатно": "free",
+ "{брой} на месец": "{брой} a month"
 }

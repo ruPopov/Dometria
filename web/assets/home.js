@@ -1,71 +1,172 @@
-/* Началната страница: стиловете, витрината и броят продукти идват от
-   /api/site — каталога и материалите; цените — от /api/pricing
-   (pricing.js). Сумите на примерния апартамент не се показват: той е
-   пример, не оферта. */
-import {$, $$, api, euro, t, text} from './site.js';
-import {tour} from './tour.js';
-import {pricing} from './pricing.js';
+/* Началната страница (07.11.2026). Данните са истинските: витрината и броят
+   продукти — от /api/site, плановете — от /api/pricing (същата логика за
+   плащане като досега: план → /checkout, текущият платен → страницата на
+   абонамента в Creem). Без библиотеки. */
+import {$, $$, api, euro, number, t, text, lang, reducedMotion} from './site.js';
+import {isPhone, desktopNotice} from './desktop.js';
 
-/* ---------- началото: историята при скрол (tour.js) ---------- */
+/* ---------- картинките с надписи на езика на страницата ---------- */
+$$('[data-lang-src]').forEach(img => { img.src = img.dataset.langSrc.replace('{lang}', lang === 'bg' ? 'bg' : 'en'); });
+
+/* ---------- методът: чертеж → обем → интериор ---------- */
 {
-  const section = $('.tour');
-  if(section) tour(section);
-  pricing(document.getElementById('ceni'));
+  const tabs = $$('.hp-stages [data-stage]');
+  const frames = $$('.hp-stage-frame img');
+  const name = $('[data-stage-name]');
+  const STEP_MS = 5200;
+  let current = 0, timer = null;
+  document.documentElement.style.setProperty('--stage-ms', STEP_MS + 'ms');
+  const show = i => {
+    current = i;
+    tabs.forEach((tab, k) => tab.setAttribute('aria-selected', String(k === i)));
+    frames.forEach((img, k) => img.classList.toggle('on', k === i));
+    name.textContent = `${String(i + 1).padStart(2, '0')} / ${tabs[i].querySelector('b').textContent}`;
+  };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const play = () => { if(!timer && !reducedMotion()) timer = setInterval(() => show((current + 1) % tabs.length), STEP_MS); };
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => { stop(); show(i); }));
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(entries => entries.forEach(e => (e.isIntersecting ? play() : stop())), {threshold: .35})
+      .observe($('.hp-stage'));
+  }
 }
 
-let site = null;
-
-function render(name){ return site.renders.includes(name) ? `/assets/renders/${name}.webp` : null; }
-
-/* какъв е всеки стил — с две думи, под снимката */
-const STYLE_NOTE = {modern: t('изчистено, контрастно'), nordic: t('светло дърво, бяло'), classic: t('топли тонове, тапицерия')};
-
-/* ---------- попълването ---------- */
-function fillCounts(){
-  const stats = site.stats;
-  $$('[data-bind="products"]').forEach(el => { el.textContent = String(stats.products); });
-  $$('[data-bind="shops"]').forEach(el => {
-    // един магазин може да е записан с две имена („Bauhaus" и „bauhaus.bg") — показва се веднъж
-    const seen = new Map();
-    for(const name of stats.shops){
-      const key = name.toLowerCase().replace(/\.(bg|com|eu)$/, '');
-      if(!seen.has(key) || seen.get(key).includes('.')) seen.set(key, name);
-    }
-    const shops = [...seen.values()];
-    el.textContent = shops.length > 1 ? `${shops.slice(0, -1).join(', ')} ${t('и')} ${shops.at(-1)}` : shops.join('');
+/* ---------- огледът: живият оглед се зарежда чак при клик ---------- */
+{
+  const button = $('[data-live]');
+  const frame = $('#hp-screen iframe');
+  button?.addEventListener('click', () => {
+    if(isPhone()){ desktopNotice({url: location.origin + '/demo/viewer.html'}); return; }
+    frame.src = '/demo/viewer.html';
+    frame.hidden = false;
+    $('#hp-screen img').hidden = true;
+    const full = Object.assign(document.createElement('a'), {className: button.className, href: '/demo/viewer.html'});
+    full.innerHTML = `${text(t('Отворете на цял екран'))} <span aria-hidden="true">→</span>`;
+    button.replaceWith(full);
   });
 }
 
-/* стиловете — снимка на дневната и подпис; водят към примерния апартамент в този стил */
-function fillStyles(){
-  $('#style-cards').innerHTML = site.styles.map(style => {
-    const picture = render('style-' + style.id);
-    const alt = t('Дневната на примерния апартамент в {стил} стил', {стил: style.name.toLowerCase()});
-    return `<a class="style" href="/demo/viewer.html?style=${encodeURIComponent(style.id)}">
-      ${picture ? `<img src="${picture}" alt="${text(alt)}" loading="lazy" width="1200" height="900">` : ''}
-      <span><b>${text(style.name)}</b><small>${text(STYLE_NOTE[style.id] || '')}</small></span></a>`;
+/* ---------- светлината: ден → здрач → нощ ---------- */
+{
+  const range = $('#hp-light-range');
+  const [, dusk, night] = $$('#hp-light img');
+  const names = [t('Ден'), t('Здрач'), t('Нощ')];
+  const apply = () => {
+    const v = Number(range.value);
+    dusk.style.opacity = String(Math.min(1, v / 100));
+    night.style.opacity = String(Math.max(0, (v - 100) / 100));
+    range.setAttribute('aria-valuetext', names[Math.round(v / 100)]);
+  };
+  $$('#hp-light img').forEach(img => img.classList.add('on'));
+  range?.addEventListener('input', apply);
+  if(range) apply();
+}
+
+/* ---------- каталогът: истинските продукти ---------- */
+const cm = mm => number(mm / 10, mm % 10 ? 1 : 0);
+const day = iso => {
+  if(!iso) return '';
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString(lang === 'bg' ? 'bg-BG' : 'en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+};
+function products(list){
+  $('#hp-products').innerHTML = list.slice(0, 5).map(p => {
+    const size = Array.isArray(p.size_mm) && p.size_mm.length === 3 ? p.size_mm.map(cm).join(' × ') + ' ' + t('см') : '';
+    return `<a class="hp-product" href="${text(p.url)}" target="_blank" rel="noopener noreferrer"
+               title="${text(t('{име} — отваря се в {магазин}', {име: p.name, магазин: p.shop}))}">
+      <figure><img src="${text(p.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>
+      <div class="hp-pmeta">
+        <span class="hp-num">${text(p.category_name)}</span>
+        <b>${text(p.name)}</b>
+        ${size ? `<span class="hp-dims">${text(size)}</span>` : ''}
+        <div class="hp-row"><span class="hp-price">${euro(p.price, p.price % 1 ? 2 : 0)}</span>
+          <span class="hp-shop">${text(p.shop)}${p.checked_on ? `<br>${text(t('проверена {дата}', {дата: day(p.checked_on)}))}` : ''}</span></div>
+      </div></a>`;
   }).join('');
 }
 
-/* витрината — няколко истински продукта; всеки води към магазина */
-function fillShowcase(){
-  $('#showcase').innerHTML = site.showcase.map(product =>
-    `<a class="product" href="${text(product.url)}" target="_blank" rel="noopener noreferrer"
-        title="${text(t('{име} — отваря се в {магазин}', {име: product.name, магазин: product.shop}))}">
-       <img src="${text(product.image)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-       <span><small>${text(product.category_name)}</small><b>${text(product.name)}</b>
-         <span class="meta"><span class="price">${euro(product.price, product.price % 1 ? 2 : 0)}</span><span class="shop">${text(product.shop)}</span></span></span>
-     </a>`).join('');
-}
+/* ---------- цените ---------- */
+async function pricing(section){
+  let data;
+  try{ data = await (await fetch('/api/pricing')).json(); }catch{ return; }
+  let cycle = 'month';
+  const money = v => euro(v, Math.round(v * 100) % 100 ? 2 : 0);
+  const yearly = p => p.yearly ?? p.monthly * 12 * (1 - data.yearly_discount);
+  let status = {plan: null};
+  try{ status = await (await fetch('/api/billing/status')).json(); }catch{ /* без сървър — само плановете */ }
 
-async function main(){
-  try{
-    site = await api('/api/site');
-  }catch{
-    return;                       // без данни секциите остават с текста си, без снимки
-  }
-  fillCounts();
-  fillShowcase();
-  if(site.styles?.length) fillStyles();
+  const button = p => {
+    if(status.plan === p.id && p.monthly)
+      return `<button type="button" class="hp-plan-btn" data-portal>${text(t('Текущ план — управление'))}</button>`;
+    if(status.plan === p.id) return `<span class="hp-plan-btn" aria-disabled="true">${text(t('Текущ план'))}</span>`;
+    if(!p.monthly) return `<a class="hp-plan-btn" href="/upload">${text(p.cta)}</a>`;
+    return p.popular ? `<button type="button" class="hp-cta hp-cta-lg" data-plan="${text(p.id)}"><i aria-hidden="true"></i>${text(p.cta)}</button>`
+                     : `<button type="button" class="hp-plan-btn" data-plan="${text(p.id)}">${text(p.cta)}</button>`;
+  };
+  const render = () => {
+    $('#hp-plans').innerHTML = data.plans.map(p => {
+      const year = cycle === 'year' && p.monthly;
+      const perMonth = year ? Math.floor(yearly(p) / 12 * 100) / 100 : p.monthly;
+      const features = p.features.filter(f => !f.startsWith(String(p.limit)));
+      return `<article class="hp-plan${p.popular ? ' is-popular' : ''}">
+        <h3>${text(p.name)}${p.popular ? `<small>${text(t('Препоръчваме'))}</small>` : ''}</h3>
+        <p class="hp-blurb">${text(p.blurb)}</p>
+        <div>
+          <p class="hp-amount"><b>${money(perMonth)}</b><span>${p.monthly ? text(year ? t('на месец, при годишно плащане') : t('на месец')) : text(t('завинаги'))}</span></p>
+          <p class="hp-year">${year ? text(t('{годишно} на година — {по_малко} по-малко', {годишно: money(yearly(p)), по_малко: money(p.monthly * 12 - yearly(p))})) : ''}</p>
+        </div>
+        <dl>
+          <div><dt>${text(t('Генерирания на месец'))}</dt><dd>${p.limit}</dd></div>
+          <div><dt>${text(t('Фотореалистичен AI изглед'))}</dt><dd>${p.ai_renders ? text(t('{брой} на месец', {брой: p.ai_renders})) : '—'}</dd></div>
+          <div><dt>${text(t('Цена на генериране'))}</dt><dd>${p.monthly ? '≈ ' + euro(perMonth / p.limit, 2) : text(t('безплатно'))}</dd></div>
+        </dl>
+        <ul>${features.map(f => `<li>${text(f)}</li>`).join('')}</ul>
+        ${button(p)}
+      </article>`;
+    }).join('');
+  };
+  render();
+  $$('[data-cycle]', section).forEach(control => control.addEventListener('click', () => {
+    cycle = control.dataset.cycle;
+    $$('[data-cycle]', section).forEach(b => b.setAttribute('aria-pressed', String(b === control)));
+    render();
+  }));
+  const note = $('#hp-plans-note');
+  const say = message => { note.textContent = message; note.hidden = !message; };
+  section.addEventListener('click', async event => {
+    const portal = event.target.closest('[data-portal]');
+    const pick = event.target.closest('[data-plan]');
+    if(pick && !portal){ location.assign(`/checkout?plan=${encodeURIComponent(pick.dataset.plan)}&cycle=${cycle}`); return; }
+    if(!portal) return;
+    portal.classList.add('is-loading');
+    try{
+      const reply = await fetch('/api/billing/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+      const answer = await reply.json().catch(() => ({}));
+      if(reply.status === 401){ location.assign('/login?next=' + encodeURIComponent('/#ceni')); return; }
+      if(reply.ok && answer.url){ location.assign(answer.url); return; }
+      say(answer.error || t('Страницата за абонамента не се отвори — опитайте пак.'));
+    }catch{
+      say(t('Няма връзка със сървъра — опитайте пак.'));
+    }finally{
+      portal.classList.remove('is-loading');
+    }
+  });
 }
-main();
+pricing($('#ceni'));
+
+/* ---------- броят продукти и тестове, витрината ---------- */
+api('/api/site').then(site => {
+  if(site.stats?.tests) $$('[data-bind="tests"]').forEach(el => { el.textContent = number(site.stats.tests); });
+  if(site.stats?.products) $$('[data-bind="products"]').forEach(el => { el.textContent = String(site.stats.products); });
+  if(site.showcase?.length) products(site.showcase);
+}).catch(() => { /* без данни секциите остават с текста си */ });
+
+/* ---------- поява: спокойно, веднъж ---------- */
+if(!reducedMotion() && 'IntersectionObserver' in window){
+  const items = $$('.hp-split, .hp-stage, .hp-screen, .hp-feats, .hp-walk, .hp-style, .hp-swatches li, .hp-steps, .hp-facts, .hp-plans, .hp-qa, .hp-products');
+  items.forEach(el => el.classList.add('rv'));
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); }
+  }), {rootMargin: '0px 0px -10% 0px'});
+  items.forEach(el => seen.observe(el));
+}
