@@ -61,12 +61,12 @@
 /* ---------- 1. променливи ---------- */
 :root{
   /* цветове */
-  --primary:#6e55ff; --primary-hover:#7f69ff; --primary-active:#5b3df5; --primary-soft:#251d57; --on-primary:#ffffff;
-  --bg:#110d2c; --surface:#18133a; --surface-2:#1d1745; --border:#2b2459; --border-strong:#40377a;
-  --text:#f2efff; --text-2:#c9c3ea; --text-3:#9790c0;
-  --dark:#16113a; --dark-2:#1f1850; --on-dark:#f2efff; --on-dark-2:#c4bde8; --on-dark-3:#9089bb; --dark-border:rgba(255,255,255,.12);
+  --primary:#3b67fe; --primary-hover:#4e7aff; --primary-active:#274aff; --primary-soft:#252b1d; --on-primary:#ffffff;
+  --bg:#10150b; --surface:#171d11; --surface-2:#1c2215; --border:#2a3022; --border-strong:#3f4637;
+  --text:#f4f1ec; --text-2:#cfc8b9; --text-3:#9a9885;
+  --dark:#161b0f; --dark-2:#202618; --on-dark:#f4f1ec; --on-dark-2:#cac3b2; --on-dark-3:#93927d; --dark-border:rgba(255,255,255,.12);
   --success:#56c58b; --success-soft:#13301f; --warning:#e2a84a; --warning-soft:#33260f; --error:#ff8a7a; --error-soft:#3a1a1a;
-  --focus-ring:0 0 0 3px rgba(123,99,255,.45);
+  --focus-ring:0 0 0 3px rgba(72,117,255,.45);
 
   /* шрифтове: текстът — системният; заглавията — Unbounded; числа и мерки — моноширинен */
   --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Ubuntu,"Helvetica Neue",Arial,sans-serif;
@@ -170,7 +170,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 .site-header.on-light{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--text);border-bottom-color:var(--border);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .site-header.on-dark{background:transparent;color:var(--on-dark)}
-.site-header.on-dark.scrolled{background:rgba(22,17,58,.94);border-bottom-color:var(--dark-border);
+.site-header.on-dark.scrolled{background:rgba(22,27,15,.94);border-bottom-color:var(--dark-border);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .nav{display:flex;align-items:center;gap:var(--s-6);height:100%}
 .logo{display:inline-flex;align-items:center;gap:10px;flex:none;color:inherit;text-decoration:none;
@@ -238,8 +238,8 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 /* ---------- 6. началото: история при скрол (web/assets/tour.js) ----------
    Сцената е закачена, превъртането я движи, отляво се сменят стъпките.
    Фонът е тъмен — кадрите от 3D модела са заснети със сянка за тъмен фон. */
-.tour{--tour-bg:var(--dark);--tour-ink:var(--on-dark);--tour-ink-rgb:242,239,255;--shade-rgb:22,17,58;--tour-deep-rgb:30,22,78;
-  --glow-rgb:123,99,255;--vignette:rgba(0,0,0,.45);--acc:#a796ff;--acc-rgb:167,150,255;--pin:#8b75ff;--pin-ring:#efebff;
+.tour{--tour-bg:var(--dark);--tour-ink:var(--on-dark);--tour-ink-rgb:244,241,236;--shade-rgb:22,27,15;--tour-deep-rgb:30,36,23;
+  --glow-rgb:72,117,255;--vignette:rgba(0,0,0,.45);--acc:#80a4fe;--acc-rgb:128,164,254;--pin:#5b86ff;--pin-ring:#f1eee7;
   position:relative;height:600vh;margin-top:calc(-1 * var(--header-h));background:var(--tour-bg);color:var(--tour-ink)}
 .tour-stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .tour-bg{position:absolute;inset:0;background:
@@ -416,28 +416,28 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 .plan:hover{border-color:var(--border-strong)}
 /* Про изпъква — по-висока карта в индиго */
 .plan.is-popular{margin-block:calc(-1 * var(--s-4));padding-top:calc(var(--s-6) + var(--s-4));padding-bottom:calc(var(--s-5) + var(--s-4));
-  border-color:rgba(167,150,255,.5);background:linear-gradient(180deg,#2d2185 0%,#211862 45%,#1a1446 100%);
-  box-shadow:0 30px 70px -30px rgba(91,61,245,.7)}
+  border-color:rgba(128,164,254,.5);background:linear-gradient(180deg,#333a2c 0%,#242b1d 45%,#1a2013 100%);
+  box-shadow:0 30px 70px -30px rgba(39,74,255,.7)}
 .plan-tag{position:absolute;top:0;left:var(--s-5);transform:translateY(-50%);padding:5px 10px;border-radius:var(--r-sm);
   background:var(--primary);color:#fff;font-size:var(--fs-xs);font-weight:600}
 .plan h3{font-size:var(--fs-xl)}
 .plan-price{display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-1)}
 .plan-price b{font:600 2.5rem/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .plan-price span{color:var(--text-3);font-size:var(--fs-sm)}
-.plan-unit{font-size:var(--fs-sm);font-weight:600;color:#a796ff}
+.plan-unit{font-size:var(--fs-sm);font-weight:600;color:#80a4fe}
 .plan-year{min-height:1.4em;margin-top:calc(-1 * var(--s-2));font-size:var(--fs-sm);color:var(--success)}
 /* колко генерирания — числото и лента, която показва разликата между плановете */
 .plan-meter{display:grid;gap:var(--s-2);padding:var(--s-3) var(--s-4);border:1px solid var(--border);border-radius:var(--r-md);background:rgba(255,255,255,.03)}
-.plan.is-popular .plan-meter{border-color:rgba(167,150,255,.3);background:rgba(255,255,255,.06)}
+.plan.is-popular .plan-meter{border-color:rgba(128,164,254,.3);background:rgba(255,255,255,.06)}
 .plan-meter span{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px var(--s-2);font-size:var(--fs-sm);color:var(--text-2)}
 .plan-meter b{font:600 1.5rem/1 var(--font-display);color:var(--text);font-variant-numeric:tabular-nums}
 .plan-meter small{color:#7fd6a0;font-size:var(--fs-xs);font-weight:600}
 .plan-meter i{position:relative;display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
-.plan-meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--fill);border-radius:inherit;background:linear-gradient(90deg,#6e55ff,#a796ff)}
+.plan-meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--fill);border-radius:inherit;background:linear-gradient(90deg,#3b67fe,#80a4fe)}
 .plan-blurb{color:var(--text-2);font-size:var(--fs-sm)}
 .plan ul{display:grid;gap:var(--s-2);margin:0 0 var(--s-3);padding:0;list-style:none}
 .plan li{position:relative;padding-left:24px;font-size:var(--fs-sm);color:var(--text-2)}
-.plan li::before{content:"";position:absolute;left:0;top:.3em;width:14px;height:14px;background:#a796ff;
+.plan li::before{content:"";position:absolute;left:0;top:.3em;width:14px;height:14px;background:#80a4fe;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
 .plan .btn{width:100%;margin-top:auto}
@@ -575,13 +575,13 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
 
 .pcard{display:flex;flex-direction:column;gap:var(--s-3);height:100%;color:inherit;text-decoration:none;border-radius:var(--r-lg)}
 .pcard:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
-.pcard-img{display:grid;place-items:center;aspect-ratio:1;padding:10%;border-radius:var(--r-lg);background:#f2eff8;overflow:hidden;
+.pcard-img{display:grid;place-items:center;aspect-ratio:1;padding:10%;border-radius:var(--r-lg);background:#f1efea;overflow:hidden;
   transition:background-color .2s}
 /* магазинските снимки са на #f5f5f5 — изсветляват се до бяло, за да няма правоъгълник върху плочката */
 .pcard-img img{width:100%;height:100%;object-fit:contain;filter:brightness(1.045);mix-blend-mode:multiply;transition:transform .35s cubic-bezier(.2,.7,.3,1)}
-.pcard:hover .pcard-img{background:#ebe7f5}
+.pcard:hover .pcard-img{background:#ebe9e5}
 .pcard:hover .pcard-img img{transform:scale(1.04)}
-.pcard-img.is-missing::after{content:attr(data-label);color:#7d7799;font-size:var(--fs-xs)}
+.pcard-img.is-missing::after{content:attr(data-label);color:#7c7e70;font-size:var(--fs-xs)}
 .pcard-body{display:flex;flex-direction:column;flex:1;gap:3px}
 .pcard small{font-size:var(--fs-xs);color:var(--text-3)}
 .pcard-name{display:-webkit-box;font-size:var(--fs-sm);font-weight:500;line-height:1.4;letter-spacing:0;color:var(--text);

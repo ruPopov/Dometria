@@ -20,7 +20,7 @@ import re
 THEMES = {"dometria": "Dometria", "light": "Светла", "plain": "Без тема"}
 DEFAULT = "dometria"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
-INK, MUTED, ACCENT, LINE = "#1c1446", "#6e6790", "#5b3df5", "#ebe7f7"
+INK, MUTED, ACCENT, LINE = "#1b2114", "#6c705f", "#274aff", "#ece9e4"
 
 
 def _inline(body: str) -> str:
@@ -28,7 +28,7 @@ def _inline(body: str) -> str:
     правила = {
         "a": f"color:{ACCENT};text-decoration:underline",
         "p": "margin:0 0 14px",
-        "blockquote": f"margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #d9d2f7;color:#55507a",
+        "blockquote": f"margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #dcd7cc;color:#535949",
         "ul": "margin:0 0 14px;padding-left:22px", "ol": "margin:0 0 14px;padding-left:22px",
         "li": "margin:0 0 4px", "h1": f"margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.01em;color:{INK}", "h2": f"margin:0 0 10px;font-size:18px;color:{INK}",
         "img": "max-width:100%;height:auto;border:0",
@@ -67,7 +67,7 @@ def _document(subject: str, inner: str, background: str, lang: str = "bg") -> st
 <title>{htmlmod.escape(subject)}</title>
 <style>
   a{{color:{ACCENT}}}
-  blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #d9d2f7;color:#55507a}}
+  blockquote{{margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #dcd7cc;color:#535949}}
   @media (max-width:620px){{
     .px{{padding-left:22px !important;padding-right:22px !important}}
     .card{{border-radius:0 !important}}
@@ -97,7 +97,7 @@ def _signature_block(*, name: str, signature: str, address: str, site: str, mark
     # абзаците в подписа — без отстъпа на тялото, иначе адресът отива далеч
     подпис = f'<div style="margin-top:2px">{_inline(signature).replace("margin:0 0 14px", "margin:0")}</div>' if signature.strip() else ""
     return f"""<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>{знак}
-<td valign="top" style="font:14px/1.5 {FONT};color:#55507a">
+<td valign="top" style="font:14px/1.5 {FONT};color:#535949">
 <div style="font-weight:700;color:{INK}">{htmlmod.escape(name)}</div>{подпис}
 <div style="margin-top:2px"><a href="mailto:{address}" style="color:{ACCENT};text-decoration:none">{address}</a></div>
 </td></tr></table>"""
@@ -106,14 +106,14 @@ def _signature_block(*, name: str, signature: str, address: str, site: str, mark
 def _dometria(body, *, subject, name, signature, address, site, social, preview, lang):
     подпис = _signature_block(name=name, signature=signature, address=address, site=site, mark=True)
     inner = f"""{_preheader(preview)}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eefb" style="background:#f1eefb">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f0ec" style="background:#f2f0ec">
 <tr><td class="outer" align="center" style="padding:32px 12px 40px">
-<table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(28,20,70,.45)">
-<tr><td class="px" bgcolor="{ACCENT}" style="background:{ACCENT};background-image:linear-gradient(120deg,#4a2ee0 0%,#6e55ff 55%,#9b78ff 100%);padding:24px 36px">
+<table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(27,33,20,.45)">
+<tr><td class="px" bgcolor="{ACCENT}" style="background:{ACCENT};background-image:linear-gradient(120deg,#1e38e9 0%,#3b67fe 55%,#648efe 100%);padding:24px 36px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td valign="middle"><a href="{site}" style="text-decoration:none"><img src="{site}/assets/email/logo-on-indigo.png" width="168" height="30" alt="Dometria"
  style="display:block;border:0;width:168px;height:30px;color:#ffffff;font:700 22px/30px {FONT}"></a></td>
-<td valign="middle" align="right" style="font:600 12px/1 {FONT};letter-spacing:.06em;color:#e5deff">{htmlmod.escape(site.split('://')[-1])}</td>
+<td valign="middle" align="right" style="font:600 12px/1 {FONT};letter-spacing:.06em;color:#e8e3d8">{htmlmod.escape(site.split('://')[-1])}</td>
 </tr></table>
 </td></tr>
 <tr><td class="px" bgcolor="#ffffff" style="background:#ffffff;padding:34px 36px 10px;font:15px/1.65 {FONT};color:{INK}">
@@ -124,7 +124,7 @@ def _dometria(body, *, subject, name, signature, address, site, social, preview,
 {подпис}
 </td></tr></table>
 </td></tr>
-<tr><td class="px" bgcolor="#faf9ff" style="background:#faf9ff;border-top:1px solid {LINE};padding:22px 36px 24px;font:12px/1.65 {FONT};color:#8e87b9">
+<tr><td class="px" bgcolor="#fbfaf8" style="background:#fbfaf8;border-top:1px solid {LINE};padding:22px 36px 24px;font:12px/1.65 {FONT};color:#91907b">
 {_social_row(social, site, 30)}
 <div style="margin-top:14px"><b style="color:{ACCENT}">Dometria</b> — {TAGLINE.get(lang, TAGLINE["bg"])}</div>
 <div><a href="{site}" style="color:{ACCENT};text-decoration:none">{htmlmod.escape(site.split('://')[-1])}</a>
@@ -133,7 +133,7 @@ def _dometria(body, *, subject, name, signature, address, site, social, preview,
 </table>
 </td></tr>
 </table>"""
-    return _document(subject, inner, "#f1eefb", lang)
+    return _document(subject, inner, "#f2f0ec", lang)
 
 
 def _light(body, *, subject, name, signature, address, site, social, preview, lang):
@@ -149,9 +149,9 @@ def _light(body, *, subject, name, signature, address, site, social, preview, la
 {_inline(body)}
 </td></tr>
 <tr><td class="px" style="padding:8px 8px 22px">{подпис}</td></tr>
-<tr><td class="px" style="border-top:1px solid {LINE};padding:16px 8px 0;font:12px/1.6 {FONT};color:#8e87b9">
+<tr><td class="px" style="border-top:1px solid {LINE};padding:16px 8px 0;font:12px/1.6 {FONT};color:#91907b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="middle" style="font:12px/1.6 {FONT};color:#8e87b9">Dometria · <a href="{site}" style="color:#8e87b9">{htmlmod.escape(site.split('://')[-1])}</a></td>
+<td valign="middle" style="font:12px/1.6 {FONT};color:#91907b">Dometria · <a href="{site}" style="color:#91907b">{htmlmod.escape(site.split('://')[-1])}</a></td>
 <td valign="middle" align="right">{_social_row(social, site, 24)}</td>
 </tr></table>
 </td></tr>

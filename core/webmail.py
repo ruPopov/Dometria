@@ -888,9 +888,9 @@ def _sample(store: MemoryStore) -> None:
           "Здравейте,\n\nИмам апартамент от 92 м² с три спални. Ако взема Макс, колко варианта на обзавеждане мога да генерирам?\n\nБлагодаря!\nМария", преди=600)
     писмо("Creem <noreply@creem.io>", "Ново плащане: Dometria Pro — 9,99 €",
           "Получихте плащане от ivan@primer.bg за Dometria Pro (месечно).",
-          html='<table width="100%" style="background:#f6f4ff;padding:24px"><tr><td align="center">'
-               '<h2 style="color:#5b3df5;font-family:Arial">Ново плащане</h2><p style="font-size:15px">Dometria Pro — <b>9,99 €</b></p>'
-               '<img src="https://creem.io/pixel.gif" width="1" height="1"><a href="https://creem.io" style="background:#5b3df5;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Отвори в Creem</a>'
+          html='<table width="100%" style="background:#f7f5f2;padding:24px"><tr><td align="center">'
+               '<h2 style="color:#274aff;font-family:Arial">Ново плащане</h2><p style="font-size:15px">Dometria Pro — <b>9,99 €</b></p>'
+               '<img src="https://creem.io/pixel.gif" width="1" height="1"><a href="https://creem.io" style="background:#274aff;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Отвори в Creem</a>'
                '<script>alert(1)</script></td></tr></table>', flags={"\\Seen"}, преди=5400)
     писмо("Иван Георгиев <ivan.g@primer.bg>", "Чертежът ми не се разчита",
           "Качих снимка на чертежа, но стените излизат криви. Прилагам го като PDF.\n\nИван",

@@ -143,11 +143,11 @@ def letter(purpose: str, *, code: str, email: str, name: str = "", lang: str = "
     бележка = т["note_login"] if purpose == "login" else т["note"]
     цифри = f"{code[:3]} {code[3:]}"
     кутия = (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 22px"><tr>'
-             f'<td style="padding:16px 26px;border-radius:14px;background:#f1edff;border:1px solid #ddd4ff;'
-             f'font:700 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;color:#2a1b8f">'
+             f'<td style="padding:16px 26px;border-radius:14px;background:#f2f0ea;border:1px solid #e0dacf;'
+             f'font:700 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;color:#343a2c">'
              f'{цифри}</td></tr></table>')
     тяло = (f'<p>{поздрав}</p><p>{увод.format(имейл=htmlmod.escape(email))}</p>{кутия}'
-            f'<p style="color:#6e6790;font-size:13px;line-height:1.6">{бележка}</p>')
+            f'<p style="color:#6c705f;font-size:13px;line-height:1.6">{бележка}</p>')
     тема = т["subject"].format(код=code)
     текст = (f"{заглавие}\n\n{(т['hello'].format(име=name) if name else т['hello_anon'])}\n\n"
              f"{webmail.to_text(увод.format(имейл=email))}\n\n    {цифри}\n\n{бележка}")
@@ -162,7 +162,7 @@ def notice(kind: str, *, email: str, name: str = "", lang: str = "bg") -> tuple[
     тема, заглавие, увод = т[kind]
     поздрав = т["hello"].format(име=htmlmod.escape(name)) if name else т["hello_anon"]
     тяло = (f'<p>{поздрав}</p><p>{увод.format(имейл=htmlmod.escape(email))}</p>'
-            f'<p style="color:#6e6790;font-size:13px;line-height:1.6">{т["notice_note"]}</p>')
+            f'<p style="color:#6c705f;font-size:13px;line-height:1.6">{т["notice_note"]}</p>')
     текст = f"{заглавие}\n\n{webmail.to_text(увод.format(имейл=email))}\n\n{т['notice_note']}"
     return _писмо(заглавие, тяло, тема, тема, lang, текст)
 

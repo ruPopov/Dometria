@@ -1,8 +1,8 @@
 /* Вход и регистрация. Отляво — кадър от истински апартамент; отдясно —
    формата в стъпки: имейл → парола или нов профил. Тъмното индиго на
    приложението; полетата и бутоните — по общата система от site.css. */
-.auth-page{--a-bg:var(--dark);--a-bg-2:#120e30;--a-ink:var(--on-dark);--a-muted:var(--on-dark-2);--a-faint:var(--on-dark-3);
-  --a-line:rgba(255,255,255,.1);--a-line-2:rgba(255,255,255,.2);--a-field:rgba(255,255,255,.04);--a-accent:#a796ff;--a-bad:#ff9b8c;
+.auth-page{--a-bg:var(--dark);--a-bg-2:#12160c;--a-ink:var(--on-dark);--a-muted:var(--on-dark-2);--a-faint:var(--on-dark-3);
+  --a-line:rgba(255,255,255,.1);--a-line-2:rgba(255,255,255,.2);--a-field:rgba(255,255,255,.04);--a-accent:#80a4fe;--a-bad:#ff9b8c;
   min-height:100vh;background:var(--a-bg);color:var(--a-ink);color-scheme:dark}
 .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;min-height:100dvh}
 
@@ -10,7 +10,7 @@
 .auth-side{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:var(--s-6)}
 .auth-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .auth-side::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(18,14,48,.55) 0%,rgba(18,14,48,0) 30%,rgba(18,14,48,.2) 55%,rgba(18,14,48,.9) 100%)}
+  background:linear-gradient(180deg,rgba(18,22,12,.55) 0%,rgba(18,22,12,0) 30%,rgba(18,22,12,.2) 55%,rgba(18,22,12,.9) 100%)}
 .auth-logo{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;color:var(--a-ink);text-decoration:none;
   font:600 1.0625rem/1 var(--font-display);letter-spacing:-.01em}
 .auth-logo svg{width:28px;height:28px}
@@ -57,7 +57,7 @@
   font:var(--fs-md)/1 var(--font-sans)}
 .auth-field input::placeholder{color:var(--a-faint)}
 .auth-field:hover{border-color:rgba(255,255,255,.35)}
-.auth-field:focus-within{border-color:var(--a-accent);box-shadow:0 0 0 3px rgba(167,150,255,.25)}
+.auth-field:focus-within{border-color:var(--a-accent);box-shadow:0 0 0 3px rgba(128,164,254,.25)}
 .auth-field.bad{border-color:var(--a-bad);animation:auth-shake .35s}
 .auth-field input:-webkit-autofill{-webkit-text-fill-color:var(--a-ink);transition:background-color 9999s}
 .auth-page .auth-field input:focus-visible{outline:0}
@@ -88,7 +88,7 @@
   transition:background-color .15s,transform .1s}
 .auth-submit:hover{background:var(--primary-hover)}
 .auth-submit:active{transform:translateY(1px)}
-.auth-submit:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(167,150,255,.45)}
+.auth-submit:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(128,164,254,.45)}
 .auth-submit>svg{width:16px;height:16px}
 .auth-spin{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
   opacity:0;animation:spin .7s linear infinite}
@@ -123,10 +123,10 @@
 .auth-sent .auth-head p b{color:var(--a-ink)}
 .auth-mail{display:block;width:120px;height:96px;margin:0 auto var(--s-4);overflow:visible}
 .auth-mail .m-shadow{fill:rgba(0,0,0,.35)}
-.auth-mail .m-back{fill:#3b2bb0}
-.auth-mail .m-letter rect{fill:#f3f0ff}
-.auth-mail .m-letter path{fill:none;stroke:#a796ff;stroke-width:4;stroke-linecap:round}
-.auth-mail .m-front{fill:#6e55ff}
+.auth-mail .m-back{fill:#1832b7}
+.auth-mail .m-letter rect{fill:#f4f2ed}
+.auth-mail .m-letter path{fill:none;stroke:#80a4fe;stroke-width:4;stroke-linecap:round}
+.auth-mail .m-front{fill:#3b67fe}
 .auth-mail .m-badge circle{fill:#7fd6a0}
 .auth-mail .m-badge path{fill:none;stroke:#0f2a1c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .auth-sent.play .m-letter{animation:m-letter .9s cubic-bezier(.5,0,.3,1) both}

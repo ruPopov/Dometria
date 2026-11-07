@@ -36,7 +36,7 @@ const SKY = {
   night:  {zenith: [0.004, 0.007, 0.018], horizon: [0.030, 0.034, 0.050], ground: [0.004, 0.004, 0.005],
            sun: [0.0, 0.0, 0.0], haze: 0.0},
 };
-const STUDIO = {day: '#efecf7', dusk: '#1d1a2c', night: '#0c0b18'};    // фонът — в лилавото на сайта
+const STUDIO = {day: '#efeeea', dusk: '#1b1e18', night: '#0c0e0a'};    // фонът — в камъка на сайта (Мъх и камък, 07.11.2026)
 
 function mix3(a, b, k){ return a.map((v, i) => v + (b[i] - v) * k); }
 function skyAt(t){
