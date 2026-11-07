@@ -159,6 +159,9 @@ function setCollapsed(on){
 }
 collapseBtn.addEventListener('click', () => { setCollapsed(!dash.classList.contains('collapsed')); setAccount(false); });
 
+/* подсказките на свитата лента — от title (вече преведен), без двойната на браузъра */
+$$('.dash-nav [title]').forEach(el => { el.dataset.tip = el.title; el.removeAttribute('title'); });
+
 const side = $('#dash-side'), scrim = $('.dash-scrim'), menuBtn = $('.dash-menu');
 function setMenu(open){
   side.classList.toggle('open', open);
