@@ -812,7 +812,6 @@
  "Дневната в класически стил": "The living room in classic style",
  "Дневната в модерен стил": "The living room in modern style",
  "Дневната в скандинавски стил": "The living room in Nordic style",
- "Дневната на примерния апартамент — 3D модел, построен от чертеж и обзаведен с продукти от магазини": "The living room of the sample apartment — a 3D model built from a floor plan and furnished with products from shops",
  "Дневната по обяд": "The living room at noon",
  "Един апартамент. <em>Три състояния.</em>": "One apartment. <em>Three states.</em>",
  "Един план, <em>три характера.</em>": "One plan, <em>three characters.</em>",
@@ -897,5 +896,7 @@
  "Цените са от сайтовете на магазините към септември 2026 г. В огледа до всяка стои датата на проверка.": "Prices are from the shops' websites as of September 2026. In the 3D view each one shows the date it was checked.",
  "Час": "Time",
  "Чертежът на примерния апартамент с разчетените размери": "The sample apartment's floor plan with the dimensions read",
- "Чертежът се разчита, вдига се в истинските размери и се обзавежда. Това е един и същ апартамент — 81,48 м², седем помещения, — на всеки етап.": "The plan is read, raised at its true size and furnished. It is the same apartment — 81.48 m², seven rooms — at every stage."
+ "Чертежът се разчита, вдига се в истинските размери и се обзавежда. Това е един и същ апартамент — 81,48 м², седем помещения, — на всеки етап.": "The plan is read, raised at its true size and furnished. It is the same apartment — 81.48 m², seven rooms — at every stage.",
+ "Дневната на примерния апартамент — фотореалистичен изглед на 3D модела, построен от чертеж и обзаведен с продукти от магазини": "The living room of the sample apartment — a photorealistic view of the 3D model built from a floor plan and furnished with products from shops",
+ "AI рендер на 3D модела": "AI render of the 3D model"
 }
