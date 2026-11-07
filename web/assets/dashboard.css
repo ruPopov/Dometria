@@ -325,6 +325,7 @@
 .wiz-preview figcaption b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wiz-preview figcaption small{color:var(--d-muted);font-size:12.5px}
 .wiz-aside{padding:18px;border:1px solid var(--d-line);border-radius:12px;background:rgba(60,101,237,.03)}
+.wiz-screen[data-step="1"] .wiz-aside{align-self:center;margin-top:48px}   /* срещу полето за качване, малко под средата */
 .wiz-aside h3{font-size:14px;margin-bottom:12px}
 .wiz-checks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .wiz-checks li{display:flex;gap:10px;align-items:flex-start}
