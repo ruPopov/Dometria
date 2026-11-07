@@ -783,3 +783,64 @@ button.rv-st:hover{text-decoration:underline}
   .rv-statusbar .rv-legend{display:none}
 }
 @media (prefers-reduced-motion:reduce){.rv-dock-pill,.rv-tiprail,.rv-hudtip{transition:none}.rv-ping{animation:none}}
+
+/* --- стъклената лента (07.11.2026) — по „Glassy SideBar V5“ от клипа на потребителя:
+   плава с отстъп, заоблена, матово стъкло; сгъва се до иконки с кръглото копче
+   на ръба, активният ред е „течно стъкло“. Поведението е същото като преди. */
+.dash-page{--g-glass:rgba(250,248,243,.66);--g-strong:rgba(255,254,251,.9);--g-edge:rgba(255,255,255,.8);
+  --g-hover:rgba(36,48,30,.06);--g-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 40px -26px rgba(62,74,53,.45)}
+.dash-page::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 45% at 92% 0%,rgba(47,91,255,.09),transparent 70%),
+             radial-gradient(50% 60% at 0% 100%,rgba(62,74,53,.16),transparent 70%)}
+.dash-side{gap:6px;padding:16px 12px 12px;background:var(--g-glass);border:1px solid var(--g-edge);border-radius:28px;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:var(--g-shadow);overflow:visible}
+.dash-side-head{padding:2px 4px 6px}
+.dash-logo{padding:4px 6px 6px;font-size:19px}
+.dash-logo svg{width:32px;height:32px}
+.dash-nav{min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -4px;padding:0 4px;scrollbar-width:none}
+.dash-group{margin:14px 11px 6px;color:var(--d-muted)}
+.dash-nav a,.dash-nav button{position:relative;gap:12px;padding:9px 11px;border:1px solid transparent;border-radius:14px;font-size:14.5px}
+.dash-nav a:hover,.dash-nav button:hover{background:var(--g-hover)}
+.dash-nav a.on{background:var(--g-strong);border-color:var(--g-edge);color:var(--d-ink);
+  box-shadow:0 8px 18px -12px rgba(62,74,53,.75),0 1px 0 rgba(255,255,255,.6) inset}
+.dash-nav em{border-radius:999px;background:var(--d-gold);color:#fff;font-variant-numeric:tabular-nums}
+/* кръглото копче на ръба */
+.dash-collapse{position:absolute;top:24px;right:-13px;z-index:2;width:26px;height:26px;border-radius:50%;
+  border:1px solid var(--d-line-2);background:var(--d-bg);color:var(--d-ink-2);box-shadow:0 4px 12px -4px rgba(36,48,30,.35)}
+.dash-collapse:hover{background:var(--g-strong);color:var(--d-ink)}
+.dash-collapse svg{width:14px;height:14px;transform:rotate(180deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.collapsed .dash-collapse svg{transform:none}
+.dash-account{padding-top:10px}
+.dash-account-btn{border-radius:16px}
+.dash-account-btn:hover,.dash-account-btn[aria-expanded="true"]{background:var(--g-hover);border-color:var(--g-edge)}
+.dash-account-menu{border-radius:18px;background:rgba(253,252,249,.97);border-color:var(--g-edge);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 -16px 44px -18px rgba(36,48,30,.45)}
+.dash-account-menu>a:not(.dash-account-usage),.dash-account-menu>button{border-radius:11px}
+.dash-account-menu>a:not(.dash-account-usage):hover,.dash-account-menu>button:hover{background:var(--g-hover)}
+.dash-top{background:rgba(246,242,233,.74);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:transparent}
+
+@media (min-width:901px){
+  .dash{grid-template-columns:292px minmax(0,1fr)}
+  .dash-side{z-index:30;align-self:start;top:16px;height:calc(100vh - 32px);height:calc(100dvh - 32px);margin:16px 0 16px 16px}
+  .dash.collapsed{grid-template-columns:94px minmax(0,1fr)}
+  .collapsed .dash-side{padding:16px 10px 12px}
+  .collapsed .dash-side-head{padding:2px 0 6px;align-items:center}
+  .collapsed .dash-logo{padding:4px}
+  .collapsed .dash-nav a,.collapsed .dash-nav button{justify-content:center;padding:11px}
+  .collapsed .dash-nav button>span{display:none}
+  .collapsed .dash-group{margin:10px 12px}
+  /* подсказките на сгънатата лента — името до иконката */
+  .collapsed .dash-nav [data-tip]::after{content:attr(data-tip);position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);
+    padding:6px 11px;border-radius:10px;background:var(--d-ink);color:#fff;font:500 12.5px/1.2 var(--body);white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+  .collapsed .dash-nav [data-tip]:hover::after,.collapsed .dash-nav [data-tip]:focus-visible::after{opacity:1}
+  .collapsed .dash-nav{overflow:visible}
+  .collapsed .dash-nav em{display:block;position:absolute;top:5px;right:9px;min-width:0;width:8px;height:8px;padding:0;font-size:0}
+}
+@media (max-width:900px){
+  .dash-side{top:12px;bottom:12px;left:12px;width:280px;height:auto;transform:translateX(calc(-100% - 24px))}
+  .dash-side.open{transform:none;box-shadow:var(--g-shadow),0 30px 60px -20px rgba(36,48,30,.5)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dash-collapse svg{transition:none}
+}
