@@ -2,12 +2,12 @@
    Фонът е синя мрежа, двата профила са „обекти“ с ъглови отметки, а
    връзката — размерна линия, която се изчертава. При успех върху листа пада
    печат „Верифициран“. Цветовете и шрифтовете — от site.css. */
-.dv{--ink:#f4f1ec;--ink-2:#cac3b2;--ink-3:#92917c;--line:rgba(128,164,254,.18);--line-2:rgba(128,164,254,.32);
-  --paper:rgba(19,24,13,.78);--dc:#5865f2;--dc-2:#7983f5;--dm:#4875ff;--ok:#56c58b;--bad:#ff8a7a;
-  --role:#a3adbb;--mono:var(--font-mono);--display:var(--font-display);
-  min-height:100vh;min-height:100dvh;margin:0;background:#0c0f08;color:var(--ink);color-scheme:dark;overflow-x:hidden}
-.dv-main[data-plan="pro"]{--role:#7097fe}
-.dv-main[data-plan="max"]{--role:#f5c542}
+.dv{--ink:#1e211b;--ink-2:#3a4032;--ink-3:#5f6856;--line:rgba(60,101,237,.18);--line-2:rgba(60,101,237,.32);
+  --paper:rgba(244,240,231,.78);--dc:#5865f2;--dc-2:#7983f5;--dm:#4875ff;--ok:#067e4e;--bad:#b3463a;
+  --role:#4b5144;--mono:var(--font-mono);--display:var(--font-display);
+  min-height:100vh;min-height:100dvh;margin:0;background:#ede9e1;color:var(--ink);color-scheme:dark;overflow-x:hidden}
+.dv-main[data-plan="pro"]{--role:#3c65ed}
+.dv-main[data-plan="max"]{--role:#a78101}
 
 /* --- небето: мрежата на чертежа, сияние и зърно */
 .dv-sky{position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -15,10 +15,10 @@
     radial-gradient(60rem 36rem at 18% -8%,rgba(88,101,242,.30),transparent 60%),
     radial-gradient(54rem 34rem at 92% 6%,rgba(72,117,255,.28),transparent 62%),
     radial-gradient(70rem 40rem at 50% 115%,rgba(72,117,255,.16),transparent 60%),
-    linear-gradient(rgba(128,164,254,.075) 1px,transparent 1px) 0 0/120px 120px,
-    linear-gradient(90deg,rgba(128,164,254,.075) 1px,transparent 1px) 0 0/120px 120px,
-    linear-gradient(rgba(128,164,254,.03) 1px,transparent 1px) 0 0/24px 24px,
-    linear-gradient(90deg,rgba(128,164,254,.03) 1px,transparent 1px) 0 0/24px 24px;
+    linear-gradient(rgba(60,101,237,.075) 1px,transparent 1px) 0 0/120px 120px,
+    linear-gradient(90deg,rgba(60,101,237,.075) 1px,transparent 1px) 0 0/120px 120px,
+    linear-gradient(rgba(60,101,237,.03) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(60,101,237,.03) 1px,transparent 1px) 0 0/24px 24px;
   -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,rgba(0,0,0,.35) 85%);
           mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,rgba(0,0,0,.35) 85%)}
 .dv-sky::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;
@@ -41,7 +41,7 @@
 .dv-sheet{position:relative;width:100%;min-width:0;max-width:880px;padding:clamp(24px,5vw,56px) clamp(20px,5vw,56px) 0;
   border:1px solid var(--line);border-radius:6px;background:var(--paper);
   -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
-  box-shadow:0 40px 120px -40px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);
+  box-shadow:0 40px 120px -40px rgba(0,0,0,.8),inset 0 1px 0 rgba(36,48,30,.05);
   animation:dv-rise .7s cubic-bezier(.2,.8,.2,1) both}
 .dv-corner{position:absolute;width:18px;height:18px;border-color:var(--line-2);border-style:solid;border-width:0}
 .dv-corner.tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
@@ -55,7 +55,7 @@
 .dv-title{margin:0;font:800 clamp(1.9rem,1.2rem + 3vw,3.3rem)/1.04 var(--display);letter-spacing:-.035em;text-wrap:balance}
 .dv-title em{font-style:normal}
 .dv-title .dc{color:var(--dc-2)}
-.dv-title .dm{background:linear-gradient(100deg,#fff 0%,#bcb5a0 55%,#4875ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dv-title .dm{background:linear-gradient(100deg,#2f5bff 0%,#4875ff 55%,#274aff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dv-lead{max-width:34rem;margin:var(--s-4) 0 0;color:var(--ink-2);font-size:var(--fs-lg);line-height:1.55}
 
 /* --- мостът: двата обекта и размерната линия */
@@ -66,14 +66,14 @@
 .dv-frame{position:relative;width:clamp(76px,14vw,112px);aspect-ratio:1;margin:0 auto var(--s-3);border-radius:30%;
   padding:5px;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 18px 50px -14px var(--glow)}
 .dv-node-dc .dv-frame{--c1:#7983f5;--c2:#4752c4;--glow:rgba(88,101,242,.75)}
-.dv-node-dm .dv-frame{--c1:#80a4fe;--c2:#274aff;--glow:rgba(72,117,255,.75)}
-.dv-frame img,.dv-fallback,.dv-initials{display:block;width:100%;height:100%;border-radius:calc(30% - 3px);object-fit:cover;background:#151a0e}
+.dv-node-dm .dv-frame{--c1:#3c65ed;--c2:#274aff;--glow:rgba(72,117,255,.75)}
+.dv-frame img,.dv-fallback,.dv-initials{display:block;width:100%;height:100%;border-radius:calc(30% - 3px);object-fit:cover;background:#f5f1e9}
 .dv-fallback{padding:24%;color:#fff;background:#4752c4}
 .dv-initials{display:grid;place-items:center;font:800 clamp(1.6rem,4vw,2.4rem)/1 var(--display);color:#fff;
   background:radial-gradient(circle at 30% 25%,#5b86ff,#1730c0)}
 .dv-frame img:not([hidden])~.dv-fallback,.dv-frame img:not([hidden])~.dv-initials{display:none}
 .dv-badge{position:absolute;right:-8px;bottom:-8px;display:grid;place-items:center;width:34%;aspect-ratio:1;border-radius:50%;
-  border:3px solid #141a0d;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  border:3px solid #dcd7ce;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .dv-badge svg{width:58%;height:58%}
 .dv-badge.dc{background:var(--dc);color:#fff}
 .dv-badge.dm{background:#fff}
@@ -88,10 +88,10 @@
 .dv-link .dv-dim{stroke-dasharray:6 6;animation:dv-march 1.2s linear infinite}
 .dv-link .dv-arrow{fill:currentColor;stroke:none}
 .dv-label{position:absolute;left:50%;top:50%;padding:3px 10px;border:1px solid var(--line-2);border-radius:999px;
-  background:#171d10;color:var(--ink-2);font:500 .7rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  background:#f7f3eb;color:var(--ink-2);font:500 .7rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;
   white-space:nowrap;transform:translate(-50%,-50%);transition:color .3s,border-color .3s,background-color .3s}
-.dv-pulse{position:absolute;top:50%;left:0;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#bcb5a0;
-  box-shadow:0 0 14px 4px rgba(128,164,254,.7);animation:dv-travel 2.4s cubic-bezier(.5,0,.5,1) infinite}
+.dv-pulse{position:absolute;top:50%;left:0;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#434b3a;
+  box-shadow:0 0 14px 4px rgba(60,101,237,.7);animation:dv-travel 2.4s cubic-bezier(.5,0,.5,1) infinite}
 
 /* --- ролята и какво отключва */
 .dv-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:var(--s-5);padding:var(--s-5) 0;
@@ -109,7 +109,7 @@
 .dv-unlocks li{display:flex;gap:12px;align-items:flex-start;color:var(--ink-3);font-size:var(--fs-sm);line-height:1.45;transition:color .3s,opacity .3s}
 .dv-unlocks li b{color:var(--ink-2);font-weight:600}
 .dv-unlocks i{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:6px;
-  border:1px solid var(--line-2);background:rgba(255,255,255,.03)}
+  border:1px solid var(--line-2);background:rgba(36,48,30,.03)}
 .dv-unlocks i::before{content:"";width:9px;height:9px;background:var(--ink-3);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm2 0h6V8a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm2 0h6V8a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -122,9 +122,9 @@
           mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z'/%3E%3C/svg%3E")}
 
 .dv-upsell{display:none;align-items:center;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-4);padding:12px 16px;
-  border:1px solid rgba(245,197,66,.35);border-radius:10px;background:linear-gradient(90deg,rgba(245,197,66,.12),rgba(72,117,255,.08));
-  color:#ffe7a6;font-size:var(--fs-sm);text-decoration:none;transition:border-color .2s,transform .2s}
-.dv-upsell:hover{border-color:rgba(245,197,66,.7);transform:translateY(-1px)}
+  border:1px solid rgba(167,129,1,.35);border-radius:10px;background:linear-gradient(90deg,rgba(167,129,1,.12),rgba(72,117,255,.08));
+  color:#b7a061;font-size:var(--fs-sm);text-decoration:none;transition:border-color .2s,transform .2s}
+.dv-upsell:hover{border-color:rgba(167,129,1,.7);transform:translateY(-1px)}
 .dv-upsell svg{flex:none;width:16px;height:16px}
 .dv-main[data-plan="free"] .dv-upsell{display:flex}
 
@@ -134,17 +134,17 @@
   overflow:hidden;border:0;border-radius:14px;cursor:pointer;color:#fff;text-decoration:none;
   font:800 1.05rem/1 var(--display);letter-spacing:-.01em;
   background:linear-gradient(100deg,var(--dc) 0%,#3b67ff 50%,var(--dm) 100%);
-  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 44px -14px rgba(59,103,255,.85);
+  box-shadow:0 1px 0 rgba(36,48,30,.25) inset,0 18px 44px -14px rgba(59,103,255,.85);
   transition:transform .15s,box-shadow .2s,filter .2s}
-.dv-go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);
+.dv-go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(36,48,30,.28) 50%,transparent 70%);
   transform:translateX(-120%);transition:transform .7s}
-.dv-go:hover{filter:brightness(1.08);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 22px 54px -14px rgba(59,103,255,1)}
+.dv-go:hover{filter:brightness(1.08);box-shadow:0 1px 0 rgba(36,48,30,.25) inset,0 22px 54px -14px rgba(59,103,255,1)}
 .dv-go:hover::after{transform:translateX(120%)}
 .dv-go:active{transform:translateY(1px) scale(.995)}
-.dv-go:focus-visible{outline:none;box-shadow:0 0 0 3px #0c0f08,0 0 0 5px #bcb5a0}
+.dv-go:focus-visible{outline:none;box-shadow:0 0 0 3px #e8e4da,0 0 0 5px #434b3a}
 .dv-go>svg{width:24px;height:24px;flex:none}
 .dv-go[disabled]{cursor:not-allowed;filter:grayscale(.6) brightness(.7)}
-.dv-spin{position:absolute;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;
+.dv-spin{position:absolute;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(36,48,30,.3);border-top-color:#fff;
   opacity:0;animation:spin .7s linear infinite}
 .dv-main[data-state="busy"] .dv-go>:not(.dv-spin){opacity:0}
 .dv-main[data-state="busy"] .dv-spin{opacity:1}
@@ -154,11 +154,11 @@
   color:var(--ink-3);font-size:var(--fs-sm)}
 .dv-timer{font:500 .8rem/1 var(--mono)}
 .dv-timer b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
-.dv-timer.low b{color:#ffcf70}
+.dv-timer.low b{color:#b78921}
 .dv-switch{padding:0;border:0;background:none;color:var(--ink-3);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .dv-switch:hover{color:var(--ink)}
 .dv-error{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-4);padding:12px 14px;
-  border:1px solid rgba(255,138,122,.4);border-radius:10px;background:rgba(255,138,122,.08);color:#ffd2ca;font-size:var(--fs-sm)}
+  border:1px solid rgba(179,70,58,.4);border-radius:10px;background:rgba(179,70,58,.08);color:#b68d86;font-size:var(--fs-sm)}
 .dv-error[hidden]{display:none}
 .dv-error p{margin:0}
 .dv-error-go{padding:8px 12px;border-radius:8px;background:var(--dc);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
@@ -180,18 +180,18 @@
 .dv-done-act{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s-3)}
 .dv-ghost{display:grid;place-items:center;height:60px;border:1px solid var(--line-2);border-radius:14px;color:var(--ink);
   font:600 var(--fs-md)/1 var(--font-sans);text-decoration:none;transition:background-color .2s,border-color .2s}
-.dv-ghost:hover{background:rgba(255,255,255,.05);border-color:#bcb5a0}
+.dv-ghost:hover{background:rgba(36,48,30,.05);border-color:#434b3a}
 .dv-expired .dv-go{max-width:360px}
 
 /* успех и изтекъл линк — по линията */
 .dv-main[data-state="done"] .dv-link{color:var(--ok)}
 .dv-main[data-state="done"] .dv-dim{stroke-dasharray:none;animation:none}
-.dv-main[data-state="done"] .dv-label{border-color:var(--ok);background:#0f2a22;color:#9ff0c3}
-.dv-main[data-state="done"] .dv-pulse{background:var(--ok);box-shadow:0 0 18px 6px rgba(86,197,139,.6)}
-.dv-main[data-state="expired"] .dv-link{color:rgba(255,138,122,.55)}
+.dv-main[data-state="done"] .dv-label{border-color:var(--ok);background:#fefaf1;color:#59a97f}
+.dv-main[data-state="done"] .dv-pulse{background:var(--ok);box-shadow:0 0 18px 6px rgba(6,126,78,.6)}
+.dv-main[data-state="expired"] .dv-link{color:rgba(179,70,58,.55)}
 .dv-main[data-state="expired"] :is(.dv-dim,.dv-pulse){animation:none}
 .dv-main[data-state="expired"] .dv-pulse{opacity:0}
-.dv-main[data-state="expired"] .dv-label{border-color:rgba(255,138,122,.5);color:#ffb3a8}
+.dv-main[data-state="expired"] .dv-label{border-color:rgba(179,70,58,.5);color:#b56f66}
 .dv-main[data-state="loading"] .dv-node{opacity:.55}
 
 /* --- надписът на листа (като в ъгъла на чертеж) */
