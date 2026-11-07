@@ -12,7 +12,7 @@ const icon = (id, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href
 
 const PLANS = {
   free: { name: 'Free', site: 'Безплатен', icon: '🆓', color: '#a3adbb' },
-  pro: { name: 'Pro', site: 'Про', icon: '⭐', color: '#9d86ff' },
+  pro: { name: 'Pro', site: 'Про', icon: '⭐', color: '#7097fe' },
   max: { name: 'Max', site: 'Макс', icon: '👑', color: '#f5c542' },
 };
 const EVENTS = {
@@ -179,7 +179,7 @@ function barChart(box, data, unit) {
   hover(box, data, data.map((d, i) => [L + i * bw + bw / 2, y(d.count)]), unit);
 }
 
-function sparkline(data, color = '#a796ff') {
+function sparkline(data, color = '#80a4fe') {
   const W = 200, H = 42, max = Math.max(1, ...data);
   const pts = data.map((v, i) => [i / (data.length - 1) * W, H - 4 - v / max * (H - 8)]);
   const d = smooth(pts);
@@ -290,7 +290,7 @@ async function renderDash(view) {
   const delta = s.users_week - s.users_prev_week;
   view.innerHTML = `
     <div class="grid kpis stagger">
-      <div class="card kpi" style="--i:0;--glow:rgba(123,99,255,.4)"><span class="lbl">${icon('i-users')}Потребители</span>
+      <div class="card kpi" style="--i:0;--glow:rgba(72,117,255,.4)"><span class="lbl">${icon('i-users')}Потребители</span>
         <div class="val" data-k="users">0</div>
         <div class="meta"><span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'}">${delta > 0 ? '▲' : delta < 0 ? '▼' : '•'} ${nf.format(s.users_week)}</span>за 7 дни</div>
         ${sparkline(last14(s.signups))}</div>

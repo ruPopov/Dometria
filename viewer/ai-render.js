@@ -39,31 +39,31 @@ const ICON = {
 const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
 
 const CSS = `
-.air{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#120e2b;color:#f3eeff;font:14px/1.45 var(--font);
+.air{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#11150c;color:#f3f1eb;font:14px/1.45 var(--font);
   animation:air-in .18s ease both}
 @keyframes air-in{from{opacity:0}}
 .air[hidden]{display:none}
 .air-top{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 .air-title{display:flex;flex-direction:column;gap:1px;margin-right:auto;min-width:0}
 .air-title b{font-size:15px;font-weight:600;letter-spacing:-.01em}
-.air-title span{font-size:12px;color:rgba(243,238,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.air-title span{font-size:12px;color:rgba(243,241,235,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .air-btn.air-mobile{display:none}
-.air.gate-only{background:rgba(15,11,38,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.air.gate-only{background:rgba(14,18,9,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .air.gate-only .air-top,.air.gate-only .air-side,.air.gate-only canvas{display:none}
 .air.gate-only .air-stage{background:transparent}
 .air-gate .air-card{max-width:460px}
-.air-chip{padding:4px 10px;border-radius:999px;background:rgba(167,150,255,.14);color:#cfc6ff;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.air-chip{padding:4px 10px;border-radius:999px;background:rgba(128,164,254,.14);color:#d3cec3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .air-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:10px;
-  background:rgba(255,255,255,.06);color:#f3eeff;font:500 13px var(--font);cursor:pointer;white-space:nowrap}
+  background:rgba(255,255,255,.06);color:#f3f1eb;font:500 13px var(--font);cursor:pointer;white-space:nowrap}
 .air-btn:hover{background:rgba(255,255,255,.12)}
 .air-btn:disabled{opacity:.4;cursor:default}
 .air-btn.primary{background:var(--accent);border-color:transparent;color:#fff}
 .air-btn.primary:hover{filter:brightness(1.08)}
 .air-btn svg,.air-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.air-btn:focus-visible,.air-tool:focus-visible{outline:2px solid #a796ff;outline-offset:2px}
+.air-btn:focus-visible,.air-tool:focus-visible{outline:2px solid #80a4fe;outline-offset:2px}
 .air-main{position:relative;flex:1;min-height:0;display:flex}
 .air-stage{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:none;
-  background:#0d0a20 radial-gradient(circle at 50% 40%,#1b1545,#0d0a20 70%)}
+  background:#0c0f08 radial-gradient(circle at 50% 40%,#1b2114,#0c0f08 70%)}
 .air-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .air-stage[data-tool="brush"]{cursor:none}
 .air-stage[data-tool="lasso"],.air-stage[data-tool="polygon"],.air-stage[data-tool="rect"]{cursor:crosshair}
@@ -81,29 +81,29 @@ const CSS = `
 .air-range{display:flex;flex-direction:column;gap:2px;padding:0 8px;font:500 10.5px var(--font);color:var(--muted);min-width:96px}
 .air-range input{width:100%;accent-color:var(--accent)}
 .air-side{width:300px;flex:none;display:flex;flex-direction:column;gap:14px;padding:16px;border-left:1px solid rgba(255,255,255,.08);overflow:auto}
-.air-side h3{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,238,255,.55)}
-.air-side p{margin:0;color:rgba(243,238,255,.75);font-size:13px}
+.air-side h3{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(243,241,235,.55)}
+.air-side p{margin:0;color:rgba(243,241,235,.75);font-size:13px}
 .air-side kbd{padding:0 5px;border:1px solid rgba(255,255,255,.2);border-radius:4px;font:600 11px/1.5 ui-monospace,monospace}
 .air-objects{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .air-objects li{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.05);font-size:12.5px}
-.air-objects li small{color:rgba(243,238,255,.55);white-space:nowrap}
-.air-objects li.ref::before{content:"";flex:none;width:6px;height:6px;margin:6px 0 0;border-radius:50%;background:#a796ff}
+.air-objects li small{color:rgba(243,241,235,.55);white-space:nowrap}
+.air-objects li.ref::before{content:"";flex:none;width:6px;height:6px;margin:6px 0 0;border-radius:50%;background:#80a4fe}
 .air-objects li span{flex:1;min-width:0}
 .air-go{display:grid;gap:8px;margin-top:auto}
-.air-note{font-size:12px !important;color:rgba(243,238,255,.55) !important}
-.air-progress{position:absolute;inset:0;display:grid;place-items:center;background:rgba(13,10,32,.55);backdrop-filter:blur(3px)}
+.air-note{font-size:12px !important;color:rgba(243,241,235,.55) !important}
+.air-progress{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,15,8,.55);backdrop-filter:blur(3px)}
 .air-progress[hidden]{display:none}
-.air-card{display:grid;gap:12px;min-width:min(340px,90vw);padding:20px 22px;border-radius:16px;background:rgba(18,14,43,.94);
-  border:1px solid rgba(167,150,255,.22);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.air-card{display:grid;gap:12px;min-width:min(340px,90vw);padding:20px 22px;border-radius:16px;background:rgba(17,21,12,.94);
+  border:1px solid rgba(128,164,254,.22);box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .air-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.air-steps li{display:flex;align-items:center;gap:10px;color:rgba(243,238,255,.45);font-size:13.5px}
-.air-steps li::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(243,238,255,.18);flex:none}
+.air-steps li{display:flex;align-items:center;gap:10px;color:rgba(243,241,235,.45);font-size:13.5px}
+.air-steps li::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(243,241,235,.18);flex:none}
 .air-steps li.on{color:#fff}
-.air-steps li.on::before{background:#a796ff;box-shadow:0 0 0 4px rgba(167,150,255,.18);animation:air-pulse 1.2s ease-in-out infinite}
-.air-steps li.done{color:rgba(243,238,255,.7)}
+.air-steps li.on::before{background:#80a4fe;box-shadow:0 0 0 4px rgba(128,164,254,.18);animation:air-pulse 1.2s ease-in-out infinite}
+.air-steps li.done{color:rgba(243,241,235,.7)}
 .air-steps li.done::before{background:#7fd6a0}
-@keyframes air-pulse{50%{box-shadow:0 0 0 7px rgba(167,150,255,.06)}}
-.air-elapsed{font-size:12px;color:rgba(243,238,255,.5);font-variant-numeric:tabular-nums}
+@keyframes air-pulse{50%{box-shadow:0 0 0 7px rgba(128,164,254,.06)}}
+.air-elapsed{font-size:12px;color:rgba(243,241,235,.5);font-variant-numeric:tabular-nums}
 .air-error{color:#ffb4a8;font-size:13.5px}
 .air-compare{position:absolute;inset:0;display:grid;place-items:center;padding:18px}
 .air-compare[hidden]{display:none}
@@ -116,16 +116,16 @@ const CSS = `
 .air-handle::after{content:"";position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
   background:#fff center/20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1446' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E");
   box-shadow:0 6px 18px rgba(0,0,0,.3)}
-.air-label{position:absolute;top:12px;padding:3px 9px;border-radius:999px;background:rgba(18,14,43,.72);color:#fff;font:600 11px var(--font);
+.air-label{position:absolute;top:12px;padding:3px 9px;border-radius:999px;background:rgba(17,21,12,.72);color:#fff;font:600 11px var(--font);
   letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
 .air-label.l{left:12px}
 .air-label.r{right:12px}
 .air-gate{position:absolute;inset:0;display:grid;place-items:center;padding:20px}
 .air-gate[hidden]{display:none}
-.air-gate .air-card p{margin:0;color:rgba(243,238,255,.8)}
+.air-gate .air-card p{margin:0;color:rgba(243,241,235,.8)}
 .air-gate .air-card .air-go{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:820px){
-  .air-side{position:absolute;right:0;top:0;bottom:0;width:min(300px,86vw);background:#120e2b;transform:translateX(100%);transition:transform .2s}
+  .air-side{position:absolute;right:0;top:0;bottom:0;width:min(300px,86vw);background:#11150c;transform:translateX(100%);transition:transform .2s}
   .air.side-open .air-side{transform:none}
   .air-top .air-chip{display:none}
   .air-btn.air-mobile{display:inline-flex}
@@ -525,7 +525,7 @@ export function setupAiRender(ctx){
     t.drawImage(mask, 0, 0, tw, th);
     t.filter = 'none';
     t.globalCompositeOperation = 'source-in';
-    t.fillStyle = 'rgba(110, 85, 255, 0.34)';
+    t.fillStyle = 'rgba(59, 103, 254, 0.34)';
     t.fillRect(0, 0, tw, th);
     const e = edge.getContext('2d');
     e.globalCompositeOperation = 'source-over';
@@ -535,7 +535,7 @@ export function setupAiRender(ctx){
     const k = 1.5 * dpr;
     for(const [dx, dy] of [[k, 0], [-k, 0], [0, k], [0, -k]]) e.drawImage(mask, dx, dy, tw, th);
     e.globalCompositeOperation = 'source-in';
-    e.fillStyle = '#c9bdff';
+    e.fillStyle = '#d0c7b2';
     e.fillRect(0, 0, tw, th);
     vg.setTransform(1, 0, 0, 1, 0, 0);
     vg.drawImage(tint, Math.round(vt.x * dpr), Math.round(vt.y * dpr));
@@ -553,7 +553,7 @@ export function setupAiRender(ctx){
       if(tool === 'polygon') live.pts.forEach(([x, y], i) => {
         const [sx, sy] = toScreen(x, y);
         vg.setLineDash([]);
-        vg.fillStyle = i === 0 ? '#a796ff' : '#fff';
+        vg.fillStyle = i === 0 ? '#80a4fe' : '#fff';
         vg.beginPath(); vg.arc(sx, sy, i === 0 ? 5 : 3.5, 0, Math.PI * 2); vg.fill();
       });
     }
@@ -563,7 +563,7 @@ export function setupAiRender(ctx){
       vg.beginPath(); vg.arc(sx, sy, brush * vt.s / 2, 0, Math.PI * 2);
       vg.strokeStyle = 'rgba(255,255,255,.95)'; vg.stroke();
       vg.beginPath(); vg.arc(sx, sy, brush * vt.s / 2 + 1.5, 0, Math.PI * 2);
-      vg.strokeStyle = 'rgba(20,14,50,.6)'; vg.stroke();
+      vg.strokeStyle = 'rgba(18,23,12,.6)'; vg.stroke();
     }
   }
 

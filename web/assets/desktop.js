@@ -24,18 +24,18 @@ export function opens3d(link){
 
 const CSS = `
 .desk-note{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:28px 24px 22px;
-  border:1px solid rgba(167,150,255,.28);border-radius:22px;background:#1b1445;color:#f3eeff;text-align:center;
-  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;box-shadow:0 24px 70px rgba(4,2,16,.6)}
-.desk-note::backdrop{background:rgba(8,5,24,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.desk-note svg{width:56px;height:56px;margin:0 auto 14px;display:block;color:#a796ff}
+  border:1px solid rgba(128,164,254,.28);border-radius:22px;background:#1a2013;color:#f3f1eb;text-align:center;
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;box-shadow:0 24px 70px rgba(3,5,2,.6)}
+.desk-note::backdrop{background:rgba(7,9,4,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.desk-note svg{width:56px;height:56px;margin:0 auto 14px;display:block;color:#80a4fe}
 .desk-note h2{margin:0 0 8px;font:600 1.3rem/1.25 'Unbounded',-apple-system,sans-serif;letter-spacing:-.01em}
-.desk-note p{margin:0 0 20px;color:rgba(243,238,255,.78);font-size:.95rem}
+.desk-note p{margin:0 0 20px;color:rgba(243,241,235,.78);font-size:.95rem}
 .desk-note .desk-actions{display:grid;gap:10px}
 .desk-note button,.desk-note a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;
-  font:600 1rem/1 inherit;text-decoration:none;cursor:pointer;border:1px solid rgba(243,238,255,.22);background:transparent;color:#f3eeff}
-.desk-note .desk-main{background:#6e55ff;border-color:#6e55ff;color:#fff}
+  font:600 1rem/1 inherit;text-decoration:none;cursor:pointer;border:1px solid rgba(243,241,235,.22);background:transparent;color:#f3f1eb}
+.desk-note .desk-main{background:#3b67fe;border-color:#3b67fe;color:#fff}
 .desk-note video{display:block;width:auto;max-width:100%;height:min(52dvh,440px);aspect-ratio:9/16;margin:-8px auto 18px;border-radius:14px;
-  background:#0d0a26 center/cover;object-fit:cover}
+  background:#0d1108 center/cover;object-fit:cover}
 .desk-note.has-video h2{font-size:1.15rem}
 `;
 

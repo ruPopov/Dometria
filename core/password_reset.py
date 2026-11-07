@@ -94,14 +94,14 @@ def letter(*, email: str, name: str, url: str, lang: str = "bg") -> tuple[str, s
     поздрав = т["hello"].format(име=htmlmod.escape(name)) if name else т["hello_anon"]
     адрес = htmlmod.escape(url)
     бутон = (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 24px"><tr>'
-             f'<td bgcolor="#5b3df5" style="border-radius:12px;background:#5b3df5;background-image:linear-gradient(110deg,#4a2ee0,#6e55ff 55%,#8f6bff);'
-             f'box-shadow:0 10px 24px -12px rgba(91,61,245,.9)">'
+             f'<td bgcolor="#274aff" style="border-radius:12px;background:#274aff;background-image:linear-gradient(110deg,#1e38e9,#3b67fe 55%,#5581ff);'
+             f'box-shadow:0 10px 24px -12px rgba(39,74,255,.9)">'
              f'<a href="{адрес}" target="_blank" style="display:inline-block;padding:15px 30px;border-radius:12px;font:700 15px/1 '
              f'{mail_theme.FONT};color:#ffffff;text-decoration:none;letter-spacing:.01em">{т["button"]}</a></td></tr></table>')
     тяло = (f'<h1>{т["title"]}</h1><p>{поздрав}</p><p>{т["lead"].format(имейл=htmlmod.escape(email))}</p>{бутон}'
-            f'<p style="color:#6e6790;font-size:13px;line-height:1.6">{т["note"]}</p>'
-            f'<p style="margin-top:18px;color:#8e87b9;font-size:12px;line-height:1.6">{т["fallback"]}<br>'
-            f'<a href="{адрес}" style="color:#5b3df5;word-break:break-all">{адрес}</a></p>')
+            f'<p style="color:#6c705f;font-size:13px;line-height:1.6">{т["note"]}</p>'
+            f'<p style="margin-top:18px;color:#91907b;font-size:12px;line-height:1.6">{т["fallback"]}<br>'
+            f'<a href="{адрес}" style="color:#274aff;word-break:break-all">{адрес}</a></p>')
     html = mail_theme.render("dometria", тяло, subject=т["subject"], name=т["team"], signature="",
                              address=webmail.address(), site=webmail.site(), social=webmail.social(),
                              preview=т["preview"], lang=lang)

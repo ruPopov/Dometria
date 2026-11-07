@@ -197,7 +197,7 @@ function skeleton(){
     `<li class="skel" style="opacity:${1 - i * .09}"><i></i><div><i style="width:${40 + (i * 13) % 35}%"></i><i style="width:${70 + (i * 7) % 25}%"></i></div><i></i></li>`).join('');
 }
 function emptyArt(kind){
-  const цвят = kind === 'bad' ? '#ff8a7a' : '#a796ff';
+  const цвят = kind === 'bad' ? '#ff8a7a' : '#80a4fe';
   return `<svg viewBox="0 0 120 96" aria-hidden="true"><ellipse cx="60" cy="88" rx="36" ry="5" fill="rgba(0,0,0,.35)"/>
     <rect x="18" y="22" width="84" height="58" rx="12" fill="${цвят}" opacity=".9"/><path d="m24 30 36 28 36-28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="98" cy="18" r="4" fill="#f7c948"/><circle cx="14" cy="50" r="2.5" fill="#56c58b"/></svg>`;
@@ -465,9 +465,9 @@ function renderMessage(d){
     </article>`;
   const frame = $('#reader iframe');
   frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>
-    html,body{margin:0}body{padding:26px 28px;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1c1446;background:#fff;overflow-wrap:anywhere}
-    img{max-width:100%;height:auto}table{max-width:100%}a{color:#5b3df5}pre{white-space:pre-wrap}
-    .plain{white-space:normal}.q{color:#6e6790}blockquote{margin:6px 0 6px 2px;padding-left:12px;border-left:3px solid #d9d2f7;color:#55507a}
+    html,body{margin:0}body{padding:26px 28px;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1b2114;background:#fff;overflow-wrap:anywhere}
+    img{max-width:100%;height:auto}table{max-width:100%}a{color:#274aff}pre{white-space:pre-wrap}
+    .plain{white-space:normal}.q{color:#6c705f}blockquote{margin:6px 0 6px 2px;padding-left:12px;border-left:3px solid #dcd7cc;color:#535949}
     </style></head><body>${d.html}</body></html>`;
   const fit = () => { try{ frame.style.height = Math.max(80, frame.contentDocument.documentElement.scrollHeight) + 'px'; }catch{} };
   frame.addEventListener('load', () => {
@@ -1065,7 +1065,7 @@ $('#list').addEventListener('pointermove', event => {
   const m = S.list.find(x => x.id === swipe.row.dataset.id);
   const bg = $('.swipe', swipe.row);
   const вляво = dx < 0;
-  bg.style.background = вляво ? 'linear-gradient(90deg,transparent,#2f9d68)' : 'linear-gradient(90deg,#5b3df5,transparent)';
+  bg.style.background = вляво ? 'linear-gradient(90deg,transparent,#2f9d68)' : 'linear-gradient(90deg,#274aff,transparent)';
   bg.innerHTML = вляво ? `<span></span><span style="display:flex;gap:8px;align-items:center">Архив ${icon('archive')}</span>`
                        : `<span style="display:flex;gap:8px;align-items:center">${icon(m?.seen ? 'unread' : 'read')} ${m?.seen ? 'Непрочетено' : 'Прочетено'}</span><span></span>`;
   bg.style.opacity = Math.min(1, Math.abs(dx) / 90);
