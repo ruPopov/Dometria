@@ -9,7 +9,8 @@
       "kelvin": 3000,
       "price": 2.81,
       "currency": "EUR",
-      "checked_on": "2026-09-24"
+      "checked_on": "2026-09-24",
+      "watts": 7.0
     },
     "E14": {
       "name": "LED крушка свещ E14 C37 8W 710 lm 3000K",
@@ -19,7 +20,8 @@
       "kelvin": 3000,
       "price": 1.27,
       "currency": "EUR",
-      "checked_on": "2026-09-24"
+      "checked_on": "2026-09-24",
+      "watts": 8.0
     },
     "G9": {
       "name": "LED крушка G9 4W, топло бяла (типична стойност)",
@@ -29,7 +31,9 @@
       "kelvin": 3000,
       "price": null,
       "currency": "EUR",
-      "note": "Home Max няма G9 крушка; 4W LED G9 дава 350–470 lm (votatec.ca, superbrightleds.com)"
+      "note": "Home Max няма G9 крушка; 4W LED G9 дава 350–470 lm (votatec.ca, superbrightleds.com)",
+      "watts": 4.0,
+      "typical": true
     },
     "GU10": {
       "name": "LED крушка Osram GU10 6,9 W 575 lm",
@@ -38,7 +42,8 @@
       "lumens": 575,
       "price": 3.45,
       "currency": "EUR",
-      "checked_on": "2026-10-14"
+      "checked_on": "2026-10-14",
+      "watts": 6.9
     }
   },
   "default_socket": {
@@ -308,7 +313,8 @@
       "kelvin": 2700,
       "price": 5.55,
       "currency": "EUR",
-      "checked_on": "2026-10-14"
+      "checked_on": "2026-10-14",
+      "watts": 3.4
     },
     "E14": {
       "name": "LED крушка Osram 3,4 W E14 2700 K 470 lm",
@@ -318,7 +324,15 @@
       "kelvin": 2700,
       "price": 5.95,
       "currency": "EUR",
-      "checked_on": "2026-10-14"
+      "checked_on": "2026-10-14",
+      "watts": 3.4
     }
+  },
+  "electricity": {
+    "note": "За оценката на консумацията в огледа. И двете стойности се сменят там; тук са началните.",
+    "eur_per_kwh": 0.155,
+    "eur_per_kwh_source": "КЕВР, решение Ц-13 от 1.07.2026: дневна цена за домакинства с мрежовите услуги и ДДС — Енерго-Про 0,1551, EVN 0,1546, Електрохолд 0,1543 €/kWh",
+    "hours_per_day": 4,
+    "hours_per_day_note": "примерно: колко часа на ден средно светят лампите; не е измерено"
   }
 }

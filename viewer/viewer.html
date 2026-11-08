@@ -301,8 +301,42 @@
   #ceilingInfo .line span:last-child{color:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
   #ceilingInfo .ci-total{display:flex;justify-content:space-between;margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink)}
   .lux{display:block;width:100%;margin:0 0 8px;padding:10px 11px;border:0;border-radius:12px;background:var(--solid);
-    box-shadow:0 0 0 1px var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:box-shadow .15s}
+    box-shadow:0 0 0 1px var(--line);text-align:left;font:inherit;color:var(--ink);transition:box-shadow .15s}
   .lux:hover{box-shadow:0 0 0 1px rgba(27,33,20,.22)}
+  .lux-head{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .lux-energy{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px;font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .lux-energy span{color:var(--muted)}
+  .lux-facts{margin:0 0 8px;white-space:pre-line}
+  .fx-list{display:grid;gap:6px}
+  .fx{padding:8px 9px;border-radius:9px;background:var(--chip)}
+  .fx-head{display:flex;align-items:baseline;gap:8px}
+  .fx-head b{flex:1;min-width:0;font-size:11.5px;font-weight:600;color:var(--ink);line-height:1.35}
+  .fx-qty{flex:none;font-size:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .fx-nums{width:100%;margin:6px 0 4px;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  .fx-nums th,.fx-nums td{padding:2px 0;text-align:right;font-weight:400}
+  .fx-nums th:first-child{text-align:left;color:var(--muted)}
+  .fx-nums thead th{font-size:10px;letter-spacing:.04em;color:var(--muted)}
+  .fx-nums .fx-total td,.fx-nums .fx-total th{color:var(--ink);font-weight:600;border-top:1px solid var(--line)}
+  .fx-meta,.fx-src{margin:2px 0 0;font-size:10.5px;line-height:1.45;color:var(--muted)}
+  .fx-flag{display:inline-block;padding:0 5px;border-radius:4px;background:rgba(196,138,34,.16);color:#7d5410}
+  .ls{padding:11px 12px 12px;border-radius:12px;background:var(--solid);box-shadow:0 0 0 1px var(--line)}
+  .ls-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ls-kpis div{display:grid;gap:1px;min-width:0}
+  .ls-kpis b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ls-kpis small{font-size:10.5px;line-height:1.3;color:var(--muted)}
+  .ls-est{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+  .ls-label{margin:0 0 7px;font-size:11px;font-weight:600;color:var(--ink)}
+  .ls-label em{font-style:normal;font-weight:500;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--chip);color:var(--muted)}
+  .ls-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ls-inputs label{display:grid;gap:3px;font-size:10.5px;color:var(--muted)}
+  .ls-inputs input{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;
+    font:inherit;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ls-inputs input:focus-visible{outline:2px solid #2f5bff;outline-offset:1px}
+  .ls-inputs input[aria-invalid="true"]{border-color:#b8401c}
+  .ls-out{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px 10px;margin-top:9px;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .ls-out span{color:var(--muted)}
+  .ls-out b{text-align:right;font-weight:600}
+  .ls-note{margin:8px 0 0;font-size:10.5px;line-height:1.45;color:var(--muted)}
   .lux-top{display:flex;align-items:center;gap:8px}
   .lux-top b{flex:1;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lux-chip{flex:none;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:600;color:#fff}
@@ -754,6 +788,10 @@
       <select id="ceilingSelect" class="carded" aria-label="Таван"></select>
       <div id="ceilingInfo"></div>
     </div>
+    <div class="field" id="lightSumField">
+      <span>Целият апартамент</span>
+      <div class="ls" id="lightSum"></div>
+    </div>
     <div class="field">
       <span>Стаите вечер</span>
       <div id="luxList"></div>
@@ -860,8 +898,8 @@ import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
 import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece, useBuild} from './furniture.js';
 /* бисквитките и снимките на продуктите — общите на сайта (/assets); без тях
    (копие на огледа извън сайта) огледът пак работи: нищо не се пази, снимките — от магазина */
-let prefs = {get: () => null, set: () => false, remove(){}}, photo = url => url || '';
-try{ ({prefs} = await import('/assets/consent-store.js')); ({photo} = await import('/assets/photo.js')); }catch{ /* без сайта */ }
+let prefs = {get: () => null, set: () => false, remove(){}}, allowed = () => false, photo = url => url || '';
+try{ ({prefs, allowed} = await import('/assets/consent-store.js')); ({photo} = await import('/assets/photo.js')); }catch{ /* без сайта */ }
 import {alternatives, around, carry, placeFor, restsOn} from './swap.js';
 import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, floorThumbUrl, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
@@ -1746,10 +1784,164 @@ const VERDICT = {
   'ярко': [tr('Ярко'), tr('малко над нормата')], 'прекалено': [tr('Прекалено ярко'), tr('много над нормата')],
   'петна': [tr('Неравномерно'), tr('светлото е на петна')],
 };
+/* ---------- ватове, лумени, ефективност ----------
+   Три различни величини: W — консумацията на тялото (от спецификацията),
+   lm — светлината, която дава, lx — осветеността по масата (сметната от
+   лумените, не от ватовете). Липсваща мощност не е нула — казва се. */
+const numFmt = {};
+function num(value, digits = 0){
+  const key = digits;
+  numFmt[key] ??= new Intl.NumberFormat(lang === 'bg' ? 'bg-BG' : 'en-GB', {maximumFractionDigits: digits});
+  return numFmt[key].format(value);
+}
+function fixtureList(room){
+  const box = document.createElement('div');
+  if(!room.fixtures){                       // стар модел — без разбивката
+    box.style.whiteSpace = 'pre-line';
+    box.textContent = (room.sources || []).map(src => `${num(src.lumens)} lm — ${tr(src.name)}`).join('\n');
+    return box;
+  }
+  box.className = 'fx-list';
+  room.fixtures.forEach(f => {
+    const metres = f.unit === 'm';
+    const card = document.createElement('div');
+    card.className = 'fx';
+    card.innerHTML = `<div class="fx-head"><b></b><span class="fx-qty"></span></div>
+      <table class="fx-nums"><thead><tr><th></th><th>W</th><th>lm</th></tr></thead>
+        <tbody><tr><th></th><td></td><td></td></tr><tr class="fx-total"><th></th><td></td><td></td></tr></tbody></table>
+      <p class="fx-meta"></p><p class="fx-src"></p>`;
+    card.querySelector('b').textContent = tr(f.name);
+    card.querySelector('.fx-qty').textContent = metres ? `${num(f.qty, 2)} ${tr('м')}` : `${f.qty} ${tr('бр.')}`;
+    const [one, all] = card.querySelectorAll('tbody tr');
+    one.children[0].textContent = metres ? tr('на метър') : tr('за едно');
+    one.children[1].textContent = f.power_w != null ? num(f.power_w, 1) : '—';
+    one.children[2].textContent = num(f.lumens);
+    all.children[0].textContent = tr('общо');
+    all.children[1].textContent = f.power_total_w != null ? num(f.power_total_w, 1) : '—';
+    all.children[2].textContent = num(f.lumens_total);
+    const meta = card.querySelector('.fx-meta');
+    [f.kelvin ? `${f.kelvin} K` : null,
+     f.efficacy_lm_w != null ? `${num(f.efficacy_lm_w)} lm/W` : null].filter(Boolean).forEach((t, i) => {
+      if(i) meta.append(' · ');
+      meta.append(t);
+    });
+    const flag = text => { const s = document.createElement('span'); s.className = 'fx-flag'; s.textContent = text; meta.append(meta.childNodes.length ? ' ' : '', s); };
+    if(f.power_total_w == null) flag(tr('мощността не е обявена'));
+    if(f.lumens_estimated) flag(tr('потокът е оценка'));
+    card.querySelector('.fx-src').textContent = [
+      tr('Мощност: {откъде}', {откъде: powerSource(f)}),
+      tr('Поток: {откъде}', {откъде: lumenSource(f)}),
+    ].join(' · ');
+    box.appendChild(card);
+  });
+  return box;
+}
+function bulbText(b){
+  return (b.count > 1 ? `${b.count} × ` : '') + tr('крушка {цокъл}', {цокъл: b.socket});
+}
+function powerSource(f){
+  if(f.power_kind === 'missing') return tr('не е обявена');
+  if(f.power_kind === 'strip') return `${num(f.power_w, 1)} W/${tr('м')} × ${num(f.qty, 2)} ${tr('м')}`;
+  if(f.power_kind === 'bulb' && f.bulb)
+    return `${bulbText(f.bulb)} ${num(f.bulb.watts, 1)} W` + (f.bulb.typical ? ' ' + tr('(типична стойност)') : '');
+  return tr('обявена от магазина');
+}
+function lumenSource(f){
+  if(f.lumens_kind === 'strip') return `${num(f.lumens)} lm/${tr('м')} × ${num(f.qty, 2)} ${tr('м')}`;
+  if(f.lumens_kind === 'bulb' && f.bulb) return `${bulbText(f.bulb)} ${num(f.bulb.lumens)} lm — ${f.bulb.name}`;
+  if(f.lumens_kind === 'estimate')
+    return tr('оценка от мощността: {w} W × {k} lm/W', {w: num(f.power_w, 1), k: num(f.efficacy_lm_w)});
+  if(f.lumens_kind === 'missing') return tr('неизвестен');
+  return tr('обявен от магазина');
+}
+
+/* Целият апартамент: инсталирана мощност и поток, а консумацията — като
+   оценка, с часовете и цената, които човекът въведе (помнят се само с
+   разрешение за функционалните бисквитки). */
+const ESTIMATE_KEY = 'dometria-light-estimate';
+function estimateSettings(){
+  const base = {hours: meta?.electricity?.hours_per_day ?? 4, tariff: meta?.electricity?.eur_per_kwh ?? 0.155};
+  try{ return {...base, ...JSON.parse(prefs.get(ESTIMATE_KEY) || '{}')}; }catch{ return base; }
+}
+function parseNumber(text){
+  const v = Number(String(text).trim().replace(',', '.'));
+  return text !== '' && Number.isFinite(v) ? v : NaN;
+}
+function showLightSummary(report){
+  const box = el('lightSum');
+  const rooms = report.filter(r => r.power_w != null || r.lumens_total);
+  // сборът е честен само ако всяка осветена стая има мощност — иначе би бил частичен
+  const lit = report.filter(r => r.lumens_total);
+  const known = lit.length > 0 && lit.every(r => r.power_w != null);
+  const power = report.reduce((s, r) => s + (r.power_w || 0), 0);
+  const lumens = report.reduce((s, r) => s + (r.lumens_total || 0), 0);
+  const pieces = report.reduce((s, r) => s + (r.fixture_count ?? (r.sources || []).length), 0);
+  const strip = report.reduce((s, r) => s + (r.strip_m || 0), 0);
+  const unknown = report.reduce((s, r) => s + (r.power_unknown || 0), 0);
+  el('lightSumField').hidden = !rooms.length;
+  box.innerHTML = `<div class="ls-kpis">
+      <div><b></b><small>${tr('инсталирана мощност')}</small></div>
+      <div><b></b><small>${tr('светлинен поток')}</small></div>
+      <div><b></b><small></small></div>
+    </div>`;
+  const [kw, klm, kfx] = box.querySelectorAll('.ls-kpis div');
+  kw.querySelector('b').textContent = known ? `${num(power, 1)} W` : '—';
+  klm.querySelector('b').textContent = `${num(lumens)} lm`;
+  kfx.querySelector('b').textContent = String(pieces);
+  kfx.querySelector('small').textContent = strip
+    ? tr('тела + {м} м LED лента', {м: num(strip, 1)}) : tr('осветителни тела');
+  if(!known){
+    const note = document.createElement('p');
+    note.className = 'ls-note';
+    note.textContent = tr('Мощността и консумацията ще се покажат, след като планът се генерира наново.');
+    box.appendChild(note);
+    return;
+  }
+  const est = document.createElement('div');
+  est.className = 'ls-est';
+  est.innerHTML = `<p class="ls-label">${tr('Консумация')}<em>${tr('оценка')}</em></p>
+    <div class="ls-inputs">
+      <label>${tr('Часа на ден (средно)')}<input id="lsHours" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+      <label>${tr('Цена на тока, €/kWh')}<input id="lsTariff" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="ls-out" aria-live="polite"></div>
+    <p class="ls-note"></p>`;
+  box.appendChild(est);
+  const hours = est.querySelector('#lsHours'), tariff = est.querySelector('#lsTariff'), out = est.querySelector('.ls-out');
+  const saved = estimateSettings();
+  // със запетая на български — така се пише; сметката приема и точка
+  hours.value = num(saved.hours, 1);
+  tariff.value = num(saved.tariff, 3);
+  const update = () => {
+    const h = parseNumber(hours.value), price = parseNumber(tariff.value);
+    const okH = h >= 0 && h <= 24, okP = price >= 0 && price <= 5;
+    hours.setAttribute('aria-invalid', String(!okH));
+    tariff.setAttribute('aria-invalid', String(!okP));
+    out.innerHTML = '';
+    if(!okH || !okP) return;
+    const day = power * h / 1000;                     // kWh на ден: W × часа ÷ 1000
+    [[tr('на ден'), day, 2], [tr('на месец (30 дни)'), day * 30, 1], [tr('на година'), day * 365, 0]].forEach(([label, kwh, d]) => {
+      const name = document.createElement('span'); name.textContent = label;
+      const e = document.createElement('b'); e.textContent = `${num(kwh, d)} kWh`;
+      const c = document.createElement('b'); c.textContent = `${money(kwh * price)} €`;
+      out.append(name, e, c);
+    });
+    prefs.set(ESTIMATE_KEY, JSON.stringify({hours: h, tariff: price}));
+  };
+  hours.addEventListener('input', update);
+  tariff.addEventListener('input', update);
+  update();
+  est.querySelector('.ls-note').textContent = [
+    tr('Ако всички лампи светят средно толкова часа на ден. Цената по подразбиране е дневната регулирана цена за домакинства с мрежовите услуги и ДДС (КЕВР, от 1 юли 2026 г.) — сменете я с вашата.'),
+    unknown ? tr('{брой} тела без обявена мощност не са в сбора.', {брой: unknown}) : '',
+  ].filter(Boolean).join(' ');
+}
+
 function showLux(){
   const report = meta?.styles?.[currentStyle]?.lighting?.[ceilingId] || [];
   const list = el('luxList');
   list.innerHTML = '';
+  showLightSummary(report);
   report.forEach(room => {
     const norm = room.norm || {};
     const shown = room.counter_lux ?? room.lux_avg;
@@ -1757,31 +1949,49 @@ function showLux(){
     // лентата: от 0 до малко над горната граница; зелената зона — нормата
     const top = Math.max((norm.max || shown) * 1.6, shown * 1.15, 1);
     const pct = v => Math.min(100, Math.max(0, v / top * 100));
-    const row = document.createElement('button');
-    row.type = 'button';
+    // заглавието е бутон, разбивката — отделно под него (таблица в бутон не може)
+    const row = document.createElement('div');
     row.className = 'lux';
-    row.setAttribute('aria-expanded', 'false');
-    row.innerHTML =
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'lux-head';
+    head.setAttribute('aria-expanded', 'false');
+    head.innerHTML =
       `<span class="lux-top"><b></b><span class="lux-chip c-${room.verdict}">${word}</span></span>` +
       `<span class="lux-bar">${norm.min != null ? `<i class="zone" style="left:${pct(norm.min)}%;width:${pct(norm.max) - pct(norm.min)}%"></i>` : ''}` +
       `<i class="mark c-${room.verdict}" style="left:${pct(shown)}%"></i></span>` +
       `<span class="lux-cap">${room.counter_lux != null
           ? tr('<b>{lx} lx</b> на плота — нужни {от}–{до}', {lx: shown, от: norm.min ?? '—', до: norm.max ?? '—'})
           : tr('<b>{lx} lx</b> — нужни {от}–{до}', {lx: shown, от: norm.min ?? '—', до: norm.max ?? '—'})}${meaning ? ' · ' + meaning : ''}</span>` +
-      `<span class="lux-more" hidden></span>`;
-    row.querySelector('b').textContent = tr(room.room);
-    const more = row.querySelector('.lux-more');
-    more.textContent = [
+      (room.power_w != null ? '<span class="lux-energy"></span>' : '');
+    head.querySelector('b').textContent = tr(room.room);
+    const energy = head.querySelector('.lux-energy');
+    if(energy){
+      // мощността и потокът — от спецификациите; луксовете горе — сметнати от лумените
+      energy.innerHTML = `<b></b><span></span><span></span>`;
+      const [w, lm, eff] = energy.children;
+      w.textContent = `${num(room.power_w, 1)} W`;
+      lm.textContent = `${num(room.lumens_total)} lm`;
+      eff.textContent = room.efficacy_lm_w != null ? `${num(room.efficacy_lm_w)} lm/W` : '';
+    }
+    const more = document.createElement('div');
+    more.className = 'lux-more';
+    more.hidden = true;
+    more.id = 'lux-more-' + (room.room_id || list.children.length);
+    head.setAttribute('aria-controls', more.id);
+    const facts = document.createElement('p');
+    facts.className = 'lux-facts';
+    facts.textContent = [
       tr('средно {lx} lx, най-малко {мин} lx', {lx: room.lux_avg, мин: room.lux_min}),
       tr('равномерност U₀ {u}', {u: money(room.uniformity)}),
-      tr('всички лампи: {lm} lm', {lm: room.lumens_total}),
-      ...(room.sources || []).map(src => `${src.lumens} lm — ${tr(src.name)}`),
+      tr('всички лампи: {lm} lm', {lm: num(room.lumens_total)}),
     ].join('\n');
-    more.style.whiteSpace = 'pre-line';
-    row.addEventListener('click', () => {
+    more.append(facts, fixtureList(room));
+    head.addEventListener('click', () => {
       more.hidden = !more.hidden;
-      row.setAttribute('aria-expanded', String(!more.hidden));
+      head.setAttribute('aria-expanded', String(!more.hidden));
     });
+    row.append(head, more);
     list.appendChild(row);
 
     const label = luxLabels.get(room.room_id);
@@ -5072,7 +5282,10 @@ if(guideAllowed){
       const {user} = await (await fetch('/api/auth/me')).json();
       if(user){ guideUser = true; done = user.prefs?.guide_viewer === 'done'; }   // с профил — профилът решава
     }catch{ /* без профил — браузърът */ }
-    if(!done && !presenting) setTimeout(offerTour, 700);
+    // сама се предлага само ако може да се запомни, че е видяна (профилът или
+    // разрешените функционални бисквитки) — иначе би идвала при всяко отваряне;
+    // от „Помощ“ се пуска винаги
+    if(!done && !presenting && (guideUser || allowed('functional'))) setTimeout(offerTour, 700);
   })();
 }
 
