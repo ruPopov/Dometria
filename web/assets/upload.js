@@ -36,7 +36,7 @@ let planTimer = null, listTimer = null;
 /* =================== изгледите =================== */
 let shownHash = location.hash;
 function route(){
-  const [view = 'tablo', a = ''] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const [view = 'tablo', a = ''] = decodeURIComponent(location.hash.slice(1).split('?')[0]).split('/');
   const name = CRUMB[view] ? view : 'tablo';
   // незаписани поправки в проверката на плана — питаме, преди да ги изгубим
   if(location.hash !== shownHash && reviewDirty() && !confirm(t('Имате незаписани поправки на плана. Да ги изоставя ли?'))){
@@ -51,7 +51,7 @@ function route(){
   document.body.classList.toggle('dash-in-3d', name === '3d');
   if(name !== '3d') $('#v3d').src = 'about:blank';           // огледът е тежък — пуска се веднага
   if(name !== 'plan'){ shownPlan = null; clearTimeout(planTimer); }
-  if(name === '3d') open3d(a);
+  if(name === '3d') open3d(a + (location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''));
   if(name === 'plan') openPlan(a);
   if(name === 'proverka') openReview(a);
   if(name === 'nov') step(currentStep);
@@ -640,7 +640,10 @@ document.addEventListener('click', async event => {
 });
 
 /* =================== 3D огледът — вътре в таблото =================== */
-function open3d(id){
+function open3d(raw){
+  // от каталога идва и ?add=<продукт>&room=<стая> — предава се на огледа
+  const [id, rawQuery = ''] = String(raw).split('?');
+  const extra = new URLSearchParams(location.hash.split('?')[1] || rawQuery);
   if(!/^[0-9a-f]{12}$/.test(id)){ location.hash = '#planove'; return; }
   if(isPhone()){                    // огледът е тежък и е за компютър — на телефон остава планът
     desktopNotice({url: `${location.origin}/upload#3d/${id}`});
@@ -651,9 +654,17 @@ function open3d(id){
   const plan = plans.find(p => p.id === id);
   // без стил в адреса — предпочитаният от настройките, ако планът го има
   const liked = me?.prefs?.style;
-  const style = decodeURIComponent(location.hash.slice(1)).split('/')[2] ||
+  const style = decodeURIComponent(location.hash.slice(1).split('?')[0]).split('/')[2] ||
                 ((plan?.result?.styles || []).some(s => s.id === liked) ? liked : '');
-  const want = `/plans/${id}/viewer.html` + (style ? `?style=${encodeURIComponent(style)}` : '');
+  const query = new URLSearchParams(style ? {style} : {});
+  ['add', 'room'].forEach(k => { if(extra.get(k)) query.set(k, extra.get(k)); });
+  const want = `/plans/${id}/viewer.html` + (query.toString() ? '?' + query : '');
+  if(extra.get('add')) history.replaceState(null, '', location.hash.split('?')[0]);   // веднъж — презареждане не добавя втори път
+  // огледът вече е отворен с добавения продукт — второто извикване (след плановете) не го презарежда
+  if(!extra.get('add') && $('#v3d').src.includes(`/plans/${id}/viewer.html`) && $('#v3d').src.includes('add=')){
+    $('#v3d-name').textContent = plan ? plan.name : '';
+    return;
+  }
   const frame = $('#v3d');
   if(!frame.src.endsWith(want)) frame.src = want;
   $('#v3d-name').textContent = plan ? plan.name : '';

@@ -97,5 +97,7 @@
  "Снимките на продуктите се зареждат през нашия сървър, затова браузърът ви не се свързва със сайтовете на магазините, докато сами не отворите линк към тях.": "Product photos load through our server, so your browser does not connect to the shops' websites until you open a link to them yourself.",
  "докато не го изчистите или не оттеглите съгласието": "until you clear it or withdraw consent",
  "Бисквитки": "Cookies",
- "Часовете на ден и цената на тока, които сте въвели за оценката на консумацията на осветлението в 3D огледа.": "The daily hours and electricity price you entered for the lighting consumption estimate in the 3D view."
+ "Часовете на ден и цената на тока, които сте въвели за оценката на консумацията на осветлението в 3D огледа.": "The daily hours and electricity price you entered for the lighting consumption estimate in the 3D view.",
+ "Любимите ви продукти в каталога, ако не сте влезли в профила. С профил те се пазят в него.": "Your favourite products in the catalogue when you are not signed in. With an account they are kept in it.",
+ "Последните до шест търсения в каталога — за бързо връщане към тях.": "Your last six searches in the catalogue, so you can return to them quickly."
 }

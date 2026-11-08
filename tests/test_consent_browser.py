@@ -31,6 +31,8 @@ def сайт(tmp_path_factory):
     Image.new("RGB", (8, 8), (210, 200, 190)).save(buf, "WEBP")
     photos.get = lambda url, timeout=15: buf.getvalue() if photos.allowed(url) else None   # без магазините
     _, знак = auth.register("bisk@primer.bg", "parola-za-proba")
+    # разходката из таблото — видяна, иначе при нов профил тя се отваря и затваря менюто на профила
+    auth.update_profile(auth.user_id_for(знак), prefs={"guide_dashboard": "done"})
     httpd = server.http.server.ThreadingHTTPServer(("127.0.0.1", 0),
                                                    server.направи_обработчик(server.Данни(брой_тестове=False), server.Опашка()))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()

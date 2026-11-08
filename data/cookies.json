@@ -62,6 +62,14 @@
   {"name": "dometria-light-estimate", "kind": "localStorage", "category": "functional", "provider": "Dometria",
    "match": "^dometria-light-estimate$",
    "purpose": "Часовете на ден и цената на тока, които сте въвели за оценката на консумацията на осветлението в 3D огледа.",
+   "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"},
+  {"name": "dometria-favourites", "kind": "localStorage", "category": "functional", "provider": "Dometria",
+   "match": "^dometria-favourites$",
+   "purpose": "Любимите ви продукти в каталога, ако не сте влезли в профила. С профил те се пазят в него.",
+   "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"},
+  {"name": "dometria-search-history", "kind": "localStorage", "category": "functional", "provider": "Dometria",
+   "match": "^dometria-search-history$",
+   "purpose": "Последните до шест търсения в каталога — за бързо връщане към тях.",
    "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"}
  ]
 }

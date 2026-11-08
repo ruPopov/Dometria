@@ -183,7 +183,8 @@ def test_снимките_не_се_теглят_от_магазините_в_с
     for f in JS_FILES:
         s = f.read_text(encoding="utf-8")
         assert not re.search(r"<img[^>]*referrerpolicy", s), f.name          # снимка направо от магазина
-        for m in re.finditer(r"(?:src=\"\$\{text\(|url\(&quot;\$\{esc\(|'url\(\"' \+ |url\(&quot;' \+ )([^)]*?image)\b", s):
+        # само снимките на продукти (от магазините); колекциите са наши файлове в /assets
+        for m in re.finditer(r"(?:src=\"\$\{text\(|url\(&quot;\$\{esc\(|'url\(\"' \+ |url\(&quot;' \+ )([^)]*?(?:\bp|product|option)\.image)\b", s):
             assert "photo(" in m.group(0), (f.name, m.group(0))
 
 
@@ -240,7 +241,9 @@ def test_страниците_пускат_само_наши_скриптове(
     for път in ("/", "/cookies", "/privacy", "/catalog", "/terms"):
         status, заглавки, _ = заявка(сайт, "GET", път)
         csp = dict((k.lower(), v) for k, v in заглавки).get("content-security-policy", "")
-        assert status == 200 and "script-src 'self';" in csp and "img-src 'self' data: blob:;" in csp and "object-src 'none'" in csp, път
+        # само наши скриптове; вградената карта на модулите (каталогът) — по отпечатък, без 'unsafe-inline'
+        assert status == 200 and re.search(r"script-src 'self'( 'sha256-[A-Za-z0-9+/=]+')*;", csp), път
+        assert "img-src 'self' data: blob:;" in csp and "object-src 'none'" in csp and "'unsafe-inline';" not in csp.split("style-src")[0], път
 
 
 def test_инвентарът_за_панела_е_преведен(сайт):
