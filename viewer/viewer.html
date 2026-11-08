@@ -5289,6 +5289,37 @@ if(guideAllowed){
   })();
 }
 
+/* ---------- от каталога: ?add=<продукт>&room=<стая> — поставя предмета ----------
+   Каталогът (/catalog → „Добави в апартамента“) отваря огледа с продукта и
+   стаята. Предметът идва в истинските си размери (същият ред като от „Каталог“
+   в огледа), сумата се смята наново; адресът се чисти — презареждане не го
+   добавя втори път. */
+if(PARAMS.get('add')){
+  (async () => {
+    for(let i = 0; i < 240 && (loadingEl.style.display !== 'none' || !furniturePieces().length); i++) await wait(500);
+    const id = PARAMS.get('add');
+    const rooms = meta.rooms || [];
+    const room = rooms.find(r => r.id === PARAMS.get('room')) || rooms[0];
+    const clean = new URLSearchParams(location.search);
+    clean.delete('add');
+    clean.delete('room');
+    history.replaceState(null, '', location.pathname + (clean.toString() ? '?' + clean : '') + location.hash);
+    if(!room) return;
+    try{
+      if(!entryCache.has(id)){
+        const reply = await fetch('/api/catalogue/entry/' + encodeURIComponent(id));
+        if(!reply.ok) throw new Error(reply.status);
+        entryCache.set(id, await reply.json());
+      }
+      const piece = await addPiece(entryCache.get(id), room);
+      select(piece);
+      note(esc(tr('Добавено от каталога в „{стая}“ — преместете го с „Мести“.', {стая: tr(room.name)})));
+    }catch{
+      note(esc(tr('Предметът от каталога не се зареди — опитайте пак.')));
+    }
+  })();
+}
+
 el('repCopy').addEventListener('click', async () => {
   try{ await navigator.clipboard.writeText(el('repLink').value); el('repMsg').textContent = tr('Линкът е копиран'); }
   catch{ el('repLink').select(); el('repMsg').textContent = tr('Копирайте линка с Ctrl+C'); }

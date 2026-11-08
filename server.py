@@ -1142,6 +1142,24 @@ def направи_обработчик(данни: Данни, опашка: О
                 return [бисквитка]
             return [f"{i18n.COOKIE}=; Path=/; Max-Age=0; SameSite=Lax", f"{бисквитка}; Domain={домейн}"]
 
+        def _любими(self) -> None:
+            """Добавя или маха любими продукти на вписания човек."""
+            from core import favourites
+
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            тяло = self._тяло(16384)
+            if тяло is None:
+                return
+            try:
+                заявка_ = json.loads(тяло)
+                известни = {i.id for i in данни.каталог().items if i.confirmed and i.built}
+                списък = favourites.промени(номер, заявка_.get("items"), bool(заявка_.get("on", True)), известни)
+            except (favourites.FavouriteError, ValueError, AttributeError) as грешка:
+                return self._грешка(400, str(грешка) or "лоша заявка")
+            return self._json({"items": списък})
+
         def _съгласие(self) -> None:
             """Изборът за бисквитките: записва се (core/consent.py) и се връща
             като подписана бисквитка за целия домейн."""
@@ -1175,22 +1193,30 @@ def направи_обработчик(данни: Данни, опашка: О
             домейн, защитена = self._домейн(), self._защитена()
             return [consent.clear(защитена)] + ([consent.clear(защитена, домейн)] if домейн else [])
 
-        def _csp(self) -> str:
+        def _csp(self, страница: Path | None = None) -> str:
             """Страниците на сайта зареждат само наши скриптове, снимки и шрифтове —
             чужд скрипт не може да тръгне, дори някой код да го добави по-късно.
-            Стиловете в атрибутите (style="…") остават позволени."""
+            Стиловете в атрибутите (style="…") остават позволени. Картата на
+            модулите (importmap) в страницата е позволена по отпечатъка си."""
+            import base64
+
             from core import auth
 
             свои = " ".join(dict.fromkeys(["'self'", *(f"{urlparse(u).scheme}://{urlparse(u).netloc}"
                                                       for u in (auth.site_url(), auth.app_url()) if u)]))
-            return (f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            отпечатъци = ""
+            if страница is not None:
+                for карта in re.findall(r'<script type="importmap">(.*?)</script>', страница.read_text(encoding="utf-8"), re.S):
+                    отпечатъци += " 'sha256-" + base64.b64encode(hashlib.sha256(карта.encode()).digest()).decode() + "'"
+            return (f"default-src 'self'; script-src 'self'{отпечатъци}; style-src 'self' 'unsafe-inline'; "
                     f"img-src 'self' data: blob:; font-src 'self'; connect-src {свои}; media-src 'self' blob:; "
                     f"frame-src {свои}; object-src 'none'; base-uri 'self'; frame-ancestors {свои}")
 
-        def _снимка_на_продукт(self, url: str) -> None:
+        def _снимка_на_продукт(self, url: str, ширина: str = "") -> None:
             from core import photos
 
-            данни_ = photos.get(url) if url else None
+            размер = int(ширина) if ширина.isdigit() else photos.MAX_EDGE
+            данни_ = photos.get(url, edge=размер) if url else None
             if данни_ is None:
                 return self._грешка(404, "няма такава снимка")
             self.send_response(200)
@@ -1604,7 +1630,7 @@ def направи_обработчик(данни: Данни, опашка: О
                 for бисквитка in self._подменено_съгласие():
                     self.send_header("Set-Cookie", бисквитка)
                 if път.suffix == ".html" and път.parent == WEB.resolve():
-                    self.send_header("Content-Security-Policy", self._csp())
+                    self.send_header("Content-Security-Policy", self._csp(път))
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(тяло)
@@ -1698,7 +1724,15 @@ def направи_обработчик(данни: Данни, опашка: О
 
                 return self._json(consent.public())
             if път == "/img":                               # снимките на продуктите — през нас (core/photos.py)
-                return self._снимка_на_продукт(parse_qs(адрес.query).get("u", [""])[0])
+                заявка_ = parse_qs(адрес.query)
+                return self._снимка_на_продукт(заявка_.get("u", [""])[0], заявка_.get("w", [""])[0])
+            if път == "/api/my/favourites":                 # любимите — на вписания (core/favourites.py)
+                from core import favourites
+
+                номер = self._номер()
+                if номер is None:
+                    return self._грешка(401, "влезте в профила си")
+                return self._json({"items": favourites.списък(номер)})
             if път == "/api/site":
                 from core.site import модел, за_сайта
 
@@ -1732,10 +1766,12 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._файл(в_папката(ROOT / "assets", път[len("/models/"):]))
             if път == "/api/catalogue":
                 from core.catalogue import custom_categories
-                from core.site import ВИДОВЕ, каталог
+                from core.catalogue_view import за_каталога
+                from core.site import ВИДОВЕ
 
                 видове = ВИДОВЕ | {k: v.get("name", k) for k, v in custom_categories().items()}
-                return self._json({"products": каталог(данни.каталог()), "categories": видове})
+                # продуктите с всичко за разглеждането (core/catalogue_view.py) — и старите полета
+                return self._json({**за_каталога(данни.каталог(), DEMO_DIR), "categories": видове})
             if път == "/api/my/plans":
                 return self._моите()
             if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/review", път):
@@ -1805,6 +1841,10 @@ def направи_обработчик(данни: Данни, опашка: О
                 if not self._същият_сайт():
                     return self._грешка(403, "заявката не е от този сайт")
                 return self._ai_старт()
+            if адрес.path == "/api/my/favourites":
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return self._любими()
             if адрес.path == "/api/consent":
                 if not self._същият_сайт():
                     return self._грешка(403, "заявката не е от този сайт")

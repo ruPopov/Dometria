@@ -21,7 +21,7 @@ export const OPTIONAL = ['functional', 'analytics', 'marketing'];
 const NECESSARY = [/^archistudio-edits:/, /^mail-notify$/];
 const FUNCTIONAL = [/^archistudio-dash-collapsed$/, /^archistudio-side-closed$/, /^dometria-walk-lens$/,
                     /^dometria-guide-dashboard$/, /^dometria-guide-viewer$/, /^dometria-discord-invite$/,
-                    /^dometria-light-estimate$/];
+                    /^dometria-light-estimate$/, /^dometria-favourites$/, /^dometria-search-history$/];
 export function categoryOf(key){
   if(NECESSARY.some(r => r.test(key))) return 'necessary';
   return 'functional';                         // и непознатото — без съгласие не се пази

@@ -24,6 +24,7 @@ CATALOGUE = ROOT / "data" / "catalogue.json"
 CACHE = ROOT / ".cache" / "product-img"
 MAX_BYTES = 8 * 1024 * 1024
 MAX_EDGE = 900
+РАЗМЕРИ = (480, 900)               # миниатюрата в мрежата и голямата снимка
 _hosts: dict = {"stamp": None, "hosts": frozenset()}
 _lock = threading.Lock()
 
@@ -64,17 +65,34 @@ def allowed(url: str) -> bool:
     return p.scheme in ("http", "https") and bool(p.hostname) and p.hostname in allowed_hosts()
 
 
-def cached_path(url: str) -> Path:
-    return CACHE / f"{hashlib.sha256(url.encode()).hexdigest()[:32]}.webp"
+def cached_path(url: str, edge: int = MAX_EDGE) -> Path:
+    име = hashlib.sha256(url.encode()).hexdigest()[:32]
+    return CACHE / (f"{име}.webp" if edge == MAX_EDGE else f"{име}-{edge}.webp")
 
 
-def get(url: str, timeout: float = 15) -> bytes | None:
-    """WebP на снимката или None (чужд сървър, не е снимка, не се отваря)."""
-    if not allowed(url):
+def get(url: str, timeout: float = 15, edge: int = MAX_EDGE) -> bytes | None:
+    """WebP на снимката или None (чужд сървър, не е снимка, не се отваря).
+    `edge` — дългата страна: 900 за голямата снимка, 480 за мрежата."""
+    if not allowed(url) or edge not in РАЗМЕРИ:
         return None
-    path = cached_path(url)
+    path = cached_path(url, edge)
     if path.exists():
         return path.read_bytes()
+    if edge != MAX_EDGE:                       # по-малката — от голямата, без втора заявка към магазина
+        голяма = get(url, timeout)
+        if голяма is None:
+            return None
+        from PIL import Image
+
+        im = Image.open(io.BytesIO(голяма))
+        im.thumbnail((edge, edge))
+        buf = io.BytesIO()
+        im.save(buf, "WEBP", quality=80, method=4)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        временен = path.with_suffix(f".{threading.get_ident()}.tmp")
+        временен.write_bytes(buf.getvalue())
+        временен.replace(path)
+        return buf.getvalue()
     from core import netguard
 
     if not netguard.public_url(url):
