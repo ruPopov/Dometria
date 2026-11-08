@@ -595,7 +595,8 @@ async function openAdd(id){
     const select = form.room;
     select.innerHTML = `<option>${t('Зарежда…')}</option>`;
     try{
-      const model = await api(planId === 'demo' ? '/demo/model.json' : `/plans/${planId}/model.json`);
+      // своят план — през API: /plans/… е на таблото (друг поддомейн) и не се чете оттук
+      const model = await api(planId === 'demo' ? '/demo/model.json' : `/api/my/plans/${planId}/rooms`);
       const rooms = (model.rooms || []).filter(r => r.id && r.name);
       const wanted = (p.rooms || []).map(r => ({living: /дневна|хол|living/i, bedroom: /спалня|bed/i, kitchen: /кухня|kitchen/i,
         bathroom: /баня|санузел|тоалетна|bath/i, hallway: /антре|коридор|hall/i, kids: /детск|kids/i})[r]).filter(Boolean);

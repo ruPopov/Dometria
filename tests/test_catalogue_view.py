@@ -190,3 +190,38 @@ def test_каталогът_пуска_three_по_отпечатък(сайт):
     assert f"'sha256-{отпечатък}'" in h["Content-Security-Policy"]
     assert "unsafe-inline" not in h["Content-Security-Policy"].split("style-src")[0]
     assert заявка(сайт["port"], "GET", "/demo/lib/three.module.js")[0] == 200
+
+
+def test_стаите_на_плана_за_каталога(tmp_path):
+    """Каталогът е на сайта, а /plans/… — на таблото: стаите идват през API, само на собственика."""
+    from types import SimpleNamespace
+
+    from core import auth
+
+    стари = auth.DB_PATH, server.PLANS_DIR
+    auth.DB_PATH, server.PLANS_DIR = tmp_path / "accounts.sqlite", tmp_path / "plans"
+    try:
+        _, аз = auth.register("staite@primer.bg", "parola-za-proba")
+        _, друг = auth.register("drug@primer.bg", "parola-za-proba")
+        ид, без_модел = "a1b2c3d4e5f6", "0f0f0f0f0f0f"
+        (server.PLANS_DIR / ид).mkdir(parents=True)
+        (server.PLANS_DIR / ид / "model.json").write_text(json.dumps({"rooms": [
+            {"id": "R1", "name": "Спалня", "area_m2": 12.5, "label": [0, 0, 0]}, {"name": "без номер"}]}), encoding="utf-8")
+
+        class Опашка(server.Опашка):
+            def вземи(self, ид_):
+                return SimpleNamespace(собственик=auth.user_id_for(аз)) if ид_ in (ид, без_модел) else None
+
+        httpd = server.http.server.ThreadingHTTPServer(("127.0.0.1", 0),
+                                                       server.направи_обработчик(server.Данни(брой_тестове=False), Опашка()))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        порт = httpd.server_port
+        бисквитка = lambda знак: {"Cookie": f"{auth.COOKIE}={знак}; lang=bg"}
+        assert заявка(порт, "GET", f"/api/my/plans/{ид}/rooms")[0] == 401
+        assert заявка(порт, "GET", f"/api/my/plans/{ид}/rooms", заглавки=бисквитка(друг))[0] == 404      # чужд план
+        s, _, тяло = заявка(порт, "GET", f"/api/my/plans/{ид}/rooms", заглавки=бисквитка(аз))
+        assert s == 200 and json.loads(тяло) == {"rooms": [{"id": "R1", "name": "Спалня", "area_m2": 12.5}]}
+        assert заявка(порт, "GET", f"/api/my/plans/{без_модел}/rooms", заглавки=бисквитка(аз))[0] == 409
+        httpd.shutdown()
+    finally:
+        auth.DB_PATH, server.PLANS_DIR = стари
