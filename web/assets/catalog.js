@@ -3,10 +3,14 @@
    Търсенето, стилът, магазинът и подредбата се пазят в адреса — връзката
    към „само мивките от Home Max" може да се прати. Докато зарежда — сиви
    карти; без резултат или при грешка — какво може да се направи. */
+import {photo} from './photo.js';
 import {$, api, euro, reducedMotion, t, text} from './site.js';
 
 /* Стаите — в реда, в който се обзавежда жилище; видовете вътре — от
    главното към дребното. Вид, който го няма тук, отива в „Друго". */
+/* търсенето не изпраща формата (Enter) — филтрира на място; CSP не пуска onsubmit в HTML */
+document.getElementById('filters')?.addEventListener('submit', event => event.preventDefault());
+
 const GROUPS = [
   {id: 'living', name: t('Хол'), kinds: ['sofa', 'armchair', 'ottoman', 'coffee_table', 'side_table', 'tv_stand', 'tv', 'cabinet', 'desk']},
   {id: 'bedroom', name: t('Спалня'), kinds: ['bed', 'nightstand', 'wardrobe']},
@@ -42,7 +46,7 @@ function card(p, level = 2, kind = true){
   const [w, d, h] = p.size_mm;
   const guess = p.size_from === 'оценка';
   const picture = p.image
-    ? `<div class="pcard-img"><img src="${text(p.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
+    ? `<div class="pcard-img"><img src="${text(photo(p.image))}" alt="" loading="lazy" decoding="async"></div>`
     : `<div class="pcard-img is-missing" data-label="${text(t('Няма снимка'))}"></div>`;
   return `<li><a class="pcard" href="${text(p.url)}" target="_blank" rel="noopener noreferrer">
     ${picture}

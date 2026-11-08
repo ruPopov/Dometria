@@ -4,19 +4,20 @@
    остава малка картичка; натисне ли „Влез“, картичката му напомня за „Verify“.
    Изборът се пази в браузъра за всеки имейл. Вързаните не виждат нищо. */
 import {$, api, t, text} from './site.js';
+import {prefs, allowed} from './consent-store.js';
 
 const INVITE = 'https://discord.gg/BhPX8GyD2b';
 const KEY = 'dometria-discord-invite';
 const DISCORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.61 1.25a18.3 18.3 0 0 0-5.49 0l-.62-1.25a19.7 19.7 0 0 0-4.88 1.52C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6 3.03c.48-.65.9-1.34 1.26-2.06a13 13 0 0 1-1.94-.93l.47-.37c3.93 1.8 8.18 1.8 12.06 0l.47.37c-.62.36-1.27.67-1.94.93.36.72.78 1.41 1.26 2.06a19.8 19.8 0 0 0 6-3.03c.5-5.18-.84-9.67-3.55-13.69zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>';
 
 function remembered(email){
-  try{ return JSON.parse(localStorage.getItem(KEY) || '{}')[email]?.s || null; }catch{ return null; }
+  try{ return JSON.parse(prefs.get(KEY) || '{}')[email]?.s || null; }catch{ return null; }
 }
 function remember(email, s){
   try{
-    const all = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const all = JSON.parse(prefs.get(KEY) || '{}');
     all[email] = {s, at: Date.now()};
-    localStorage.setItem(KEY, JSON.stringify(all));
+    prefs.set(KEY, JSON.stringify(all));
   }catch{ /* без памет — следващия път пак се показва */ }
 }
 
@@ -85,6 +86,7 @@ function modal(email){
   if(!user || user.discord !== false) return;                 // вързан (или сървърът още не казва)
   const was = remembered(user.email);
   if(was) return card(was === 'joined');
+  if(!allowed('functional')) return card(false);              // без съгласие „По-късно“ не може да се запомни — само картичката
   const show = async () => {
     const view = location.hash.slice(1).split('/')[0];
     if(view && view !== 'tablo') return card(false);            // в работа — без прозорец, само картичката

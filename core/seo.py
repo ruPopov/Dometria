@@ -62,6 +62,7 @@ LOCALE = {"en": "en_US", "bg": "bg_BG"}
     "/3d-ot-chertezh": {"файл": WEB / "3d-ot-chertezh.html", "вид": "WebPage"},
     "/obzavezhdane": {"файл": WEB / "obzavezhdane.html", "вид": "WebPage"},
     "/za-brokeri": {"файл": WEB / "za-brokeri.html", "вид": "WebPage"},
+    "/cookies": {"файл": WEB / "cookies.html", "вид": "WebPage"},
 }
 
 # Частните части на сайта; публичните API (/api/site, /api/pricing,

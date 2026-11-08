@@ -90,7 +90,7 @@ mimetypes.add_type("image/webp", ".webp")
 
 СТРАНИЦИ = {"/": "index.html", "/upload": "upload.html", "/catalog": "catalog.html", "/login": "login.html",
             "/privacy": "privacy.html", "/terms": "terms.html", "/checkout": "checkout.html", "/discord": "discord.html",
-            "/reset": "reset.html", "/tochnost": "tochnost.html",
+            "/reset": "reset.html", "/tochnost": "tochnost.html", "/cookies": "cookies.html",
             # страниците за търсенията (core/seo.py)
             "/3d-ot-chertezh": "3d-ot-chertezh.html", "/obzavezhdane": "obzavezhdane.html",
             "/za-brokeri": "za-brokeri.html"}
@@ -106,7 +106,7 @@ mimetypes.add_type("image/webp", ".webp")
 # app.dometria.app): страниците му са там, а тези на сайта — на
 # ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
 ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord")
-САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", "/3d-ot-chertezh", "/obzavezhdane",
+САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", "/cookies", "/3d-ot-chertezh", "/obzavezhdane",
           "/za-brokeri", *ПРЕНАСОЧВАНИЯ}
 
 
@@ -1142,6 +1142,66 @@ def направи_обработчик(данни: Данни, опашка: О
                 return [бисквитка]
             return [f"{i18n.COOKIE}=; Path=/; Max-Age=0; SameSite=Lax", f"{бисквитка}; Domain={домейн}"]
 
+        def _съгласие(self) -> None:
+            """Изборът за бисквитките: записва се (core/consent.py) и се връща
+            като подписана бисквитка за целия домейн."""
+            from core import consent
+
+            тяло = self._тяло(4096)
+            if тяло is None:
+                return
+            try:
+                стойност, състояние = consent.record(json.loads(тяло or b"{}"))
+            except (consent.ConsentError, json.JSONDecodeError, UnicodeDecodeError) as грешка:
+                return self._грешка(400, str(грешка))
+            домейн, защитена = self._домейн(), self._защитена()
+            отговор = json.dumps({"ok": True, "consent": състояние}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(отговор)))
+            self.send_header("Cache-Control", "no-store")
+            if домейн:                                   # старата само за адреса — да не засенчва новата
+                self.send_header("Set-Cookie", consent.clear(защитена))
+            self.send_header("Set-Cookie", consent.cookie(стойност, защитена, домейн))
+            self.end_headers()
+            self.wfile.write(отговор)
+
+        def _подменено_съгласие(self) -> list[str]:
+            """Бисквитката за съгласието е с чужд подпис — трие се и банерът пита отново."""
+            from core import consent
+
+            if not consent.tampered(self.headers.get("Cookie")):
+                return []
+            домейн, защитена = self._домейн(), self._защитена()
+            return [consent.clear(защитена)] + ([consent.clear(защитена, домейн)] if домейн else [])
+
+        def _csp(self) -> str:
+            """Страниците на сайта зареждат само наши скриптове, снимки и шрифтове —
+            чужд скрипт не може да тръгне, дори някой код да го добави по-късно.
+            Стиловете в атрибутите (style="…") остават позволени."""
+            from core import auth
+
+            свои = " ".join(dict.fromkeys(["'self'", *(f"{urlparse(u).scheme}://{urlparse(u).netloc}"
+                                                      for u in (auth.site_url(), auth.app_url()) if u)]))
+            return (f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                    f"img-src 'self' data: blob:; font-src 'self'; connect-src {свои}; media-src 'self' blob:; "
+                    f"frame-src {свои}; object-src 'none'; base-uri 'self'; frame-ancestors {свои}")
+
+        def _снимка_на_продукт(self, url: str) -> None:
+            from core import photos
+
+            данни_ = photos.get(url) if url else None
+            if данни_ is None:
+                return self._грешка(404, "няма такава снимка")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/webp")
+            self.send_header("Content-Length", str(len(данни_)))
+            self.send_header("Cache-Control", "public, max-age=2592000")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(данни_)
+
         def _другаде(self, път: str, адрес) -> str | None:
             """Таблото на свой поддомейн: страниците му се пренасочват там, тези на
             сайта — към сайта, а app.…/ отваря таблото."""
@@ -1465,6 +1525,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 self.send_header("Cache-Control", "no-cache")
                 if страница:
                     self.send_header("Vary", "Cookie")
+                    for бисквитка in self._подменено_съгласие():
+                        self.send_header("Set-Cookie", бисквитка)
                 self.end_headers()
                 return
             тяло = i18n.page(път, език) if страница else път.read_bytes()
@@ -1539,6 +1601,10 @@ def направи_обработчик(данни: Данни, опашка: О
                 if заявен in i18n.LANGS:          # ?lang=bg — и за следващите страници
                     for бисквитка in self._езикът(заявен):
                         self.send_header("Set-Cookie", бисквитка)
+                for бисквитка in self._подменено_съгласие():
+                    self.send_header("Set-Cookie", бисквитка)
+                if път.suffix == ".html" and път.parent == WEB.resolve():
+                    self.send_header("Content-Security-Policy", self._csp())
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(тяло)
@@ -1627,6 +1693,12 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._файл(от_изхода(PLANS_DIR / части[2],
                                             части[3] if len(части) > 3 else "viewer.html"))
 
+            if път == "/api/cookies":                       # за панела „Настройки на бисквитките“
+                from core import consent
+
+                return self._json(consent.public())
+            if път == "/img":                               # снимките на продуктите — през нас (core/photos.py)
+                return self._снимка_на_продукт(parse_qs(адрес.query).get("u", [""])[0])
             if път == "/api/site":
                 from core.site import модел, за_сайта
 
@@ -1733,6 +1805,10 @@ def направи_обработчик(данни: Данни, опашка: О
                 if not self._същият_сайт():
                     return self._грешка(403, "заявката не е от този сайт")
                 return self._ai_старт()
+            if адрес.path == "/api/consent":
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return self._съгласие()
             if адрес.path.startswith("/api/auth/"):
                 return self._auth_post(адрес.path)
             if адрес.path.startswith("/api/billing/"):
@@ -1857,6 +1933,9 @@ def пусни(port: int = 8000, отвори: bool = True, dev: bool = False, h
             continue
     else:
         raise SystemExit(f"няма свободен порт между {port} и {port + 19}")
+    from core import photos
+
+    threading.Thread(target=photos.warm, name="снимките на каталога", daemon=True).start()
     адрес = f"http://{'127.0.0.1' if host in ('0.0.0.0', '') else host}:{сървър.server_port}/"
     print(f"  Dometria: {адрес}" + ("   (режим за кадри: --dev)" if dev else ""), flush=True)
     if отвори:

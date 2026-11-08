@@ -858,6 +858,10 @@ import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.j
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeFloorTexture, makeFloorTextureMeters, FLOORS} from './textures.js';
 import {loadStyle, disposeGroup, restoreHome, movedCount, setDetail, makePiece, useBuild} from './furniture.js';
+/* бисквитките и снимките на продуктите — общите на сайта (/assets); без тях
+   (копие на огледа извън сайта) огледът пак работи: нищо не се пази, снимките — от магазина */
+let prefs = {get: () => null, set: () => false, remove(){}}, photo = url => url || '';
+try{ ({prefs} = await import('/assets/consent-store.js')); ({photo} = await import('/assets/photo.js')); }catch{ /* без сайта */ }
 import {alternatives, around, carry, placeFor, restsOn} from './swap.js';
 import {loadLibrary, dressWalls, dressSlats, LED_GLOW, floorMaps, floorThumbUrl, whenTexturesReady} from './materials.js';
 import {Occlusion} from './ao.js';
@@ -887,7 +891,7 @@ const EYE_HEIGHT = 1.6, BODY_RADIUS = 0.32, WALK_SPEED = 2.6, RUN_SPEED = 5.0;
 // половин фокусно разстояние — вижда се повече от стаята); помни се в браузъра
 const WALK_LENSES = [0.5, 1], LENS_KEY = 'dometria-walk-lens';
 let walkLens = 1;
-try{ const saved = Number(localStorage.getItem(LENS_KEY)); if(WALK_LENSES.includes(saved)) walkLens = saved; }catch{ /* без памет — 1× */ }
+{ const saved = Number(prefs.get(LENS_KEY)); if(WALK_LENSES.includes(saved)) walkLens = saved; }
 // Отвън — нормален обектив; отвътре — широк, както се снима интериор:
 // с 42° стаята се вижда на парчета, с 60° — от ъгъла до ъгъла.
 const ORBIT_FOV = 42, WALK_FOV = 60;
@@ -2316,7 +2320,7 @@ const editsKey = style => {
     + (variant && !variant.chosen ? ':' + (variant.amount || 'all') : '');
 };
 function readEdits(style){
-  try{ return JSON.parse(localStorage.getItem(editsKey(style))) || null; }catch{ return null; }
+  try{ return JSON.parse(prefs.get(editsKey(style))) || null; }catch{ return null; }
 }
 const furniturePieces = () => furnitureGroup.children.filter(p => p.userData.entry && !p.userData.entry.decor);
 
@@ -2341,8 +2345,8 @@ function saveEdits(){
   });
   const empty = !edits.removed.length && !edits.added.length && !Object.keys(edits.moved).length;
   try{
-    if(empty) localStorage.removeItem(editsKey(currentStyle));
-    else localStorage.setItem(editsKey(currentStyle), JSON.stringify(edits));
+    if(empty) prefs.remove(editsKey(currentStyle));
+    else prefs.set(editsKey(currentStyle), JSON.stringify(edits));
   }catch{ /* частен прозорец — промените важат до затварянето */ }
 }
 
@@ -2515,7 +2519,7 @@ function renderProducts(){
                     String(a.category_name).localeCompare(String(b.category_name)));
   el('shopList').innerHTML = list.length ? list.map(p => `
     <div class="p-row">
-      <span class="p-img"${p.image ? ` style="background-image:url(&quot;${esc(p.image)}&quot;)"` : ''}></span>
+      <span class="p-img"${p.image ? ` style="background-image:url(&quot;${esc(photo(p.image))}&quot;)"` : ''}></span>
       <span class="p-main">
         <span class="p-top"><b title="${esc(p.name)}">${esc(p.name)}</b><em class="p-tag">${esc(p.category_name || kindName(p.category))}</em></span>
         <small><b>${p.price != null ? money(p.price) + ' €' : tr('без цена')}</b> • ${esc(p.shop || '')}</small>
@@ -2548,7 +2552,7 @@ function renderActive(){
     const price = entry.product?.price;
     const name = entry.product?.name || tr(entry.name);
     return `<div class="p-row a-row" data-item="${esc(key)}" role="button" tabindex="0" title="${esc(tr('Махни от апартамента'))}">
-      <span class="p-img"${entry.product?.image ? ` style="background-image:url(&quot;${esc(entry.product.image)}&quot;)"` : ''}></span>
+      <span class="p-img"${entry.product?.image ? ` style="background-image:url(&quot;${esc(photo(entry.product.image))}&quot;)"` : ''}></span>
       <span class="p-main">
         <span class="p-top"><b>${esc(name)}</b><em class="p-tag">${esc(kindName(entry.category))}</em></span>
         <small><b>${price != null ? money(price * pieces.length) + ' €' : tr('без цена')}</b> • ${esc(rooms)}</small>
@@ -2757,7 +2761,7 @@ el('productRemove').addEventListener('click', () => {
 
 el('cartReset').addEventListener('click', async () => {
   if(!confirm(tr('Да върна ли обзавеждането, както го е генерирал планът? Добавеното и махнатото се губят.'))) return;
-  try{ localStorage.removeItem(editsKey(currentStyle)); }catch{ /* няма */ }
+  prefs.remove(editsKey(currentStyle));
   undoStack.length = 0;
   const name = currentStyle;
   currentStyle = null;
@@ -2783,10 +2787,10 @@ function setSide(closed){
   handle.setAttribute('aria-expanded', String(!closed));
   handle.title = word;
   handle.querySelector('.sr').textContent = word;
-  try{ localStorage.setItem(SIDE_KEY, closed ? '1' : '0'); }catch{ /* без памет — пак работи */ }
+  prefs.set(SIDE_KEY, closed ? '1' : '0');
 }
 el('sideHandle').addEventListener('click', () => setSide(!document.body.classList.contains('side-closed')));
-try{ if(localStorage.getItem(SIDE_KEY) === '1') setSide(true); }catch{ /* няма */ }
+if(prefs.get(SIDE_KEY) === '1') setSide(true);
 
 /* ---------- лентата: менютата над бутоните ----------
    Едно отворено меню наведнъж; затваря се с клик навън, с Esc и след избор
@@ -3012,7 +3016,7 @@ function showProduct(entry){
      чуждия сайт и ако той не позволява, мястото просто остава празно */
   const shotEl = el('productShot');
   shotEl.style.backgroundImage = product && product.image
-    ? 'url("' + product.image + '")' : '';
+    ? 'url("' + photo(product.image) + '")' : '';
   shotEl.className = product && product.image ? 'shot has' : 'shot';
 
   /* колко силна е връзката между модела и продукта — казва се, не се крие */
@@ -3087,7 +3091,7 @@ function showFound(entry){
     '</div>' +
     '<div class="strip">' + options.map(option => {
       const picture = option.image
-        ? '<span class="thumb" style="background-image:url(&quot;' + option.image + '&quot;)"></span>'
+        ? '<span class="thumb" style="background-image:url(&quot;' + photo(option.image) + '&quot;)"></span>'
         : '<span class="thumb"></span>';
       return '<a href="' + option.url + '" target="_blank" rel="noopener noreferrer" ' +
              'referrerpolicy="no-referrer" title="' + option.name.replace(/"/g, '&quot;') + '">' +
@@ -4030,7 +4034,7 @@ function setWalkLens(lens){
   walkLens = lens;
   document.querySelectorAll('#walkLens button, #pvLens button')
           .forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lens) === lens)));
-  try{ localStorage.setItem(LENS_KEY, String(lens)); }catch{ /* без памет — само за този път */ }
+  prefs.set(LENS_KEY, String(lens));
   if(mode === 'walk'){
     camera.userData.zoom = lens;
     camera.updateProjectionMatrix();
@@ -4979,7 +4983,7 @@ const loadGuide = async () => (guideMod ||= await import('/assets/guide.js'));
 async function rememberGuide(){
   if(guideSaved) return;
   guideSaved = true;
-  try{ localStorage.setItem(GUIDE_KEY, 'done'); }catch{ /* профилът стига */ }
+  prefs.set(GUIDE_KEY, 'done');                 // без съгласие — само в профила
   if(guideUser) fetch('/api/auth/profile', {method: 'POST', headers: {'Content-Type': 'application/json'},
                               body: JSON.stringify({prefs: {guide_viewer: 'done'}})}).catch(() => {});
 }
@@ -5063,7 +5067,7 @@ if(guideAllowed){
     for(let i = 0; i < 240 && (loadingEl.style.display !== 'none' || !furniturePieces().length); i++) await wait(500);
     if(loadingEl.style.display !== 'none') return;
     let done = false;
-    try{ done = localStorage.getItem(GUIDE_KEY) === 'done'; }catch{ /* */ }
+    done = prefs.get(GUIDE_KEY) === 'done';
     try{
       const {user} = await (await fetch('/api/auth/me')).json();
       if(user){ guideUser = true; done = user.prefs?.guide_viewer === 'done'; }   // с профил — профилът решава
