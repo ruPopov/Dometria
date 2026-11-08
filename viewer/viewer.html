@@ -906,6 +906,7 @@ import {Occlusion} from './ao.js';
 import {World} from './world.js';
 import {Probes} from './probes.js';
 import {setupAiRender} from './ai-render.js';
+import {QualityManager, PerfPanel, gpuName} from './quality.js';
 
 /* Езикът — `/assets/i18n.js` на сайта (английски по подразбиране). Пуснат
    без сървъра на сайта (python -m http.server) огледът е на български. */
@@ -997,7 +998,27 @@ camera.userData.shift = 0;
 }
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha: EMBED || CAPTURE,
                                           preserveDrawingBuffer: CAPTURE});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+/* Качеството по устройство (viewer/quality.js): профилът решава светлините
+   и сенките, а плътността на пикселите се движи по истинските кадри.
+   Заснемането винаги е в най-високия профил и с плътност 1. */
+const quality = new QualityManager({
+  renderer, gpu: gpuName(renderer.getContext()), devicePixelRatio: window.devicePixelRatio || 1,
+  forced: CAPTURE ? 'high' : PARAMS.get('quality'),
+  viewport: () => [stage.clientWidth || innerWidth, stage.clientHeight || innerHeight],
+  onRatio: () => resize(),
+  onProfile: (profile, reason) => applyProfile(profile, reason),
+  onExhausted: ms => {
+    // и в най-пестеливия профил, и с най-ниската плътност е бавно —
+    // остава по-простото довършване: без MSAA; без сиянието около лампите
+    // само ако е под 20 кадъра в секунда (то е част от вечерната картина)
+    if((occlusion.quality || 0) >= (ms > 50 ? 2 : 1)) return false;
+    const level = occlusion.setQuality((occlusion.quality || 0) + 1);
+    console.info(`Огледът: по-просто довършване (${level})`);
+    return true;
+  },
+});
+quality.paused = CAPTURE;
+renderer.setPixelRatio(quality.ratio);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 /* Тоналната крива — Khronos PBR Neutral: пази цвета на продукта такъв,
    какъвто е в магазина (ACES и AgX го избледняват и изместват), а меко
@@ -1047,7 +1068,7 @@ scene.add(hemi);
 const key = new THREE.DirectionalLight(0xfff1dc, DAY.sun);
 key.position.set(7, 12, 6);
 key.castShadow = true;
-key.shadow.mapSize.set(4096, 4096);
+key.shadow.mapSize.set(quality.profile.sunShadow, quality.profile.sunShadow);
 key.shadow.bias = -0.0008;
 key.shadow.normalBias = 0.02;
 const shadowBox = key.shadow.camera;
@@ -1072,33 +1093,122 @@ const windowLights = new THREE.Group();
 scene.add(windowLights);
 const SKY_PER_M2 = 18;          // сила на прожектора за квадратен метър отвор
 
+/* Всеки прозорец е прожектор със сянка — шест прожектора със сенки са най-
+   скъпото в кадъра. Затова в сцената стоят толкова, колкото позволява
+   профилът (`windows`), поставени на прозорците, които гледащият вижда, по
+   близост. Броят е постоянен (шейдърите не се превеждат наново), сменя се
+   само кой прозорец обслужват. Сянката е 1024² с радиус 3: същата мекота
+   като 2048² с радиус 6 (радиусът е в пиксели на картата), но четири пъти
+   по-малко четене — на вградена видеокарта това е разликата между 4 и 40
+   кадъра в секунда (docs/perf/). */
+let windowSlots = [];
+const windowAnchor = new THREE.Vector3(), windowLast = new THREE.Vector3(1e9, 0, 0);
+const windowRay = new THREE.Raycaster();
 function lightTheWindows(){
   windowLights.children.forEach(l => l.shadow?.map?.dispose());
   windowLights.clear();
-  (meta.windows || []).forEach(w => {
+  const profile = quality.profile;
+  windowSlots = (meta.windows || []).map(w => {
     const inward = new THREE.Vector3(...w.inward);
     const centre = new THREE.Vector3(...w.center);
     const reach = Math.max(w.width, w.height) / 2 + 0.6;
-    const angle = Math.min(1.15, Math.atan(reach / 2.2) + 0.25);
-    const light = new THREE.SpotLight(0xeef3ff, SKY_PER_M2 * w.width * w.height, 0, angle, 0.95, 2);
-    light.position.copy(centre).addScaledVector(inward, -2.2);
-    light.position.y += 0.9;
-    light.target.position.copy(centre).addScaledVector(inward, 2.5);
-    light.target.position.y = 0.2;
-    light.castShadow = true;
-    // небето е голям източник: сянката му е мека, не на стъпала
-    light.shadow.mapSize.set(2048, 2048);
-    light.shadow.radius = 6;
-    light.shadow.blurSamples = 16;
-    light.shadow.bias = -0.0006;
-    light.shadow.normalBias = 0.02;
-    light.shadow.camera.near = 0.5;
-    light.shadow.camera.far = 14;
-    light.shadow.autoUpdate = false;
-    light.shadow.needsUpdate = true;
-    windowLights.add(light, light.target);
+    return {
+      centre,
+      room: roomAt(centre.clone().addScaledVector(inward, 0.6)),
+      angle: Math.min(1.15, Math.atan(reach / 2.2) + 0.25),
+      intensity: SKY_PER_M2 * w.width * w.height,
+      position: centre.clone().addScaledVector(inward, -2.2).add(new THREE.Vector3(0, 0.9, 0)),
+      target: centre.clone().addScaledVector(inward, 2.5).setY(0.2),
+    };
   });
+  const count = Math.min(windowSlots.length, profile.windows);
+  for(let i = 0; i < count; i++) windowLights.add(...windowLight());
+  windowLast.set(1e9, 0, 0);
+  assignWindows(true);
   windowLights.visible = windowLightOn();
+}
+function windowLight(){
+  const profile = quality.profile;
+  const light = new THREE.SpotLight(0xeef3ff, 0, 0, 1, 0.95, 2);
+  light.castShadow = true;
+  // небето е голям източник: сянката му е мека, не на стъпала
+  light.shadow.mapSize.set(profile.windowShadow, profile.windowShadow);
+  light.shadow.radius = profile.windowRadius;
+  light.shadow.bias = -0.0006;
+  light.shadow.normalBias = 0.02;
+  light.shadow.camera.near = 0.5;
+  light.shadow.camera.far = 14;
+  light.shadow.autoUpdate = false;
+  light.userData.slot = -1;
+  return [light, light.target];
+}
+function aimWindow(light, index){
+  const slot = windowSlots[index];
+  light.userData.slot = index;
+  light.position.copy(slot.position);
+  light.target.position.copy(slot.target);
+  light.target.updateMatrixWorld();
+  light.angle = slot.angle;
+  light.userData.full = slot.intensity;
+  light.intensity = slot.intensity * skyLevel;
+  light.shadow.needsUpdate = true;
+}
+/* Отразената светлина (viewer/probes.js) се пече веднъж за всички стаи — с
+   всички прозорци, не само с тези в кадъра: иначе стаите, чиито прозорци
+   не са в набора, остават по-тъмни (сравнено на кадър). Допълнителните
+   светлини живеят само докато трае печенето. */
+function allWindows(on){
+  if(on){
+    const used = new Set(windowLights.children.map(l => l.userData.slot));
+    windowSlots.forEach((slot, index) => {
+      if(used.has(index)) return;
+      const [light, target] = windowLight();
+      light.userData.extra = true;
+      aimWindow(light, index);
+      light.color.copy(windowLights.children.find(l => l.isSpotLight)?.color || light.color);
+      windowLights.add(light, target);
+    });
+  }else{
+    windowLights.children.filter(l => l.userData.extra).forEach(l => {
+      l.shadow.map?.dispose();
+      windowLights.remove(l, l.target);
+    });
+  }
+}
+/* Кои прозорци светят: първо тези на стаята на гледащия, после видимите от
+   него (без стена между тях), после по близост. */
+function assignWindows(force = false){
+  const lights = windowLights.children.filter(l => l.isSpotLight);
+  if(!lights.length) return;
+  windowAnchor.copy(mode === 'walk' ? camera.position : orbit.target);
+  if(!force && windowAnchor.distanceToSquared(windowLast) < 0.25) return;
+  windowLast.copy(windowAnchor);
+  let order = windowSlots.map((slot, index) => ({index, d: slot.centre.distanceToSquared(windowAnchor)}));
+  if(lights.length < windowSlots.length){
+    const here = mode === 'walk' ? roomUnderCamera() : null;
+    order.forEach(o => {
+      const slot = windowSlots[o.index];
+      if(here && slot.room === here) return;
+      o.d += 1e3;
+      if(!parts.walls) return;
+      const to = slot.centre.clone().sub(windowAnchor);
+      const length = to.length();
+      windowRay.set(windowAnchor, to.normalize());
+      windowRay.far = Math.max(0, length - 0.6);        // до стената, не до стъклото в дебелината ѝ
+      if(windowRay.intersectObject(parts.walls, false).length) o.d += 1e4;
+    });
+  }
+  order.sort((a, b) => a.d - b.d);
+  const wanted = order.slice(0, lights.length).map(o => o.index);
+  // който вече обслужва нужен прозорец, остава на него — сянката не се смята наново
+  const free = wanted.filter(index => !lights.some(l => l.userData.slot === index));
+  let changed = false;
+  lights.forEach(light => {
+    if(wanted.includes(light.userData.slot)) return;
+    aimWindow(light, free.shift());
+    changed = true;
+  });
+  if(changed) renderer.shadowMap.needsUpdate = true;
 }
 // Отвътре светлината на небето прави стаята; отгоре, през срязаните
 // стени, същите лъчи падат по пода като прожектори — там стига слънцето.
@@ -1249,6 +1359,7 @@ function lightTheLamps(){
     const glow = new THREE.PointLight(0xffc68a, lumens / (4 * Math.PI) * NIGHT_SCALE * 0.6, 0, 2);
     glow.position.set(room.label[0], meta.ceiling_m - 0.25, room.label[2]);
     glow.userData.lumens = lumens * 0.6;
+    glow.userData.roomId = roomId;
     glow.userData.full = glow.intensity;
     lights.push(glow);
   });
@@ -1271,8 +1382,23 @@ function lightTheLamps(){
     light.visible = false;
     lampGroup.add(light);
   });
+  /* Денем светят само лампите в стаите без прозорец. Наборът при разходка е
+     колкото са те в най-осветената такава стая — всяка празна светлина в
+     набора струва на пиксел колкото запалена, а в дневната банята и без
+     това не се вижда. В общия изглед (виждат се всички стаи) — всичките. */
+  const darkBy = {};
+  lights.forEach(l => {
+    if(!l.userData.dark) return;
+    const kind = l.isSpotLight ? 'spot' : 'point', room = l.userData.piece?.userData.entry?.room || '';
+    (darkBy[kind] ??= {})[room] = (darkBy[kind][room] || 0) + 1;
+  });
+  for(const kind of Object.keys(NIGHT_POOL)){
+    const rooms = Object.values(darkBy[kind] || {});
+    DAY_ALL[kind] = Math.min(NIGHT_POOL[kind], rooms.reduce((a, b) => a + b, 0));
+    DAY_WALK[kind] = Math.min(NIGHT_POOL[kind], Math.max(0, ...rooms));
+  }
   // празните места в набора: светлини без сила, за да е броят постоянен
-  for(const [kind, count] of Object.entries(POOL)){
+  for(const [kind, count] of Object.entries(NIGHT_POOL)){
     const have = lights.filter(l => kind === 'spot' ? l.isSpotLight : l.isPointLight).length;
     for(let i = have; i < count; i++){
       const blank = kind === 'spot' ? new THREE.SpotLight(0xffffff, 0) : new THREE.PointLight(0xffffff, 0);
@@ -1289,21 +1415,59 @@ function lightTheLamps(){
   renderer.shadowMap.needsUpdate = true;
 }
 
-const POOL = {spot: 10, point: 4};          // колко лампи светят наведнъж, по вид
-const POOL_SHADOWS = {spot: 2, point: 1};   // и колко от тях хвърлят сянка
+const NIGHT_POOL = {spot: 10, point: 4};    // колко лампи светят наведнъж, по вид
+const DAY_ALL = {...NIGHT_POOL}, DAY_WALK = {...NIGHT_POOL};   // денем — виж lightTheLamps
+const POOL = {...NIGHT_POOL};
+// и колко от тях хвърлят сянка — по профила (viewer/quality.js)
+const POOL_SHADOWS = {...quality.profile.lampShadows};
+const lampRay = new THREE.Raycaster(), lampTo = new THREE.Vector3();
+/* Наборът според часа и изгледа. Смяната е заедно със смяната на режима или
+   на часа — тогава шейдърите и без това се сменят (прозорците светят само
+   при разходка). */
+let bakingLight = false;     // докато се пече отразената светлина — всички лампи
+function lampPool(){
+  const want = tod > 0.02 || !lampGroup.children.some(l => l.userData.dark) ? NIGHT_POOL
+             : mode === 'walk' && !bakingLight ? DAY_WALK : DAY_ALL;
+  if(want.spot === POOL.spot && want.point === POOL.point) return false;
+  Object.assign(POOL, want);
+  return true;
+}
 const lampAnchor = new THREE.Vector3(), lampLast = new THREE.Vector3(1e9, 0, 0);
 let lampClock = 0;
 /* Кои лампи светят в момента: запалените пред изгасените, после по-близките
    до гледащия (при разходка — камерата, отгоре — средата на погледа). */
 function assignLamps(force = false){
+  if(lampPool()) force = true;
   lampAnchor.copy(mode === 'walk' ? camera.position : orbit.target);
   if(!force && lampAnchor.distanceToSquared(lampLast) < 0.09) return;
   lampLast.copy(lampAnchor);
   let changed = false;
   for(const [kind, count] of Object.entries(POOL)){
     const all = lampGroup.children.filter(l => l.isLight && (kind === 'spot' ? l.isSpotLight : l.isPointLight));
+    const lit = all.filter(l => !l.userData.blank && l.intensity > 1e-4);
+    // запалените са повече от набора: първо тези в стаята на гледащия, после
+    // видимите от него (лъч на височината на очите до мястото под лампата —
+    // до самата лампа го спира окаченият таван), накрая останалите
+    const away = new Map();
+    if(lit.length > count && mode === 'walk'){
+      const roomId = roomUnderCamera();
+      const here = (meta.rooms || []).find(r => r.id === roomId)?.name;
+      lit.forEach(l => {
+        if(roomId && l.userData.roomId === roomId) return;
+        if(here && l.userData.piece?.userData.entry?.room === here) return;
+        let penalty = 1e3;
+        if(parts.walls){
+          lampTo.copy(l.position).setY(lampAnchor.y).sub(lampAnchor);
+          const length = lampTo.length();
+          lampRay.set(lampAnchor, lampTo.normalize());
+          lampRay.far = Math.max(0, length - 0.2);
+          if(lampRay.intersectObject(parts.walls, false).length) penalty = 1e4;
+        }
+        away.set(l, penalty);
+      });
+    }
     const rank = l => l.userData.blank ? 1e9
-      : (l.intensity > 1e-4 ? 0 : 1e6) + l.position.distanceToSquared(lampAnchor);
+      : (l.intensity > 1e-4 ? 0 : 1e6) + (away.get(l) || 0) + l.position.distanceToSquared(lampAnchor);
     all.sort((a, b) => rank(a) - rank(b));
     let shadows = 0;
     all.forEach((light, index) => {
@@ -1497,6 +1661,7 @@ let timeAnim = null;
 // навън (балконът) фотографът затваря бленда: там е два пъти по-светло
 let exposureBias = 1;
 let lampShadowsOff = false;
+let skyLevel = 1;
 const TIME_SECONDS = 2.2;
 const TOD = [
   // денят като архитектурна снимка: по-малко равна светлина, по-силно и топло
@@ -1548,6 +1713,7 @@ function setTimeParams(value){
   key.color.set(p.sunColor);
   key.visible = p.sun > 0.02;
   key.position.set(key.target.position.x + sunHome.x, p.sunLift, key.target.position.z + sunHome.z);
+  skyLevel = p.sky;
   windowLights.children.forEach(l => {
     if(!l.isSpotLight) return;
     l.userData.full ??= l.intensity;
@@ -1649,17 +1815,26 @@ function scheduleProbes(){
 function bakeProbes(){
   if(!probes || mode !== 'walk' || !furnitureGroup.children.length) return;
   const hidden = [selection, heatGroup].filter(o => o.visible);
-  probes.bake(on => hidden.forEach(o => { o.visible = !on; }));
+  probes.bake(on => {
+    hidden.forEach(o => { o.visible = !on; });
+    // всички прозорци и всички запалени лампи — виж allWindows
+    bakingLight = on;
+    allWindows(on);
+    if(lampGroup.children.length) assignLamps(true);
+    if(on) renderer.shadowMap.needsUpdate = true;
+  });
   probesDirty = false;
   probeRoomAt = 0;
 }
 const probeRay = new THREE.Raycaster(undefined, new THREE.Vector3(0, -1, 0), 0, 4);
-function roomUnderCamera(){
+// стаята под точката — по настилката ѝ (`Настилка__R2__суха`)
+function roomAt(point){
   if(!parts.roomFloors) return null;
-  probeRay.ray.origin.copy(camera.position);
+  probeRay.ray.origin.copy(point);
   const hit = probeRay.intersectObjects(parts.roomFloors.map(f => f.node), false)[0];
   return hit ? hit.object.name.split('__')[1] : null;
 }
+const roomUnderCamera = () => roomAt(camera.position);
 // при заснемане — веднага, без изчакване и преливане
 function settleProbes(){
   if(!probes) return;
@@ -2040,6 +2215,8 @@ function resize(){
   labelRenderer.setSize(w, h);
 }
 addEventListener('resize', resize);
+// по-голям прозорец — повече пиксели: границата на плътността се пресмята
+addEventListener('resize', () => quality.setRatio(quality.ratio));
 
 /* ---------- гледане от първо лице ----------
    Писано на ръка вместо с PointerLockControls: заключването на показалеца
@@ -2191,7 +2368,7 @@ fetch('./model.json', {cache: 'no-cache'})
   await loadLibrary();
   if(parts.walls) dressWalls(parts.walls.material);
   if(PARAMS.get('debug') === 'scene')
-    window.dbg = {parts, scene, renderer, camera, THREE, windowLights, key, hemi, occlusion, draw, orbit};
+    window.dbg = {parts, scene, renderer, camera, THREE, windowLights, key, hemi, occlusion, draw, orbit, quality};
   // фотореалистичният изглед (ai-render.js): точният кадър от камерата → Gemini → сравнение
   if(!EMBED && !CAPTURE){
     const aiRender = setupAiRender({
@@ -4191,6 +4368,7 @@ function setMode(next){
   if(next === mode || !modelSphere) return;
   mode = next;
   const walking = mode === 'walk';
+  quality.reset();                 // отвътре тежат пикселите, отгоре — броят мрежи
 
   document.querySelectorAll('#modes button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
@@ -4940,35 +5118,43 @@ addEventListener('keydown', event => {
 });
 
 /* ---------- кадър ---------- */
-/* Плавност пред острота: ако кадрите трайно траят над 24 мс (под ~40 в
-   секунда), плътността на пикселите се сваля на стъпки до 1. Обратно не
-   се вдига — иначе картината би пулсирала. */
-const pace = {sum: 0, n: 0};
-function adaptResolution(delta){
-  // скрит раздел или пауза — това не е бавна видеокарта
-  if(CAPTURE || document.hidden || delta <= 0 || delta > 0.1) return;
-  pace.sum += delta; pace.n++;
-  if(pace.n < 60) return;
-  const average = pace.sum / pace.n;
-  pace.sum = pace.n = 0;
-  const ratio = renderer.getPixelRatio();
-  if(average > 0.024 && ratio > 1){
-    renderer.setPixelRatio(Math.max(1, ratio - 0.25));
-    resize();
-    console.info(`Огледът: ${(average * 1000).toFixed(0)} мс на кадър — плътност ${renderer.getPixelRatio()}`);
-  }else if(average > 0.024 && (occlusion.quality || 0) < 3){
-    const level = occlusion.setQuality((occlusion.quality || 0) + 1);
-    console.info(`Огледът: ${(average * 1000).toFixed(0)} мс на кадър — по-просто довършване (${level})`);
+/* Смяна на профила по време на огледа (viewer/quality.js): слънцето,
+   прозорците и наборът лампи се пренастройват, шейдърите се превеждат
+   предварително — без замръзване на първия кадър. */
+function applyProfile(profile, reason){
+  if(key.shadow.mapSize.x !== profile.sunShadow){
+    key.shadow.map?.dispose(); key.shadow.map = null;
+    key.shadow.mapSize.set(profile.sunShadow, profile.sunShadow);
+    key.shadow.needsUpdate = true;
   }
+  Object.assign(POOL_SHADOWS, profile.lampShadows);
+  if(meta) lightTheWindows();
+  setTimeParams(tod);
+  renderer.shadowMap.needsUpdate = true;
+  if(reason) console.info(`Огледът: ${reason} на кадър — профил ${profile.name}`);
+  precompile();
 }
+
+// ?perf=1 — числата на кадъра в ъгъла; само на екрана, нищо не се праща
+const perfPanel = PARAMS.get('perf') === '1' && !CAPTURE ? new PerfPanel(renderer, quality, () => {
+  let lights = 0, shadows = 0;
+  scene.traverseVisible(o => { if(o.isLight){ lights++; if(o.castShadow && o.shadow) shadows++; } });
+  return {lights, shadows};
+}) : null;
 
 function tick(){
   clock.update();
   const raw = clock.getDelta();
   const delta = Math.min(raw, 0.1);   // след дълга пауза delta е огромна
-  adaptResolution(raw);
+  if(perfPanel){ perfPanel.frameStart(); perfPanel.update(performance.now()); }
+  // зареждането и превеждането на шейдърите не са бавна видеокарта
+  if(!compiling && meta && loadingEl.style.display === 'none') quality.sample(raw);
   lampClock += delta;
-  if(lampClock > 0.3 && lampGroup.visible){ lampClock = 0; assignLamps(); }
+  if(lampClock > 0.3){
+    lampClock = 0;
+    if(lampGroup.visible) assignLamps();
+    if(windowLights.visible) assignWindows();
+  }
   stepTime(delta);
   stepProbes(delta);
   if(tour.on){
