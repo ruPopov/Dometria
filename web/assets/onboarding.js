@@ -7,16 +7,17 @@
    (prefs.guide_dashboard) и в браузъра; пуска се отново от „Помощ“ и от настройките. */
 import {createGuide} from './guide.js';
 import {t} from './i18n.js';
+import {prefs} from './consent-store.js';
 
 export const SEEN_KEY = 'dometria-guide-dashboard';
 
 export function seen(me){
   if(me?.prefs?.guide_dashboard === 'done') return true;
-  try{ return localStorage.getItem(SEEN_KEY) === me?.email; }catch{ return false; }
+  return prefs.get(SEEN_KEY) === me?.email;
 }
 
 function remember(me, save){
-  try{ localStorage.setItem(SEEN_KEY, me?.email || '1'); }catch{ /* без хранилище — профилът стига */ }
+  prefs.set(SEEN_KEY, me?.email || '1');        // без съгласие — само в профила
   save({guide_dashboard: 'done'}).catch(() => {});
 }
 

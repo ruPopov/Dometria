@@ -904,7 +904,7 @@ def test_robots_и_картата_на_сайта(сървър):
     адреси = [u.findtext("{http://www.sitemaps.org/schemas/sitemap/0.9}loc") for u in корен]
     основа = _основа(сървър)
     assert set(адреси) == {основа + п + е for п in ("/", "/catalog", "/demo/viewer.html", "/privacy", "/terms", "/tochnost",
-                                                          "/3d-ot-chertezh", "/obzavezhdane", "/za-brokeri")
+                                                          "/3d-ot-chertezh", "/obzavezhdane", "/za-brokeri", "/cookies")
                            for е in ("", "?lang=bg")}
     assert all(len(u.findall("{http://www.w3.org/1999/xhtml}link")) == 3 for u in корен)
 

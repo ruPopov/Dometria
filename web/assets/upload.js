@@ -15,6 +15,8 @@ import {lang, setLang} from './i18n.js';
 import {desktopNotice, isPhone} from './desktop.js';
 import {openReview, reviewDirty} from './review.js';
 import {dashboardGuide, seen as guideSeen} from './onboarding.js';
+import {prefs} from './consent-store.js';
+import {photo} from './photo.js';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -148,11 +150,11 @@ function setCollapsed(on){
   const word = on ? t('Покажи менюто') : t('Скрий менюто');
   collapseBtn.title = word;
   collapseBtn.querySelector('.sr-only').textContent = word;
-  try{ localStorage.setItem(COLLAPSED_KEY, on ? '1' : '0'); }catch{ /* без памет — пак работи */ }
+  try{ prefs.set(COLLAPSED_KEY, on ? '1' : '0'); }catch{ /* без памет — пак работи */ }
 }
 {
   let start = false;
-  try{ start = localStorage.getItem(COLLAPSED_KEY) === '1'; }catch{ /* няма */ }
+  try{ start = prefs.get(COLLAPSED_KEY) === '1'; }catch{ /* няма */ }
   dash.style.transition = 'none';                         // при зареждане — без плъзгане
   setCollapsed(start);
   requestAnimationFrame(() => requestAnimationFrame(() => { dash.style.transition = ''; }));
@@ -215,7 +217,7 @@ function row(p, full){
   const r = p.result;
   const when = new Date(p.created * 1000).toLocaleString(locale, DATE);
   return `<tr data-id="${text(p.id)}">
-    <td><a class="dash-plan" href="#plan/${text(p.id)}">${p.image ? `<img src="${text(p.image)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
+    <td><a class="dash-plan" href="#plan/${text(p.id)}">${p.image ? `<img src="${text(photo(p.image))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
       <span><b>${text(p.name)}</b><small>${when}</small></span></a></td>
     ${full ? `<td data-label="${text(t('Качен'))}">${when}</td>` : ''}
     <td data-label="${text(t('Площ'))}">${r ? number(r.area_m2, 1) + ' ' + t('м²') : '—'}</td>
@@ -686,7 +688,7 @@ function matches(){
 function card(p){
   const size = p.size_mm ? p.size_mm.map(v => Math.round(v / 10)).join(' × ') + ' ' + t('см') : '';
   return `<article class="dash-product">
-    <div class="dash-product-img">${p.image ? `<img src="${text(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+    <div class="dash-product-img">${p.image ? `<img src="${text(photo(p.image))}" alt="" loading="lazy">` : ''}</div>
     <div class="dash-product-body">
       <small>${text(p.category_name || '')}</small>
       <b title="${text(p.name)}">${text(p.name)}</b>
@@ -1040,7 +1042,7 @@ document.addEventListener('click', event => {
   startGuide();
 });
 $('#guide-viewer-reset').addEventListener('click', async () => {
-  try{ localStorage.removeItem('dometria-guide-viewer'); }catch{ /* */ }
+  try{ prefs.remove('dometria-guide-viewer'); }catch{ /* */ }
   await savePrefs({guide_viewer: ''});
   say('#pref-status', t('Разходката ще се покаже при следващото отваряне на 3D огледа.'));
 });

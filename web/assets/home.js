@@ -4,6 +4,7 @@
    абонамента в Creem). Без библиотеки. */
 import {$, $$, api, euro, number, t, text, lang, reducedMotion} from './site.js';
 import {isPhone, desktopNotice} from './desktop.js';
+import {photo} from './photo.js';
 
 /* ---------- картинките с надписи на езика на страницата ---------- */
 $$('[data-lang-src]').forEach(img => { img.src = img.dataset.langSrc.replace('{lang}', lang === 'bg' ? 'bg' : 'en'); });
@@ -74,7 +75,7 @@ function products(list){
     const size = Array.isArray(p.size_mm) && p.size_mm.length === 3 ? p.size_mm.map(cm).join(' × ') + ' ' + t('см') : '';
     return `<a class="hp-product" href="${text(p.url)}" target="_blank" rel="noopener noreferrer"
                title="${text(t('{име} — отваря се в {магазин}', {име: p.name, магазин: p.shop}))}">
-      <figure><img src="${text(p.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>
+      <figure><img src="${text(photo(p.image))}" alt="" loading="lazy" decoding="async"></figure>
       <div class="hp-pmeta">
         <span class="hp-num">${text(p.category_name)}</span>
         <b>${text(p.name)}</b>

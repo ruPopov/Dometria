@@ -3,6 +3,7 @@
    и помощниците за данните. Без библиотеки — както и огледът. */
 import {t, lang, locale, langSwitch} from './i18n.js';
 import {guard3dLinks} from './desktop.js';
+import './consent.js';                       // банерът и „Настройки на бисквитките“
 export {t, lang, locale};
 
 export const $ = (selector, root = document) => root.querySelector(selector);
