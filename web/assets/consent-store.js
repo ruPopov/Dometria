@@ -20,7 +20,8 @@ export const OPTIONAL = ['functional', 'analytics', 'marketing'];
 /* ключовете в localStorage — по категории (data/cookies.json → items[].match) */
 const NECESSARY = [/^archistudio-edits:/, /^mail-notify$/];
 const FUNCTIONAL = [/^archistudio-dash-collapsed$/, /^archistudio-side-closed$/, /^dometria-walk-lens$/,
-                    /^dometria-guide-dashboard$/, /^dometria-guide-viewer$/, /^dometria-discord-invite$/];
+                    /^dometria-guide-dashboard$/, /^dometria-guide-viewer$/, /^dometria-discord-invite$/,
+                    /^dometria-light-estimate$/];
 export function categoryOf(key){
   if(NECESSARY.some(r => r.test(key))) return 'necessary';
   return 'functional';                         // и непознатото — без съгласие не се пази

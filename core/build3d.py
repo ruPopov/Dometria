@@ -1226,6 +1226,9 @@ def export(project: Project, out_dir: Path, styles: dict | None = None,
     from core.ceiling import за_огледа
 
     metadata["ceilings"] = за_огледа(project)
+    from core.lighting import данни as светлина
+
+    metadata["electricity"] = светлина().get("electricity")   # началните цена и часове за оценката в огледа
     площи = bath_tile_area_m2(project)
     if площи:
         from core.materials import bath_for_viewer, load as load_materials

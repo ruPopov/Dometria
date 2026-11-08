@@ -58,6 +58,10 @@
   {"name": "dometria-discord-invite", "kind": "localStorage", "category": "functional", "provider": "Dometria",
    "match": "^dometria-discord-invite$",
    "purpose": "Че сте отложили поканата за Discord общността, за да не се показва отново. Пази имейла на профила.",
+   "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"},
+  {"name": "dometria-light-estimate", "kind": "localStorage", "category": "functional", "provider": "Dometria",
+   "match": "^dometria-light-estimate$",
+   "purpose": "Часовете на ден и цената на тока, които сте въвели за оценката на консумацията на осветлението в 3D огледа.",
    "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"}
  ]
 }

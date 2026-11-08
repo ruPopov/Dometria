@@ -35,6 +35,16 @@ U₀ = E_min / E_ср — трите числа, по които EN 12464-1 оц
 Затова числата са **оценка с точност около ±20 %**, достатъчна да се
 каже дали стаята е тъмна, в нормата или прекалено светла — не повече.
 
+**Мощност, поток и ефективност (08.11.2026).** Три различни величини, които
+не бива да се смесват: ватовете са електрическата консумация на тялото,
+лумените — светлината, която излъчва, а луксовете — осветеността върху
+повърхност (сметната по-горе от лумените, никога от ватовете). Мощността
+е от спецификациите: обявената от магазина, от крушката за цокъла (×
+броя крушки) или от ватовете на метър на лентата. Където я няма, остава
+неизвестна — не се досмята. Ефективността (lm/W) е сметната само от телата
+с известна мощност. Потокът, сметнат от ватовете на вграден LED, е
+отбелязан като оценка.
+
 **Нормите.** EN 12464-1 е стандарт за **работни места**; жилищата не
 са в обхвата му. Числата в `data/lighting.json` са препоръки за дома от
 източниците там (коридорът — от стандарта, за зона за движение), а от
@@ -84,6 +94,12 @@ class Източник:
     откъде: str = ""              # как е намерен потокът
     име: str = ""
     kelvin: int | None = None
+    мощност: float | None = None  # W — от спецификацията; None — не е известна
+    мощност_откъде: str = ""
+    оценен: bool = False          # потокът е сметнат от ватовете, не е обявен
+    тяло: str = ""                # кое тяло (за разбивката): името или лентата
+    метри: float | None = None    # лентата — колко метра е това парче
+    крушка: dict | None = None    # лампа с цокъл: крушката, с която свети, и колко са
 
 
 @dataclass
@@ -131,6 +147,7 @@ class Стая:
             "lumens_total": round(sum(и.поток for и in self.източници)),
             "sources": [{"name": и.име, "lumens": round(и.поток), "how": и.откъде,
                          "kelvin": и.kelvin} for и in self.източници],
+            **мощност_на_стаята(self.източници),
         }
 
 
@@ -142,6 +159,44 @@ def брой_крушки(име: str) -> int:
     return max(1, int(намерено.group(1))) if намерено else 1
 
 
+def крушка_за(item: Item, настройки: dict) -> tuple[dict, int, str] | None:
+    """Крушката, с която свети лампа, продавана без светлина: продуктът за
+    цокъла ѝ, колко са и кой е цокълът. None — тялото има своя светлина."""
+    if item.lumens:
+        return None
+    цокъл = item.socket or настройки["default_socket"].get(item.category)
+    if not цокъл or цокъл not in настройки["bulbs"]:
+        return None
+    крушка = настройки["bulbs"][цокъл]
+    # полилеят с „6хЕ27“ свети с шест крушки, не с една — и с по-меки
+    брой = брой_крушки(item.name)
+    мека = брой >= 3 or getattr(item, "role", None) in ("bedside", "accent")
+    if мека and цокъл in настройки.get("bulbs_decorative", {}):
+        крушка = настройки["bulbs_decorative"][цокъл]
+    return крушка, брой, цокъл
+
+
+def мощност_на(item: Item, настройки: dict) -> tuple[float | None, str]:
+    """Колко вата консумира тялото и откъде се знае — по същия ред като потока.
+
+    Ватовете на лампа с цокъл в името на магазина („1xG9 10W“) са най-голямата
+    позволена крушка, не консумацията — затова там се брои крушката."""
+    if item.lumens:
+        return (item.watts, "обявена от магазина") if item.watts else (None, "не е обявена")
+    с_крушка = крушка_за(item, настройки)
+    if с_крушка:
+        крушка, брой, цокъл = с_крушка
+        if not крушка.get("watts"):
+            return None, f"крушка {цокъл}: мощността не е обявена"
+        типична = " (типична стойност)" if крушка.get("typical") else ""
+        return (float(крушка["watts"]) * брой,
+                (f"{брой} × {крушка['watts']:g} W" if брой > 1 else f"{крушка['watts']:g} W")
+                + f" — крушка {цокъл}{типична}")
+    if item.watts:
+        return item.watts, "обявена от магазина"
+    return None, "неизвестна"
+
+
 def поток_на(item: Item, настройки: dict) -> tuple[float, str, int | None]:
     """Колко лумена дава тялото и откъде се знае.
 
@@ -151,14 +206,9 @@ def поток_на(item: Item, настройки: dict) -> tuple[float, str, i
     """
     if item.lumens:
         return item.lumens, "обявен от магазина", item.kelvin
-    цокъл = item.socket or настройки["default_socket"].get(item.category)
-    if цокъл and цокъл in настройки["bulbs"]:
-        крушка = настройки["bulbs"][цокъл]
-        # полилеят с „6хЕ27“ свети с шест крушки, не с една — и с по-меки
-        брой = брой_крушки(item.name)
-        мека = брой >= 3 or getattr(item, "role", None) in ("bedside", "accent")
-        if мека and цокъл in настройки.get("bulbs_decorative", {}):
-            крушка = настройки["bulbs_decorative"][цокъл]
+    с_крушка = крушка_за(item, настройки)
+    if с_крушка:
+        крушка, брой, цокъл = с_крушка
         return (float(крушка["lumens"]) * брой,
                 f"{брой} × крушка {цокъл}: {крушка['name']}" if брой > 1 else f"крушка {цокъл}: {крушка['name']}",
                 крушка.get("kelvin"))
@@ -181,7 +231,8 @@ def източници(catalogue: Catalogue, placements: list[Placement],
             по_стая.setdefault(p.room_id, []).append(Източник(
                 x, y, p.elevation_mm, лента["lumens_per_m"] * item.width_mm / 1000.0,
                 "надолу", f"{лента['lumens_per_m']} lm/m × {item.width_mm / 1000:.1f} m",
-                f"LED лента под {item.name}", лента.get("kelvin")))
+                f"LED лента под {item.name}", лента.get("kelvin"),
+                **_на_лентата(лента, item.width_mm / 1000.0)))
             continue
         if item.category not in СВЕТЯТ:
             continue
@@ -201,10 +252,26 @@ def източници(catalogue: Catalogue, placements: list[Placement],
             z, разпределение = p.elevation_mm + височина * 0.85, "всички"
         else:
             z, разпределение = p.elevation_mm + височина / 2, "всички"
+        мощност, мощност_откъде = мощност_на(item, настройки)
+        с_крушка = крушка_за(item, настройки)
+        крушка = None
+        if с_крушка:
+            к, брой, цокъл = с_крушка
+            крушка = {"name": к["name"], "socket": цокъл, "count": брой, "watts": к.get("watts"),
+                      "lumens": к["lumens"], "typical": bool(к.get("typical"))}
         по_стая.setdefault(p.room_id, []).append(Източник(
             p.centre_mm[0], p.centre_mm[1], z, поток, разпределение,
-            откъде, item.name, kelvin))
+            откъде, item.name, kelvin, мощност, мощност_откъде,
+            оценен=откъде.startswith("оценка"), тяло=item.name, крушка=крушка))
     return по_стая
+
+
+def _на_лентата(лента: dict, метри: float) -> dict:
+    """Мощността на парче LED лента — от ватовете на метър на продукта."""
+    w = лента.get("watts_per_m")
+    return {"мощност": w * метри if w else None,
+            "мощност_откъде": f"{w:g} W/m × {метри:.2f} m" if w else "не е обявена",
+            "тяло": лента["name"], "метри": метри}
 
 
 def _предният_ръб(p: Placement, item: Item) -> tuple[float, float]:
@@ -247,7 +314,7 @@ def лента_в_ниша(project: Project, room, настройки: dict,
     return Източник(c.x, c.y, височина,
                     лента["lumens_per_m"] * ниша.лента_m, "нагоре",
                     f"{лента['lumens_per_m']} lm/m × {ниша.лента_m:.1f} m",
-                    лента["name"], лента.get("kelvin"))
+                    лента["name"], лента.get("kelvin"), **_на_лентата(лента, ниша.лента_m))
 
 
 ЛИНИЯ_СТЪПКА_MM = 600.0
@@ -270,8 +337,110 @@ def линии_в_тавана(project: Project, room, настройки: dict,
             т = линия.interpolate((к + 0.5) / брой, normalized=True)
             out.append(Източник(т.x, т.y, project.ceiling_mm - 5.0, лента["lumens_per_m"] * парче,
                                 "надолу", f"{лента['lumens_per_m']} lm/m × {парче:.2f} m",
-                                "LED лента в профил", лента.get("kelvin")))
+                                "LED лента в профил", лента.get("kelvin"), **_на_лентата(лента, парче)))
     return out
+
+
+def тела(светлини: list[Източник]) -> list[dict]:
+    """Разбивката по тела: еднаквите се броят заедно, лентата — в метри.
+
+    Всяко число е от спецификацията на продукта (и казва откъде е); сборът
+    на мощността е само от известните — неизвестната не е нула."""
+    групи: dict[tuple, dict] = {}
+    for и in светлини:
+        лента = и.метри is not None
+        ключ = ("лента", и.тяло) if лента else ("тяло", и.тяло or и.име, None if и.мощност is None else round(и.мощност, 2),
+                                               round(и.поток, 1), и.kelvin)
+        г = групи.get(ключ)
+        if г is None:
+            г = групи[ключ] = {"name": и.тяло or и.име, "unit": "m" if лента else "pcs", "qty": 0.0,
+                               "power_total_w": 0.0, "lumens_total": 0.0, "kelvin": и.kelvin,
+                               "power_known": и.мощност is not None, "power_source": и.мощност_откъде,
+                               "lumens_source": и.откъде, "lumens_estimated": и.оценен,
+                               "bulb": и.крушка, "kind": _вид(и)}
+        г["qty"] += и.метри if лента else 1
+        г["lumens_total"] += и.поток
+        if и.мощност is None:
+            г["power_known"] = False
+        else:
+            г["power_total_w"] += и.мощност
+        if лента:                      # парчетата на лентата — с общата дължина
+            г["power_source"] = г["power_source"].split(" × ")[0] + f" × {г['qty']:.2f} m" if г["power_known"] else г["power_source"]
+            г["lumens_source"] = г["lumens_source"].split(" × ")[0] + f" × {г['qty']:.2f} m"
+    out = []
+    for г in групи.values():
+        брой = г["qty"]
+        known = г["power_known"]
+        out.append({
+            "name": г["name"], "unit": г["unit"],
+            "qty": round(брой, 2) if г["unit"] == "m" else int(брой),
+            "power_w": round(г["power_total_w"] / брой, 2) if known and брой else None,
+            "power_total_w": round(г["power_total_w"], 1) if known else None,
+            "lumens": round(г["lumens_total"] / брой) if брой else 0,
+            "lumens_total": round(г["lumens_total"]),
+            "efficacy_lm_w": round(г["lumens_total"] / г["power_total_w"], 1) if known and г["power_total_w"] else None,
+            "kelvin": г["kelvin"], "power_source": г["power_source"], "lumens_source": г["lumens_source"],
+            "lumens_estimated": г["lumens_estimated"],
+            # откъде са числата — за превода в огледа: shop | bulb | strip | estimate | missing
+            "power_kind": "missing" if not known else ("strip" if г["unit"] == "m" else
+                                                         "bulb" if г["bulb"] else "shop"),
+            "lumens_kind": г["kind"],
+            "bulb": г["bulb"],
+        })
+    out.sort(key=lambda r: (r["unit"] == "m", -r["lumens_total"]))
+    return out
+
+
+def _вид(и: Източник) -> str:
+    """Откъде е потокът: от магазина, от крушката, от лентата, оценка или няма."""
+    if и.метри is not None:
+        return "strip"
+    if и.оценен:
+        return "estimate"
+    if и.крушка:
+        return "bulb"
+    return "shop" if и.поток > 0 else "missing"
+
+
+def мощност_на_стаята(светлини: list[Източник]) -> dict:
+    """Ватовете, лумените и ефективността на стаята — само от спецификациите."""
+    редове = тела(светлини)
+    известни = [и for и in светлини if и.мощност is not None]
+    ватове = sum(и.мощност for и in известни)
+    return {
+        "power_w": round(ватове, 1),
+        "power_unknown": sum(1 for р in редове if р["power_total_w"] is None),
+        "efficacy_lm_w": round(sum(и.поток for и in известни) / ватове, 1) if ватове else None,
+        "fixture_count": sum(р["qty"] for р in редове if р["unit"] == "pcs"),
+        "strip_m": round(sum(р["qty"] for р in редове if р["unit"] == "m"), 2),
+        "fixtures": редове,
+    }
+
+
+def обобщение(стаи: list[dict], часа_на_ден: float, евро_за_kwh: float) -> dict:
+    """Целият апартамент: инсталирана мощност, поток, тела и — като оценка —
+    консумацията, ако всички лампи светят средно `часа_на_ден` на ден.
+
+    Огледът смята същото в браузъра (с часовете и цената, които човекът
+    въведе); тук е за проверката."""
+    if часа_на_ден < 0 or часа_на_ден > 24:
+        raise ValueError("часовете на ден са между 0 и 24")
+    if евро_за_kwh < 0:
+        raise ValueError("цената не може да е отрицателна")
+    ватове = sum(с.get("power_w") or 0 for с in стаи)
+    kwh_ден = ватове * часа_на_ден / 1000.0
+    return {
+        "power_w": round(ватове, 1),
+        "lumens": round(sum(с.get("lumens_total") or 0 for с in стаи)),
+        "fixtures": sum(с.get("fixture_count") or 0 for с in стаи),
+        "strip_m": round(sum(с.get("strip_m") or 0 for с in стаи), 2),
+        "power_unknown": sum(с.get("power_unknown") or 0 for с in стаи),
+        "kwh_day": round(kwh_ден, 3),
+        "kwh_month": round(kwh_ден * 30, 2),
+        "kwh_year": round(kwh_ден * 365, 1),
+        "eur_month": round(kwh_ден * 30 * евро_за_kwh, 2),
+        "eur_year": round(kwh_ден * 365 * евро_за_kwh, 2),
+    }
 
 
 def осветеност(room, светлини: list[Източник], ceiling_mm: float = 2700.0):
