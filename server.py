@@ -1142,6 +1142,22 @@ def направи_обработчик(данни: Данни, опашка: О
                 return [бисквитка]
             return [f"{i18n.COOKIE}=; Path=/; Max-Age=0; SameSite=Lax", f"{бисквитка}; Domain={домейн}"]
 
+        def _стаите_на_плана(self, ид: str) -> None:
+            """Стаите на готов план — за „Добави в апартамента“ от каталога. Каталогът
+            е на сайта, а /plans/… е на таблото (друг поддомейн) — затова през API."""
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            работа = опашка.вземи(ид)
+            if работа is None or работа.собственик != номер:
+                return self._грешка(404, "няма такъв план")
+            try:
+                модел = json.loads((PLANS_DIR / ид / "model.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return self._грешка(409, "планът още няма 3D модел")
+            return self._json({"rooms": [{"id": r.get("id"), "name": r.get("name"), "area_m2": r.get("area_m2")}
+                                         for r in модел.get("rooms", []) if r.get("id")]})
+
         def _любими(self) -> None:
             """Добавя или маха любими продукти на вписания човек."""
             from core import favourites
@@ -1774,6 +1790,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._json({**за_каталога(данни.каталог(), DEMO_DIR), "categories": видове})
             if път == "/api/my/plans":
                 return self._моите()
+            if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/rooms", път):   # каталогът: в коя стая да се добави
+                return self._стаите_на_плана(път.split("/")[4])
             if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/review", път):
                 return self._проверка(път.split("/")[4], "get")
             if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/reports", път):
