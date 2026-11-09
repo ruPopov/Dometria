@@ -204,6 +204,43 @@ function printAspect(geometry, materialIndex){
   return w > 0 && h > 0 ? w / h : 0.75;
 }
 
+/* ---------- тънкото стъкло ----------
+   Стъклото с пречупване (transmission) кара three.js да рисува всичко
+   непрозрачно още веднъж — всеки кадър, докато стъкло е на екрана: в общия
+   изглед това бяха 849 рисувания вместо 457 и двойно повече триъгълници.
+   Стъклото на мебелите е тънко (душ, плот, витрина) и пречупването му не се
+   вижда, затова тук е без втория проход. Смесването е „src + dst·(1 − a)“:
+   зад стъклото се вижда, приглушено колкото го приглушава цветът му
+   (черната стъклокерамика на плота — повече, бистрото стъкло — едва), а
+   отражението се добавя в пълна сила. Стъклото не разсейва светлина, затова
+   дифузна част няма — с нея тъмното зад него посивяваше (сравнено на кадър).
+   `?glass=transmission` връща старото — за сравнение. */
+const TRANSMISSION = typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('glass') === 'transmission';
+function thinGlass(m){
+  m.transmission = 0;
+  m.metalness = 0.0;
+  m.roughness = 0.04;
+  m.color.lerp(new THREE.Color(1, 1, 1), 0.6);
+  // пропуснатото е цветът по (1 − отразеното при прав поглед, ~4 %)
+  const passed = (0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b) * 0.96;
+  m.transparent = true;
+  m.opacity = THREE.MathUtils.clamp(1 - passed, 0.04, 0.9);
+  m.depthWrite = false;
+  m.premultipliedAlpha = false;
+  m.blending = THREE.CustomBlending;
+  m.blendSrc = THREE.OneFactor;
+  m.blendDst = THREE.OneMinusSrcAlphaFactor;
+  m.blendSrcAlpha = THREE.OneFactor;
+  m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+  m.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+      'gl_FragColor = vec4( totalSpecular, diffuseColor.a );');
+  };
+  m.customProgramCacheKey = () => 'archi-thin-glass';
+  return m;
+}
+
 /* ---------- замяната ---------- */
 function physical(source){
   const m = new THREE.MeshPhysicalMaterial();
@@ -240,7 +277,7 @@ export function dressPiece(piece, seed, style){
       return m;
     });
     node.material = Array.isArray(node.material) ? dressed : dressed[0];
-    if(dressed.some(m => m.transmission > 0)) node.castShadow = false;
+    if(dressed.some(m => m.userData.glass)) node.castShadow = false;
   });
 }
 
@@ -267,6 +304,8 @@ function dress(source, seed, style){
     return m;
   }
   if(spec.transmission){
+    m.userData.glass = true;
+    if(!TRANSMISSION) return thinGlass(m);
     m.transparent = false;
     m.opacity = 1.0;
     m.transmission = 1.0;

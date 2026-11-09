@@ -20,6 +20,7 @@ vendor/blender/
 
 # SF3D — опитан и изоставен (не се побира в паметта на видеокартата)
 vendor/sf3d/
+vendor/gltfpack
 data/*.lock
 data/*.json.tmp
 
