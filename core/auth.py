@@ -1,4 +1,4 @@
-"""Профили: имейл и парола, вход с Google, сесии.
+"""Профили: имейл и парола, вход с Google или Discord, сесии.
 
 Само стандартната библиотека:
 
@@ -18,6 +18,14 @@
     ARCHISTUDIO_APP_URL=https://app.…          таблото на свой поддомейн (по желание);
                                                Google връща там: <адресът>/auth/google/callback
     GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=…
+
+Входът с Discord е OAuth 2.0 с код за достъп (обхват identify email), обменен
+на сървъра; профилът се намира по Discord номера или по потвърдения имейл.
+Ключовете са на приложението на бота (Developer Portal → OAuth2), записват се с
+deploy/discord-login-keys.sh, а адресът <адресът>/auth/discord/callback се
+добавя там в Redirects:
+
+    DISCORD_CLIENT_ID=… DISCORD_CLIENT_SECRET=…
 
 Без тях бутонът казва, че входът още не е настроен — не се преструва.
 """
@@ -102,6 +110,9 @@ def _db(path: Path | None = None) -> sqlite3.Connection:
             con.execute("ALTER TABLE users ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0")
         if "two_factor" not in колони:           # двуфакторна защита: код на имейла при всеки вход
             con.execute("ALTER TABLE users ADD COLUMN two_factor INTEGER NOT NULL DEFAULT 0")
+        if "discord_id" not in колони:           # вход с Discord (не е ролята в сървъра — тя е в discord_links)
+            con.execute("ALTER TABLE users ADD COLUMN discord_id TEXT")
+            con.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_discord_id ON users(discord_id)")
         if "apartment" not in {r["name"] for r in con.execute("PRAGMA table_info(ai_render_log)")}:
             con.execute("ALTER TABLE ai_render_log ADD COLUMN apartment TEXT")   # планът (апартаментът) на рендера
         if "kind" not in {r["name"] for r in con.execute("PRAGMA table_info(usage_log)")}:
@@ -120,7 +131,7 @@ def _prefs(raw: str | None) -> dict:
 
 def _public(row) -> dict:
     return {"email": row["email"], "name": row["name"] or row["email"].split("@")[0],
-            "providers": [p for p, k in (("password", "password"), ("google", "google_sub"))
+            "providers": [p for p, k in (("password", "password"), ("google", "google_sub"), ("discord", "discord_id"))
                           if row[k]],
             # само ако файлът го има — иначе снимката е празно кръгче вместо началната буква
             "avatar": (f"/api/auth/avatar?v={int(row['avatar'])}"
@@ -443,8 +454,8 @@ def register(email: str, password: str, name: str = "", path: Path | None = None
         row = con.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if row and row["password"]:
             raise AuthError("Вече има профил с този имейл — влезте с паролата си.", 409)
-        if row:                                     # влизал е с Google — паролата си я задава от настройките
-            raise AuthError(САМО_GOOGLE, 409)
+        if row:                                     # влизал е с Google/Discord — паролата си я задава от настройките
+            raise AuthError(само_с_доставчик(row), 409)
         cur = con.execute("INSERT INTO users(email, name, password, created_at) VALUES(?, ?, ?, ?)",
                           (email, name, hash_password(password), time.time()))
         user_id = cur.lastrowid
@@ -472,6 +483,13 @@ def login(email: str, password: str, ip: str = "", path: Path | None = None) -> 
 
 САМО_GOOGLE = ("Този имейл е свързан с вход през Google — влезте оттам; парола може да си зададете "
                "от Настройки → Сигурност.")
+САМО_DISCORD = ("Този имейл е свързан с вход през Discord — влезте оттам; парола може да си зададете "
+                "от Настройки → Сигурност.")
+
+
+def само_с_доставчик(row) -> str:
+    """Профил без парола: с какво се влиза в него."""
+    return САМО_GOOGLE if row["google_sub"] or not row["discord_id"] else САМО_DISCORD
 
 
 def _нова_парола(password: str) -> None:
@@ -495,7 +513,7 @@ def start_registration(email: str, password: str, name: str = "", ip: str = "", 
     if row and row["password"]:
         raise AuthError("Вече има профил с този имейл — влезте с паролата си.", 409)
     if row:
-        raise AuthError(САМО_GOOGLE, 409)
+        raise AuthError(само_с_доставчик(row), 409)
     return email_codes.start("register", email, name=name, ip=ip, lang=lang, path=path,
                              data={"name": name, "password": hash_password(password)})
 
@@ -672,34 +690,38 @@ def cookie_domain(host: str) -> str | None:
 
 
 def providers() -> dict:
-    """Настроен ли е входът с Google. Без публичен HTTPS адрес не тръгва."""
-    return {"google": bool(_env("ARCHISTUDIO_PUBLIC_URL") and _env("GOOGLE_CLIENT_ID")
-                           and _env("GOOGLE_CLIENT_SECRET"))}
+    """Настроени ли са входовете с Google и Discord. Без публичен HTTPS адрес не тръгват."""
+    сайт = bool(_env("ARCHISTUDIO_PUBLIC_URL"))
+    return {"google": bool(сайт and _env("GOOGLE_CLIENT_ID") and _env("GOOGLE_CLIENT_SECRET")),
+            "discord": bool(сайт and _env("DISCORD_CLIENT_ID") and _env("DISCORD_CLIENT_SECRET"))}
 
 
-def _callback() -> str:
-    return (app_url() or site_url()) + "/auth/google/callback"
+def _callback(provider: str = "google") -> str:
+    return (app_url() or site_url()) + f"/auth/{provider}/callback"
 
 
-def _remember_state(next_: str, verifier: str) -> str:
+def _remember_state(next_: str, verifier: str, provider: str = "google") -> str:
     state = secrets.token_urlsafe(24)
     now = time.time()
     with _lock:
         for k in [k for k, v in _states.items() if now - v["at"] > 600]:
             del _states[k]
-        _states[state] = {"next": safe_next(next_), "verifier": verifier, "at": now}
+        _states[state] = {"provider": provider, "next": safe_next(next_), "verifier": verifier, "at": now}
     return state
 
 
-def _take_state(state: str) -> dict:
+def _take_state(state: str, provider: str = "google") -> dict:
     with _lock:
         data = _states.pop(state or "", None)
-    if not data or time.time() - data["at"] > 600:
+    # state от входа с Google не става за връщането от Discord и обратно
+    if not data or time.time() - data["at"] > 600 or data["provider"] != provider:
         raise AuthError("Входът изтече или не е започнат оттук — опитайте отново.")
     return data
 
 
-def start_url(next_: str) -> str:
+def start_url(next_: str, provider: str = "google") -> str:
+    if provider == "discord":
+        return discord_start_url(next_)
     if not providers()["google"]:
         raise AuthError("Входът с Google още не е настроен.", 503)
     verifier = secrets.token_urlsafe(48)
@@ -711,19 +733,31 @@ def start_url(next_: str) -> str:
     return "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(query)
 
 
+# Discord връща 403 (Cloudflare 1010) на заявки с подписа по подразбиране на urllib
+_UA = {"User-Agent": "Dometria (https://dometria.app, 1.0)", "Accept": "application/json"}
+
+
 def _post_form(url: str, data: dict) -> dict:
     request = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode(),
-                                     headers={"Content-Type": "application/x-www-form-urlencoded",
-                                              "Accept": "application/json"})
+                                     headers={"Content-Type": "application/x-www-form-urlencoded", **_UA})
+    return _json_reply(request)
+
+
+def _get_json(url: str, token: str) -> dict:
+    return _json_reply(urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", **_UA}))
+
+
+def _json_reply(request) -> dict:
     try:
         with urllib.request.urlopen(request, timeout=15) as reply:
             return json.loads(reply.read())
-    except urllib.error.HTTPError as error:        # в дневника — какво точно каза Google
+    except urllib.error.HTTPError as error:        # в дневника — какво точно каза Google/Discord
         try:
             body = json.loads(error.read())
         except ValueError:
             body = {}
-        raise RuntimeError(f"Google {error.code}: {body.get('error')} — {body.get('error_description')}") from None
+        host = urllib.parse.urlparse(request.full_url).hostname
+        raise RuntimeError(f"{host} {error.code}: {body.get('error')} — {body.get('error_description')}") from None
 
 
 def _jwt_claims(token: str) -> dict:
@@ -733,10 +767,14 @@ def _jwt_claims(token: str) -> dict:
     return json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
 
 
-def finish(params: dict, path: Path | None = None) -> tuple[dict, str, str]:
-    """Връщането от Google → (профил, сесия, накъде)."""
-    row, напред = google_user(params, path)
+def finish(params: dict, path: Path | None = None, provider: str = "google") -> tuple[dict, str, str]:
+    """Връщането от Google или Discord → (профил, сесия, накъде)."""
+    row, напред = oauth_user(provider, params, path)
     return _public(row), new_session(row["id"], path), напред
+
+
+def oauth_user(provider: str, params: dict, path: Path | None = None):
+    return (discord_user if provider == "discord" else google_user)(params, path)
 
 
 def google_user(params: dict, path: Path | None = None):
@@ -769,4 +807,49 @@ def google_user(params: dict, path: Path | None = None):
             row = con.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
         if not row:
             raise AuthError("Google не даде имейл — не може да се създаде профил.")
+    return row, state["next"]
+
+
+# --- Discord ------------------------------------------------------------------------
+
+def discord_start_url(next_: str) -> str:
+    if not providers()["discord"]:
+        raise AuthError("Входът с Discord още не е настроен.", 503)
+    query = {"client_id": _env("DISCORD_CLIENT_ID"), "redirect_uri": _callback("discord"),
+             "response_type": "code", "scope": "identify email", "prompt": "none",
+             "state": _remember_state(next_, "", "discord")}
+    return "https://discord.com/oauth2/authorize?" + urllib.parse.urlencode(query)
+
+
+def discord_user(params: dict, path: Path | None = None):
+    """Връщането от Discord → (редът на профила, накъде) — без сесия, като google_user.
+    Discord номерът е самоличността; имейлът се приема само потвърден."""
+    if params.get("error"):
+        raise AuthError("Входът беше отказан.")
+    state = _take_state(params.get("state", ""), "discord")
+    code = params.get("code", "")
+    if not code:
+        raise AuthError("Липсва код за вход.")
+    tokens = _post_form("https://discord.com/api/oauth2/token", {
+        "code": code, "client_id": _env("DISCORD_CLIENT_ID"), "client_secret": _env("DISCORD_CLIENT_SECRET"),
+        "redirect_uri": _callback("discord"), "grant_type": "authorization_code"})
+    me = _get_json("https://discord.com/api/users/@me", tokens["access_token"])
+    discord_id = str(me.get("id") or "")
+    if not discord_id.isdigit():
+        raise AuthError("Discord не върна профил.")
+    with _db(path) as con:
+        row = con.execute("SELECT * FROM users WHERE discord_id = ?", (discord_id,)).fetchone()
+        if not row:
+            if not me.get("email") or not me.get("verified"):
+                raise AuthError("Discord не потвърди имейла — потвърдете го в Discord и опитайте пак.")
+            email = _normal_email(me["email"])
+            name = (me.get("global_name") or me.get("username") or "")[:80]
+            row = con.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            if row:                                # същият имейл — свързва се с профила
+                con.execute("UPDATE users SET discord_id = ? WHERE id = ?", (discord_id, row["id"]))
+                row_id = row["id"]
+            else:
+                row_id = con.execute("INSERT INTO users(email, name, discord_id, created_at) VALUES(?, ?, ?, ?)",
+                                     (email, name, discord_id, time.time())).lastrowid
+            row = con.execute("SELECT * FROM users WHERE id = ?", (row_id,)).fetchone()
     return row, state["next"]

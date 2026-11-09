@@ -121,5 +121,11 @@
  "технически данни, описани в <a href=\"#biskvitki\">раздел 9</a>.": "technical data described in <a href=\"#biskvitki\">section 9</a>.",
  "файловете с планове на жилища, които качвате, името и бележките към тях, както и резултатът от обработката им (3D модел и обзавеждане);": "the floor plan files you upload, their names and notes, and the result of processing them (3D model and furnishing);",
  "ще изтрием профила и сесиите за вход и ще ви потвърдим с имейл;": "we'll delete the account and sign-in sessions and confirm by email;",
- "Към сайта": "Back to the site"
+ "Към сайта": "Back to the site",
+ "Същото — при вход с Discord.": "The same — when signing in with Discord.",
+ "<strong>Discord (вход)</strong> — при вход с Discord удостоверяването се извършва от Discord съгласно <a href=\"https://discord.com/privacy\" rel=\"noopener\">Политиката за поверителност на Discord</a>. Достъпа на Dometria можете да оттеглите по всяко време от Discord → Настройки → Оторизирани приложения.": "<strong>Discord (sign-in)</strong> — when you sign in with Discord, authentication is performed by Discord under the <a href=\"https://discord.com/privacy\" rel=\"noopener\">Discord Privacy Policy</a>. You can revoke Dometria's access at any time in Discord → Settings → Authorized Apps.",
+ "При удостоверяване Discord ни предоставя номера на профила ви в Discord (Discord ID), потребителското и показваното име, имейл адреса и дали той е потвърден. <strong>Съхраняваме само имейл адреса, името и номера на профила в Discord</strong>. Не получаваме достъп до съобщенията, сървърите или приятелите ви в Discord, нито до паролата ви там.": "During authentication Discord provides us with your Discord account ID, your username and display name, your email address and whether it is verified. <strong>We store only the email address, the name and the Discord account ID</strong>. We get no access to your Discord messages, servers or friends, nor to your Discord password.",
+ "При вход с Discord": "When signing in with Discord",
+ "Последна актуализация: <time datetime=\"2026-11-09\">9 ноември 2026 г.</time>": "Last updated: <time datetime=\"2026-11-09\">9 November 2026</time>",
+ "Имейл, име, Discord ID": "Email, name, Discord ID"
 }

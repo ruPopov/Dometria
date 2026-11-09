@@ -116,7 +116,7 @@
  "Търсене": "Search",
  "Влез": "Sign in",
  "Влезте или се регистрирайте": "Sign in or sign up",
- "Влезте или създайте профил в Dometria — с Google или имейл.": "Sign in or create an Dometria account — with Google or email.",
+ "Влезте или създайте профил в Dometria — с Google, Discord или имейл.": "Sign in or create a Dometria account — with Google, Discord or email.",
  "Вход — Dometria": "Sign in — Dometria",
  "Въведете паролата за": "Enter the password for",
  "Добре дошли отново": "Welcome back",
@@ -912,5 +912,6 @@
  "Сравнение: 3D оглед и AI Render": "Comparison: 3D view and AI Render",
  "Същият кадър след AI Render — дневната вечер като фотография": "The same frame after AI Render — the living room in the evening as a photograph",
  "Точният кадър": "The exact frame",
- "Включен в плановете Про и Макс.": "Included in the Pro and Max plans."
+ "Включен в плановете Про и Макс.": "Included in the Pro and Max plans.",
+ "Продължи с Discord": "Continue with Discord"
 }

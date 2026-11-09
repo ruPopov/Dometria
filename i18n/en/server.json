@@ -305,5 +305,9 @@
  "Gemini не отговори навреме. Опитайте отново.": "Gemini didn't respond in time. Try again.",
  "неочаквана грешка": "unexpected error",
  "Проект за обзавеждане": "Furnishing project",
- "план, 3D изгледи и продуктите с цените им": "floor plan, 3D views and the products with their prices"
+ "план, 3D изгледи и продуктите с цените им": "floor plan, 3D views and the products with their prices",
+ "Входът с Discord още не е настроен.": "Discord sign-in isn't set up yet.",
+ "Discord не върна профил.": "Discord didn't return an account.",
+ "Discord не потвърди имейла — потвърдете го в Discord и опитайте пак.": "Discord hasn't verified your email — verify it in Discord and try again.",
+ "Този имейл е свързан с вход през Discord — влезте оттам; парола може да си зададете от Настройки → Сигурност.": "This email is linked to Discord sign-in — sign in there; you can set a password in Settings → Security."
 }

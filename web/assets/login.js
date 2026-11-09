@@ -1,6 +1,6 @@
 /* Вход и регистрация: първо имейлът, после — според това дали има профил —
-   паролата или нов профил. Google отива през сървъра (/auth/google); ако
-   не е настроен, бутонът го казва.
+   паролата или нов профил. Google и Discord отиват през сървъра
+   (/auth/google, /auth/discord); ако входът не е настроен, бутонът го казва.
 
    Линиите отляво са „FloatingPaths" от „Auth Page" на Efferd (21st.dev):
    същите криви в две огледални групи. Рисуват се веднъж и стоят — в
@@ -112,8 +112,13 @@ start.addEventListener('submit', async event => {
     if(!status.exists) go('register');
     else if(status.password) go('login');
     else{
-      $('[data-provider-buttons]').replaceChildren($('.auth-provider').cloneNode(true));
-      wireGoogle($('[data-provider-buttons] .auth-provider'));
+      // профил без парола — бутоните на доставчиците, с които е влизал
+      const ways = (status.providers || []).filter(p => p === 'google' || p === 'discord');
+      if(!ways.length) ways.push('google');
+      $('[data-provider-buttons]').replaceChildren(...ways.map(p => $(`.auth-provider[data-provider="${p}"]`, start).cloneNode(true)));
+      $$('[data-provider-buttons] .auth-provider').forEach(wireProvider);
+      $('[data-provider-title]').textContent = ways.length > 1 ? t('Този имейл влиза с Google или Discord')
+        : ways[0] === 'discord' ? t('Този имейл влиза с Discord') : t('Този имейл влиза с Google');
       go('provider');
     }
   }catch(error){
@@ -292,7 +297,7 @@ codeResend.addEventListener('click', async () => {
     codeResend.classList.remove('busy');
   }
 });
-// след Google с двуфакторна защита сървърът праща тук с #verify=<знак>
+// след Google/Discord с двуфакторна защита сървърът праща тук с #verify=<знак>
 const fromGoogle = /^#verify=([\w-]+)$/.exec(location.hash);
 if(fromGoogle){
   history.replaceState(null, '', location.pathname + location.search);     // знакът — не в историята
@@ -301,7 +306,7 @@ if(fromGoogle){
     .catch(error => fail(start, error.message));
 }
 
-// 2в. профил само с Google — може да си зададе и парола: връзка по имейла (като „Забравена парола“)
+// 2в. профил само с Google/Discord — може да си зададе и парола: връзка по имейла (като „Забравена парола“)
 const providerStep = $('.auth-step[data-step="provider"]');
 $('[data-provider-password]', providerStep).addEventListener('click', async event => {
   clear(providerStep);
@@ -323,22 +328,25 @@ $$('.auth-eye').forEach(button => button.addEventListener('click', () => {
   input.focus();
 }));
 
-// --- Google ------------------------------------------------------------------------
-let googleReady = false;
-function wireGoogle(link){
-  link.href = `/auth/google?next=${encodeURIComponent(next)}`;
+// --- Google и Discord ---------------------------------------------------------------
+const ready = {};
+function wireProvider(link){
+  const provider = link.dataset.provider;
+  link.href = `/auth/${provider}?next=${encodeURIComponent(next)}`;
   link.onclick = event => {
-    if(googleReady) return;
+    if(ready[provider]) return;
     event.preventDefault();
     const form = link.closest('.auth-step');
-    if($('.auth-error', form)) fail(form, t('Входът с Google още не е включен на този сървър — засега влезте с имейл.'));
+    if($('.auth-error', form)) fail(form, provider === 'discord'
+      ? t('Входът с Discord още не е включен на този сървър — засега влезте с имейл.')
+      : t('Входът с Google още не е включен на този сървър — засега влезте с имейл.'));
     link.classList.remove('nope'); void link.offsetWidth; link.classList.add('nope');
   };
 }
-api('/api/auth/providers').then(p => { googleReady = !!p.google; }).catch(() => {});
-$$('.auth-provider').forEach(wireGoogle);
+api('/api/auth/providers').then(p => Object.assign(ready, p)).catch(() => {});
+$$('.auth-provider').forEach(wireProvider);
 
-// грешка, върната от Google
+// грешка, върната от Google или Discord
 if(params.get('error')) fail(start, params.get('error').slice(0, 160));
 
 // езикът — горе вдясно, до „Начало“

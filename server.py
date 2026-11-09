@@ -34,6 +34,7 @@
     /api/auth/…         профилът: me, providers, check, register, login, logout;
                         забравена парола — forgot (писмо), reset (GET ?t= проверка, POST нова парола)
     /auth/google        входът през Google и връщането оттам
+    /auth/discord       входът през Discord и връщането оттам
     /api/plans/<id>     състоянието на обработката
     /api/my/plans/<id>/reports  докладите за клиента (core/report.py): GET — списък; POST — нов
                         (от огледа); POST …/reports/<знак>/delete — изтрива го и линкът спира
@@ -1351,26 +1352,27 @@ def направи_обработчик(данни: Данни, опашка: О
                                    "ai_renders": {**auth.ai_render_usage(номер), "history": auth.ai_render_history(номер)},
                                    "subscription": {k: абонамент[k] for k in ("plan", "status", "period_end")}
                                    if абонамент else None})
-            if път not in ("/auth/google", "/auth/google/callback"):
+            if път not in ("/auth/google", "/auth/google/callback", "/auth/discord", "/auth/discord/callback"):
                 return self._страница_404()
+            доставчик = път.split("/")[2]
             try:
                 if път.endswith("/callback"):
                     from urllib.parse import quote
 
                     from core import email_codes
 
-                    ред, напред = auth.google_user(параметри)
+                    ред, напред = auth.oauth_user(доставчик, параметри)
                     if ред["two_factor"]:                  # двуфакторна защита — първо кодът от имейла
                         заявка = email_codes.start("login", ред["email"], user_id=ред["id"], name=ред["name"] or "",
                                                    ip=self._клиент(), lang=self._език())
                         return self._пренасочи(f"/login?next={quote(напред, safe='/')}#verify={заявка['ticket']}")
                     знак = auth.new_session(ред["id"])
                     return self._пренасочи(напред, auth.cookie(знак, self._защитена(), self._домейн()))
-                return self._пренасочи(auth.start_url(параметри.get("next")))
+                return self._пренасочи(auth.start_url(параметри.get("next"), доставчик))
             except auth.AuthError as error:
                 return self._към_входа(str(error))
-            except Exception as error:                      # мрежа, отговор от Google
-                sys.stderr.write(f"  вход през Google: {error!r}\n")
+            except Exception as error:                      # мрежа, отговор от Google/Discord
+                sys.stderr.write(f"  вход през {доставчик}: {error!r}\n")
                 return self._към_входа("Входът не успя — опитайте отново.")
 
         def _auth_post(self, път: str) -> None:

@@ -99,7 +99,7 @@ function showUser(user){
   $('#style-all').hidden = !paid;
   // настройките → профил
   if(document.activeElement !== $('#set-name')){ $('#set-name').value = me.name; $('#name-save').disabled = true; }
-  const ways = {google: 'Google', password: t('имейл и парола')};
+  const ways = {google: 'Google', discord: 'Discord', password: t('имейл и парола')};
   $('#set-providers').textContent = (me.providers || []).map(k => ways[k] || k).join(' · ') || '—';
   $('#set-since').textContent = me.created_at ? new Date(me.created_at * 1000).toLocaleDateString(locale, LONG_DATE) : '—';
   // предпочитанията
