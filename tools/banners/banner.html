@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cormorant;src:url(A/fonts/cormorant-garamond-cyrillic.woff2) format("woff2");font-weight:300 700;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Cormorant;src:url(A/fonts/cormorant-garamond-latin.woff2) format("woff2");font-weight:300 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cormorant;src:url(A/fonts/cormorant-garamond-italic-cyrillic.woff2) format("woff2");font-style:italic;font-weight:300 700;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Cormorant;src:url(A/fonts/cormorant-garamond-italic-latin.woff2) format("woff2");font-style:italic;font-weight:300 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;src:url(A/fonts/manrope-cyrillic.woff2) format("woff2");font-weight:200 800;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;src:url(A/fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:JBMono;src:url(A/fonts/jetbrains-mono-cyrillic.woff2) format("woff2");font-weight:400 700;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:JBMono;src:url(A/fonts/jetbrains-mono-latin.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--moss:#2b3424;--on:#f4f1ea;--on2:#c9cbbb;--em:#cfd6bf;--ink:#24301e;--cobalt:#2f5bff;--rule:rgba(244,241,234,.22)}
+*{box-sizing:border-box;margin:0}
+html,body{width:var(--w);height:var(--h);overflow:hidden;background:var(--moss);color:var(--on);font-family:Manrope,sans-serif}
+.b{position:relative;width:var(--w);height:var(--h);overflow:hidden;
+   background:radial-gradient(120% 90% at 78% 60%, #36412d 0%, var(--moss) 60%)}
+.logo{position:absolute;height:var(--logo)}
+h1{position:absolute;font-family:Cormorant,serif;font-weight:500;letter-spacing:-.012em;line-height:.98;font-size:var(--h1)}
+h1 em{display:block;font-style:italic;color:var(--em)}
+.sub{position:absolute;font-size:var(--sub);line-height:1.45;color:var(--on2);max-width:var(--subw)}
+.pill{position:absolute;display:inline-flex;align-items:center;gap:var(--gap);height:var(--pillh);padding:0 calc(var(--pillh)*.5) 0 calc(var(--pillh)*.38);
+      background:#fdfcf9;color:var(--ink);font-weight:600;font-size:var(--pillf);border-radius:2px}
+.pill i{width:calc(var(--pillh)*.17);height:calc(var(--pillh)*.17);background:var(--cobalt)}
+.model{position:absolute;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.card{position:absolute;background:#fdfcf9;padding:var(--cardp);box-shadow:0 24px 50px -20px rgba(0,0,0,.6);transform:rotate(-3deg)}
+.card img{display:block;width:100%}
+.tag{position:absolute;font-family:JBMono,monospace;font-weight:500;letter-spacing:.16em;text-transform:uppercase;font-size:var(--tag);color:var(--on2);white-space:nowrap}
+.tag::before{content:"";display:inline-block;width:22px;height:1px;background:currentColor;opacity:.6;vertical-align:middle;margin-right:10px}
+svg.arrow{position:absolute;overflow:visible}
+</style></head>
+<body><div class="b" id="b"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const W = +q.get('w'), H = +q.get('h'), lang = q.get('lang') || 'bg';
+const T = lang === 'bg'
+  ? {h1: 'Качете чертежа.<em>Разгледайте дома в 3D.</em>', sub: 'Точен 3D апартамент с истински мебели и цени', plan: '2D план', home: '3D дом'}
+  : {h1: 'Upload the floor plan.<em>Explore the home in 3D.</em>', sub: 'An accurate 3D apartment with real furniture and prices', plan: '2D plan', home: '3D home'};
+document.documentElement.style.setProperty('--w', W + 'px');
+document.documentElement.style.setProperty('--h', H + 'px');
+const b = document.getElementById('b');
+const L = {
+  '1200x630': {logo: [64, 52, 40], h1: [64, 116, 64], sub: [64, 278, 21, 540], pill: [64, 336, 50, 19],
+               model: [600, 118, 600], card: [72, 428, 168, 9, -3], tagPlan: [78, 594], tagHome: [890, 594], arrow: [262, 492, 592, 410]},
+  '1080x1080': {logo: [72, 72, 48], h1: [72, 170, 92], sub: [72, 392, 26, 900], pill: [72, 476, 58, 22],
+               model: [250, 470, 860], card: [70, 690, 250, 12, -4], tagPlan: [84, 1006], tagHome: [760, 1006], arrow: [334, 790, 392, 702]},
+  '1500x500': {logo: [72, 60, 38], h1: [72, 124, 62], sub: [72, 284, 19, 560], pill: [72, 342, 46, 18],
+               model: [930, 44, 560], card: [700, 268, 150, 8, -3], tagPlan: [706, 448], tagHome: [1180, 448], arrow: [862, 318, 924, 262]},
+}[W + 'x' + H];
+const add = html => { b.insertAdjacentHTML('beforeend', html); return b.lastElementChild; };
+const css = (el, o) => Object.assign(el.style, o);
+css(add('<img class="logo" src="A/brand/dometria-logo-dark.svg">'), {left: L.logo[0] + 'px', top: L.logo[1] + 'px', height: L.logo[2] + 'px'});
+css(add(`<h1>${T.h1}</h1>`), {left: L.h1[0] + 'px', top: L.h1[1] + 'px', fontSize: L.h1[2] + 'px'});
+css(add(`<p class="sub">${T.sub}</p>`), {left: L.sub[0] + 'px', top: L.sub[1] + 'px', fontSize: L.sub[2] + 'px', maxWidth: L.sub[3] + 'px'});
+const pill = add('<span class="pill"><i></i>dometria.app</span>');
+css(pill, {left: L.pill[0] + 'px', top: L.pill[1] + 'px', height: L.pill[2] + 'px', fontSize: L.pill[3] + 'px', gap: Math.round(L.pill[2] * .26) + 'px'});
+pill.style.setProperty('--pillh', L.pill[2] + 'px');
+css(add('<img class="model" src="A/renders/hero-modern.webp">'), {left: L.model[0] + 'px', top: L.model[1] + 'px', width: L.model[2] + 'px'});
+css(add('<div class="card"><img src="A/demo-plan-dims.svg"></div>'), {left: L.card[0] + 'px', top: L.card[1] + 'px', width: L.card[2] + 'px', padding: L.card[3] + 'px', transform: `rotate(${L.card[4]}deg)`});
+css(add(`<span class="tag">${T.plan}</span>`), {left: L.tagPlan[0] + 'px', top: L.tagPlan[1] + 'px', fontSize: Math.round(L.sub[2] * .62) + 'px'});
+css(add(`<span class="tag">${T.home}</span>`), {left: L.tagHome[0] + 'px', top: L.tagHome[1] + 'px', fontSize: Math.round(L.sub[2] * .62) + 'px'});
+const [x1, y1, x2, y2] = L.arrow;
+add(`<svg class="arrow" style="left:0;top:0" width="${W}" height="${H}"><defs><marker id="m" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M1 1 L7 5 L1 9" fill="none" stroke="#2f5bff" stroke-width="1.6"/></marker></defs>
+  <path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}" fill="none" stroke="#2f5bff" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" marker-end="url(#m)"/></svg>`);
+document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => null)))).then(() => { document.body.dataset.ready = '1'; });
+</script></body></html>
