@@ -215,9 +215,6 @@
 .cg-stage .cg-3d{position:relative;width:100%;height:100%}
 .cg-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .cg-stage canvas:active{cursor:grabbing}
-.cg-split{display:grid;grid-template-columns:1fr 1fr;height:100%}
-.cg-split > *{position:relative;min-width:0;border-right:1px solid var(--line)}
-.cg-split small{position:absolute;left:14px;top:12px;font:500 .64rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);z-index:1}
 .cg-3d-ui{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;pointer-events:none}
 .cg-3d-ui > *{pointer-events:auto}
 .cg-3d-ui button{padding:7px 11px;border:1px solid var(--line);background:rgba(253,252,249,.94);font:600 .76rem/1 var(--sans);color:var(--ink);cursor:pointer}

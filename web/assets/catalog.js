@@ -485,8 +485,7 @@ function openProduct(id, {push = true} = {}){
     <div class="cg-gal">
       <div class="cg-gal-tabs" role="tablist" aria-label="${text(t('Изгледи'))}">
         <button type="button" role="tab" data-view="photo" aria-selected="true">${t('Снимка')}</button>
-        ${p.model ? `<button type="button" role="tab" data-view="3d" aria-selected="false">${t('3D модел')}</button>
-        <button type="button" role="tab" data-view="split" aria-selected="false">${t('Снимка и модел')}</button>` : ''}
+        ${p.model ? `<button type="button" role="tab" data-view="3d" aria-selected="false">${t('3D модел')}</button>` : ''}
       </div>
       <div class="cg-stage" id="cg-stage">${p.image ? `<img src="${text(img(p, 900))}" alt="${text(p.name)}">` : `<span class="cg-3d-load">${t('Без снимка')}</span>`}</div>
       <p class="cg-gal-foot">${text(p.image ? t('Снимката е от {магазин}. Една на продукт — магазините не позволяват да се взимат повече.', {магазин: p.shop}) : t('Магазинът няма снимка.'))}</p>
@@ -545,12 +544,10 @@ async function showView(p, view){
   const photoHtml = p.image ? `<img src="${text(img(p, 900))}" alt="${text(p.name)}">` : '';
   if(view === 'photo'){ stage.innerHTML = photoHtml; return; }
   const holder = `<div class="cg-3d"><span class="cg-3d-load">${t('Зарежда 3D модела…')}</span></div>`;
-  stage.innerHTML = view === 'split'
-    ? `<div class="cg-split"><div><small>${t('Снимка от магазина')}</small>${photoHtml}</div><div><small>${t('3D модел на Dometria')}</small>${holder}</div></div>`
-    : holder;
+  stage.innerHTML = holder;
   try{
     const {mount} = await import('./catalog-3d.js');
-    sheet3d = await mount(stage.querySelector('.cg-3d'), p, {t, cm, lean: view === 'split'});
+    sheet3d = await mount(stage.querySelector('.cg-3d'), p, {t, cm});
   }catch(error){
     stage.querySelector('.cg-3d').innerHTML = `<span class="cg-3d-load">${t('3D моделът не се зареди — опитайте пак.')}</span>`;
     console.error(error);

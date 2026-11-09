@@ -17,7 +17,7 @@ function label(text){
   return el;
 }
 
-export async function mount(holder, product, {t, cm, lean = false}){
+export async function mount(holder, product, {t, cm}){
   const entry = await (await fetch('/api/catalogue/entry/' + encodeURIComponent(product.id))).json();
   if(!entry?.model_url) throw new Error('няма модел');
   holder.innerHTML = '';
@@ -109,7 +109,7 @@ export async function mount(holder, product, {t, cm, lean = false}){
   const fit = () => {
     const v = THREE.MathUtils.degToRad(camera.fov / 2);
     const h = Math.atan(Math.tan(v) * camera.aspect);
-    return radius * 1.15 / Math.sin(Math.min(v, h)) * (lean ? 1.15 : 1);
+    return radius * 1.15 / Math.sin(Math.min(v, h));
   };
   const home = () => {
     const dist = fit();
