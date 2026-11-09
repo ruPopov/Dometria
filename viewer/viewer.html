@@ -5072,8 +5072,23 @@ function goShot(index, animate = true){
   reveal();
 }
 
+/* Демото, отворено от сайта (`?present=1` — „Отвори демото“): „Изход“ връща
+   в сайта, на страницата, от която е дошъл човекът (иначе на началната).
+   Esc и „Редактиране“ водят в огледа както досега — оттам нататък и
+   „Изход“ на наново пуснатата презентация връща в огледа. */
+let presentFromSite = PARAMS.get('present') === '1' && /^\/demo\//.test(location.pathname)
+                      && window.top === window && !EMBED && !CAPTURE;
+const EXIT_TITLE = el('pvExit').title;
+if(presentFromSite) el('pvExit').title = tr('Обратно към сайта');
+function leaveToSite(){
+  let sameSite = false;
+  try{ sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; }catch{ /* без адрес */ }
+  if(sameSite && history.length > 1) history.back();
+  else location.assign('/');
+}
 function setPresent(on){
   if(on === presenting || !meta) return;
+  if(!on && presentFromSite){ presentFromSite = false; el('pvExit').title = EXIT_TITLE; }
   presenting = on;
   document.body.classList.toggle('present', on);
   el('pv').hidden = !on;
@@ -5108,7 +5123,7 @@ el('viewMode').addEventListener('click', event => {
   const button = event.target.closest('button[data-present]');
   if(button) setPresent(button.dataset.present === '1');
 });
-el('pvExit').addEventListener('click', () => setPresent(false));
+el('pvExit').addEventListener('click', () => (presentFromSite ? leaveToSite() : setPresent(false)));
 el('pvPrev').addEventListener('click', () => goShot(shotIndex - 1));
 el('pvNext').addEventListener('click', () => goShot(shotIndex + 1));
 document.querySelectorAll('.pv-time').forEach(button =>
