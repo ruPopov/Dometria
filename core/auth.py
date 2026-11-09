@@ -21,11 +21,14 @@
 
 Входът с Discord е OAuth 2.0 с код за достъп (обхват identify email), обменен
 на сървъра; профилът се намира по Discord номера или по потвърдения имейл.
-Ключовете са на приложението на бота (Developer Portal → OAuth2), записват се с
+Приложението е това на бота: Client ID се взима от токена му в
+~/dometria-bot/config.json (първата част на токена е номерът на приложението;
+DOMETRIA_BOT_CONFIG — друг път, DISCORD_CLIENT_ID — изрично). Client Secret
+(Developer Portal → OAuth2) е отделен от токена на бота — записва се с
 deploy/discord-login-keys.sh, а адресът <адресът>/auth/discord/callback се
 добавя там в Redirects:
 
-    DISCORD_CLIENT_ID=… DISCORD_CLIENT_SECRET=…
+    DISCORD_CLIENT_SECRET=…
 
 Без тях бутонът казва, че входът още не е настроен — не се преструва.
 """
@@ -693,7 +696,23 @@ def providers() -> dict:
     """Настроени ли са входовете с Google и Discord. Без публичен HTTPS адрес не тръгват."""
     сайт = bool(_env("ARCHISTUDIO_PUBLIC_URL"))
     return {"google": bool(сайт and _env("GOOGLE_CLIENT_ID") and _env("GOOGLE_CLIENT_SECRET")),
-            "discord": bool(сайт and _env("DISCORD_CLIENT_ID") and _env("DISCORD_CLIENT_SECRET"))}
+            "discord": bool(сайт and discord_client_id() and _env("DISCORD_CLIENT_SECRET"))}
+
+
+def discord_client_id() -> str:
+    """Client ID на приложението на бота: от .env или от токена в config.json на бота —
+    първата част на токена е номерът на бота, който е и номерът на приложението.
+    От токена не се пази нищо друго."""
+    изрично = _env("DISCORD_CLIENT_ID")
+    if изрично:
+        return изрично
+    път = Path(_env("DOMETRIA_BOT_CONFIG") or Path.home() / "dometria-bot" / "config.json")
+    try:
+        част = str(json.loads(път.read_text(encoding="utf-8")).get("token") or "").split(".")[0]
+        номер = base64.urlsafe_b64decode(част + "=" * (-len(част) % 4)).decode("ascii")
+    except (OSError, ValueError, UnicodeDecodeError, AttributeError):
+        return ""
+    return номер if номер.isdigit() and 15 <= len(номер) <= 22 else ""
 
 
 def _callback(provider: str = "google") -> str:
@@ -815,7 +834,7 @@ def google_user(params: dict, path: Path | None = None):
 def discord_start_url(next_: str) -> str:
     if not providers()["discord"]:
         raise AuthError("Входът с Discord още не е настроен.", 503)
-    query = {"client_id": _env("DISCORD_CLIENT_ID"), "redirect_uri": _callback("discord"),
+    query = {"client_id": discord_client_id(), "redirect_uri": _callback("discord"),
              "response_type": "code", "scope": "identify email", "prompt": "none",
              "state": _remember_state(next_, "", "discord")}
     return "https://discord.com/oauth2/authorize?" + urllib.parse.urlencode(query)
@@ -831,7 +850,7 @@ def discord_user(params: dict, path: Path | None = None):
     if not code:
         raise AuthError("Липсва код за вход.")
     tokens = _post_form("https://discord.com/api/oauth2/token", {
-        "code": code, "client_id": _env("DISCORD_CLIENT_ID"), "client_secret": _env("DISCORD_CLIENT_SECRET"),
+        "code": code, "client_id": discord_client_id(), "client_secret": _env("DISCORD_CLIENT_SECRET"),
         "redirect_uri": _callback("discord"), "grant_type": "authorization_code"})
     me = _get_json("https://discord.com/api/users/@me", tokens["access_token"])
     discord_id = str(me.get("id") or "")
