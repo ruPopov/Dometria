@@ -585,5 +585,8 @@
  "магазин": "shop",
  "снимка": "photo",
  "размери": "dimensions",
- "вид": "type"
+ "вид": "type",
+ "Включен в {планове}": "Included in {планове}",
+ "{план} — {брой} на месец": "{план} — {брой} a month",
+ "AI Render работи върху готов 3D план. Качете чертеж — след няколко минути ще го разгледате в 3D и ще направите от него фотореалистично изображение.": "AI Render works on a finished 3D plan. Upload a floor plan — in a few minutes you can explore it in 3D and turn it into a photorealistic image."
 }

@@ -86,10 +86,69 @@ function products(list){
   }).join('');
 }
 
+/* ---------- AI Render: плъзгач между 3D кадъра и фотографията ----------
+   Вляво от линията — кадърът от огледа, вдясно — същият кадър след AI Render.
+   Влачи се с мишка или пръст (вертикалното превъртане остава на пръста),
+   стрелките движат невидимия плъзгач. При първата поява линията веднъж
+   минава от 3D към резултата — без това при намалено движение. */
+{
+  const frame = $('.hp-ai-frame');
+  const range = $('.hp-ai-range');
+  if(frame && range){
+    let pos = 50, glide = null;
+    const set = value => {
+      pos = Math.max(0, Math.min(100, value));
+      frame.style.setProperty('--pos', pos + '%');
+      frame.dataset.edge = pos < 14 ? 'left' : pos > 86 ? 'right' : '';
+      range.value = String(Math.round(pos));
+    };
+    const stopGlide = () => { if(glide){ cancelAnimationFrame(glide); glide = null; } };
+    const fromPointer = event => {
+      const box = frame.getBoundingClientRect();
+      set((event.clientX - box.left) / box.width * 100);
+    };
+    let dragging = false;
+    frame.addEventListener('pointerdown', event => {
+      stopGlide();
+      dragging = true;
+      frame.classList.add('is-dragging');
+      frame.setPointerCapture?.(event.pointerId);
+      fromPointer(event);
+    });
+    frame.addEventListener('pointermove', event => { if(dragging) fromPointer(event); });
+    const end = () => { dragging = false; frame.classList.remove('is-dragging'); };
+    frame.addEventListener('pointerup', end);
+    frame.addEventListener('pointercancel', end);
+    range.addEventListener('input', () => { stopGlide(); set(Number(range.value)); });
+    set(50);
+    if(!reducedMotion() && 'IntersectionObserver' in window){
+      const watch = new IntersectionObserver(entries => {
+        if(!entries.some(e => e.isIntersecting)) return;
+        watch.disconnect();
+        const from = 88, to = 50, ms = 1600, start = performance.now();
+        const ease = k => 1 - Math.pow(1 - k, 3);
+        const step = now => {
+          const k = Math.min(1, (now - start) / ms);
+          set(from + (to - from) * ease(k));
+          glide = k < 1 ? requestAnimationFrame(step) : null;
+        };
+        set(from);
+        glide = requestAnimationFrame(step);
+      }, {threshold: .45});
+      watch.observe(frame);
+    }
+  }
+}
+
 /* ---------- цените ---------- */
 async function pricing(section){
   let data;
   try{ data = await (await fetch('/api/pricing')).json(); }catch{ return; }
+  // в кои планове е AI Render и колко на месец — от същите данни като цените
+  const withAi = data.plans.filter(p => p.ai_renders > 0);
+  if(withAi.length) $$('[data-ai-plans]').forEach(el => {
+    el.textContent = t('Включен в {планове}', {планове: withAi.map(p => t('{план} — {брой} на месец', {план: p.name, брой: p.ai_renders})).join(' · ')});
+  });
   let cycle = 'month';
   const money = v => euro(v, Math.round(v * 100) % 100 ? 2 : 0);
   const yearly = p => p.yearly ?? p.monthly * 12 * (1 - data.yearly_discount);
@@ -164,7 +223,7 @@ api('/api/site').then(site => {
 
 /* ---------- поява: спокойно, веднъж ---------- */
 if(!reducedMotion() && 'IntersectionObserver' in window){
-  const items = $$('.hp-split, .hp-stage, .hp-screen, .hp-feats, .hp-walk, .hp-style, .hp-swatches li, .hp-steps, .hp-facts, .hp-plans, .hp-qa, .hp-products');
+  const items = $$('.hp-split, .hp-stage, .hp-screen, .hp-feats, .hp-walk, .hp-ai, .hp-ai-points, .hp-style, .hp-swatches li, .hp-steps, .hp-facts, .hp-plans, .hp-qa, .hp-products');
   items.forEach(el => el.classList.add('rv'));
   const seen = new IntersectionObserver(entries => entries.forEach(e => {
     if(e.isIntersecting){ e.target.classList.add('in'); seen.unobserve(e.target); }
