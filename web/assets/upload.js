@@ -657,9 +657,11 @@ function open3d(raw){
   const style = decodeURIComponent(location.hash.slice(1).split('?')[0]).split('/')[2] ||
                 ((plan?.result?.styles || []).some(s => s.id === liked) ? liked : '');
   const query = new URLSearchParams(style ? {style} : {});
-  ['add', 'room'].forEach(k => { if(extra.get(k)) query.set(k, extra.get(k)); });
+  // ?ai=1 — огледът отваря AI Render веднага (от „Опитай AI Render“ на началната)
+  ['add', 'room', 'ai'].forEach(k => { if(extra.get(k)) query.set(k, extra.get(k)); });
   const want = `/plans/${id}/viewer.html` + (query.toString() ? '?' + query : '');
-  if(extra.get('add')) history.replaceState(null, '', location.hash.split('?')[0]);   // веднъж — презареждане не добавя втори път
+  // веднъж — презареждане не добавя втори път и не отваря AI Render наново
+  if(extra.get('add') || extra.get('ai')) history.replaceState(null, '', location.hash.split('?')[0]);
   // огледът вече е отворен с добавения продукт — второто извикване (след плановете) не го презарежда
   if(!extra.get('add') && $('#v3d').src.includes(`/plans/${id}/viewer.html`) && $('#v3d').src.includes('add=')){
     $('#v3d-name').textContent = plan ? plan.name : '';
@@ -1030,7 +1032,24 @@ if(asked && /^[0-9a-f]{12}$/.test(asked)){
   const keep = location.hash.startsWith('#plan/') || location.hash.startsWith('#3d/');
   history.replaceState(null, '', location.pathname + (keep ? location.hash : '#plan/' + asked));
 }
-const firstPlans = loadPlans().then(() => { if(location.hash.startsWith('#3d/')) open3d(location.hash.split('/')[1]); });
+/* „Опитай AI Render“ от началната → /upload?ai=1 (през входа, ако трябва —
+   заявката се пази в ?next=). AI Render работи в 3D огледа на готов план:
+   отваря се последният готов план с него; без такъв — обяснение и нов план.
+   Достъпът (план Про/Макс, брой за месеца) проверява самият AI Render. */
+const wantAi = new URLSearchParams(location.search).get('ai') === '1';
+if(wantAi) history.replaceState(null, '', location.pathname + (location.hash || '#tablo'));
+function openAiRender(){
+  const ready = plans.find(p => p.stage === 'готово' && p.result);
+  if(ready){ location.hash = '#3d/' + ready.id + '?ai=1'; return; }
+  if(location.hash !== '#tablo') location.hash = '#tablo';
+  const note = $('#paid-note');
+  note.hidden = false;
+  note.innerHTML = `${text(t('AI Render работи върху готов 3D план. Качете чертеж — след няколко минути ще го разгледате в 3D и ще направите от него фотореалистично изображение.'))} <a href="#nov">${text(t('Нов план'))} →</a>`;
+}
+const firstPlans = loadPlans().then(() => {
+  if(wantAi) return openAiRender();
+  if(location.hash.startsWith('#3d/')) open3d(location.hash.split('/')[1]);
+});
 route();
 
 /* =================== разходката из таблото (onboarding.js) =================== */

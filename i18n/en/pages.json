@@ -896,5 +896,21 @@
  "Чертежът на примерния апартамент с разчетените размери": "The sample apartment's floor plan with the dimensions read",
  "Чертежът се разчита, вдига се в истинските размери и се обзавежда. Това е един и същ апартамент — 81,48 м², седем помещения, — на всеки етап.": "The plan is read, raised at its true size and furnished. It is the same apartment — 81.48 m², seven rooms — at every stage.",
  "Дневната на примерния апартамент — фотореалистичен изглед на 3D модела, построен от чертеж и обзаведен с продукти от магазини": "The living room of the sample apartment — a photorealistic view of the 3D model built from a floor plan and furnished with products from shops",
- "AI рендер на 3D модела": "AI render of the 3D model"
+ "AI рендер на 3D модела": "AI render of the 3D model",
+ "Изображението се създава от изкуствен интелект по кадъра и снимките на продуктите — дребни детайли могат да се различават от истинските.": "The image is created by artificial intelligence from the frame and the product photos — small details may differ from the real ones.",
+ "Истинските продукти": "The real products",
+ "Кадърът от 3D огледа — дневната вечер": "The frame from the 3D view — the living room in the evening",
+ "Маркирайте зона — извън нея кадърът остава 3D, с мек преход.": "Mark an area — outside it the frame stays 3D, with a soft transition.",
+ "Мебелите излизат по снимките от магазините — в своите цветове и материали.": "The furniture follows the shop photos — in its own colours and materials.",
+ "Плъзгач между 3D и резултата, изображение в 2K.": "A slider between 3D and the result, a 2K image.",
+ "Плъзнете, за да сравните": "Drag to compare",
+ "Превърнете своя 3D проект <em>във фотореалистична визуализация.</em>": "Turn your 3D project <em>into a photorealistic visualisation.</em>",
+ "Примерният апартамент · същата камера, същите продукти": "The sample apartment · the same camera, the same products",
+ "Само маркираното": "Only what you mark",
+ "Снима се от камерата в огледа — композицията, мебелите и материалите са от вашия проект.": "Taken from the camera in the 3D view — the composition, furniture and materials come from your project.",
+ "Сравнение и изтегляне": "Compare and download",
+ "Сравнение: 3D оглед и AI Render": "Comparison: 3D view and AI Render",
+ "Същият кадър след AI Render — дневната вечер като фотография": "The same frame after AI Render — the living room in the evening as a photograph",
+ "Точният кадър": "The exact frame",
+ "Включен в плановете Про и Макс.": "Included in the Pro and Max plans."
 }

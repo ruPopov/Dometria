@@ -329,6 +329,38 @@
 .hp-social svg{width:16px;height:16px}
 .hp-foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:.8rem}
 
+/* ---------- AI Render: кадърът от огледа и същият кадър като фотография ---------- */
+.hp-ai-sec{background:var(--paper)}
+.hp-ai-copy{display:grid;gap:22px;align-content:end}
+.hp-ai-plans{margin:0;font-size:.86rem;color:var(--ink-3)}
+.hp-ai{margin:0}
+.hp-ai-frame{--pos:50%;position:relative;aspect-ratio:3/2;overflow:hidden;background:#2a2722;
+  box-shadow:0 50px 100px -60px rgba(36,48,30,.55);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.hp-ai-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.hp-ai-before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.hp-ai-line{position:absolute;top:0;bottom:0;left:var(--pos);width:1px;background:rgba(253,252,249,.9);transform:translateX(-.5px);pointer-events:none}
+.hp-ai-line span{position:absolute;top:50%;left:0;width:44px;height:44px;transform:translate(-50%,-50%);background:var(--white);
+  box-shadow:0 10px 30px -12px rgba(20,26,16,.55);transition:transform .25s ease}
+.hp-ai-line span::before,.hp-ai-line span::after{content:"";position:absolute;top:50%;width:7px;height:7px;border:solid var(--ink);border-width:0 0 1.5px 1.5px}
+.hp-ai-line span::before{left:12px;transform:translateY(-50%) rotate(45deg)}
+.hp-ai-line span::after{right:12px;transform:translateY(-50%) rotate(-135deg)}
+.hp-ai-frame:hover .hp-ai-line span,.hp-ai-frame.is-dragging .hp-ai-line span{transform:translate(-50%,-50%) scale(1.06)}
+.hp-ai-range:focus-visible + .hp-ai-line span,.hp-ai-frame:has(.hp-ai-range:focus-visible) .hp-ai-line span{outline:2px solid var(--cobalt);outline-offset:3px}
+.hp-ai-tag{position:absolute;top:18px;padding:7px 10px;background:rgba(253,252,249,.94);color:var(--ink);
+  font:500 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;pointer-events:none;transition:opacity .3s}
+.hp-ai-tag-l{left:18px}
+.hp-ai-tag-r{right:18px}
+.hp-ai-frame[data-edge="left"] .hp-ai-tag-l,.hp-ai-frame[data-edge="right"] .hp-ai-tag-r{opacity:0}
+/* плъзгачът за клавиатурата и четците: невидим, но е фокусът на сравнението */
+.hp-ai-range{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hp-ai figcaption{display:flex;justify-content:space-between;gap:16px;padding-top:14px}
+.hp-ai-points{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.hp-ai-points li{display:grid;gap:10px;align-content:start;padding:26px 24px 0;border-left:1px solid var(--rule)}
+.hp-ai-points li:first-child{padding-left:0;border-left:0}
+.hp-ai-points b{font:500 1.45rem/1.15 var(--serif)}
+.hp-ai-points p{margin:0;color:var(--ink-2);font-size:.92rem}
+.hp-ai-sec .hp-note{margin-top:clamp(28px,3vw,40px)}
+
 /* ---------- поява ---------- */
 @media (prefers-reduced-motion: no-preference){
   .hp .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -370,6 +402,8 @@
   .hp-plans{grid-template-columns:1fr}
   .hp-plan,.hp-plan:first-child,.hp-plan:last-child{padding:30px 0;border-right:0;border-bottom:1px solid var(--rule)}
   .hp-plan.is-popular{padding:30px 20px}
+  .hp-ai-points{grid-template-columns:1fr 1fr;row-gap:28px}
+  .hp-ai-points li:nth-child(3){padding-left:0;border-left:0}
 }
 @media (max-width: 600px){
   .hp-materials .hp-note{white-space:normal;margin-top:28px}
@@ -404,4 +438,14 @@
   .hp-light-ticks{grid-column:1}
   .hp-qa details p{padding-right:0}
   .hp-foot-top{grid-template-columns:1fr 1fr}
+}
+@media (max-width: 600px){
+  .hp-ai-frame{aspect-ratio:4/3}
+  .hp-ai-tag{top:12px;padding:6px 8px;font-size:.6rem}
+  .hp-ai-tag-l{left:12px}
+  .hp-ai-tag-r{right:12px}
+  .hp-ai-line span{width:38px;height:38px}
+  .hp-ai figcaption{flex-direction:column;gap:6px}
+  .hp-ai-points{grid-template-columns:1fr;row-gap:0}
+  .hp-ai-points li,.hp-ai-points li:first-child,.hp-ai-points li:nth-child(3){padding:22px 0;border-left:0;border-bottom:1px solid var(--rule)}
 }

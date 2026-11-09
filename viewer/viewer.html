@@ -2252,6 +2252,7 @@ scene.add(selection);
 
 let meta = null, presets = {}, modelSphere = null, modelBox = null, floorSize = 8;
 let world = null;              // небето и градът отвън (viewer/world.js)
+let aiPanel = null;            // AI Render (viewer/ai-render.js) — за ?ai=1
 let furnitureGroup = new THREE.Group();
 scene.add(furnitureGroup);
 // гърбът на кухнята — плочката между плота и горните шкафове; върви с мебелите
@@ -2371,7 +2372,7 @@ fetch('./model.json', {cache: 'no-cache'})
     window.dbg = {parts, scene, renderer, camera, THREE, windowLights, key, hemi, occlusion, draw, orbit, quality};
   // фотореалистичният изглед (ai-render.js): точният кадър от камерата → Gemini → сравнение
   if(!EMBED && !CAPTURE){
-    const aiRender = setupAiRender({
+    const aiRender = aiPanel = setupAiRender({
       THREE, renderer, scene, camera, tr, draw, resize,
       buttons: [el('dockAi'), el('pvAi')],
       helpers: () => [selection, heatGroup],
@@ -5473,7 +5474,8 @@ if(guideAllowed){
     // сама се предлага само ако може да се запомни, че е видяна (профилът или
     // разрешените функционални бисквитки) — иначе би идвала при всяко отваряне;
     // от „Помощ“ се пуска винаги
-    if(!done && !presenting && (guideUser || allowed('functional'))) setTimeout(offerTour, 700);
+    // дошли са за AI Render (?ai=1) — разходката не застава отгоре
+    if(!done && !presenting && !AI_ASKED && (guideUser || allowed('functional'))) setTimeout(offerTour, 700);
   })();
 }
 
@@ -5482,6 +5484,28 @@ if(guideAllowed){
    стаята. Предметът идва в истинските си размери (същият ред като от „Каталог“
    в огледа), сумата се смята наново; адресът се чисти — презареждане не го
    добавя втори път. */
+/* ?ai=1 — „Опитай AI Render“ от началната (през таблото): щом апартаментът и
+   текстурите са готови, се отваря AI Render. Без план Про/Макс той сам показва
+   защо не може и откъде се взима — тук нищо не се заобикаля. */
+const AI_ASKED = PARAMS.get('ai') === '1';
+if(AI_ASKED){
+  (async () => {
+    for(let i = 0; i < 240 && (loadingEl.style.display !== 'none' || !furniturePieces().length || !aiPanel); i++) await wait(500);
+    const clean = new URLSearchParams(location.search);
+    clean.delete('ai');
+    history.replaceState(null, '', location.pathname + (clean.toString() ? '?' + clean : '') + location.hash);
+    if(!aiPanel) return;
+    // фотографията е на стая, не на макета отгоре: камерата на фотографа в дневната
+    if(mode === 'orbit'){
+      const cam = findCamera('hero') || findCamera('living');
+      if(cam){ goToCamera(cam); settleProbes(); }
+    }
+    await whenTexturesReady().catch(() => null);
+    for(let i = 0; i < 20; i++) await nextFrame();
+    aiPanel.open();
+  })();
+}
+
 if(PARAMS.get('add')){
   (async () => {
     for(let i = 0; i < 240 && (loadingEl.style.display !== 'none' || !furniturePieces().length); i++) await wait(500);
