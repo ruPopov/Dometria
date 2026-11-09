@@ -87,7 +87,11 @@ TEXTS = {
 
 
 def letter(*, email: str, name: str, url: str, lang: str = "bg") -> tuple[str, str, str]:
-    """(тема, html, текст) на писмото — в темата Dometria, с голям бутон."""
+    """(тема, html, текст) на писмото — в темата Dometria, с голям бутон. На английски за всички
+    (email_codes.ПИСМАТА); връзката води към страницата на езика на човека."""
+    from core.email_codes import ПИСМАТА
+
+    lang = ПИСМАТА
     from core import webmail
 
     т = TEXTS.get(lang, TEXTS["bg"])
