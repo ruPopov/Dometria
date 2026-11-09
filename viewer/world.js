@@ -188,6 +188,35 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+/* Сянката под модела е само от слънцето. ShadowMaterial смесва сенките от
+   всички светлини, а лампите в стаите без прозорец светят и денем: за тях
+   стените закриват цялата земя около апартамента — тя излизаше засенчена
+   навсякъде и сянката на сградата не личеше (от есента). */
+const SUN_SHADOW_MASK = /* glsl */`
+float getShadowMask() {
+  float shadow = 1.0;
+  #ifdef USE_SHADOWMAP
+  #if NUM_DIR_LIGHT_SHADOWS > 0
+  DirectionalLightShadow directionalLight;
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
+    directionalLight = directionalLightShadows[ i ];
+    shadow *= receiveShadow ? getShadow( directionalShadowMap[ i ], directionalLight.shadowMapSize, directionalLight.shadowIntensity, directionalLight.shadowBias, directionalLight.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
+  }
+  #pragma unroll_loop_end
+  #endif
+  #endif
+  return shadow;
+}
+`;
+function sunShadowOnly(material){
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmask_pars_fragment>', SUN_SHADOW_MASK);
+  };
+  material.customProgramCacheKey = () => 'archi-sun-shadow-only';
+  return material;
+}
+
 export class World {
   /**
    * @param {THREE.Scene} scene
@@ -280,8 +309,8 @@ export class World {
 
     /* Студиото: сянката на апартамента върху безкраен светъл под. Самият
        под е невидим — остава само сянката, фонът е градиент. */
-    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2),
-                                   new THREE.ShadowMaterial({opacity: 0.16, depthWrite: false}));
+    const catcher = new THREE.Mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), sunShadowOnly(
+                                   new THREE.ShadowMaterial({opacity: 0.16, depthWrite: false})));
     catcher.position.set(this.centre.x, this.floorY - 0.002, this.centre.z);
     catcher.receiveShadow = true;
     catcher.name = 'Сянка под модела';

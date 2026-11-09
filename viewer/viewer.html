@@ -3675,6 +3675,8 @@ function setCut(height){
   [parts.glass, parts.joinery, parts.cove, parts.strip, parts.island, parts.islandStrip,
    parts.islandSlats, parts.islandFelt, parts.ledLines].filter(Boolean)
     .forEach(node => cutMaterial(node.material));
+  // плочките на банята — със стените (иначе над срязаната баня стърчеше кутия)
+  (parts.bathTiles || []).forEach(({node}) => cutMaterial(node.material));
   furnitureGroup.children.forEach(piece => {
     const kind = piece.userData.entry?.category;
     if(kind === 'curtain' || kind === 'blind'){
