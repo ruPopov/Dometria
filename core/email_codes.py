@@ -35,6 +35,8 @@ TTL = 10 * 60
 НА_ЧАС = 6
 ДО_НОВ_КОД = 60 * 60          # нов код за заявката — до час след първия
 ЦЕЛИ = ("register", "login", "2fa-on", "2fa-off")
+# Писмата са на английски за всички (решение от 09.11.2026) — българските текстове остават в TEXTS
+ПИСМАТА = "en"
 
 _lock = threading.Lock()
 _писма: dict[str, list[float]] = {}
@@ -137,6 +139,7 @@ def letter(purpose: str, *, code: str, email: str, name: str = "", lang: str = "
     """(тема, html, текст) на писмото с кода — голям и слят: Gmail (и iOS) го разпознават като код
     за потвърждение и предлагат „Копиране на кода“ само когато цифрите са едно цяло до думата „код“;
     с „123 456“ не го разпознаваха. Разредени са само на вид (letter-spacing)."""
+    lang = ПИСМАТА
     from core import webmail
 
     т = TEXTS.get(lang, TEXTS["bg"])
@@ -157,6 +160,7 @@ def letter(purpose: str, *, code: str, email: str, name: str = "", lang: str = "
 
 def notice(kind: str, *, email: str, name: str = "", lang: str = "bg") -> tuple[str, str, str]:
     """Писмото „добавена/сменена парола“ — без код, за сведение."""
+    lang = ПИСМАТА
     from core import webmail
 
     т = TEXTS.get(lang, TEXTS["bg"])

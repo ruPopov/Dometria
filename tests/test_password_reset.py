@@ -32,10 +32,11 @@ def _знак(писмо) -> str:
 def test_писмото_е_в_темата_с_голям_бутон(база):
     password_reset.request("Ana@Primer.bg", "1.2.3.4", "bg")
     до, тема, html, текст = база[0]
-    assert до == "ana@primer.bg" and тема == "Смяна на паролата за Dometria"
+    # писмата са на английски за всички, дори от българската страница (email_codes.ПИСМАТА)
+    assert до == "ana@primer.bg" and тема == "Reset your Dometria password"
     знак = _знак(база[0])
-    assert f"https://app.dometria.app/reset?t={знак}" in html and "Задай нова парола" in html
-    assert "Здравейте, Ана," in html and "logo-on-indigo.png" in html and "ic-instagram.png" in html
+    assert f"https://app.dometria.app/reset?t={знак}" in html and "Set a new password" in html
+    assert "Hi Ана," in html and "logo-on-indigo.png" in html and "ic-instagram.png" in html
     assert знак not in (auth.DB_PATH.read_bytes().decode("latin-1"))           # в базата — само отпечатъкът
     password_reset.request("ana@primer.bg", "1.2.3.4", "en")
     assert база[1][1] == "Reset your Dometria password" and "Set a new password" in база[1][2]
