@@ -11,6 +11,9 @@
     POST /api/login, /api/logout, /api/logout-all, /api/password
     POST /api/users/<id>/plan {plan, seconds} · /generations {change} · /unlink
          /api/users/<id>/delete {confirm: имейлът} — профилът и плановете му (server.py)
+    GET  /api/discord/meta, /api/discord/posts      каналите и ролите; пратеното от панела
+    POST /api/discord/send · /api/discord/posts/<id>/edit · /delete   съобщения от бота
+         (core/admin_discord.py; с файловете — до 14 MB)
 
 Защита: бисквитка само за този адрес (HttpOnly, SameSite=Strict, Secure през
 HTTPS), POST само с JSON от същия адрес, CSP без чужди скриптове, без iframe.
@@ -31,7 +34,7 @@ FONTS = auth.ROOT / "web" / "assets" / "fonts"
 BRAND = {"/favicon.svg": auth.ROOT / "web" / "assets" / "favicon.svg",
          "/icons.svg": auth.ROOT / "web" / "assets" / "icons.svg"}
 ИМЕ = re.compile(r"^[\w.-]+$")
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com; "
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; "
        "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
@@ -103,7 +106,7 @@ def _cookie(h, token: str, max_age: int) -> str:
     return f"{admin.COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}{secure}"
 
 
-def _body(h) -> dict | None:
+def _body(h, предел: int = 16 * 1024) -> dict | None:
     """JSON тялото на POST — само от същия адрес и само JSON (обикновена форма от чужд сайт не минава)."""
     произход = h.headers.get("Origin")
     if произход and urlparse(произход).netloc != h.headers.get("Host", ""):
@@ -116,7 +119,7 @@ def _body(h) -> dict | None:
         дължина = int(h.headers.get("Content-Length", "0"))
     except ValueError:
         дължина = 0
-    if дължина > 16 * 1024:
+    if дължина > предел:
         _error(h, 413, "твърде голяма заявка")
         return None
     try:
@@ -171,6 +174,14 @@ def _get(h, път: str, параметри: dict, кой: dict | None) -> None:
         from core.ingest import tripo
 
         return _json(h, {"tripo": tripo.config()})
+    if път == "/api/discord/meta":
+        from core import admin_discord
+
+        return _json(h, admin_discord.meta())
+    if път == "/api/discord/posts":
+        from core import admin_discord
+
+        return _json(h, {"posts": admin_discord.posts()})
     if път == "/api/users":
         try:
             offset = max(0, int(параметри.get("offset", "0")))
@@ -184,7 +195,7 @@ def _get(h, път: str, параметри: dict, кой: dict | None) -> None:
 
 
 def _post(h, път: str, кой: dict | None) -> None:
-    данни = _body(h)
+    данни = _body(h, 14 * 1024 * 1024 if път.startswith("/api/discord/") and кой else 16 * 1024)
     if данни is None:
         return None
     if път == "/api/login":
@@ -208,6 +219,18 @@ def _post(h, път: str, кой: dict | None) -> None:
             return _json(h, tripo.Client.from_env().balance())
         except tripo.TripoError as error:
             return _error(h, 400, tripo.redact(error.message))
+    if път.startswith("/api/discord/"):
+        from core import admin_discord
+
+        if път == "/api/discord/send":
+            return _json(h, admin_discord.send(кой, данни))
+        части = път.split("/")
+        if len(части) == 6 and части[3] == "posts" and части[4].isdigit():
+            if части[5] == "edit":
+                return _json(h, admin_discord.edit(кой, int(части[4]), данни))
+            if части[5] == "delete":
+                return _json(h, admin_discord.delete(кой, int(части[4])))
+        return _error(h, 404, "няма такъв адрес")
     части = път.split("/")
     if len(части) == 5 and части[2] == "users" and части[3].isdigit():
         номер, действие = int(части[3]), части[4]

@@ -84,11 +84,11 @@ def _db():
     return con
 
 
-def _bot(път: str, тяло: dict) -> dict:
+def _bot(път: str, тяло: dict, timeout: int = 15) -> dict:
     заявка = urllib.request.Request(БОТ + път, json.dumps(тяло).encode(),
                                     {"Content-Type": "application/json", "X-Secret": _secret().decode()})
     try:
-        with urllib.request.urlopen(заявка, timeout=15) as отговор:
+        with urllib.request.urlopen(заявка, timeout=timeout) as отговор:
             return json.loads(отговор.read())
     except urllib.error.HTTPError as error:
         try:

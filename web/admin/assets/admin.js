@@ -1,6 +1,8 @@
 /* Dometria Admin — панелът (admin.<домейна>). Без външни библиотеки: графиките
    са SVG, движението — CSS + requestAnimationFrame. Данните — /api/* (core/admin_web.py).
-   Разделите: #/ табло · #/users потребители · #/activity активност · #/settings настройки. */
+   Разделите: #/ табло · #/users потребители · #/activity активност · #/discord съобщения от
+   бота (discord.js) · #/settings настройки. */
+import { renderDiscord } from './discord.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -247,12 +249,13 @@ const VIEWS = {
   dash: { title: 'Табло', crumb: 'Преглед', render: renderDash },
   users: { title: 'Потребители', crumb: 'Профили', render: renderUsers },
   activity: { title: 'Активност', crumb: 'Събития', render: renderActivity },
+  discord: { title: 'Discord', crumb: 'Съобщения от бота', render: (view) => renderDiscord(view, { $, $$, api, post, esc, toast, confirmBox, busy }) },
   settings: { title: 'Настройки', crumb: 'Профил', render: renderSettings },
 };
 let current = null, dashTimer = null;
 
 function route() {
-  const name = { '#/users': 'users', '#/activity': 'activity', '#/settings': 'settings' }[location.hash] || 'dash';
+  const name = { '#/users': 'users', '#/activity': 'activity', '#/discord': 'discord', '#/settings': 'settings' }[location.hash] || 'dash';
   if (name === current) return;
   current = name;
   clearInterval(dashTimer);
