@@ -134,6 +134,26 @@ def test_discord_вход_и_свързване_по_имейла(база, monk
     assert auth.finish({"state": state, "code": "c"}, provider="discord")[0]["email"] == "ivan@primer.bg"
 
 
+def test_discord_client_id_от_токена_на_бота(tmp_path, monkeypatch):
+    import base64
+    конфигурация = tmp_path / "config.json"
+    част = base64.b64encode(b"1559131267927375942").decode().rstrip("=")
+    конфигурация.write_text(json.dumps({"token": f"{част}.XyZ.tainata-na-bota"}), encoding="utf-8")
+    стойности = {"DOMETRIA_BOT_CONFIG": str(конфигурация), "ARCHISTUDIO_PUBLIC_URL": "https://dometria.example"}
+    monkeypatch.setattr(auth, "_env", lambda name: стойности.get(name, ""))
+    assert auth.discord_client_id() == "1559131267927375942"
+    assert auth.providers()["discord"] is False                          # без Client Secret — не
+    стойности["DISCORD_CLIENT_SECRET"] = "s"
+    assert auth.providers()["discord"] is True
+    адрес = auth.start_url("/upload", "discord")
+    assert "client_id=1559131267927375942" in адрес and "tainata" not in адрес
+    стойности["DISCORD_CLIENT_ID"] = "123456789012345678"                  # изричният е с предимство
+    assert auth.discord_client_id() == "123456789012345678"
+    конфигурация.write_text("{}", encoding="utf-8")
+    del стойности["DISCORD_CLIENT_ID"]
+    assert auth.discord_client_id() == "" and auth.providers()["discord"] is False
+
+
 def test_discord_без_потвърден_имейл_и_чужд_state(база, monkeypatch):
     _, state, _ = _discord(monkeypatch, {"id": "8003", "username": "x", "email": "x@primer.bg", "verified": False})
     with pytest.raises(auth.AuthError, match="потвърди"):
