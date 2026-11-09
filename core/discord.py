@@ -102,18 +102,31 @@ def _bot(път: str, тяло: dict, timeout: int = 15) -> dict:
 
 def verify(user_id: int, token: str | None) -> dict:
     """„Верифицирай“: ролята на плана за Discord профила от знака."""
-    discord_id = check(token)
+    return _link(user_id, check(token))
+
+
+def join(user_id: int, discord_id: str, access_token: str) -> dict:
+    """Вход с Discord: ботът добавя човека в сървъра (обхват guilds.join — достъпът е
+    от самия вход и не се пази) направо с ролята на плана и връзва профила —
+    без „Verify“. Ако вече е в сървъра — само ролята и връзката."""
+    return _link(user_id, str(discord_id), access_token)
+
+
+def _link(user_id: int, discord_id: str, access_token: str | None = None) -> dict:
     сега = plan_of(user_id)
     with _db() as con:
         стари = [r["discord_id"] for r in con.execute(
             "SELECT discord_id FROM discord_links WHERE user_id = ? AND discord_id != ?", (user_id, discord_id))]
-    отговор = _bot("/link", {"discord_id": discord_id, "plan": сега["plan"], "drop": стари})
+    заявка = {"discord_id": discord_id, "plan": сега["plan"], "drop": стари}
+    if access_token:
+        заявка["access_token"] = access_token
+    отговор = _bot("/link", заявка)
     with _db() as con:                       # записва се чак щом ботът е сложил ролята
         con.execute("DELETE FROM discord_links WHERE user_id = ? OR discord_id = ?", (user_id, discord_id))
         con.execute("INSERT INTO discord_links(discord_id, user_id, at) VALUES(?, ?, ?)",
                     (discord_id, user_id, time.time()))
     return {"plan": сега["plan"], "plan_name": сега["plan_name"], "role": отговор.get("role"),
-            "discord": отговор.get("name"), "guild": отговор.get("guild")}
+            "discord": отговор.get("name"), "guild": отговор.get("guild"), "joined": bool(отговор.get("joined"))}
 
 
 def preview(token: str | None) -> dict:
