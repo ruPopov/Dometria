@@ -109,12 +109,58 @@ def build_output(project, out_dir: Path, furnish: bool = True,
     return paths
 
 
+# gltfpack (meshoptimizer, vendor/gltfpack): мебелите в пакета се свиват с
+# meshopt; нормалите с 10 бита. Позициите и UV остават в метри и в [0, 1]
+# (`-vpf`, `-vtf`): шарката на дървото и плата се нанася по позицията на
+# върха, а картините в рамките — по UV, които огледът ползва без текстура във
+# файла (`-kv` ги пази) — с целочислените кадрите се разминаваха. Имената на
+# възлите, материалите и extras (видът на материала, `archi`) остават.
+# Огледът ги разчита с MeshoptDecoder.
+GLTFPACK = Path(__file__).resolve().parent / "vendor" / "gltfpack"
+GLTFPACK_ARGS = ["-cc", "-kn", "-km", "-ke", "-kv", "-vpf", "-vtf", "-vn", "10"]
+GLTFPACK_CACHE = Path(__file__).resolve().parent / ".cache" / "gltfpack"
+
+
+def свит_модел(път: Path) -> bytes:
+    """Моделът за пакета — свит, ако има gltfpack и го може; иначе какъвто е.
+    Свитото се пази по съдържанието: нов строеж на същите модели е мигновен."""
+    import hashlib
+    import subprocess
+    import tempfile
+
+    байтове = път.read_bytes()
+    if not GLTFPACK.exists() or байтове[:4] != b"glTF":
+        return байтове
+    ключ = hashlib.sha1(байтове)
+    ключ.update(" ".join(GLTFPACK_ARGS).encode())
+    ключ.update(str(GLTFPACK.stat().st_size).encode())          # друга версия — наново
+    кеш = GLTFPACK_CACHE / f"{ключ.hexdigest()}.glb"
+    if кеш.exists():
+        return кеш.read_bytes()
+    with tempfile.TemporaryDirectory() as папка:
+        изход = Path(папка) / "out.glb"
+        try:
+            резултат = subprocess.run([str(GLTFPACK), "-i", str(път), "-o", str(изход), *GLTFPACK_ARGS],
+                                      capture_output=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired):
+            return байтове
+        if резултат.returncode or not изход.exists():
+            return байтове
+        свито = изход.read_bytes()
+    if len(свито) >= len(байтове):
+        свито = байтове
+    GLTFPACK_CACHE.mkdir(parents=True, exist_ok=True)
+    кеш.write_bytes(свито)
+    return свито
+
+
 def за_зрителя(out_dir: Path) -> dict:
     """Готовото за браузъра — тежкото е тук, на сървъра, веднъж.
 
     * Мебелите на всеки стил стават един файл (`bundles/<стил>.bin`): 130
       заявки за модели се свеждат до една, а редът и мястото на всеки модел
-      в него са в `model.json` (`styles[стил].bundle`).
+      в него са в `model.json` (`styles[стил].bundle`). Моделите в него са
+      свити с gltfpack (`свит_модел`) — около два пъти по-малко за сваляне.
     * Печатът на строежа (`build`) — от съдържанието: огледът добавя `?v=`
       с него към адресите, а сървърът казва на браузъра да ги пази; нов
       строеж — нов печат, старото не се показва.
@@ -142,7 +188,7 @@ def за_зрителя(out_dir: Path) -> dict:
                     адреси.append(адрес)
         файлове, части, отместване = {}, [], 0
         for адрес in адреси:
-            байтове = (out_dir / адрес).read_bytes()
+            байтове = свит_модел(out_dir / адрес)
             файлове[адрес] = [отместване, len(байтове)]
             части.append(байтове)
             отместване += len(байтове)

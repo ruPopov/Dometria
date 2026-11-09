@@ -8,9 +8,11 @@
  */
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {loadLibrary, dressPiece} from './materials.js';
 
-const loader = new GLTFLoader();
+// моделите в пакетите са свити с gltfpack (build.свит_модел)
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();   // адрес → обещание за заредения модел
 
 /* Печатът на строежа (`model.json` → `build`): с него адресите са
@@ -37,28 +39,59 @@ export function useBuild(build, styles){
   });
 }
 
-/* Сваля пакета веднъж и казва докъде е стигнал (в мегабайти). */
+/* Сваля пакета веднъж и казва докъде е стигнал (в мегабайти). Всеки модел
+   се разчита, щом пристигнат неговите байтове — не след целия пакет: при
+   бавна връзка разчитането върви успоредно със свалянето. */
+const streams = new Map();     // url на пакета → {data, got, error, waiters, listeners}
+function wake(stream){ stream.waiters = stream.waiters.filter(check => !check()); }
 function fetchBundle(bundle, onBytes){
   if(!bundleData.has(bundle.url)){
-    bundleData.set(bundle.url, (async () => {
+    const stream = {data: new Uint8Array(bundle.bytes), got: 0, error: null, waiters: [], listeners: []};
+    streams.set(bundle.url, stream);
+    const loading = (async () => {
       const response = await fetch(bundle.url + свежо);
       if(!response.ok) throw new Error(bundle.url + ' (' + response.status + ')');
-      if(!response.body || !onBytes) return response.arrayBuffer();
+      if(!response.body){
+        stream.data = new Uint8Array(await response.arrayBuffer());
+        stream.got = stream.data.length;
+        wake(stream);
+        return stream.data.buffer;
+      }
       const reader = response.body.getReader();
-      const out = new Uint8Array(bundle.bytes);
-      let got = 0;
       for(;;){
         const {done, value} = await reader.read();
         if(done) break;
-        if(got + value.length > out.length) return new Blob([out.subarray(0, got), value]).arrayBuffer();
-        out.set(value, got);
-        got += value.length;
-        onBytes(got, bundle.bytes);
+        if(stream.got + value.length > stream.data.length){
+          // пакетът е по-голям от обявеното (стар model.json) — расте
+          const bigger = new Uint8Array(Math.max(stream.data.length * 2, stream.got + value.length));
+          bigger.set(stream.data.subarray(0, stream.got));
+          stream.data = bigger;
+        }
+        stream.data.set(value, stream.got);
+        stream.got += value.length;
+        stream.listeners.forEach(listener => listener(stream.got, bundle.bytes));
+        wake(stream);
       }
-      return out.buffer;
-    })());
+      return stream.data.buffer;
+    })();
+    loading.catch(error => { stream.error = error; wake(stream); });
+    bundleData.set(bundle.url, loading);
   }
+  if(onBytes) streams.get(bundle.url).listeners.push(onBytes);
   return bundleData.get(bundle.url);
+}
+/* Байтовете на един модел — щом пристигнат. */
+function bytesOf(bundle, offset, length){
+  fetchBundle(bundle);
+  const stream = streams.get(bundle.url);
+  return new Promise((resolve, reject) => {
+    const check = () => {
+      if(stream.got >= offset + length){ resolve(stream.data.slice(offset, offset + length).buffer); return true; }
+      if(stream.error){ reject(stream.error); return true; }
+      return false;
+    };
+    if(!check()) stream.waiters.push(check);
+  });
 }
 
 /* Общият стол е в пакетите на няколко стила: взима се пакетът на стила,
@@ -75,10 +108,12 @@ function placeOf(url, style){
 function loadModel(url, style = ''){
   if(!cache.has(url)){
     const място = placeOf(url, style);
+    const alone = () => loader.loadAsync(url + свежо).then(gltf => gltf.scene);
     cache.set(url, място
-      ? fetchBundle(място[0]).then(buffer => loader.parseAsync(buffer.slice(място[1], място[1] + място[2]), ''))
-                            .then(gltf => gltf.scene)
-      : loader.loadAsync(url + свежо).then(gltf => gltf.scene));
+      // пакетът не дойде — моделът поотделно
+      ? bytesOf(...място).then(bytes => loader.parseAsync(bytes, ''), () => null)
+                         .then(gltf => gltf ? gltf.scene : alone())
+      : alone());
   }
   return cache.get(url);
 }
@@ -217,10 +252,14 @@ export async function loadStyle(entries, onProgress, style = ''){
   group.name = 'Мебели';
   await loadLibrary();
 
-  // пакетът на стила — първо, с напредъка в мегабайти
+  // пакетът на стила с напредъка в мегабайти; предметите се правят, докато
+  // той пристига, и се показват заедно накрая
   const bundle = bundles.get(style);
+  let downloading = false;
   if(bundle && onProgress){
-    await fetchBundle(bundle, (got, all) => onProgress(got / 1e6, all / 1e6, 'MB')).catch(() => null);
+    downloading = true;
+    fetchBundle(bundle, (got, all) => onProgress(got / 1e6, all / 1e6, 'MB'))
+      .catch(() => null).finally(() => { downloading = false; });
   }
   let done = 0;
   const pieces = await Promise.all(entries.map(async entry => {
@@ -230,7 +269,8 @@ export async function loadStyle(entries, onProgress, style = ''){
     }catch(error){
       console.warn('Не се зареди', entry.model_url, error);
     }
-    if(onProgress) onProgress(++done, entries.length);
+    ++done;
+    if(onProgress && !downloading) onProgress(done, entries.length);
     return piece;
   }));
 
