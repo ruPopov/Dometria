@@ -588,5 +588,9 @@
  "вид": "type",
  "Включен в {планове}": "Included in {планове}",
  "{план} — {брой} на месец": "{план} — {брой} a month",
- "AI Render работи върху готов 3D план. Качете чертеж — след няколко минути ще го разгледате в 3D и ще направите от него фотореалистично изображение.": "AI Render works on a finished 3D plan. Upload a floor plan — in a few minutes you can explore it in 3D and turn it into a photorealistic image."
+ "AI Render работи върху готов 3D план. Качете чертеж — след няколко минути ще го разгледате в 3D и ще направите от него фотореалистично изображение.": "AI Render works on a finished 3D plan. Upload a floor plan — in a few minutes you can explore it in 3D and turn it into a photorealistic image.",
+ "Входът с Discord още не е включен на този сървър — засега влезте с имейл.": "Discord sign-in isn't enabled on this server yet — please sign in with email for now.",
+ "Този имейл влиза с Google": "This email signs in with Google",
+ "Този имейл влиза с Discord": "This email signs in with Discord",
+ "Този имейл влиза с Google или Discord": "This email signs in with Google or Discord"
 }

@@ -236,7 +236,8 @@ def user(user_id: int) -> dict:
         sessions = con.execute("SELECT COUNT(*) FROM sessions WHERE user_id = ? AND expires_at > ?",
                                (user_id, time.time())).fetchone()[0]
     return {"id": r["id"], "email": r["email"], "name": r["name"] or r["email"].split("@")[0],
-            "created_at": r["created_at"], "providers": [p for p, k in (("парола", "password"), ("Google", "google_sub")) if r[k]],
+            "created_at": r["created_at"], "providers": [p for p, k in (("парола", "password"), ("Google", "google_sub"), ("Discord", "discord_id"))
+                          if k in r.keys() and r[k]],
             "sessions": sessions, **_plan_row(user_id),
             "subscription": dict(sub) if sub else None,
             "paid_active": billing.is_active(dict(sub) if sub else None),     # тогава не се трие

@@ -72,7 +72,7 @@ def test_пренасочването_е_само_в_сайта():
 
 def test_google_без_ключове_казва_го(база, monkeypatch):
     monkeypatch.setattr(auth, "_env", lambda name: "")
-    assert auth.providers() == {"google": False}
+    assert auth.providers() == {"google": False, "discord": False}
     with pytest.raises(auth.AuthError) as грешка:
         auth.start_url("/upload")
     assert грешка.value.code == 503 and "не е настроен" in str(грешка.value)
@@ -97,6 +97,50 @@ def test_google_с_ключове(база, monkeypatch):
     assert профил["avatar"] is None          # снимката от Google не се пази
     assert auth.email_status("ana@primer.bg") == {"exists": True, "password": False, "providers": ["google"]}
     with pytest.raises(auth.AuthError):                       # същият state не става втори път
+        auth.finish({"state": state, "code": "c"})
+
+
+def _discord(monkeypatch, me):
+    стойности = {"ARCHISTUDIO_PUBLIC_URL": "https://dometria.example", "DISCORD_CLIENT_ID": "123", "DISCORD_CLIENT_SECRET": "таен"}
+    monkeypatch.setattr(auth, "_env", lambda name: стойности.get(name, ""))
+    заявки = []
+    monkeypatch.setattr(auth, "_post_form", lambda url, data: заявки.append((url, data)) or {"access_token": "a-1"})
+    monkeypatch.setattr(auth, "_get_json", lambda url, token: dict(me) if token == "a-1" else {})
+    from urllib.parse import parse_qs, urlparse
+    адрес = auth.start_url("/catalog", "discord")
+    return адрес, parse_qs(urlparse(адрес).query)["state"][0], заявки
+
+
+def test_discord_вход_и_свързване_по_имейла(база, monkeypatch):
+    адрес, state, заявки = _discord(monkeypatch, {"id": "8001", "username": "ana", "global_name": "Ана",
+                                                   "email": "Ana@Primer.bg", "verified": True})
+    assert auth.providers()["discord"] and адрес.startswith("https://discord.com/oauth2/authorize?")
+    assert "scope=identify+email" in адрес and "таен" not in адрес
+    assert "redirect_uri=https%3A%2F%2Fdometria.example%2Fauth%2Fdiscord%2Fcallback" in адрес
+    профил, знак, напред = auth.finish({"state": state, "code": "c"}, provider="discord")
+    assert профил["email"] == "ana@primer.bg" and профил["name"] == "Ана" and профил["providers"] == ["discord"]
+    assert напред == "/catalog" and auth.user_id_for(знак)
+    assert заявки[0][1]["client_secret"] == "таен" and заявки[0][1]["redirect_uri"].endswith("/auth/discord/callback")
+    assert auth.email_status("ana@primer.bg")["providers"] == ["discord"]
+    with pytest.raises(auth.AuthError, match="Discord"):              # без парола — казва с какво се влиза
+        auth.register("ana@primer.bg", "dulga-parola-1")
+    # профил с парола и същия имейл — Discord се свързва с него, не прави нов
+    auth.register("ivan@primer.bg", "dulga-parola-1")
+    _, state, _ = _discord(monkeypatch, {"id": "8002", "username": "ivan", "email": "ivan@primer.bg", "verified": True})
+    профил, _, _ = auth.finish({"state": state, "code": "c"}, provider="discord")
+    assert set(профил["providers"]) == {"password", "discord"}
+    # после влиза по Discord номера, дори имейлът в Discord да е сменен
+    _, state, _ = _discord(monkeypatch, {"id": "8002", "username": "ivan", "email": "drug@primer.bg", "verified": True})
+    assert auth.finish({"state": state, "code": "c"}, provider="discord")[0]["email"] == "ivan@primer.bg"
+
+
+def test_discord_без_потвърден_имейл_и_чужд_state(база, monkeypatch):
+    _, state, _ = _discord(monkeypatch, {"id": "8003", "username": "x", "email": "x@primer.bg", "verified": False})
+    with pytest.raises(auth.AuthError, match="потвърди"):
+        auth.finish({"state": state, "code": "c"}, provider="discord")
+    assert not auth.email_status("x@primer.bg")["exists"]
+    _, state, _ = _discord(monkeypatch, {"id": "8003", "username": "x", "email": "x@primer.bg", "verified": True})
+    with pytest.raises(auth.AuthError):                                   # state от Discord не става за Google
         auth.finish({"state": state, "code": "c"})
 
 
@@ -194,7 +238,9 @@ def test_неналичен_доставчик_връща_към_входа(съ
     monkeypatch.setattr(auth, "_env", lambda name: "")
     status, headers, _ = заявка(сървър, "GET", "/auth/google?next=/upload")
     assert status == 302 and headers["Location"].startswith("/login?error=")
-    assert заявка(сървър, "GET", "/api/auth/providers")[2] == {"google": False}
+    assert заявка(сървър, "GET", "/api/auth/providers")[2] == {"google": False, "discord": False}
+    status, headers, _ = заявка(сървър, "GET", "/auth/discord?next=/upload")
+    assert status == 302 and headers["Location"].startswith("/login?error=")
     assert заявка(сървър, "GET", "/auth/apple")[0] == 404
 
 
