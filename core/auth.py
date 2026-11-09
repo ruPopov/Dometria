@@ -19,8 +19,9 @@
                                                Google връща там: <адресът>/auth/google/callback
     GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=…
 
-Входът с Discord е OAuth 2.0 с код за достъп (обхват identify email), обменен
-на сървъра; профилът се намира по Discord номера или по потвърдения имейл.
+Входът с Discord е OAuth 2.0 с код за достъп (обхват identify email guilds.join),
+обменен на сървъра; профилът се намира по Discord номера или по потвърдения имейл,
+а ботът го добавя в Discord сървъра с ролята на плана (core/discord.join) — без „Verify“.
 Приложението е това на бота: Client ID се взима от токена му в
 ~/dometria-bot/config.json (първата част на токена е номерът на приложението;
 DOMETRIA_BOT_CONFIG — друг път, DISCORD_CLIENT_ID — изрично). Client Secret
@@ -835,7 +836,7 @@ def discord_start_url(next_: str) -> str:
     if not providers()["discord"]:
         raise AuthError("Входът с Discord още не е настроен.", 503)
     query = {"client_id": discord_client_id(), "redirect_uri": _callback("discord"),
-             "response_type": "code", "scope": "identify email", "prompt": "none",
+             "response_type": "code", "scope": "identify email guilds.join", "prompt": "none",
              "state": _remember_state(next_, "", "discord")}
     return "https://discord.com/oauth2/authorize?" + urllib.parse.urlencode(query)
 
@@ -871,4 +872,18 @@ def discord_user(params: dict, path: Path | None = None):
                 row_id = con.execute("INSERT INTO users(email, name, discord_id, created_at) VALUES(?, ?, ?, ?)",
                                      (email, name, discord_id, time.time())).lastrowid
             row = con.execute("SELECT * FROM users WHERE id = ?", (row_id,)).fetchone()
+    _into_discord_server(row["id"], discord_id, tokens.get("access_token", ""))
     return row, state["next"]
+
+
+def _into_discord_server(user_id: int, discord_id: str, access_token: str) -> None:
+    """В Discord сървъра с ролята на плана. Входът не зависи от това: бот, който не
+    отговаря, само се записва в дневника — „Verify“ остава като резервен път."""
+    from core import discord
+
+    try:
+        discord.join(user_id, discord_id, access_token)
+    except Exception as error:                     # noqa: BLE001 — входът продължава
+        import sys
+
+        sys.stderr.write(f"  Discord сървър при вход: {error}\n")

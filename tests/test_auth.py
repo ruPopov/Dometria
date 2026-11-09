@@ -101,6 +101,8 @@ def test_google_с_ключове(база, monkeypatch):
 
 
 def _discord(monkeypatch, me):
+    from core import discord
+    monkeypatch.setattr(discord, "_bot", lambda път, тяло, timeout=15: {})    # ботът — в отделен тест
     стойности = {"ARCHISTUDIO_PUBLIC_URL": "https://dometria.example", "DISCORD_CLIENT_ID": "123", "DISCORD_CLIENT_SECRET": "таен"}
     monkeypatch.setattr(auth, "_env", lambda name: стойности.get(name, ""))
     заявки = []
@@ -115,7 +117,7 @@ def test_discord_вход_и_свързване_по_имейла(база, monk
     адрес, state, заявки = _discord(monkeypatch, {"id": "8001", "username": "ana", "global_name": "Ана",
                                                    "email": "Ana@Primer.bg", "verified": True})
     assert auth.providers()["discord"] and адрес.startswith("https://discord.com/oauth2/authorize?")
-    assert "scope=identify+email" in адрес and "таен" not in адрес
+    assert "scope=identify+email+guilds.join" in адрес and "таен" not in адрес
     assert "redirect_uri=https%3A%2F%2Fdometria.example%2Fauth%2Fdiscord%2Fcallback" in адрес
     профил, знак, напред = auth.finish({"state": state, "code": "c"}, provider="discord")
     assert профил["email"] == "ana@primer.bg" and профил["name"] == "Ана" and профил["providers"] == ["discord"]
@@ -152,6 +154,25 @@ def test_discord_client_id_от_токена_на_бота(tmp_path, monkeypatch
     конфигурация.write_text("{}", encoding="utf-8")
     del стойности["DISCORD_CLIENT_ID"]
     assert auth.discord_client_id() == "" and auth.providers()["discord"] is False
+
+
+def test_discord_вход_слага_в_сървъра_без_verify(база, monkeypatch):
+    from core import discord
+    _, state, _ = _discord(monkeypatch, {"id": "8100", "username": "maria", "email": "maria@primer.bg", "verified": True})
+    заявки = []
+    monkeypatch.setattr(discord, "_bot", lambda път, тяло, timeout=15: заявки.append((път, тяло)) or
+                        {"role": "Free", "name": "maria", "guild": "1", "joined": True})
+    профил, знак, _ = auth.finish({"state": state, "code": "c"}, provider="discord")
+    assert заявки == [("/link", {"discord_id": "8100", "plan": "free", "drop": [], "access_token": "a-1"})]
+    assert discord.is_linked(auth.user_id_for(знак))
+    # ботът не отговаря — входът пак става, само без сървъра
+    _, state, _ = _discord(monkeypatch, {"id": "8101", "username": "petar", "email": "petar@primer.bg", "verified": True})
+
+    def счупен(път, тяло, timeout=15):
+        raise discord.DiscordError("Ботът в Discord не отговаря — опитайте след малко.", 503)
+    monkeypatch.setattr(discord, "_bot", счупен)
+    профил, знак, _ = auth.finish({"state": state, "code": "c"}, provider="discord")
+    assert профил["email"] == "petar@primer.bg" and not discord.is_linked(auth.user_id_for(знак))
 
 
 def test_discord_без_потвърден_имейл_и_чужд_state(база, monkeypatch):
