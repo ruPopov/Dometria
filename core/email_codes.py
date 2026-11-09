@@ -134,23 +134,24 @@ def _писмо(заглавие: str, тяло: str, тема: str, прегл�
 
 
 def letter(purpose: str, *, code: str, email: str, name: str = "", lang: str = "bg") -> tuple[str, str, str]:
-    """(тема, html, текст) на писмото с кода — голям, с разделени цифри."""
+    """(тема, html, текст) на писмото с кода — голям и слят: Gmail (и iOS) го разпознават като код
+    за потвърждение и предлагат „Копиране на кода“ само когато цифрите са едно цяло до думата „код“;
+    с „123 456“ не го разпознаваха. Разредени са само на вид (letter-spacing)."""
     from core import webmail
 
     т = TEXTS.get(lang, TEXTS["bg"])
     _, заглавие, увод = т[purpose]
     поздрав = т["hello"].format(име=htmlmod.escape(name)) if name else т["hello_anon"]
     бележка = т["note_login"] if purpose == "login" else т["note"]
-    цифри = f"{code[:3]} {code[3:]}"
     кутия = (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 22px"><tr>'
              f'<td style="padding:16px 26px;border-radius:14px;background:#f2f0ea;border:1px solid #e0dacf;'
              f'font:700 34px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em;color:#343a2c">'
-             f'{цифри}</td></tr></table>')
+             f'{code}</td></tr></table>')
     тяло = (f'<p>{поздрав}</p><p>{увод.format(имейл=htmlmod.escape(email))}</p>{кутия}'
             f'<p style="color:#6c705f;font-size:13px;line-height:1.6">{бележка}</p>')
     тема = т["subject"].format(код=code)
     текст = (f"{заглавие}\n\n{(т['hello'].format(име=name) if name else т['hello_anon'])}\n\n"
-             f"{webmail.to_text(увод.format(имейл=email))}\n\n    {цифри}\n\n{бележка}")
+             f"{webmail.to_text(увод.format(имейл=email))}\n\n    {code}\n\n{бележка}")
     return _писмо(заглавие, тяло, тема, т["subject"].format(код=code), lang, текст)
 
 

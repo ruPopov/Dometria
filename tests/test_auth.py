@@ -160,7 +160,7 @@ def регистрация(port, писма, данни):
 
     status, _, отговор = заявка(port, "POST", "/api/auth/register", данни)
     assert status == 202, отговор
-    код = "".join(re.search(r"\b(\d{3}) (\d{3})\b", писма[-1][3]).groups())
+    код = re.search(r"\b(\d{6})\b", писма[-1][3]).group(1)
     return заявка(port, "POST", "/api/auth/verify", {"ticket": отговор["verify"]["ticket"], "code": код})
 
 
