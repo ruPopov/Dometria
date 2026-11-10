@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог на мебели и осветление с цени — Dometria</title>
+<meta name="description" content="Мебели, осветление и декорация от JYSK, Home Max и Bauhaus, с които Dometria обзавежда 3D апартаментите — с цена, размери и връзка към магазина.">
+<meta name="theme-color" content="#eeeae1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/catalog.css">
+<script type="importmap">{"imports":{"three":"/demo/lib/three.module.js","three/addons/":"/demo/lib/jsm/"}}</script>
+</head>
+<body class="hp cg">
+<a class="skip" href="#main">Към съдържанието</a>
+
+<header class="site-header hp-nav scrolled">
+  <nav class="hp-nav-in" aria-label="Основно меню">
+    <a class="hp-logo" href="/" aria-label="Dometria — начало">
+      <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span>
+    </a>
+    <ul class="hp-links">
+      <li><a href="/#kak-raboti">Продукт</a></li>
+      <li><a href="/#ogled">Огледът</a></li>
+      <li><a href="/catalog" aria-current="page" class="active">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+    </ul>
+    <div class="nav-tools hp-tools">
+      <a class="hp-demo" href="/demo/viewer.html?present=1">Отвори демото</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu hp-menu" id="mobile-menu" hidden>
+    <ul>
+      <li><a href="/#kak-raboti">Продукт</a></li>
+      <li><a href="/#ogled">Огледът</a></li>
+      <li><a href="/#stilove">Стилове</a></li>
+      <li><a href="/catalog" aria-current="page">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+      <li><a href="/#vaprosi">Въпроси</a></li>
+    </ul>
+    <div class="mobile-menu-foot">
+      <a class="hp-cta hp-cta-lg" href="/upload"><i aria-hidden="true"></i>Качи чертеж</a>
+      <a class="hp-demo" href="/demo/viewer.html?present=1">Отвори демото</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- ============ въведението: заглавие, търсене, стаите ============ -->
+  <section class="cg-intro" aria-labelledby="cg-h1">
+    <div class="hp-wrap cg-intro-in">
+      <div class="cg-intro-copy">
+        <p class="hp-label">Каталогът</p>
+        <h1 id="cg-h1">Всичко, което <em>пространството ви заслужава.</em></h1>
+        <p class="cg-lead">Мебели, осветление и обзавеждане от истински магазини, подбрани да превърнат идеята за дома в него — всяко с цена, размери и 3D модел за вашия апартамент.</p>
+      </div>
+      <div class="cg-search" role="search">
+        <label class="sr-only" for="cg-q">Търсене в каталога</label>
+        <svg class="cg-search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input id="cg-q" type="search" placeholder="Диван, лампа, дъб, 160x230, JYSK…" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="false" aria-controls="cg-suggest" aria-autocomplete="list">
+        <button class="cg-q-clear" type="button" aria-label="Изчисти търсенето" hidden>×</button>
+        <div class="cg-suggest" id="cg-suggest" role="listbox" aria-label="Предложения" hidden></div>
+      </div>
+      <p class="cg-facts"><span data-cg="products">209</span> продукта · <span data-cg="shops">4</span> магазина · всеки с 3D модел за апартамента</p>
+    </div>
+    <nav class="cg-rooms" aria-label="Стаи и видове">
+      <div class="hp-wrap"><ul id="cg-rooms"></ul></div>
+    </nav>
+  </section>
+
+  <!-- ============ колекциите ============ -->
+  <section class="cg-collections" id="kolekcii" aria-labelledby="cg-col-h">
+    <div class="hp-wrap">
+      <header class="cg-sec-head">
+        <p class="hp-label">Колекции</p>
+        <h2 id="cg-col-h">Подбрани <em>да живеят заедно.</em></h2>
+        <p>Предмети от каталога, които вървят един с друг по стил, цвят и материал — събрани от дизайнер, не от алгоритъм за продажби.</p>
+      </header>
+      <div class="cg-col" id="cg-collections"></div>
+    </div>
+  </section>
+
+  <!-- ============ разглеждането ============ -->
+  <section class="cg-browse" id="produkti" aria-labelledby="cg-browse-h">
+    <div class="hp-wrap cg-browse-in">
+      <aside class="cg-filters" id="cg-filters" aria-label="Филтри">
+        <div class="cg-filters-head">
+          <h2>Филтри</h2>
+          <button type="button" class="cg-filters-close" aria-label="Затвори филтрите">×</button>
+        </div>
+        <div class="cg-filters-body" id="cg-filters-body"></div>
+        <div class="cg-filters-foot">
+          <button type="button" class="cg-btn cg-btn-quiet" data-clear-all>Изчисти всички</button>
+          <button type="button" class="cg-btn" data-close-filters>Покажи <span data-cg="result-count"></span></button>
+        </div>
+      </aside>
+
+      <div class="cg-results">
+        <div class="cg-toolbar">
+          <div class="cg-toolbar-title">
+            <h2 id="cg-browse-h">Всички продукти</h2>
+            <p class="cg-count" aria-live="polite"></p>
+          </div>
+          <div class="cg-toolbar-tools">
+            <button type="button" class="cg-tool cg-filter-open" aria-controls="cg-filters">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+              <span>Филтри</span><b data-cg="filter-count" hidden></b>
+            </button>
+            <button type="button" class="cg-tool cg-fav-toggle" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+              <span>Любими</span><b data-cg="fav-count">0</b>
+            </button>
+            <label class="cg-sort"><span>Подреди</span>
+              <select id="cg-sort">
+                <option value="recommended">Препоръчани</option>
+                <option value="relevance">Най-подходящи</option>
+                <option value="price-asc">Цена: от ниска</option>
+                <option value="price-desc">Цена: от висока</option>
+                <option value="name">По име</option>
+                <option value="new">Последно добавени</option>
+                <option value="size">По ширина</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="cg-chips" id="cg-chips" aria-label="Избрани филтри"></div>
+        <div class="cg-grid" id="cg-grid" aria-busy="true"></div>
+        <div class="cg-sentinel" id="cg-sentinel" aria-hidden="true"></div>
+        <div class="cg-empty" id="cg-empty" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cg-honest" aria-labelledby="cg-honest-h">
+    <div class="hp-wrap cg-honest-in">
+      <h2 id="cg-honest-h" class="hp-label">Как да четете каталога</h2>
+      <dl>
+        <div><dt>Цените</dt><dd>От страницата на магазина, с датата на проверка. Не се обновяват на живо — по-стара от 45 дни е отбелязана.</dd></div>
+        <div><dt>Размерите</dt><dd>От страницата, името или описанието в магазина. Където магазинът не ги дава, са оценка — и пише.</dd></div>
+        <div><dt>Цвят и материал</dt><dd>Разчетени от името на продукта в магазина. Където името мълчи, не гадаем.</dd></div>
+        <div><dt>3D моделите</dt><dd>Направени от Dometria по размерите на продукта — за да се види в стаята, не са от производителя.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<!-- лентата за сравнение -->
+<div class="cg-compare-bar" id="cg-compare-bar" hidden>
+  <div class="hp-wrap cg-compare-in">
+    <p><b data-cg="compare-count">0</b> <span>за сравнение</span></p>
+    <ul id="cg-compare-thumbs"></ul>
+    <button type="button" class="cg-btn cg-btn-quiet" data-compare-clear>Изчисти</button>
+    <button type="button" class="cg-btn" data-compare-open>Сравни</button>
+  </div>
+</div>
+
+<dialog class="cg-sheet" id="cg-sheet" aria-labelledby="cg-sheet-title"></dialog>
+<dialog class="cg-modal" id="cg-compare" aria-labelledby="cg-compare-title"></dialog>
+<dialog class="cg-modal cg-modal-sm" id="cg-add" aria-labelledby="cg-add-title"></dialog>
+<p class="cg-toast" id="cg-toast" role="status" hidden></p>
+
+<footer class="hp-footer">
+  <div class="hp-wrap">
+    <div class="hp-foot-top">
+      <div class="hp-foot-brand">
+        <a class="hp-logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+        <p>От чертеж на жилището до обзаведен 3D апартамент — с реални продукти и цени.</p>
+        <ul class="hp-social">
+          <li><a href="https://www.youtube.com/@dometria-app" target="_blank" rel="noopener noreferrer me" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="/assets/icons.svg#youtube"/></svg></a></li>
+          <li><a href="https://www.tiktok.com/@dometria_" target="_blank" rel="noopener noreferrer me" aria-label="TikTok" title="TikTok"><svg aria-hidden="true"><use href="/assets/icons.svg#tiktok"/></svg></a></li>
+          <li><a href="https://www.instagram.com/_dometria" target="_blank" rel="noopener noreferrer me" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="/assets/icons.svg#instagram"/></svg></a></li>
+          <li><a href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg></a></li>
+        </ul>
+      </div>
+      <nav aria-labelledby="hp-f1"><h2 id="hp-f1">Продукт</h2><ul>
+        <li><a href="/#kak-raboti">Как работи</a></li><li><a href="/#stilove">Стилове</a></li>
+        <li><a href="/catalog">Каталог</a></li><li><a href="/#ceni">Цени</a></li></ul></nav>
+      <nav aria-labelledby="hp-f2"><h2 id="hp-f2">Решения</h2><ul>
+        <li><a href="/3d-ot-chertezh">3D модел от чертеж</a></li><li><a href="/obzavezhdane">Обзавеждане с цени</a></li>
+        <li><a href="/za-brokeri">За брокери и дизайнери</a></li></ul></nav>
+      <nav aria-labelledby="hp-f3"><h2 id="hp-f3">Пример</h2><ul>
+        <li><a href="/demo/viewer.html">3D оглед</a></li><li><a href="/demo/viewer.html?tab=materials">Материали</a></li>
+        <li><a href="/demo/viewer.html?time=night&amp;tab=light">Осветление</a></li></ul></nav>
+      <nav aria-labelledby="hp-f4"><h2 id="hp-f4">Помощ</h2><ul>
+        <li><a href="/#vaprosi">Въпроси</a></li><li><a href="/tochnost">Точност</a></li>
+        <li><a href="/privacy">Поверителност</a></li><li><a href="/terms">Общи условия</a></li><li><a href="/cookies">Бисквитки</a></li><li><a href="/cookies#nastroiki-biskvitki" data-cookie-settings>Настройки на бисквитките</a></li></ul></nav>
+    </div>
+    <div class="hp-foot-bottom">
+      <span>© <span data-year>2026</span> Dometria</span>
+      <span>Поддръжка: <a href="mailto:support@dometria.app">support@dometria.app</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script type="module" src="/assets/catalog.js"></script>
+</body>
+</html>

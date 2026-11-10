@@ -1,0 +1,19 @@
+{
+  "item_id": "bed-leglo-s-myasto-za-sa",
+  "category": "bed",
+  "builder": "bed",
+  "product_url": "https://jysk.bg/spalnya/legla/detski-legla/leglo-s-myasto-za-skhranenie-billund-90x200-travertin-bezhov",
+  "photo_used": "форма и цветове от снимките (Gemini)",
+  "size_mm": [
+    990.0,
+    2050.0,
+    750.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 10876,
+  "built_on": "2026-10-23",
+  "verdict": "годен",
+  "why": "990×2050×750 мм от реда в каталога, построен в Blender, детайлите и цветовете — по снимките (Gemini), направо на пода",
+  "faces_minus_z": true
+}

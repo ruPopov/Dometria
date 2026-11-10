@@ -1,0 +1,19 @@
+{
+  "item_id": "nightstand-noshtno-shkafche-odense",
+  "category": "nightstand",
+  "builder": "drawers",
+  "product_url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-odense-2-chekmedzheta-cvyat-topl-db-cherno",
+  "photo_used": "цвят „дъб / черно“ от името",
+  "size_mm": [
+    420.0,
+    350.0,
+    650.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 2,
+  "faces": 2140,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "420×350×650 мм от реда в каталога, построен в Blender, цвят „дъб / черно“ от името, на метална рамка",
+  "faces_minus_z": true
+}

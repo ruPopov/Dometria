@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Общи условия — Dometria</title>
+<meta name="description" content="Общите условия за използване на Dometria — профил, планове и абонаменти, плащане през Creem, прекратяване и връщане на суми.">
+<style>
+  :root{color-scheme:dark;
+    --bg:#f2eee5; --paper:#f9f5ed; --ink:#1e211b; --ink-2:#34382f; --muted:#565e4e;
+    --line:#c1bcb3; --accent:#3c65ed; --accent-soft:#cbc6bd;
+    --radius:16px; --wrap:1120px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-underline-offset:3px}
+  a:hover{text-decoration-thickness:2px}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+  /* горе */
+  .top{border-bottom:1px solid var(--line);background:var(--paper)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .brand svg{width:28px;height:28px;color:var(--accent)}
+  .top nav a{color:var(--ink-2);text-decoration:none;font-size:15px}
+  .top nav a:hover{color:var(--ink)}
+
+  .hero{padding-top:clamp(40px,7vw,80px);padding-bottom:clamp(28px,4vw,44px)}
+  h1{margin:0 0 14px;font-size:clamp(1.875rem,4vw,2.5rem);line-height:1.15;letter-spacing:-.02em}
+  .lead{max-width:720px;margin:0;color:var(--ink-2);font-size:clamp(1rem,1.6vw,1.12rem)}
+  .updated{margin-top:18px;color:var(--muted);font-size:14px}
+
+  /* съдържание */
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;align-items:start;padding-bottom:72px}
+  .toc{position:sticky;top:24px;padding:0}
+  .toc b{display:block;margin-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+  .toc li{counter-increment:t}
+  .toc a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14.5px;line-height:1.4}
+  .toc a::before{content:counter(t) ".";color:var(--muted);min-width:20px}
+  .toc a:hover{background:var(--accent-soft);color:var(--ink)}
+
+  article{min-width:0}
+  section{padding:28px 0;border-top:1px solid var(--line)}
+  section:first-child{border-top:0;padding-top:0}
+  h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:clamp(1.25rem,2.2vw,1.5rem);line-height:1.3;letter-spacing:-.015em}
+  h2 span{color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{margin:20px 0 6px;font-size:1.02rem}
+  p{margin:0 0 12px;color:var(--ink-2)}
+  p:last-child,ul:last-child{margin-bottom:0}
+  ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2)}
+  li{margin:4px 0}
+  li::marker{color:var(--accent)}
+  strong{color:var(--ink)}
+  .note{margin-top:14px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink-2);font-size:15px}
+  .table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:15px}
+  .table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .table th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .table td{color:var(--ink-2)}
+  .table td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  .mail{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 16px;border-radius:10px;
+        background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600}
+  .mail:hover{opacity:.9}
+  code{font-size:.92em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+  footer a{color:var(--muted)}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:20px}
+    .toc{position:static}
+    .table td:first-child{white-space:normal}
+  }
+  @media (max-width:560px){
+    .table thead{display:none}
+    .table tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+    .table td{display:block;padding:2px 0;border:0}
+  }
+  @media print{
+    .top nav,.toc{display:none}
+    .layout{display:block}
+    section{border:0;padding:0 0 12px}
+  }
+</style>
+<style>
+  /* EN | БГ — същият превключвател като в лентата на сайта */
+  .top nav{display:flex;align-items:center;gap:18px}
+  .lang-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;height:32px;padding:3px;
+    border:1px solid rgba(60,101,237,.22);border-radius:8px;background:rgba(36,48,30,.05)}
+  .lang-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:6px;background:#3b67fe;
+    box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(36,48,30,.14);transition:transform .35s cubic-bezier(.2,0,0,1)}
+  html[lang="bg"] .lang-thumb{transform:translateX(100%)}
+  .top nav .lang-switch a{position:relative;z-index:1;display:grid;place-items:center;min-width:34px;padding:0 9px;border-radius:6px;
+    color:var(--ink);opacity:.62;font-size:13px;font-weight:600;letter-spacing:.04em}
+  .top nav .lang-switch a:hover{opacity:.95}
+  html[lang="en"] .lang-switch a[data-lang="en"],html[lang="bg"] .lang-switch a[data-lang="bg"]{color:#fff;opacity:1;pointer-events:none}
+  /* социалните мрежи във футъра */
+  footer .social{display:flex;gap:10px;margin:0;padding:0;list-style:none}
+  footer .social a{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--ink-2)}
+  footer .social a:hover{color:#fff;background:#3b67fe;border-color:transparent}
+  footer .social svg{width:16px;height:16px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 11 L87 42 V87 H13 V42 Z" fill="#3b67fe" stroke="#3b67fe" stroke-width="14" stroke-linejoin="round"/><g transform="translate(25.37 86) scale(0.0585)" fill="#ffffff"><path d="M575.6009521484375 0.0 549.401123046875 -214.4000244140625 584.40087890625 -283.7999267578125 549.8011474609375 -372.199462890625 597.8009033203125 -770.0H809.7977294921875L750.998046875 -301.1995849609375L787.19775390625 0.0ZM619.6007080078125 -285.39990234375Q606.00048828125 -194.5999755859375 564.7003784179688 -126.70001220703125Q523.4002685546875 -58.800048828125 459.500244140625 -21.2000732421875Q395.6002197265625 16.39990234375 314.80029296875 16.39990234375Q231.2003173828125 16.39990234375 167.50030517578125 -21.40008544921875Q103.80029296875 -59.2000732421875 68.10028076171875 -127.4000244140625Q32.4002685546875 -195.5999755859375 32.4002685546875 -285.39990234375Q32.4002685546875 -376.1998291015625 68.10028076171875 -444.19976806640625Q103.80029296875 -512.19970703125 167.50030517578125 -549.9996948242188Q231.2003173828125 -587.7996826171875 314.80029296875 -587.7996826171875Q395.6002197265625 -587.7996826171875 459.500244140625 -550.4996948242188Q523.4002685546875 -513.19970703125 565.2003784179688 -445.499755859375Q607.00048828125 -377.7998046875 619.6007080078125 -285.39990234375ZM238.7972412109375 -285.39990234375Q238.7972412109375 -242.79931640625 256.2974853515625 -210.098876953125Q273.7977294921875 -177.3984375 304.89813232421875 -158.59820556640625Q335.99853515625 -139.7979736328125 376.3990478515625 -139.7979736328125Q417.799560546875 -139.7979736328125 454.7999267578125 -158.59820556640625Q491.80029296875 -177.3984375 520.1005859375 -210.098876953125Q548.40087890625 -242.79931640625 562.201171875 -285.39990234375Q548.40087890625 -328.00048828125 520.1005859375 -361.00091552734375Q491.80029296875 -394.0013427734375 454.7999267578125 -412.80157470703125Q417.799560546875 -431.601806640625 376.3990478515625 -431.601806640625Q335.99853515625 -431.601806640625 304.89813232421875 -412.80157470703125Q273.7977294921875 -394.0013427734375 256.2974853515625 -361.00091552734375Q238.7972412109375 -328.00048828125 238.7972412109375 -285.39990234375Z"/></g></svg>
+      dometria
+    </a>
+    <nav><div class="lang-switch"><span class="lang-thumb" aria-hidden="true"></span><a href="?lang=en" lang="en" data-lang="en">EN</a><a href="?lang=bg" lang="bg" data-lang="bg">БГ</a></div><a href="/">Към сайта</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Общи условия</h1>
+    <p class="lead">Тези общи условия уреждат използването на уеб приложението Dometria на адрес
+      <a href="/">dometria.app</a> — безплатния план и платените абонаменти
+      Про и Макс. Моля, прочетете ги, преди да създадете профил или да купите абонамент.</p>
+    <p class="updated">Последна актуализация: <time datetime="2026-10-09">9 октомври 2026 г.</time></p>
+  </div>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Съдържание">
+      <b>Съдържание</b>
+      <ol>
+        <li><a href="#za-nas">За Dometria</a></li>
+        <li><a href="#priemane">Приемане на условията</a></li>
+        <li><a href="#profil">Профил</a></li>
+        <li><a href="#usluga">Услугата и резултатите</a></li>
+        <li><a href="#planove">Планове, лимити и плащане</a></li>
+        <li><a href="#abonament">Подновяване и прекратяване</a></li>
+        <li><a href="#otkaz">Право на отказ и връщане на суми</a></li>
+        <li><a href="#promo">Промо кодове</a></li>
+        <li><a href="#izpolzvane">Допустимо използване</a></li>
+        <li><a href="#prava">Съдържание и права</a></li>
+        <li><a href="#treti">Услуги на трети страни</a></li>
+        <li><a href="#otgovornost">Отговорност</a></li>
+        <li><a href="#sprirane">Спиране и изтриване на профила</a></li>
+        <li><a href="#promeni">Промени в условията</a></li>
+        <li><a href="#pravo">Приложимо право и спорове</a></li>
+        <li><a href="#kontakt">Контакт</a></li>
+      </ol>
+    </nav>
+
+    <article>
+      <section id="za-nas">
+        <h2><span>1.</span> За Dometria</h2>
+        <p>Dometria (<a href="/">https://dometria.app/</a>) е уеб приложение, което от
+          плана на жилище прави 3D модел с обзавеждане в избран стил и предлага истински продукти от онлайн магазини с техните цени.
+          В тези условия „Dometria“, „ние“ и „нас“ означават екипа, който поддържа приложението, а „вие“ — човека, който го използва.</p>
+        <p>За въпроси и поддръжка: <a href="mailto:support@dometria.app">support@dometria.app</a>.</p>
+      </section>
+
+      <section id="priemane">
+        <h2><span>2.</span> Приемане на условията</h2>
+        <p>Като създадете профил, влезете в него или купите абонамент, вие приемате тези общи условия и
+          <a href="/privacy">политиката за поверителност</a>. Ако не сте съгласни с тях, не използвайте приложението.</p>
+        <p>За да създадете профил, трябва да сте навършили 16 години. За платен абонамент трябва да сте пълнолетни или да имате
+          съгласието на родител или настойник.</p>
+      </section>
+
+      <section id="profil">
+        <h2><span>3.</span> Профил</h2>
+        <ul>
+          <li>Създавате профил с имейл и парола или с профил в Google. Данните, които въвеждате, трябва да са верни.</li>
+          <li>Отговаряте за паролата си и за всичко, което се прави от профила ви. Ако подозирате, че някой друг го използва,
+            сменете паролата и ни пишете.</li>
+          <li>Един профил е за един човек — не го споделяйте и не го продавайте.</li>
+          <li>Можете да изтриете профила си по всяко време от <strong>Настройки</strong>, раздел <strong>Акаунт</strong>, бутон <strong>Изтрий профила</strong>.</li>
+        </ul>
+      </section>
+
+      <section id="usluga">
+        <h2><span>4.</span> Услугата и резултатите</h2>
+        <p>Качвате план на жилище (снимка, PDF или чертеж). Планът се разчита автоматично с помощта на изкуствен интелект
+          (Gemini API на Google), след което приложението строи 3D модел, обзавежда стаите и предлага продукти от магазини.</p>
+        <p class="note">Резултатите са <strong>визуализация и ориентир</strong>, а не архитектурен, инженерен или строителен проект.
+          Автоматичното разчитане може да сбърка размер, стена или стая. Преди ремонт, поръчка на мебели или друго решение проверете
+          размерите на място и се консултирайте със специалист, когато е нужно.</p>
+        <p>Продуктите, цените и наличностите идват от сайтовете на магазините и може да се променят. Dometria не продава тези
+          продукти и не е страна по покупката от магазин — тя става на сайта на магазина и при неговите условия.</p>
+      </section>
+
+      <section id="planove">
+        <h2><span>5.</span> Планове, лимити и плащане</h2>
+        <ul>
+          <li><strong>Безплатен</strong> — 2 генерирания на месец, без плащане.</li>
+          <li><strong>Про</strong> и <strong>Макс</strong> — платени абонаменти с по-голям месечен лимит. Актуалните цени, лимити и какво
+            включва всеки план са в <a href="/#ceni">раздела „Цени“</a>.</li>
+          <li>Едно генериране е една обработка на качен план. Лимитът се нулира в началото на всеки календарен месец, а
+            неизползваните генерирания не се прехвърлят. „Пусни наново“ след грешка не се брои.</li>
+          <li>Цените са в евро. Плащането се обработва от <strong>Creem</strong> (creem.io), който е търговецът по сделката
+            (Merchant of Record): той приема плащането, начислява ДДС според държавата ви, когато се дължи, и издава фактурата.
+            За покупката важат и <a href="https://www.creem.io/buyer-terms" rel="noopener">условията за купувачи на Creem</a>.</li>
+          <li>Данните на картата въвеждате на страницата на Creem — Dometria не ги вижда и не ги пази.</li>
+        </ul>
+      </section>
+
+      <section id="abonament">
+        <h2><span>6.</span> Подновяване и прекратяване</h2>
+        <ul>
+          <li>Абонаментът е месечен или годишен и <strong>се подновява автоматично</strong> в края на всеки период на същата цена,
+            докато не го прекратите.</li>
+          <li>Прекратявате го по всяко време от <strong>„Абонамент и плащания“</strong> в таблото. Платеният план остава до края
+            на вече платения период, след което профилът минава на безплатния план.</li>
+          <li>Ако подновяването не мине (например изтекла карта), Creem опитва отново. Ако плащането не успее, абонаментът спира
+            и профилът минава на безплатния план.</li>
+          <li>Ако променим цената на план, ще ви уведомим поне 14 дни предварително. Новата цена важи от следващия период и
+            можете да прекратите абонамента преди това.</li>
+        </ul>
+      </section>
+
+      <section id="otkaz">
+        <h2><span>7.</span> Право на отказ и връщане на суми</h2>
+        <p>Ако сте потребител в Европейския съюз, имате право да се откажете от абонамента в 14 дни от покупката, без да посочвате
+          причина. За целта ни пишете на <a href="mailto:support@dometria.app">support@dometria.app</a> в този срок.</p>
+        <p>Като започнете да използвате платения план в тези 14 дни, вие искате услугата да започне веднага. Тогава при отказ
+          връщаме платеното, намалено пропорционално на вече използваното. Връщането се прави от Creem по начина, по който сте
+          платили, до 14 дни след отказа.</p>
+        <p>След тези 14 дни не връщаме суми за започнат период, освен ако услугата не е работила по наша вина или законът не
+          изисква друго — тогава ни пишете и ще решим въпроса.</p>
+      </section>
+
+      <section id="promo">
+        <h2><span>8.</span> Промо кодове</h2>
+        <ul>
+          <li>Промо кодът дава план безплатно за определен период или отстъпка от цената — според кода.</li>
+          <li>Всеки профил използва даден код веднъж. Кодовете не се продават, не се заменят срещу пари и може да имат срок
+            или ограничен брой използвания.</li>
+          <li>План, взет с код от 100 %, не се подновява сам — след срока профилът минава на безплатния план, ако не изберете платен.</li>
+        </ul>
+      </section>
+
+      <section id="izpolzvane">
+        <h2><span>9.</span> Допустимо използване</h2>
+        <p>Използвайте Dometria само законно и по предназначение. Не е разрешено:</p>
+        <ul>
+          <li>да качвате файлове, за които нямате право, или съдържание, което е незаконно, обидно или нарушава чужди права;</li>
+          <li>да качвате файлове с лични данни на други хора, които не са нужни за плана;</li>
+          <li>да претоварвате услугата, да я използвате с автоматизирани скриптове или да заобикаляте лимитите на плана;</li>
+          <li>да опитвате да получите достъп до чужди профили, данни или до сървъра;</li>
+          <li>да копирате, препродавате или вграждате приложението или неговите 3D модели в друга услуга без наше писмено съгласие.</li>
+        </ul>
+      </section>
+
+      <section id="prava">
+        <h2><span>10.</span> Съдържание и права</h2>
+        <ul>
+          <li><strong>Вашите планове остават ваши.</strong> Като качите план, ни разрешавате да го обработим (включително чрез
+            Gemini API на Google) и да пазим него и резултата, докато са нужни за услугата — както е описано в политиката за поверителност.</li>
+          <li><strong>Резултатите</strong> — 3D огледа, изгледите и списъка с продукти — можете да използвате свободно за лични и
+            професионални цели, например да ги покажете на клиент или на майстор.</li>
+          <li>Приложението, дизайнът му, кодът и 3D моделите на мебелите и предметите са собственост на Dometria. Имената и
+            марките на продуктите и магазините са на техните собственици.</li>
+        </ul>
+      </section>
+
+      <section id="treti">
+        <h2><span>11.</span> Услуги на трети страни</h2>
+        <p>Dometria използва външни услуги: Google (вход и разчитане на плана), Creem (плащане) и сайтовете на магазините
+          (продукти и цени). За тях важат и собствените им условия. Не отговаряме за съдържанието и наличността на чужди сайтове.</p>
+      </section>
+
+      <section id="otgovornost">
+        <h2><span>12.</span> Отговорност</h2>
+        <ul>
+          <li>Стараем се приложението да работи постоянно и правилно, но го предоставяме „както е“: може да има прекъсвания за
+            поддръжка, грешки в разчитането или промени в продуктите от магазините.</li>
+          <li>Доколкото законът позволява, не отговаряме за решения, покупки или ремонти, направени въз основа на резултатите,
+            нито за пропуснати ползи или непреки вреди.</li>
+          <li>Доколкото законът позволява, общата ни отговорност към вас е до сумата, която сте платили за Dometria през
+            последните 12 месеца.</li>
+          <li>Нищо в тези условия не ограничава правата ви като потребител, които по закон не могат да бъдат ограничени.</li>
+        </ul>
+      </section>
+
+      <section id="sprirane">
+        <h2><span>13.</span> Спиране и изтриване на профила</h2>
+        <p>Можете да спрете да използвате Dometria по всяко време и да изтриете профила си от настройките (платения абонамент
+          първо прекратете). Можем да спрем или изтрием профил, който нарушава тези условия, като ви уведомим по имейл, освен ако
+          нарушението не е сериозно или законът не изисква друго. Ако спрем платен профил без вина от ваша страна, ще върнем
+          пропорционалната част от платеното за неизползвания период.</p>
+      </section>
+
+      <section id="promeni">
+        <h2><span>14.</span> Промени в условията</h2>
+        <p>Можем да променим тези условия, когато променим приложението или плановете, или когато го изисква законът. Актуалната
+          версия е винаги на тази страница, с датата в началото ѝ. За съществени промени ще ви уведомим в приложението или по имейл
+          поне 14 дни преди да влязат в сила. Ако не сте съгласни с тях, можете да прекратите абонамента и да изтриете профила си.</p>
+      </section>
+
+      <section id="pravo">
+        <h2><span>15.</span> Приложимо право и спорове</h2>
+        <p>За тези условия се прилага българското право. Ако сте потребител в друга държава от ЕС, запазвате защитата, която ви
+          дават задължителните правила на вашата държава.</p>
+        <p>Ако имате проблем, първо ни пишете — ще се опитаме да го решим бързо. Можете да подадете жалба и до Комисията за защита
+          на потребителите (<a href="https://kzp.bg/" rel="noopener">kzp.bg</a>) или до компетентния съд.</p>
+      </section>
+
+      <section id="kontakt">
+        <h2><span>16.</span> Контакт</h2>
+        <p>Въпроси за тези условия, плащанията и поддръжката изпращайте на:</p>
+        <p><a href="mailto:support@dometria.app">support@dometria.app</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Dometria. Всички права запазени.</span>
+    <ul class="social">
+      <li><a href="https://www.youtube.com/@dometria-app" target="_blank" rel="noopener noreferrer me" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="/assets/icons.svg#youtube"/></svg></a></li>
+      <li><a href="https://www.tiktok.com/@dometria_" target="_blank" rel="noopener noreferrer me" aria-label="TikTok" title="TikTok"><svg aria-hidden="true"><use href="/assets/icons.svg#tiktok"/></svg></a></li>
+      <li><a href="https://www.instagram.com/_dometria" target="_blank" rel="noopener noreferrer me" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="/assets/icons.svg#instagram"/></svg></a></li>
+      <li><a href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg></a></li>
+    </ul>
+    <span><a href="/">dometria.app</a> · <a href="/privacy">Политика за поверителност</a> · <a href="/terms">Общи условия</a> · <a href="/cookies">Политика за бисквитките</a> · <a href="/cookies#nastroiki-biskvitki" data-cookie-settings>Настройки на бисквитките</a></span>
+  </div>
+</footer>
+
+<script type="module" src="/assets/consent.js"></script>
+</body>
+</html>

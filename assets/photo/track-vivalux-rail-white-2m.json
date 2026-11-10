@@ -1,0 +1,19 @@
+{
+  "item_id": "track-vivalux-rail-white-2m",
+  "category": "track",
+  "builder": "track",
+  "product_url": "https://bauhaus.bg/relsa-za-osvetitelni-sistemi-vivalux-rail-white-2-m/p/175441",
+  "photo_used": "цвят „бял“ от името",
+  "size_mm": [
+    2000.0,
+    35.0,
+    20.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 788,
+  "built_on": "2026-10-14",
+  "verdict": "годен",
+  "why": "2000×35×20 мм от реда в каталога, построен в Blender, цвят „бял“ от името, направо на пода",
+  "faces_minus_z": true
+}

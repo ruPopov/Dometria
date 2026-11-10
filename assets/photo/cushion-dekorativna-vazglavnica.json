@@ -1,0 +1,19 @@
+{
+  "item_id": "cushion-dekorativna-vazglavnica",
+  "category": "cushion",
+  "builder": "cushion",
+  "product_url": "https://jysk.bg/domashni-potrebi/dekorativni-vzglavnici-i-kalfki/deko-vzglavnici/dekorativna-vzglavnica-lotus-50x50",
+  "photo_used": "цвят „бяло / сиво“ от името",
+  "size_mm": [
+    500.0,
+    150.0,
+    500.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 4044,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "500×150×500 мм от реда в каталога, построен в Blender, цвят „бяло / сиво“ от името, направо на пода",
+  "faces_minus_z": true
+}

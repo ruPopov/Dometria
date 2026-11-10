@@ -1,0 +1,19 @@
+{
+  "item_id": "desk-byuro-vandborg-60x12",
+  "category": "desk",
+  "builder": "table",
+  "product_url": "https://jysk.bg/ofis/byura/byuro-vandborg-60x120-cvyat-naturalen-db-bezhovo",
+  "photo_used": "форма и цветове от снимките (Gemini)",
+  "size_mm": [
+    1200.0,
+    600.0,
+    750.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 2068,
+  "built_on": "2026-10-23",
+  "verdict": "годен",
+  "why": "1200×600×750 мм от реда в каталога, построен в Blender, детайлите и цветовете — по снимките (Gemini), на метална рамка",
+  "faces_minus_z": true
+}

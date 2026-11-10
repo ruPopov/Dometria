@@ -37,6 +37,9 @@ class ReadResult:
     project: Project
     calibration: Calibration
     warnings: list[str]
+    # пикселът на чертежа, който е (0, 0) в милиметри — за да се покаже планът
+    # върху самия чертеж (проверката от човека, core/review.py)
+    origin_px: tuple[float, float] = (0.0, 0.0)
 
 
 def _bounds(raw: RawPlan) -> tuple[float, float, float, float]:
@@ -65,7 +68,10 @@ def _pixel_length(raw_wall: RawWall) -> float:
 
 def read_plan(raw: RawPlan, known_area_m2: float | None = None) -> ReadResult:
     """Калибрира мащаба и превежда целия план в милиметри."""
+    from core.topology import straighten
+
     warnings: list[str] = []
+    raw, _ = straighten(raw)                 # чертеж на ръка — почти правите стени са прави
 
     # --- 1. мащаб -------------------------------------------------------
     measurements = [
@@ -143,7 +149,7 @@ def read_plan(raw: RawPlan, known_area_m2: float | None = None) -> ReadResult:
             id=raw_room.id,
             name=raw_room.name,
             marker=to_mm(raw_room.marker_px.as_tuple()),
-            stated_area_m2=raw_room.stated_area_m2,
+            stated_area_m2=raw_room.stated_area_m2 or _area_from_size(raw_room.stated_size_m),
         )
         for raw_room in raw.rooms
     ]
@@ -160,13 +166,31 @@ def read_plan(raw: RawPlan, known_area_m2: float | None = None) -> ReadResult:
         openings=openings,
         rooms=rooms,
     )
+    # затворен план: висящите краища на стените се свързват; стая извън стените
+    # (тераса само с парапет) се прескача — вместо да провали целия план
+    from core.topology import close_gaps, drop_outside_rooms
+
+    project, бележки = close_gaps(project)
+    warnings += бележки
+    if project.rooms:
+        project, извън = drop_outside_rooms(project)
+        if not project.rooms:
+            raise ValueError("нито едно помещение не попада вътре в стените — контурът на плана не се затваря")
+        warnings += извън
     if raw.notes:
         warnings.append(f"бележки от разпознаването: {raw.notes}")
 
-    return ReadResult(project=project, calibration=calibration, warnings=warnings)
+    return ReadResult(project=project, calibration=calibration, warnings=warnings, origin_px=origin)
 
 
 MIN_OPENING_MM = 300.0
+
+
+def _area_from_size(size_m: list[float]) -> float | None:
+    """„6,5 × 4,5 м" → 29,25 m² (по осите, със стените — проверката е груба)."""
+    if len(size_m) == 2 and all(0.5 <= v <= 40 for v in size_m):
+        return round(size_m[0] * size_m[1], 2)
+    return None
 
 
 def _measured_width(raw_opening: RawOpening, measured_mm: float, warnings: list[str]) -> float:

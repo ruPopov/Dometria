@@ -1,0 +1,376 @@
+{
+  "name": "Демо апартамент — двустаен с балкон",
+  "ceiling_mm": 2700,
+  "slab_mm": 200,
+  "walls": [
+    {
+      "id": "W1",
+      "start": [
+        0,
+        7800
+      ],
+      "end": [
+        11000,
+        7800
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W2",
+      "start": [
+        11000,
+        7800
+      ],
+      "end": [
+        11000,
+        0
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W3",
+      "start": [
+        11000,
+        0
+      ],
+      "end": [
+        4400,
+        0
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W4",
+      "start": [
+        4400,
+        0
+      ],
+      "end": [
+        4400,
+        400
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W5",
+      "start": [
+        4400,
+        400
+      ],
+      "end": [
+        0,
+        400
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W6",
+      "start": [
+        0,
+        400
+      ],
+      "end": [
+        0,
+        7800
+      ],
+      "thickness_mm": 250,
+      "exterior": true
+    },
+    {
+      "id": "W7",
+      "start": [
+        0,
+        4300
+      ],
+      "end": [
+        5600,
+        4300
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W8",
+      "start": [
+        5600,
+        7800
+      ],
+      "end": [
+        5600,
+        2900
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W9",
+      "start": [
+        3200,
+        4300
+      ],
+      "end": [
+        3200,
+        400
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W10",
+      "start": [
+        5600,
+        2900
+      ],
+      "end": [
+        11000,
+        2900
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W11",
+      "start": [
+        7200,
+        2900
+      ],
+      "end": [
+        7200,
+        0
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W12",
+      "start": [
+        4400,
+        1700
+      ],
+      "end": [
+        7200,
+        1700
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W13",
+      "start": [
+        4400,
+        400
+      ],
+      "end": [
+        4400,
+        1700
+      ],
+      "thickness_mm": 120
+    },
+    {
+      "id": "W14",
+      "start": [
+        11000,
+        7600
+      ],
+      "end": [
+        12300,
+        7600
+      ],
+      "thickness_mm": 100,
+      "height_mm": 1100
+    },
+    {
+      "id": "W15",
+      "start": [
+        12300,
+        7600
+      ],
+      "end": [
+        12300,
+        2900
+      ],
+      "thickness_mm": 100,
+      "height_mm": 1100
+    },
+    {
+      "id": "W16",
+      "start": [
+        12300,
+        2900
+      ],
+      "end": [
+        11000,
+        2900
+      ],
+      "thickness_mm": 100,
+      "height_mm": 1100
+    }
+  ],
+  "openings": [
+    {
+      "id": "P1",
+      "kind": "window",
+      "wall_id": "W1",
+      "offset_mm": 1650,
+      "width_mm": 1700,
+      "height_mm": 1500,
+      "sill_mm": 850
+    },
+    {
+      "id": "P2",
+      "kind": "window",
+      "wall_id": "W1",
+      "offset_mm": 4200,
+      "width_mm": 900,
+      "height_mm": 1500,
+      "sill_mm": 850
+    },
+    {
+      "id": "P3",
+      "kind": "window",
+      "wall_id": "W1",
+      "offset_mm": 8700,
+      "width_mm": 3100,
+      "height_mm": 1600,
+      "sill_mm": 800
+    },
+    {
+      "id": "P4",
+      "kind": "window",
+      "wall_id": "W2",
+      "offset_mm": 2100,
+      "width_mm": 2000,
+      "height_mm": 1600,
+      "sill_mm": 800
+    },
+    {
+      "id": "P5",
+      "kind": "window",
+      "wall_id": "W2",
+      "offset_mm": 6050,
+      "width_mm": 1100,
+      "height_mm": 1200,
+      "sill_mm": 1000
+    },
+    {
+      "id": "D1",
+      "kind": "door",
+      "wall_id": "W5",
+      "offset_mm": 500,
+      "width_mm": 900,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D2",
+      "kind": "door",
+      "wall_id": "W7",
+      "offset_mm": 4050,
+      "width_mm": 800,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D3",
+      "kind": "door",
+      "wall_id": "W8",
+      "offset_mm": 4150,
+      "width_mm": 800,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D4",
+      "kind": "door",
+      "wall_id": "W9",
+      "offset_mm": 1400,
+      "width_mm": 800,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D5",
+      "kind": "door",
+      "wall_id": "W11",
+      "offset_mm": 600,
+      "width_mm": 800,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D6",
+      "kind": "door",
+      "wall_id": "W12",
+      "offset_mm": 1400,
+      "width_mm": 700,
+      "height_mm": 2100,
+      "sill_mm": 0
+    },
+    {
+      "id": "D7",
+      "kind": "door",
+      "wall_id": "W2",
+      "offset_mm": 4150,
+      "width_mm": 900,
+      "height_mm": 2200,
+      "sill_mm": 0
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "Спалня",
+      "marker": [
+        2800,
+        6050
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Дневна",
+      "marker": [
+        8300,
+        5350
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "Кухня",
+      "marker": [
+        9100,
+        1450
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "Баня",
+      "marker": [
+        1600,
+        2350
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Антре",
+      "marker": [
+        3900,
+        2800
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "Килер",
+      "marker": [
+        5800,
+        850
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "Балкон",
+      "marker": [
+        11650,
+        5250
+      ]
+    }
+  ]
+}

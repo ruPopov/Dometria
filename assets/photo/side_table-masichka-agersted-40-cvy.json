@@ -1,0 +1,19 @@
+{
+  "item_id": "side_table-masichka-agersted-40-cvy",
+  "category": "side_table",
+  "builder": "table_round",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/masichka-agersted-o40-cvyat-topl-db",
+  "photo_used": "цвят „дъб“ от името",
+  "size_mm": [
+    400.0,
+    400.0,
+    450.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 1264,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "400×400×450 мм от реда в каталога, построен в Blender, цвят „дъб“ от името, на крака",
+  "faces_minus_z": true
+}

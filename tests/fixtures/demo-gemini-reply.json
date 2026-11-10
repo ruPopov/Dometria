@@ -1,0 +1,365 @@
+{
+  "measurements": [
+    {
+      "start_px": {
+        "x": 110,
+        "y": 50
+      },
+      "end_px": {
+        "x": 600,
+        "y": 50
+      },
+      "stated_mm": 5000,
+      "label": "5000"
+    },
+    {
+      "start_px": {
+        "x": 50,
+        "y": 110
+      },
+      "end_px": {
+        "x": 50,
+        "y": 890
+      },
+      "stated_mm": 7500,
+      "label": "7500"
+    },
+    {
+      "start_px": {
+        "x": 658,
+        "y": 110
+      },
+      "end_px": {
+        "x": 658,
+        "y": 475
+      },
+      "stated_mm": 3500,
+      "label": "3500"
+    },
+    {
+      "start_px": {
+        "x": 600,
+        "y": 410
+      },
+      "end_px": {
+        "x": 890,
+        "y": 410
+      },
+      "stated_mm": 3000,
+      "label": "3000"
+    },
+    {
+      "start_px": {
+        "x": 950,
+        "y": 475
+      },
+      "end_px": {
+        "x": 950,
+        "y": 890
+      },
+      "stated_mm": 4000,
+      "label": "4000"
+    },
+    {
+      "start_px": {
+        "x": 110,
+        "y": 950
+      },
+      "end_px": {
+        "x": 890,
+        "y": 950
+      },
+      "stated_mm": 8000,
+      "label": "8000"
+    }
+  ],
+  "walls": [
+    {
+      "id": "W1",
+      "start_px": {
+        "x": 110,
+        "y": 110
+      },
+      "end_px": {
+        "x": 110,
+        "y": 890
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W2",
+      "start_px": {
+        "x": 110,
+        "y": 110
+      },
+      "end_px": {
+        "x": 600,
+        "y": 110
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W3",
+      "start_px": {
+        "x": 600,
+        "y": 110
+      },
+      "end_px": {
+        "x": 600,
+        "y": 475
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W4",
+      "start_px": {
+        "x": 110,
+        "y": 475
+      },
+      "end_px": {
+        "x": 600,
+        "y": 475
+      },
+      "thickness_mm": null,
+      "exterior": false
+    },
+    {
+      "id": "W5",
+      "start_px": {
+        "x": 600,
+        "y": 475
+      },
+      "end_px": {
+        "x": 600,
+        "y": 890
+      },
+      "thickness_mm": null,
+      "exterior": false
+    },
+    {
+      "id": "W6",
+      "start_px": {
+        "x": 600,
+        "y": 475
+      },
+      "end_px": {
+        "x": 890,
+        "y": 475
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W7",
+      "start_px": {
+        "x": 890,
+        "y": 475
+      },
+      "end_px": {
+        "x": 890,
+        "y": 890
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W8",
+      "start_px": {
+        "x": 110,
+        "y": 890
+      },
+      "end_px": {
+        "x": 890,
+        "y": 890
+      },
+      "thickness_mm": null,
+      "exterior": true
+    },
+    {
+      "id": "W9",
+      "start_px": {
+        "x": 600,
+        "y": 680
+      },
+      "end_px": {
+        "x": 890,
+        "y": 680
+      },
+      "thickness_mm": null,
+      "exterior": false
+    }
+  ],
+  "openings": [
+    {
+      "id": "O1",
+      "kind": "window",
+      "wall_id": "W2",
+      "start_px": {
+        "x": 235,
+        "y": 110
+      },
+      "end_px": {
+        "x": 470,
+        "y": 110
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    },
+    {
+      "id": "O2",
+      "kind": "passage",
+      "wall_id": "W4",
+      "start_px": {
+        "x": 390,
+        "y": 475
+      },
+      "end_px": {
+        "x": 510,
+        "y": 475
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    },
+    {
+      "id": "O3",
+      "kind": "window",
+      "wall_id": "W1",
+      "start_px": {
+        "x": 110,
+        "y": 600
+      },
+      "end_px": {
+        "x": 110,
+        "y": 760
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    },
+    {
+      "id": "O4",
+      "kind": "window",
+      "wall_id": "W8",
+      "start_px": {
+        "x": 265,
+        "y": 890
+      },
+      "end_px": {
+        "x": 440,
+        "y": 890
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    },
+    {
+      "id": "O5",
+      "kind": "door",
+      "wall_id": "W5",
+      "start_px": {
+        "x": 600,
+        "y": 530
+      },
+      "end_px": {
+        "x": 600,
+        "y": 625
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": 0
+    },
+    {
+      "id": "O6",
+      "kind": "door",
+      "wall_id": "W9",
+      "start_px": {
+        "x": 710,
+        "y": 680
+      },
+      "end_px": {
+        "x": 780,
+        "y": 680
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": 0
+    },
+    {
+      "id": "O7",
+      "kind": "window",
+      "wall_id": "W7",
+      "start_px": {
+        "x": 890,
+        "y": 530
+      },
+      "end_px": {
+        "x": 890,
+        "y": 625
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    },
+    {
+      "id": "O8",
+      "kind": "window",
+      "wall_id": "W8",
+      "start_px": {
+        "x": 715,
+        "y": 890
+      },
+      "end_px": {
+        "x": 775,
+        "y": 890
+      },
+      "width_mm": null,
+      "height_mm": null,
+      "sill_mm": null
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "Кухня",
+      "marker_px": {
+        "x": 350,
+        "y": 300
+      },
+      "stated_area_m2": 15.75
+    },
+    {
+      "id": "R2",
+      "name": "Дневна",
+      "marker_px": {
+        "x": 350,
+        "y": 680
+      },
+      "stated_area_m2": 18.37
+    },
+    {
+      "id": "R3",
+      "name": "Антре",
+      "marker_px": {
+        "x": 740,
+        "y": 580
+      },
+      "stated_area_m2": 5.11
+    },
+    {
+      "id": "R4",
+      "name": "Санузел",
+      "marker_px": {
+        "x": 740,
+        "y": 780
+      },
+      "stated_area_m2": 5.11
+    }
+  ],
+  "ceiling_mm": null,
+  "notes": "The drawing represents a simple apartment layout with four rooms. All dimensions are clearly stated on the dimension lines. Wall thicknesses are not explicitly specified in text."
+}

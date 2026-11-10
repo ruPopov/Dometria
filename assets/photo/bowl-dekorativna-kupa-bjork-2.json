@@ -1,0 +1,19 @@
+{
+  "item_id": "bowl-dekorativna-kupa-bjork-2",
+  "category": "bowl",
+  "builder": "bowl",
+  "product_url": "https://jysk.bg/domashni-potrebi/dekoraciya/aksesoari-za-dekor/dekorativna-kupa-bjork-o23xv15sm-zelena",
+  "photo_used": "цвят „зелен“ от името",
+  "size_mm": [
+    230.0,
+    230.0,
+    150.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 478,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "230×230×150 мм от реда в каталога, построен в Blender, цвят „зелен“ от името, направо на пода",
+  "faces_minus_z": true
+}

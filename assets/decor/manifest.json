@@ -1,0 +1,1727 @@
+{
+ "classic": {
+  "art-large": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    900.0,
+    35.0,
+    1200.0
+   ]
+  },
+  "art-medium": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    500.0,
+    30.0,
+    700.0
+   ]
+  },
+  "art-small": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    400.0,
+    25.0,
+    500.0
+   ]
+  },
+  "bath-mat": {
+   "faces": 940,
+   "lod1": false,
+   "natural_mm": [
+    500.0,
+    800.0,
+    12.0
+   ]
+  },
+  "bath-stool": {
+   "faces": 1504,
+   "lod1": false,
+   "natural_mm": [
+    401.5,
+    300.0,
+    420.0
+   ]
+  },
+  "bistro-chair": {
+   "faces": 3664,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    500.0,
+    820.0
+   ]
+  },
+  "bistro-table": {
+   "faces": 932,
+   "lod1": false,
+   "natural_mm": [
+    600.0,
+    600.0,
+    720.0
+   ]
+  },
+  "boards": {
+   "faces": 1400,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    60.0,
+    440.0
+   ]
+  },
+  "books-small": {
+   "faces": 752,
+   "lod1": false,
+   "natural_mm": [
+    180.0,
+    130.0,
+    55.0
+   ]
+  },
+  "books-stack": {
+   "faces": 1128,
+   "lod1": false,
+   "natural_mm": [
+    250.0,
+    190.0,
+    95.0
+   ]
+  },
+  "bowl-stone": {
+   "faces": 478,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    220.0,
+    70.0
+   ]
+  },
+  "bucket-mop": {
+   "faces": 368,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    320.0,
+    1250.0
+   ]
+  },
+  "candle-glass": {
+   "faces": 644,
+   "lod1": false,
+   "natural_mm": [
+    85.0,
+    85.0,
+    100.0
+   ]
+  },
+  "candle-holder": {
+   "faces": 628,
+   "lod1": false,
+   "natural_mm": [
+    80.0,
+    80.0,
+    290.0
+   ]
+  },
+  "candle-trio": {
+   "faces": 888,
+   "lod1": false,
+   "natural_mm": [
+    200.0,
+    140.0,
+    180.0
+   ]
+  },
+  "canisters": {
+   "faces": 3000,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    125.0,
+    220.0
+   ]
+  },
+  "coat-hooks": {
+   "faces": 5096,
+   "lod1": true,
+   "natural_mm": [
+    800.0,
+    280.0,
+    1150.0
+   ]
+  },
+  "coffee-machine": {
+   "faces": 1376,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    300.0,
+    340.0
+   ]
+  },
+  "dish-soap": {
+   "faces": 424,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    200.0
+   ]
+  },
+  "dispenser": {
+   "faces": 424,
+   "lod1": false,
+   "natural_mm": [
+    75.0,
+    75.0,
+    190.0
+   ]
+  },
+  "fruit-bowl": {
+   "faces": 3216,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    300.0,
+    150.0
+   ]
+  },
+  "hand-towel": {
+   "faces": 1848,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    80.0,
+    440.0
+   ]
+  },
+  "herbs": {
+   "faces": 3484,
+   "lod1": true,
+   "natural_mm": [
+    200.0,
+    200.0,
+    300.0
+   ]
+  },
+  "lantern": {
+   "faces": 1468,
+   "lod1": false,
+   "natural_mm": [
+    200.0,
+    200.0,
+    364.5
+   ]
+  },
+  "laundry-basket": {
+   "faces": 1200,
+   "lod1": false,
+   "natural_mm": [
+    400.0,
+    400.0,
+    550.0
+   ]
+  },
+  "linear-drain": {
+   "faces": 692,
+   "lod1": false,
+   "natural_mm": [
+    800.0,
+    70.0,
+    8.4
+   ]
+  },
+  "mirror-round": {
+   "faces": 1788,
+   "lod1": false,
+   "natural_mm": [
+    700.0,
+    30.0,
+    700.0
+   ]
+  },
+  "mugs": {
+   "faces": 1280,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    110.0,
+    100.0
+   ]
+  },
+  "oil-bottles": {
+   "faces": 1272,
+   "lod1": false,
+   "natural_mm": [
+    150.0,
+    70.0,
+    280.0
+   ]
+  },
+  "outdoor-rug": {
+   "faces": 940,
+   "lod1": false,
+   "natural_mm": [
+    900.0,
+    1500.0,
+    10.0
+   ]
+  },
+  "paper-holder": {
+   "faces": 372,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    110.0,
+    130.0
+   ]
+  },
+  "pillow-accent": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    400.0,
+    120.0,
+    400.0
+   ]
+  },
+  "pillow-lumbar": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    550.0,
+    130.0,
+    330.0
+   ]
+  },
+  "pillow-pattern": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    450.0,
+    140.0,
+    450.0
+   ]
+  },
+  "pillow-velvet": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    420.0,
+    130.0,
+    420.0
+   ]
+  },
+  "plant-ficus": {
+   "faces": 5032,
+   "lod1": true,
+   "natural_mm": [
+    650.0,
+    650.0,
+    1700.0
+   ]
+  },
+  "plant-monstera": {
+   "faces": 3548,
+   "lod1": true,
+   "natural_mm": [
+    800.0,
+    800.0,
+    1300.0
+   ]
+  },
+  "plant-olive": {
+   "faces": 13752,
+   "lod1": true,
+   "natural_mm": [
+    650.0,
+    650.0,
+    1550.0
+   ]
+  },
+  "plant-pothos": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    300.0,
+    380.0
+   ]
+  },
+  "plant-snake": {
+   "faces": 1988,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    360.0,
+    850.0
+   ]
+  },
+  "plant-trailing": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    240.0,
+    240.0,
+    330.0
+   ]
+  },
+  "runner": {
+   "faces": 2352,
+   "lod1": false,
+   "natural_mm": [
+    380.0,
+    900.0,
+    5.0
+   ]
+  },
+  "sculpture-orb": {
+   "faces": 1380,
+   "lod1": false,
+   "natural_mm": [
+    120.0,
+    120.0,
+    160.0
+   ]
+  },
+  "sculpture-ring": {
+   "faces": 1724,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    70.0,
+    210.0
+   ]
+  },
+  "shower-shelf": {
+   "faces": 1140,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    130.0,
+    260.0
+   ]
+  },
+  "storage-basket": {
+   "faces": 1200,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    200.0,
+    190.0
+   ]
+  },
+  "storage-box": {
+   "faces": 704,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    200.0,
+    180.0
+   ]
+  },
+  "storage-box-lid": {
+   "faces": 376,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    210.0,
+    190.0
+   ]
+  },
+  "table-lamp-brass": {
+   "faces": 800,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    300.0,
+    500.0
+   ]
+  },
+  "table-lamp-small": {
+   "faces": 944,
+   "lod1": false,
+   "natural_mm": [
+    230.0,
+    230.0,
+    420.0
+   ]
+  },
+  "throw-bed-runner": {
+   "faces": 5460,
+   "lod1": true,
+   "natural_mm": [
+    1300.0,
+    440.0,
+    50.0
+   ]
+  },
+  "throw-knit": {
+   "faces": 5460,
+   "lod1": true,
+   "natural_mm": [
+    460.0,
+    360.0,
+    70.0
+   ]
+  },
+  "toothbrush-cup": {
+   "faces": 672,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    190.0
+   ]
+  },
+  "towel-basket": {
+   "faces": 2340,
+   "lod1": false,
+   "natural_mm": [
+    340.0,
+    340.0,
+    380.0
+   ]
+  },
+  "towel-draped": {
+   "faces": 3532,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    70.0,
+    480.0
+   ]
+  },
+  "towel-hooks": {
+   "faces": 1968,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    90.0,
+    620.0
+   ]
+  },
+  "towel-ladder": {
+   "faces": 2596,
+   "lod1": false,
+   "natural_mm": [
+    450.0,
+    350.0,
+    1600.0
+   ]
+  },
+  "towels-small": {
+   "faces": 3780,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    190.0,
+    120.0
+   ]
+  },
+  "towels-stack": {
+   "faces": 3780,
+   "lod1": true,
+   "natural_mm": [
+    400.0,
+    280.0,
+    150.0
+   ]
+  },
+  "tray-marble": {
+   "faces": 428,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    200.0,
+    18.0
+   ]
+  },
+  "vacuum": {
+   "faces": 380,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    220.0,
+    1150.0
+   ]
+  },
+  "vase-bud": {
+   "faces": 480,
+   "lod1": false,
+   "natural_mm": [
+    100.0,
+    100.0,
+    170.0
+   ]
+  },
+  "vase-flowers": {
+   "faces": 4904,
+   "lod1": true,
+   "natural_mm": [
+    280.0,
+    280.0,
+    520.0
+   ]
+  },
+  "vase-sculpt": {
+   "faces": 768,
+   "lod1": false,
+   "natural_mm": [
+    150.0,
+    150.0,
+    260.0
+   ]
+  }
+ },
+ "modern": {
+  "art-large": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    900.0,
+    35.0,
+    1200.0
+   ]
+  },
+  "art-medium": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    500.0,
+    30.0,
+    700.0
+   ]
+  },
+  "art-small": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    400.0,
+    25.0,
+    500.0
+   ]
+  },
+  "bath-mat": {
+   "faces": 940,
+   "lod1": false,
+   "natural_mm": [
+    500.0,
+    800.0,
+    12.0
+   ]
+  },
+  "bath-stool": {
+   "faces": 1504,
+   "lod1": false,
+   "natural_mm": [
+    401.5,
+    300.0,
+    420.0
+   ]
+  },
+  "bistro-chair": {
+   "faces": 3664,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    500.0,
+    820.0
+   ]
+  },
+  "bistro-table": {
+   "faces": 932,
+   "lod1": false,
+   "natural_mm": [
+    600.0,
+    600.0,
+    720.0
+   ]
+  },
+  "boards": {
+   "faces": 1400,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    60.0,
+    440.0
+   ]
+  },
+  "books-small": {
+   "faces": 752,
+   "lod1": false,
+   "natural_mm": [
+    180.0,
+    130.0,
+    55.0
+   ]
+  },
+  "books-stack": {
+   "faces": 1128,
+   "lod1": false,
+   "natural_mm": [
+    250.0,
+    190.0,
+    95.0
+   ]
+  },
+  "bowl-stone": {
+   "faces": 478,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    220.0,
+    70.0
+   ]
+  },
+  "bucket-mop": {
+   "faces": 368,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    320.0,
+    1250.0
+   ]
+  },
+  "candle-glass": {
+   "faces": 644,
+   "lod1": false,
+   "natural_mm": [
+    85.0,
+    85.0,
+    100.0
+   ]
+  },
+  "candle-holder": {
+   "faces": 628,
+   "lod1": false,
+   "natural_mm": [
+    80.0,
+    80.0,
+    290.0
+   ]
+  },
+  "candle-trio": {
+   "faces": 888,
+   "lod1": false,
+   "natural_mm": [
+    200.0,
+    140.0,
+    180.0
+   ]
+  },
+  "canisters": {
+   "faces": 3000,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    125.0,
+    220.0
+   ]
+  },
+  "coat-hooks": {
+   "faces": 5096,
+   "lod1": true,
+   "natural_mm": [
+    800.0,
+    280.0,
+    1150.0
+   ]
+  },
+  "coffee-machine": {
+   "faces": 1376,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    300.0,
+    340.0
+   ]
+  },
+  "dish-soap": {
+   "faces": 424,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    200.0
+   ]
+  },
+  "dispenser": {
+   "faces": 424,
+   "lod1": false,
+   "natural_mm": [
+    75.0,
+    75.0,
+    190.0
+   ]
+  },
+  "fruit-bowl": {
+   "faces": 3216,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    300.0,
+    150.0
+   ]
+  },
+  "hand-towel": {
+   "faces": 1848,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    80.0,
+    440.0
+   ]
+  },
+  "herbs": {
+   "faces": 3484,
+   "lod1": true,
+   "natural_mm": [
+    200.0,
+    200.0,
+    300.0
+   ]
+  },
+  "lantern": {
+   "faces": 1468,
+   "lod1": false,
+   "natural_mm": [
+    200.0,
+    200.0,
+    364.5
+   ]
+  },
+  "laundry-basket": {
+   "faces": 1200,
+   "lod1": false,
+   "natural_mm": [
+    400.0,
+    400.0,
+    550.0
+   ]
+  },
+  "linear-drain": {
+   "faces": 692,
+   "lod1": false,
+   "natural_mm": [
+    800.0,
+    70.0,
+    8.4
+   ]
+  },
+  "mirror-round": {
+   "faces": 1788,
+   "lod1": false,
+   "natural_mm": [
+    700.0,
+    30.0,
+    700.0
+   ]
+  },
+  "mugs": {
+   "faces": 1280,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    110.0,
+    100.0
+   ]
+  },
+  "oil-bottles": {
+   "faces": 1272,
+   "lod1": false,
+   "natural_mm": [
+    150.0,
+    70.0,
+    280.0
+   ]
+  },
+  "outdoor-rug": {
+   "faces": 940,
+   "lod1": false,
+   "natural_mm": [
+    900.0,
+    1500.0,
+    10.0
+   ]
+  },
+  "paper-holder": {
+   "faces": 372,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    110.0,
+    130.0
+   ]
+  },
+  "pillow-accent": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    400.0,
+    120.0,
+    400.0
+   ]
+  },
+  "pillow-boucle": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    450.0,
+    140.0,
+    450.0
+   ]
+  },
+  "pillow-lumbar": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    550.0,
+    130.0,
+    330.0
+   ]
+  },
+  "pillow-velvet": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    420.0,
+    130.0,
+    420.0
+   ]
+  },
+  "plant-ficus": {
+   "faces": 5032,
+   "lod1": true,
+   "natural_mm": [
+    650.0,
+    650.0,
+    1700.0
+   ]
+  },
+  "plant-monstera": {
+   "faces": 3548,
+   "lod1": true,
+   "natural_mm": [
+    800.0,
+    800.0,
+    1300.0
+   ]
+  },
+  "plant-olive": {
+   "faces": 13752,
+   "lod1": true,
+   "natural_mm": [
+    650.0,
+    650.0,
+    1550.0
+   ]
+  },
+  "plant-pothos": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    300.0,
+    380.0
+   ]
+  },
+  "plant-snake": {
+   "faces": 1988,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    360.0,
+    850.0
+   ]
+  },
+  "plant-trailing": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    240.0,
+    240.0,
+    330.0
+   ]
+  },
+  "runner": {
+   "faces": 2352,
+   "lod1": false,
+   "natural_mm": [
+    380.0,
+    900.0,
+    5.0
+   ]
+  },
+  "sculpture-ring": {
+   "faces": 1724,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    70.0,
+    210.0
+   ]
+  },
+  "sculpture-stones": {
+   "faces": 2880,
+   "lod1": false,
+   "natural_mm": [
+    140.0,
+    100.0,
+    200.0
+   ]
+  },
+  "shower-shelf": {
+   "faces": 1140,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    130.0,
+    260.0
+   ]
+  },
+  "storage-basket": {
+   "faces": 1200,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    200.0,
+    190.0
+   ]
+  },
+  "storage-box": {
+   "faces": 704,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    200.0,
+    180.0
+   ]
+  },
+  "storage-box-lid": {
+   "faces": 376,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    210.0,
+    190.0
+   ]
+  },
+  "table-lamp": {
+   "faces": 944,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    300.0,
+    500.0
+   ]
+  },
+  "table-lamp-brass": {
+   "faces": 800,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    300.0,
+    500.0
+   ]
+  },
+  "table-lamp-small": {
+   "faces": 944,
+   "lod1": false,
+   "natural_mm": [
+    230.0,
+    230.0,
+    420.0
+   ]
+  },
+  "throw-bed-runner": {
+   "faces": 5460,
+   "lod1": true,
+   "natural_mm": [
+    1300.0,
+    440.0,
+    50.0
+   ]
+  },
+  "throw-knit": {
+   "faces": 5460,
+   "lod1": true,
+   "natural_mm": [
+    460.0,
+    360.0,
+    70.0
+   ]
+  },
+  "toothbrush-cup": {
+   "faces": 672,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    190.0
+   ]
+  },
+  "towel-basket": {
+   "faces": 2340,
+   "lod1": false,
+   "natural_mm": [
+    340.0,
+    340.0,
+    380.0
+   ]
+  },
+  "towel-draped": {
+   "faces": 3532,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    70.0,
+    480.0
+   ]
+  },
+  "towel-hooks": {
+   "faces": 1968,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    90.0,
+    620.0
+   ]
+  },
+  "towel-ladder": {
+   "faces": 2596,
+   "lod1": false,
+   "natural_mm": [
+    450.0,
+    350.0,
+    1600.0
+   ]
+  },
+  "towels-small": {
+   "faces": 3780,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    190.0,
+    120.0
+   ]
+  },
+  "towels-stack": {
+   "faces": 3780,
+   "lod1": true,
+   "natural_mm": [
+    400.0,
+    280.0,
+    150.0
+   ]
+  },
+  "tray-marble": {
+   "faces": 428,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    200.0,
+    18.0
+   ]
+  },
+  "vacuum": {
+   "faces": 380,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    220.0,
+    1150.0
+   ]
+  },
+  "vase-branches": {
+   "faces": 1920,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    220.0,
+    620.0
+   ]
+  },
+  "vase-bud": {
+   "faces": 480,
+   "lod1": false,
+   "natural_mm": [
+    100.0,
+    100.0,
+    170.0
+   ]
+  },
+  "vase-eucalyptus": {
+   "faces": 4728,
+   "lod1": true,
+   "natural_mm": [
+    280.0,
+    280.0,
+    520.0
+   ]
+  },
+  "vase-sculpt": {
+   "faces": 768,
+   "lod1": false,
+   "natural_mm": [
+    150.0,
+    150.0,
+    260.0
+   ]
+  }
+ },
+ "nordic": {
+  "art-large": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    900.0,
+    35.0,
+    1200.0
+   ]
+  },
+  "art-medium": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    500.0,
+    30.0,
+    700.0
+   ]
+  },
+  "art-small": {
+   "faces": 436,
+   "lod1": false,
+   "natural_mm": [
+    400.0,
+    25.0,
+    500.0
+   ]
+  },
+  "bath-mat": {
+   "faces": 940,
+   "lod1": false,
+   "natural_mm": [
+    500.0,
+    800.0,
+    12.0
+   ]
+  },
+  "bath-stool": {
+   "faces": 1504,
+   "lod1": false,
+   "natural_mm": [
+    401.5,
+    300.0,
+    420.0
+   ]
+  },
+  "bistro-chair": {
+   "faces": 3664,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    500.0,
+    820.0
+   ]
+  },
+  "bistro-table": {
+   "faces": 932,
+   "lod1": false,
+   "natural_mm": [
+    600.0,
+    600.0,
+    720.0
+   ]
+  },
+  "boards": {
+   "faces": 1400,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    60.0,
+    440.0
+   ]
+  },
+  "books-small": {
+   "faces": 752,
+   "lod1": false,
+   "natural_mm": [
+    180.0,
+    130.0,
+    55.0
+   ]
+  },
+  "books-stack": {
+   "faces": 1128,
+   "lod1": false,
+   "natural_mm": [
+    250.0,
+    190.0,
+    95.0
+   ]
+  },
+  "bowl-stone": {
+   "faces": 478,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    220.0,
+    70.0
+   ]
+  },
+  "bucket-mop": {
+   "faces": 368,
+   "lod1": false,
+   "natural_mm": [
+    320.0,
+    320.0,
+    1250.0
+   ]
+  },
+  "candle-glass": {
+   "faces": 644,
+   "lod1": false,
+   "natural_mm": [
+    85.0,
+    85.0,
+    100.0
+   ]
+  },
+  "candle-trio": {
+   "faces": 888,
+   "lod1": false,
+   "natural_mm": [
+    200.0,
+    140.0,
+    180.0
+   ]
+  },
+  "canisters": {
+   "faces": 3000,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    125.0,
+    220.0
+   ]
+  },
+  "coat-hooks": {
+   "faces": 5096,
+   "lod1": true,
+   "natural_mm": [
+    800.0,
+    280.0,
+    1150.0
+   ]
+  },
+  "coffee-machine": {
+   "faces": 1376,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    300.0,
+    340.0
+   ]
+  },
+  "dish-soap": {
+   "faces": 424,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    200.0
+   ]
+  },
+  "dispenser": {
+   "faces": 424,
+   "lod1": false,
+   "natural_mm": [
+    75.0,
+    75.0,
+    190.0
+   ]
+  },
+  "fruit-bowl": {
+   "faces": 3216,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    300.0,
+    150.0
+   ]
+  },
+  "hand-towel": {
+   "faces": 1848,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    80.0,
+    440.0
+   ]
+  },
+  "herbs": {
+   "faces": 3484,
+   "lod1": true,
+   "natural_mm": [
+    200.0,
+    200.0,
+    300.0
+   ]
+  },
+  "lantern": {
+   "faces": 1468,
+   "lod1": false,
+   "natural_mm": [
+    200.0,
+    200.0,
+    364.5
+   ]
+  },
+  "laundry-basket": {
+   "faces": 1200,
+   "lod1": false,
+   "natural_mm": [
+    400.0,
+    400.0,
+    550.0
+   ]
+  },
+  "linear-drain": {
+   "faces": 692,
+   "lod1": false,
+   "natural_mm": [
+    800.0,
+    70.0,
+    8.4
+   ]
+  },
+  "mirror-round": {
+   "faces": 1788,
+   "lod1": false,
+   "natural_mm": [
+    700.0,
+    30.0,
+    700.0
+   ]
+  },
+  "mugs": {
+   "faces": 1280,
+   "lod1": false,
+   "natural_mm": [
+    220.0,
+    110.0,
+    100.0
+   ]
+  },
+  "oil-bottles": {
+   "faces": 1272,
+   "lod1": false,
+   "natural_mm": [
+    150.0,
+    70.0,
+    280.0
+   ]
+  },
+  "outdoor-rug": {
+   "faces": 940,
+   "lod1": false,
+   "natural_mm": [
+    900.0,
+    1500.0,
+    10.0
+   ]
+  },
+  "paper-holder": {
+   "faces": 372,
+   "lod1": false,
+   "natural_mm": [
+    160.0,
+    110.0,
+    130.0
+   ]
+  },
+  "pillow-accent": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    400.0,
+    120.0,
+    400.0
+   ]
+  },
+  "pillow-boucle": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    450.0,
+    140.0,
+    450.0
+   ]
+  },
+  "pillow-knit": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    450.0,
+    140.0,
+    450.0
+   ]
+  },
+  "pillow-lumbar": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    550.0,
+    130.0,
+    330.0
+   ]
+  },
+  "pillow-velvet": {
+   "faces": 4044,
+   "lod1": true,
+   "natural_mm": [
+    420.0,
+    130.0,
+    420.0
+   ]
+  },
+  "plant-monstera": {
+   "faces": 3548,
+   "lod1": true,
+   "natural_mm": [
+    800.0,
+    800.0,
+    1300.0
+   ]
+  },
+  "plant-olive": {
+   "faces": 13752,
+   "lod1": true,
+   "natural_mm": [
+    650.0,
+    650.0,
+    1550.0
+   ]
+  },
+  "plant-pothos": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    300.0,
+    380.0
+   ]
+  },
+  "plant-snake": {
+   "faces": 1988,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    360.0,
+    850.0
+   ]
+  },
+  "plant-trailing": {
+   "faces": 5196,
+   "lod1": true,
+   "natural_mm": [
+    240.0,
+    240.0,
+    330.0
+   ]
+  },
+  "runner": {
+   "faces": 2352,
+   "lod1": false,
+   "natural_mm": [
+    380.0,
+    900.0,
+    5.0
+   ]
+  },
+  "sculpture-stones": {
+   "faces": 2880,
+   "lod1": false,
+   "natural_mm": [
+    140.0,
+    100.0,
+    200.0
+   ]
+  },
+  "shower-shelf": {
+   "faces": 1140,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    130.0,
+    260.0
+   ]
+  },
+  "storage-basket": {
+   "faces": 1200,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    200.0,
+    190.0
+   ]
+  },
+  "storage-box": {
+   "faces": 704,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    200.0,
+    180.0
+   ]
+  },
+  "storage-box-lid": {
+   "faces": 376,
+   "lod1": false,
+   "natural_mm": [
+    330.0,
+    210.0,
+    190.0
+   ]
+  },
+  "table-lamp": {
+   "faces": 944,
+   "lod1": false,
+   "natural_mm": [
+    300.0,
+    300.0,
+    500.0
+   ]
+  },
+  "table-lamp-small": {
+   "faces": 944,
+   "lod1": false,
+   "natural_mm": [
+    230.0,
+    230.0,
+    420.0
+   ]
+  },
+  "throw-bed-runner": {
+   "faces": 5460,
+   "lod1": true,
+   "natural_mm": [
+    1300.0,
+    440.0,
+    50.0
+   ]
+  },
+  "throw-knit": {
+   "faces": 5460,
+   "lod1": true,
+   "natural_mm": [
+    460.0,
+    360.0,
+    70.0
+   ]
+  },
+  "toothbrush-cup": {
+   "faces": 672,
+   "lod1": false,
+   "natural_mm": [
+    70.0,
+    70.0,
+    190.0
+   ]
+  },
+  "towel-basket": {
+   "faces": 2340,
+   "lod1": false,
+   "natural_mm": [
+    340.0,
+    340.0,
+    380.0
+   ]
+  },
+  "towel-draped": {
+   "faces": 3532,
+   "lod1": true,
+   "natural_mm": [
+    440.0,
+    70.0,
+    480.0
+   ]
+  },
+  "towel-hooks": {
+   "faces": 1968,
+   "lod1": false,
+   "natural_mm": [
+    360.0,
+    90.0,
+    620.0
+   ]
+  },
+  "towel-ladder": {
+   "faces": 2596,
+   "lod1": false,
+   "natural_mm": [
+    450.0,
+    350.0,
+    1600.0
+   ]
+  },
+  "towels-small": {
+   "faces": 3780,
+   "lod1": true,
+   "natural_mm": [
+    300.0,
+    190.0,
+    120.0
+   ]
+  },
+  "towels-stack": {
+   "faces": 3780,
+   "lod1": true,
+   "natural_mm": [
+    400.0,
+    280.0,
+    150.0
+   ]
+  },
+  "vacuum": {
+   "faces": 380,
+   "lod1": false,
+   "natural_mm": [
+    260.0,
+    220.0,
+    1150.0
+   ]
+  },
+  "vase-bud": {
+   "faces": 480,
+   "lod1": false,
+   "natural_mm": [
+    100.0,
+    100.0,
+    170.0
+   ]
+  },
+  "vase-eucalyptus": {
+   "faces": 4728,
+   "lod1": true,
+   "natural_mm": [
+    280.0,
+    280.0,
+    520.0
+   ]
+  },
+  "vase-sculpt": {
+   "faces": 768,
+   "lod1": false,
+   "natural_mm": [
+    150.0,
+    150.0,
+    260.0
+   ]
+  }
+ }
+}

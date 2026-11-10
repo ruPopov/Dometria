@@ -1,0 +1,19 @@
+{
+  "item_id": "shoe_rack-stelazh-za-obuvki-egtved",
+  "category": "shoe_rack",
+  "builder": "rack_slat",
+  "product_url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/stelazh-za-obuvki-egtved-stifirashch-2-rafta-bambuk",
+  "photo_used": "цвят „бамбук“ от името",
+  "size_mm": [
+    540.0,
+    250.0,
+    430.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 2,
+  "faces": 5264,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "540×250×430 мм от реда в каталога, построен в Blender, цвят „бамбук“ от името, направо на пода",
+  "faces_minus_z": true
+}

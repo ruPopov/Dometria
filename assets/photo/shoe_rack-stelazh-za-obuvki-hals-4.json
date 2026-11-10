@@ -1,0 +1,19 @@
+{
+  "item_id": "shoe_rack-stelazh-za-obuvki-hals-4",
+  "category": "shoe_rack",
+  "builder": "rack_tube",
+  "product_url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/stelazh-za-obuvki-hals-4-rafta-cheren",
+  "photo_used": "цвят „черен“ от името",
+  "size_mm": [
+    820.0,
+    350.0,
+    780.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 4,
+  "faces": 3048,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "820×350×780 мм от реда в каталога, построен в Blender, цвят „черен“ от името, направо на пода",
+  "faces_minus_z": true
+}

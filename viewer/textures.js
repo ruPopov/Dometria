@@ -12,6 +12,8 @@ export const FLOORS = [
   {id: 'parquet',  name: 'Паркет, дъб'},
   {id: 'herring',  name: 'Паркет, рибена кост'},
   {id: 'tiles',    name: 'Гранитогрес'},
+  {id: 'calacatta-gloss', name: 'Гранитогрес Calacatta, гланц'},
+  {id: 'calacatta-satin', name: 'Гранитогрес Calacatta, сатен'},
   {id: 'terrazzo', name: 'Терацо'},
   {id: 'concrete', name: 'Бетон'},
 ];
@@ -95,18 +97,29 @@ const PAINTERS = {
   },
 
   tiles(ctx){
-    const cells = 4, size = TILE_PX / cells;   // 50 см при плочка от 2 м
-    ctx.fillStyle = '#4a4744';
+    // гранитогрес 50×50 с фуга 2–3 мм в тон — фугата се чете, без да
+    // решетира пода (при 1 px ≈ 4 мм по-широка тъмна фуга правеше карирано)
+    const cells = 4, size = TILE_PX / cells;
+    ctx.fillStyle = '#b9b3aa';
     ctx.fillRect(0, 0, TILE_PX, TILE_PX);
     const random = seeded(5);
     for(let row = 0; row < cells; row++){
       for(let col = 0; col < cells; col++){
-        const tone = 222 + random() * 14;
-        ctx.fillStyle = `rgb(${tone | 0}, ${(tone - 3) | 0}, ${(tone - 8) | 0})`;
-        ctx.fillRect(col * size + 3, row * size + 3, size - 6, size - 6);
+        const tone = 214 + random() * 8;
+        ctx.fillStyle = `rgb(${tone | 0}, ${(tone - 4) | 0}, ${(tone - 10) | 0})`;
+        ctx.fillRect(col * size + 1, row * size + 1, size - 1, size - 1);
+        // лек облак в камъка, различен за всяка плочка
+        for(let k = 0; k < 3; k++){
+          const x = col * size + random() * size, y = row * size + random() * size;
+          const glow = ctx.createRadialGradient(x, y, 0, x, y, size * (0.3 + random() * 0.4));
+          glow.addColorStop(0, `rgba(${random() < 0.5 ? '255,250,242' : '176,168,156'}, 0.10)`);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(col * size + 1, row * size + 1, size - 1, size - 1);
+        }
       }
     }
-    noise(ctx, 10, 1);
+    noise(ctx, 6, 1);
   },
 
   terrazzo(ctx){
@@ -161,3 +174,14 @@ export function makeFloorTexture(id, sizeMeters = 8){
   texture.anisotropy = 8;
   return texture;
 }
+
+/**
+ * Същата настилка за повърхност с UV в метри (настилките на стаите):
+ * една плочка от TILE_METERS метра се повтаря по пода.
+ */
+export function makeFloorTextureMeters(id){
+  const texture = makeFloorTexture(id, TILE_METERS);
+  if(texture) texture.repeat.set(1 / TILE_METERS, 1 / TILE_METERS);
+  return texture;
+}
+

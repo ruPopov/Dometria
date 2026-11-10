@@ -1,0 +1,19 @@
+{
+  "item_id": "armchair-kreslo-hundested-zeleno",
+  "category": "armchair",
+  "builder": "armchair",
+  "product_url": "https://jysk.bg/dnevna/kresla/kreslo-hundested-zeleno-kadife-cvyat-naturalen-db",
+  "photo_used": "цвят „зелено / натурален дъб“ от името",
+  "size_mm": [
+    720.0,
+    800.0,
+    980.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 1,
+  "faces": 12828,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "720×800×980 мм от реда в каталога, построен в Blender, цвят „зелено / натурален дъб“ от името, на крака",
+  "faces_minus_z": true
+}

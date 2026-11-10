@@ -40,3 +40,29 @@ def dims_from_name(name: str) -> tuple[float, ...] | None:
     if any(value <= 0 for value in numbers):
         return None
     return tuple(round(value, 1) for value in numbers)
+
+
+ДИАМЕТЪР = "ØøΦф"
+
+
+def обем_от_името(name: str) -> tuple[float, float, float] | None:
+    """Трите размера на заграждащата кутия, в милиметри.
+
+    Различава се от `dims_from_name` по кръглите предмети: „Лампион KENT
+    Ø30xВ140 см" има два записани размера, а кутията му е 300×300×1400.
+    Диаметърът е обявен от магазина — тук не се гадае нищо, само се
+    използва два пъти, защото кръгът заема квадрат.
+
+    Две числа без знак за диаметър остават ``None``: „140x200" може да е
+    килим, може и да е плот, а третият размер не е казан от никого.
+    """
+    числа = dims_from_name(name)
+    if not числа:
+        return None
+    if len(числа) >= 3:
+        return числа[0], числа[1], числа[2]
+    намерено = CHAIN.search(name or "")
+    кръгло = bool(намерено) and намерено.group(0)[:1] in ДИАМЕТЪР
+    if len(числа) == 2 and кръгло:
+        return числа[0], числа[0], числа[1]
+    return None

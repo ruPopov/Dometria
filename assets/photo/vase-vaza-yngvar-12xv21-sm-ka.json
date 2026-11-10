@@ -1,0 +1,19 @@
+{
+  "item_id": "vase-vaza-yngvar-12xv21-sm-ka",
+  "category": "vase",
+  "builder": "vase",
+  "product_url": "https://jysk.bg/domashni-potrebi/dekoraciya/vazi/vaza-yngvar-o12xv21-sm-kafyava",
+  "photo_used": "цвят „кафяв“ от името",
+  "size_mm": [
+    120.0,
+    120.0,
+    210.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 800,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "120×120×210 мм от реда в каталога, построен в Blender, цвят „кафяв“ от името, направо на пода",
+  "faces_minus_z": true
+}

@@ -1,0 +1,19 @@
+{
+  "item_id": "ceiling_lamp-polilei-sigvard-o35xv26",
+  "category": "ceiling_lamp",
+  "builder": "lamp_pendant",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/poliley-sigvard-o35xv26-sm-bambuk",
+  "photo_used": "цвят „бамбук“ от името",
+  "size_mm": [
+    350.0,
+    350.0,
+    260.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 1860,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "350×350×260 мм от реда в каталога, построен в Blender, цвят „бамбук“ от името, направо на пода",
+  "faces_minus_z": true
+}

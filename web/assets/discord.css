@@ -1,0 +1,223 @@
+/* Верификацията в Discord (/discord) — лист от архитектурен чертеж.
+   Фонът е синя мрежа, двата профила са „обекти“ с ъглови отметки, а
+   връзката — размерна линия, която се изчертава. При успех върху листа пада
+   печат „Верифициран“. Цветовете и шрифтовете — от site.css. */
+.dv{--ink:#1e211b;--ink-2:#3a4032;--ink-3:#5f6856;--line:rgba(60,101,237,.18);--line-2:rgba(60,101,237,.32);
+  --paper:rgba(244,240,231,.78);--dc:#5865f2;--dc-2:#7983f5;--dm:#4875ff;--ok:#067e4e;--bad:#b3463a;
+  --role:#4b5144;--mono:var(--font-mono);--display:var(--font-display);
+  min-height:100vh;min-height:100dvh;margin:0;background:#ede9e1;color:var(--ink);color-scheme:dark;overflow-x:hidden}
+.dv-main[data-plan="pro"]{--role:#3c65ed}
+.dv-main[data-plan="max"]{--role:#a78101}
+
+/* --- небето: мрежата на чертежа, сияние и зърно */
+.dv-sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60rem 36rem at 18% -8%,rgba(88,101,242,.30),transparent 60%),
+    radial-gradient(54rem 34rem at 92% 6%,rgba(72,117,255,.28),transparent 62%),
+    radial-gradient(70rem 40rem at 50% 115%,rgba(72,117,255,.16),transparent 60%),
+    linear-gradient(rgba(60,101,237,.075) 1px,transparent 1px) 0 0/120px 120px,
+    linear-gradient(90deg,rgba(60,101,237,.075) 1px,transparent 1px) 0 0/120px 120px,
+    linear-gradient(rgba(60,101,237,.03) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,rgba(60,101,237,.03) 1px,transparent 1px) 0 0/24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,rgba(0,0,0,.35) 85%);
+          mask-image:radial-gradient(ellipse at 50% 40%,#000 35%,rgba(0,0,0,.35) 85%)}
+.dv-sky::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* --- горната лента */
+.dv-top{position:relative;z-index:2;display:flex;align-items:center;gap:var(--s-3);max-width:960px;margin:0 auto;
+  padding:var(--s-5) var(--gutter) 0}
+.dv-logo{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;
+  font:800 1.2rem/1 var(--display);letter-spacing:-.02em}
+.dv-logo svg{width:28px;height:28px}
+.dv-tag{padding:4px 9px;border:1px solid var(--line-2);border-radius:999px;color:var(--dc-2);
+  font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dv-back{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--ink-3);font-size:var(--fs-sm);text-decoration:none}
+.dv-back:hover{color:var(--ink)}
+
+/* --- листът */
+.dv-main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;
+  padding:clamp(20px,5vh,56px) var(--gutter) var(--s-8)}
+.dv-sheet{position:relative;width:100%;min-width:0;max-width:880px;padding:clamp(24px,5vw,56px) clamp(20px,5vw,56px) 0;
+  border:1px solid var(--line);border-radius:6px;background:var(--paper);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 40px 120px -40px rgba(0,0,0,.8),inset 0 1px 0 rgba(36,48,30,.05);
+  animation:dv-rise .7s cubic-bezier(.2,.8,.2,1) both}
+.dv-corner{position:absolute;width:18px;height:18px;border-color:var(--line-2);border-style:solid;border-width:0}
+.dv-corner.tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.dv-corner.tr{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px}
+.dv-corner.bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px}
+.dv-corner.br{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+
+.dv-kicker{display:flex;gap:var(--s-3);margin:0 0 var(--s-4);color:var(--ink-3);font:500 .72rem/1 var(--mono);
+  letter-spacing:.14em;text-transform:uppercase}
+.dv-kicker span+span::before{content:"/";margin-right:var(--s-3);color:var(--line-2)}
+.dv-title{margin:0;font:800 clamp(1.9rem,1.2rem + 3vw,3.3rem)/1.04 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.dv-title em{font-style:normal}
+.dv-title .dc{color:var(--dc-2)}
+.dv-title .dm{background:linear-gradient(100deg,#2f5bff 0%,#4875ff 55%,#274aff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dv-lead{max-width:34rem;margin:var(--s-4) 0 0;color:var(--ink-2);font-size:var(--fs-lg);line-height:1.55}
+
+/* --- мостът: двата обекта и размерната линия */
+.dv-bridge{display:grid;grid-template-columns:minmax(0,clamp(110px,24vw,200px)) minmax(56px,1fr) minmax(0,clamp(110px,24vw,200px));
+  align-items:start;gap:clamp(4px,1.5vw,16px);margin:clamp(28px,5vw,48px) 0 clamp(24px,4vw,40px)}
+.dv-node{margin:0;text-align:center;min-width:0;animation:dv-rise .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.dv-node-dm{animation-delay:.25s}
+.dv-frame{position:relative;width:clamp(76px,14vw,112px);aspect-ratio:1;margin:0 auto var(--s-3);border-radius:30%;
+  padding:5px;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 18px 50px -14px var(--glow)}
+.dv-node-dc .dv-frame{--c1:#7983f5;--c2:#4752c4;--glow:rgba(88,101,242,.75)}
+.dv-node-dm .dv-frame{--c1:#3c65ed;--c2:#274aff;--glow:rgba(72,117,255,.75)}
+.dv-frame img,.dv-fallback,.dv-initials{display:block;width:100%;height:100%;border-radius:calc(30% - 3px);object-fit:cover;background:#f5f1e9}
+.dv-fallback{padding:24%;color:#fff;background:#4752c4}
+.dv-initials{display:grid;place-items:center;font:800 clamp(1.6rem,4vw,2.4rem)/1 var(--display);color:#fff;
+  background:radial-gradient(circle at 30% 25%,#5b86ff,#1730c0)}
+.dv-frame img:not([hidden])~.dv-fallback,.dv-frame img:not([hidden])~.dv-initials{display:none}
+.dv-badge{position:absolute;right:-8px;bottom:-8px;display:grid;place-items:center;width:34%;aspect-ratio:1;border-radius:50%;
+  border:3px solid #dcd7ce;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.dv-badge svg{width:58%;height:58%}
+.dv-badge.dc{background:var(--dc);color:#fff}
+.dv-badge.dm{background:#fff}
+.dv-badge.dm svg{width:66%;height:66%}
+.dv-node figcaption{display:grid;gap:3px;min-width:0}
+.dv-node figcaption b{overflow:hidden;font:600 clamp(.95rem,.9rem + .3vw,1.1rem)/1.25 var(--font-sans);text-overflow:ellipsis;white-space:nowrap}
+.dv-node figcaption span{overflow:hidden;color:var(--ink-3);font:500 .78rem/1.3 var(--mono);text-overflow:ellipsis;white-space:nowrap}
+
+.dv-link{position:relative;height:40px;margin-top:calc(clamp(76px,14vw,112px) / 2 - 20px);color:var(--line-2)}
+.dv-link svg{display:block;width:100%;height:100%;overflow:visible}
+.dv-link path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.dv-link .dv-dim{stroke-dasharray:6 6;animation:dv-march 1.2s linear infinite}
+.dv-link .dv-arrow{fill:currentColor;stroke:none}
+.dv-label{position:absolute;left:50%;top:50%;padding:3px 10px;border:1px solid var(--line-2);border-radius:999px;
+  background:#f7f3eb;color:var(--ink-2);font:500 .7rem/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  white-space:nowrap;transform:translate(-50%,-50%);transition:color .3s,border-color .3s,background-color .3s}
+.dv-pulse{position:absolute;top:50%;left:0;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#434b3a;
+  box-shadow:0 0 14px 4px rgba(60,101,237,.7);animation:dv-travel 2.4s cubic-bezier(.5,0,.5,1) infinite}
+
+/* --- ролята и какво отключва */
+.dv-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:var(--s-5);padding:var(--s-5) 0;
+  border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.dv-cap{margin:0 0 var(--s-3);color:var(--ink-3);font:500 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.dv-chip{display:inline-flex;align-items:center;gap:10px;margin:0;padding:10px 18px 10px 14px;border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--role) 55%,transparent);background:color-mix(in srgb,var(--role) 14%,transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--role) 7%,transparent),0 14px 40px -16px var(--role);transition:all .4s}
+.dv-chip span{font-size:1.6rem;line-height:1}
+.dv-chip b{color:var(--role);font:800 1.45rem/1 var(--display);letter-spacing:-.02em}
+.dv-plan{margin:var(--s-3) 0 0;color:var(--ink-3);font-size:var(--fs-sm)}
+.dv-plan b{color:var(--ink)}
+.dv-now{margin:6px 0 0;color:var(--ink-3);font:500 .75rem/1.4 var(--mono)}
+.dv-unlocks{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.dv-unlocks li{display:flex;gap:12px;align-items:flex-start;color:var(--ink-3);font-size:var(--fs-sm);line-height:1.45;transition:color .3s,opacity .3s}
+.dv-unlocks li b{color:var(--ink-2);font-weight:600}
+.dv-unlocks i{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:6px;
+  border:1px solid var(--line-2);background:rgba(36,48,30,.03)}
+.dv-unlocks i::before{content:"";width:9px;height:9px;background:var(--ink-3);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm2 0h6V8a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm2 0h6V8a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.dv-unlocks li:not(.on){opacity:.62}
+.dv-unlocks li.on{color:var(--ink-2)}
+.dv-unlocks li.on b{color:var(--ink)}
+.dv-unlocks li.on i{border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.dv-unlocks li.on i::before{width:11px;height:11px;background:var(--ok);
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z'/%3E%3C/svg%3E");
+          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z'/%3E%3C/svg%3E")}
+
+.dv-upsell{display:none;align-items:center;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-4);padding:12px 16px;
+  border:1px solid rgba(167,129,1,.35);border-radius:10px;background:linear-gradient(90deg,rgba(167,129,1,.12),rgba(72,117,255,.08));
+  color:#b7a061;font-size:var(--fs-sm);text-decoration:none;transition:border-color .2s,transform .2s}
+.dv-upsell:hover{border-color:rgba(167,129,1,.7);transform:translateY(-1px)}
+.dv-upsell svg{flex:none;width:16px;height:16px}
+.dv-main[data-plan="free"] .dv-upsell{display:flex}
+
+/* --- бутонът и всичко около него */
+.dv-act{padding:var(--s-6) 0 var(--s-5)}
+.dv-go{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;height:60px;padding:0 var(--s-6);
+  overflow:hidden;border:0;border-radius:14px;cursor:pointer;color:#fff;text-decoration:none;
+  font:800 1.05rem/1 var(--display);letter-spacing:-.01em;
+  background:linear-gradient(100deg,var(--dc) 0%,#3b67ff 50%,var(--dm) 100%);
+  box-shadow:0 1px 0 rgba(36,48,30,.25) inset,0 18px 44px -14px rgba(59,103,255,.85);
+  transition:transform .15s,box-shadow .2s,filter .2s}
+.dv-go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(36,48,30,.28) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .7s}
+.dv-go:hover{filter:brightness(1.08);box-shadow:0 1px 0 rgba(36,48,30,.25) inset,0 22px 54px -14px rgba(59,103,255,1)}
+.dv-go:hover::after{transform:translateX(120%)}
+.dv-go:active{transform:translateY(1px) scale(.995)}
+.dv-go:focus-visible{outline:none;box-shadow:0 0 0 3px #e8e4da,0 0 0 5px #434b3a}
+.dv-go>svg{width:24px;height:24px;flex:none}
+.dv-go[disabled]{cursor:not-allowed;filter:grayscale(.6) brightness(.7)}
+.dv-spin{position:absolute;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(36,48,30,.3);border-top-color:#fff;
+  opacity:0;animation:spin .7s linear infinite}
+.dv-main[data-state="busy"] .dv-go>:not(.dv-spin){opacity:0}
+.dv-main[data-state="busy"] .dv-spin{opacity:1}
+.dv-main[data-state="busy"] .dv-go{pointer-events:none}
+
+.dv-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-2) var(--s-4);margin:var(--s-4) 0 0;
+  color:var(--ink-3);font-size:var(--fs-sm)}
+.dv-timer{font:500 .8rem/1 var(--mono)}
+.dv-timer b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.dv-timer.low b{color:#b78921}
+.dv-switch{padding:0;border:0;background:none;color:var(--ink-3);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dv-switch:hover{color:var(--ink)}
+.dv-error{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3);margin-top:var(--s-4);padding:12px 14px;
+  border:1px solid rgba(179,70,58,.4);border-radius:10px;background:rgba(179,70,58,.08);color:#b68d86;font-size:var(--fs-sm)}
+.dv-error[hidden]{display:none}
+.dv-error p{margin:0}
+.dv-error-go{padding:8px 12px;border-radius:8px;background:var(--dc);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+
+/* --- готово: печатът */
+.dv-done,.dv-expired{display:none;padding:var(--s-6) 0 var(--s-5);text-align:center}
+.dv-main[data-state="done"] .dv-done{display:block}
+.dv-main[data-state="expired"] .dv-expired{display:block}
+.dv-main[data-state="done"] :is(.dv-act,.dv-upsell),
+.dv-main[data-state="expired"] :is(.dv-act,.dv-upsell,.dv-grid){display:none}
+.dv-stamp{display:inline-grid;justify-items:center;gap:4px;margin-bottom:var(--s-5);padding:14px 26px;border:3px double var(--ok);border-radius:10px;
+  color:var(--ok);transform:rotate(-7deg);animation:dv-stamp .55s cubic-bezier(.2,1.6,.4,1) both;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.dv-stamp span{font:800 1.5rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.dv-stamp small{font:500 .78rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.dv-done-title,.dv-expired h2{margin:0;font:800 clamp(1.4rem,1.1rem + 1.4vw,2rem)/1.15 var(--display);letter-spacing:-.03em}
+.dv-done-text,.dv-expired p{max-width:32rem;margin:var(--s-3) auto var(--s-5);color:var(--ink-2);line-height:1.6}
+.dv-done-act{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s-3)}
+.dv-ghost{display:grid;place-items:center;height:60px;border:1px solid var(--line-2);border-radius:14px;color:var(--ink);
+  font:600 var(--fs-md)/1 var(--font-sans);text-decoration:none;transition:background-color .2s,border-color .2s}
+.dv-ghost:hover{background:rgba(36,48,30,.05);border-color:#434b3a}
+.dv-expired .dv-go{max-width:360px}
+
+/* успех и изтекъл линк — по линията */
+.dv-main[data-state="done"] .dv-link{color:var(--ok)}
+.dv-main[data-state="done"] .dv-dim{stroke-dasharray:none;animation:none}
+.dv-main[data-state="done"] .dv-label{border-color:var(--ok);background:#fefaf1;color:#59a97f}
+.dv-main[data-state="done"] .dv-pulse{background:var(--ok);box-shadow:0 0 18px 6px rgba(6,126,78,.6)}
+.dv-main[data-state="expired"] .dv-link{color:rgba(179,70,58,.55)}
+.dv-main[data-state="expired"] :is(.dv-dim,.dv-pulse){animation:none}
+.dv-main[data-state="expired"] .dv-pulse{opacity:0}
+.dv-main[data-state="expired"] .dv-label{border-color:rgba(179,70,58,.5);color:#b56f66}
+.dv-main[data-state="loading"] .dv-node{opacity:.55}
+
+/* --- надписът на листа (като в ъгъла на чертеж) */
+.dv-titleblock{display:grid;grid-template-columns:2fr repeat(3,1fr);margin:0 calc(-1 * clamp(20px,5vw,56px));border-top:1px solid var(--line)}
+.dv-titleblock span{display:grid;gap:4px;padding:12px 16px;color:var(--ink-2);font:500 .74rem/1.2 var(--mono);white-space:nowrap}
+.dv-titleblock span+span{border-left:1px solid var(--line)}
+.dv-titleblock em{color:var(--ink-3);font-style:normal;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+.dv-titleblock b{font-weight:500}
+
+/* --- движение */
+@keyframes dv-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dv-march{to{stroke-dashoffset:-24}}
+@keyframes dv-travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+@keyframes dv-stamp{0%{opacity:0;transform:rotate(-7deg) scale(2.2)}60%{opacity:1}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .dv *,.dv-sheet{animation:none!important;transition:none!important}
+  .dv-pulse{display:none}
+}
+
+/* --- телефон */
+@media (max-width:640px){
+  .dv-grid{grid-template-columns:1fr}
+  .dv-done-act{grid-template-columns:1fr}
+  .dv-titleblock{grid-template-columns:1fr 1fr}
+  .dv-titleblock span:nth-child(3){border-left:0}
+  .dv-titleblock span:nth-child(n+3){border-top:1px solid var(--line)}
+  .dv-label{font-size:.6rem;padding:2px 7px}
+  .dv-tag{display:none}
+}

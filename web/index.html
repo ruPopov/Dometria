@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dometria — от чертеж до обзаведен 3D апартамент</title>
+<meta name="description" content="Качете чертеж на жилището и Dometria го вдига в 3D в истинските размери, обзавежда го с реални продукти от онлайн магазини и показва цената на всеки предмет.">
+<meta name="theme-color" content="#2b3424">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/home.css">
+</head>
+<body class="hp">
+<a class="skip" href="#main">Към съдържанието</a>
+
+<!-- ============ лентата: прозрачна над първия кадър, плътна при превъртане ============ -->
+<header class="site-header on-dark hp-nav">
+  <nav class="hp-nav-in" aria-label="Основно меню">
+    <a class="hp-logo" href="/" aria-label="Dometria — начало">
+      <svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span>
+    </a>
+    <ul class="hp-links">
+      <li><a href="/#kak-raboti">Продукт</a></li>
+      <li><a href="/#ogled">Огледът</a></li>
+      <li><a href="/#ai-render">AI Render</a></li>
+      <li><a href="/catalog">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+    </ul>
+    <div class="nav-tools hp-tools">
+      <a class="hp-demo" href="/demo/viewer.html?present=1">Отвори демото</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Отвори менюто">
+        <svg aria-hidden="true"><use href="/assets/icons.svg#menu"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-menu hp-menu" id="mobile-menu" hidden>
+    <ul>
+      <li><a href="/#kak-raboti">Продукт</a></li>
+      <li><a href="/#ogled">Огледът</a></li>
+      <li><a href="/#ai-render">AI Render</a></li>
+      <li><a href="/#stilove">Стилове</a></li>
+      <li><a href="/catalog">Каталог</a></li>
+      <li><a href="/#ceni">Цени</a></li>
+      <li><a href="/#vaprosi">Въпроси</a></li>
+    </ul>
+    <div class="mobile-menu-foot">
+      <a class="hp-cta hp-cta-lg" href="/upload"><i aria-hidden="true"></i>Качи чертеж</a>
+      <a class="hp-demo" href="/demo/viewer.html?present=1">Отвори демото</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ първият кадър ============ -->
+  <section class="hp-hero" id="nachalo" aria-labelledby="hp-h1">
+    <picture>
+      <source media="(max-width: 700px)" srcset="/assets/home/hero-tall-720.webp 720w, /assets/home/hero-tall-1080.webp 1080w" sizes="100vw">
+      <img src="/assets/home/hero-1600.webp" srcset="/assets/home/hero-960.webp 960w, /assets/home/hero-1600.webp 1600w, /assets/home/hero-2400.webp 2400w"
+           sizes="100vw" alt="Дневната на примерния апартамент — фотореалистичен изглед на 3D модела, построен от чертеж и обзаведен с продукти от магазини" width="2400" height="1350" fetchpriority="high">
+    </picture>
+    <div class="hp-hero-in">
+      <p class="hp-label hp-label-light">Dometria · от чертеж до дом</p>
+      <h1 id="hp-h1">Вашият чертеж. <em>Вдигнат в 3D.</em></h1>
+      <p class="hp-hero-lead">Превръщаме плана на жилището в 3D апартамент в истинските размери — обзаведен с истински продукти, материали и цени.</p>
+      <div class="hp-actions">
+        <a class="hp-cta hp-cta-lg hp-cta-light" href="/upload"><i aria-hidden="true"></i>Създайте апартамента си</a>
+        <a class="hp-link hp-link-light" href="/demo/viewer.html?present=1">Разгледайте демото <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+  <div class="hp-specs">
+    <div class="hp-wrap">
+      <dl class="hp-annot" aria-label="Кадърът">
+        <div><dt>Помещение</dt><dd>Дневна, 24,59 м²</dd></div>
+        <div><dt>Таван</dt><dd>2,70 м</dd></div>
+        <div><dt>Обзавеждане</dt><dd>8 561,84 € · модерен стил</dd></div>
+        <div><dt>Диванът</dt><dd>GEDVED · 210 × 84 × 85 см · 549 € · JYSK</dd></div>
+        <div><dt>Кадърът</dt><dd>AI рендер на 3D модела</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <!-- ============ методът: един апартамент, три състояния ============ -->
+  <section class="hp-sec hp-method" id="kak-raboti" aria-labelledby="hp-method-h">
+    <div class="hp-wrap hp-method-grid">
+      <header class="hp-method-copy">
+        <p class="hp-label">Методът</p>
+        <h2 id="hp-method-h">Един апартамент. <em>Три състояния.</em></h2>
+        <p>Чертежът се разчита, вдига се в истинските размери и се обзавежда. Това е един и същ апартамент — 81,48 м², седем помещения, — на всеки етап.</p>
+        <ol class="hp-stages" role="tablist" aria-label="Етапите">
+          <li><button type="button" role="tab" aria-selected="true" data-stage="0"><span class="hp-num">01</span><b>Чертеж</b><small>Стените, отворите и надписаните размери</small></button></li>
+          <li><button type="button" role="tab" aria-selected="false" data-stage="1"><span class="hp-num">02</span><b>Обем</b><small>Същият план в 3D, в мащаба на размерите</small></button></li>
+          <li><button type="button" role="tab" aria-selected="false" data-stage="2"><span class="hp-num">03</span><b>Интериор</b><small>Обзаведен с продукти от магазини, със светлина</small></button></li>
+        </ol>
+      </header>
+      <figure class="hp-stage" aria-live="polite">
+        <div class="hp-stage-frame">
+          <img class="on" src="/assets/demo-plan-dims.svg" alt="Чертежът на примерния апартамент с разчетените размери" width="1580" height="1130">
+          <img src="/assets/renders/step-walls.webp" alt="Същият апартамент като 3D обем, без мебели" width="1800" height="1240" loading="lazy">
+          <img src="/assets/renders/step-furnished.webp" alt="Същият апартамент, обзаведен" width="1800" height="1240" loading="lazy">
+        </div>
+        <figcaption><span>Лист</span> <b data-stage-name>01 / Чертеж</b><span class="hp-fig-meta">Мащабът — от надписаните размери</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ огледът ============ -->
+  <section class="hp-sec hp-viewer" id="ogled" aria-labelledby="hp-viewer-h">
+    <div class="hp-wrap">
+      <header class="hp-split">
+        <div>
+          <p class="hp-label hp-label-light">Огледът</p>
+          <h2 id="hp-viewer-h">Влезте във всяка стая — <em>преди тя да съществува.</em></h2>
+        </div>
+        <p class="hp-viewer-lead">Апартаментът се разглежда в браузъра: отвън, отвътре и стая по стая. Всичко в него може да се смени — и сумата се смята наново.</p>
+      </header>
+      <figure class="hp-screen" id="hp-screen">
+        <div class="hp-screen-frame">
+          <img data-lang-src="/assets/home/viewer-card-{lang}-1600.webp" src="/assets/home/viewer-card-en-1600.webp"
+               alt="Огледът на Dometria: примерният апартамент отгоре и картата на избрания диван — цена, размери и магазин" width="2400" height="1500" loading="lazy">
+          <iframe title="3D огледът на примерния апартамент" hidden></iframe>
+        </div>
+        <figcaption>
+          <span class="hp-fig-meta">Истински екран от огледа · примерният апартамент</span>
+          <button class="hp-link hp-link-light" type="button" data-live>Заредете живия оглед тук <span aria-hidden="true">→</span></button>
+        </figcaption>
+      </figure>
+      <ul class="hp-feats">
+        <li><span class="hp-num">Разходка</span><b>Отвътре, от вратата на всяка стая</b><p>На височината на очите, с обектив 1× или широкоъгълен 0.5×.</p></li>
+        <li><span class="hp-num">Мебели</span><b>Всеки предмет — истински продукт</b><p>Кликнете го: цена, размери, магазин и „друг вариант“ от каталога.</p></li>
+        <li><span class="hp-num">Материали</span><b>Стени и подове с цена на м²</b><p>Паркет, гранитогрес, ламели — сменят се на място.</p></li>
+        <li><span class="hp-num">Стилове</span><b>Модерен, скандинавски, класически</b><p>Същият апартамент с други мебели, материали и осветление.</p></li>
+        <li><span class="hp-num">Ден и нощ</span><b>Изчислена светлина</b><p>Апартаментът по обяд и вечер, със светнатите лампи.</p></li>
+        <li><span class="hp-num">Доклад</span><b>Сметката за клиента</b><p>План, 3D изгледи и сумата по стаи — с линк и като PDF.</p></li>
+      </ul>
+      <div class="hp-walk-row">
+        <div class="hp-walk-copy">
+          <p class="hp-label hp-label-light">Разходката</p>
+          <h3>Обектив 0.5× — <em>цялата стая в кадъра.</em></h3>
+          <p>Като широкоъгълната камера на телефона: отстъпвате назад, без да минавате през стената.</p>
+        </div>
+        <figure class="hp-walk">
+          <img data-lang-src="/assets/home/viewer-walk-{lang}-1600.webp" src="/assets/home/viewer-walk-en-1600.webp" alt="Разходка в дневната с широкоъгълния обектив 0.5×" width="2400" height="1500" loading="lazy">
+          <figcaption><span class="hp-fig-meta">Разходка · обектив 0.5×</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AI Render: кадърът от огледа като фотография ============ -->
+  <section class="hp-sec hp-ai-sec" id="ai-render" aria-labelledby="hp-ai-h">
+    <div class="hp-wrap">
+      <header class="hp-split">
+        <div>
+          <p class="hp-label">AI Render</p>
+          <h2 id="hp-ai-h">Превърнете своя 3D проект <em>във фотореалистична визуализация.</em></h2>
+        </div>
+        <div class="hp-ai-copy">
+          <p class="hp-ai-plans" data-ai-plans>Включен в плановете Про и Макс.</p>
+        </div>
+      </header>
+      <figure class="hp-ai" id="hp-ai">
+        <div class="hp-ai-frame">
+          <img class="hp-ai-after" src="/assets/home/ai-render-1800.webp" srcset="/assets/home/ai-render-960.webp 960w, /assets/home/ai-render-1800.webp 1800w" sizes="(min-width: 1360px) 1232px, 100vw"
+               alt="Същият кадър след AI Render — дневната вечер като фотография" width="1800" height="1200" loading="lazy">
+          <div class="hp-ai-before">
+            <img src="/assets/home/ai-3d-1800.webp" srcset="/assets/home/ai-3d-960.webp 960w, /assets/home/ai-3d-1800.webp 1800w" sizes="(min-width: 1360px) 1232px, 100vw"
+                 alt="Кадърът от 3D огледа — дневната вечер" width="1800" height="1200" loading="lazy">
+          </div>
+          <span class="hp-ai-tag hp-ai-tag-l" aria-hidden="true">3D оглед</span>
+          <span class="hp-ai-tag hp-ai-tag-r" aria-hidden="true">AI Render</span>
+          <div class="hp-ai-line" aria-hidden="true"><span></span></div>
+          <input class="hp-ai-range" type="range" min="0" max="100" value="50" step="1" aria-label="Сравнение: 3D оглед и AI Render">
+        </div>
+        <figcaption>
+          <span class="hp-fig-meta">Примерният апартамент · същата камера, същите продукти</span>
+          <span class="hp-fig-meta hp-ai-hint">Плъзнете, за да сравните</span>
+        </figcaption>
+      </figure>
+      <ol class="hp-ai-points">
+        <li><span class="hp-num">01</span><b>Точният кадър</b><p>Снима се от камерата в огледа — композицията, мебелите и материалите са от вашия проект.</p></li>
+        <li><span class="hp-num">02</span><b>Истинските продукти</b><p>Мебелите излизат по снимките от магазините — в своите цветове и материали.</p></li>
+        <li><span class="hp-num">03</span><b>Само маркираното</b><p>Маркирайте зона — извън нея кадърът остава 3D, с мек преход.</p></li>
+        <li><span class="hp-num">04</span><b>Сравнение и изтегляне</b><p>Плъзгач между 3D и резултата, изображение в 2K.</p></li>
+      </ol>
+      <p class="hp-note">Изображението се създава от изкуствен интелект по кадъра и снимките на продуктите — дребни детайли могат да се различават от истинските.</p>
+    </div>
+  </section>
+
+  <!-- ============ стиловете ============ -->
+  <section class="hp-sec hp-styles" id="stilove" aria-labelledby="hp-styles-h">
+    <div class="hp-wrap">
+      <header class="hp-split hp-split-tight">
+        <div>
+          <p class="hp-label">Стиловете</p>
+          <h2 id="hp-styles-h">Един план, <em>три характера.</em></h2>
+        </div>
+        <p>Една и съща дневна, от една и съща точка. Сменят се мебелите, текстилът, лампите и облицовката — стените остават.</p>
+      </header>
+      <div class="hp-gallery">
+        <a class="hp-style hp-style-lead" href="/demo/viewer.html?style=modern">
+          <img src="/assets/home/style-modern-1600.webp" srcset="/assets/home/style-modern-960.webp 960w, /assets/home/style-modern-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 60vw"
+               alt="Дневната в модерен стил" width="2400" height="1350" loading="lazy">
+          <span class="hp-style-cap"><span class="hp-num">Стил</span><b>Модерен</b><small>Контраст на светло дърво и черен метал, текстил в пясъчни тонове, зелено като акцент.</small><span class="hp-more">Вижте го в огледа →</span></span>
+        </a>
+        <a class="hp-style" href="/demo/viewer.html?style=nordic">
+          <img src="/assets/home/style-nordic-960.webp" srcset="/assets/home/style-nordic-960.webp 960w, /assets/home/style-nordic-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 40vw"
+               alt="Дневната в скандинавски стил" width="2400" height="1350" loading="lazy">
+          <span class="hp-style-cap"><span class="hp-num">Стил</span><b>Скандинавски</b><small>Светло дърво, бяло и много въздух — мебели на тънки крака, естествени тъкани.</small><span class="hp-more">Вижте го в огледа →</span></span>
+        </a>
+        <a class="hp-style" href="/demo/viewer.html?style=classic">
+          <img src="/assets/home/style-classic-960.webp" srcset="/assets/home/style-classic-960.webp 960w, /assets/home/style-classic-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 40vw"
+               alt="Дневната в класически стил" width="2400" height="1350" loading="lazy">
+          <span class="hp-style-cap"><span class="hp-num">Стил</span><b>Класически</b><small>Топли тонове, тапицерия и полилей — спокойна, обрамчена стая.</small><span class="hp-more">Вижте го в огледа →</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ каталогът ============ -->
+  <section class="hp-sec hp-catalogue" id="produkti" aria-labelledby="hp-cat-h">
+    <div class="hp-wrap">
+      <header class="hp-split hp-split-tight">
+        <div>
+          <p class="hp-label">Каталогът</p>
+          <h2 id="hp-cat-h">Мебелите <em>са истински.</em></h2>
+        </div>
+        <p>Всеки предмет в модела е продукт от <span data-bind="shops">JYSK и Home Max</span> — с размерите от магазина, цената и датата, на която е проверена.</p>
+      </header>
+      <div class="hp-products" id="hp-products"></div>
+      <p class="hp-more-row"><a class="hp-link" href="/catalog">Целият каталог — <span data-bind="products">209</span> продукта <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- ============ материалите ============ -->
+  <section class="hp-sec hp-materials" aria-labelledby="hp-mat-h">
+    <div class="hp-wrap">
+      <header class="hp-split hp-split-tight">
+        <div>
+          <p class="hp-label">Материалите</p>
+          <h2 id="hp-mat-h">Материалът се вижда. <em>И се смята.</em></h2>
+        </div>
+        <p>Подове и стени от магазини, с цена на квадратен метър. В огледа се сменят на място — и сумата за площта се смята наново.</p>
+      </header>
+    </div>
+    <ul class="hp-swatches">
+      <li><img src="/assets/home/mat-herring-640.webp" alt="Паркет, рибена кост" width="640" height="640" loading="lazy"><b>Паркет, рибена кост</b><span>Krono Original, дъб Чантли · 8 мм</span><em>12,49 € / м² · Praktiker</em></li>
+      <li><img src="/assets/home/mat-parquet-640.webp" alt="Ламиниран паркет, дъб" width="640" height="640" loading="lazy"><b>Ламиниран паркет, дъб</b><span>EGGER Езерен дъб · 8 мм, клас 32</span><em>10,99 € / м² · Praktiker</em></li>
+      <li><img src="/assets/home/mat-marble-640.webp" alt="Гранитогрес Calacatta, 60×120" width="640" height="640" loading="lazy"><b>Гранитогрес Calacatta</b><span>60 × 120 см, гланц</span><em>25,85 € / м² · Bauhaus</em></li>
+      <li><img src="/assets/home/mat-tiles-640.webp" alt="Гранитогрес, 31×62" width="640" height="640" loading="lazy"><b>Гранитогрес, 31 × 62</b><span>Momastela Jana Grau · R10</span><em>14,99 € / м² · Praktiker</em></li>
+      <li><img src="/assets/home/mat-slats-600.webp" alt="Ламели, дъб — стената в спалнята" width="600" height="572" loading="lazy"><b>Ламели, дъб</b><span>PVC ламперия, 20 × 300 см</span><em>8,65 € / м² · Home Max</em></li>
+    </ul>
+    <div class="hp-wrap"><p class="hp-note">Цените са от сайтовете на магазините към септември 2026 г. В огледа до всяка стои датата на проверка.</p></div>
+  </section>
+
+  <!-- ============ светлината ============ -->
+  <section class="hp-sec hp-light" aria-labelledby="hp-light-h">
+    <div class="hp-light-stage" id="hp-light">
+      <img class="on" src="/assets/home/light-day-1600.webp" srcset="/assets/home/light-day-960.webp 960w, /assets/home/light-day-1600.webp 1600w, /assets/home/light-day-2400.webp 2400w" sizes="100vw" alt="Дневната по обяд" width="2400" height="1350" loading="lazy">
+      <img src="/assets/home/light-dusk-1600.webp" srcset="/assets/home/light-dusk-960.webp 960w, /assets/home/light-dusk-1600.webp 1600w, /assets/home/light-dusk-2400.webp 2400w" sizes="100vw" alt="Същата дневна по здрач" width="2400" height="1350" loading="lazy">
+      <img src="/assets/home/light-night-1600.webp" srcset="/assets/home/light-night-960.webp 960w, /assets/home/light-night-1600.webp 1600w, /assets/home/light-night-2400.webp 2400w" sizes="100vw" alt="Същата дневна нощем, със светнатите лампи" width="2400" height="1350" loading="lazy">
+      <div class="hp-light-copy">
+        <p class="hp-label hp-label-light">Светлината</p>
+        <h2 id="hp-light-h">Ден, здрач, нощ — <em>същата стая.</em></h2>
+        <p>Лампите са истински продукти с обявения им светлинен поток. Осветеността на всяка стая се смята по EN 12464-1.</p>
+        <div class="hp-light-control">
+          <label for="hp-light-range" class="hp-num">Час</label>
+          <input type="range" id="hp-light-range" min="0" max="200" value="0" step="1" aria-valuetext="Ден">
+          <div class="hp-light-ticks" aria-hidden="true"><span>Ден</span><span>Здрач</span><span>Нощ</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ процесът ============ -->
+  <section class="hp-sec hp-process" aria-labelledby="hp-proc-h">
+    <div class="hp-wrap">
+      <header class="hp-split hp-split-tight">
+        <div>
+          <p class="hp-label">Процесът</p>
+          <h2 id="hp-proc-h">От снимка на плана <em>до дом за минути.</em></h2>
+        </div>
+        <p>Обикновено около три минути от качването до обзаведения апартамент. Първите два плана всеки месец са безплатни.</p>
+      </header>
+      <ol class="hp-steps">
+        <li><span class="hp-num">01</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34v6h28v-6M24 30V8m-8 8 8-8 8 8"/></svg><b>Качвате чертежа</b><p>Снимка или скан — PNG, JPEG или WebP, до 15 MB.</p></li>
+        <li><span class="hp-num">02</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30 30 6l12 12-24 24z"/><path d="m13 23 4 4m2-10 4 4m2-10 4 4"/></svg><b>Потвърждавате данните</b><p>Площ или размери, височина на тавана, стил и бюджет.</p></li>
+        <li><span class="hp-num">03</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 6 16 9v18l-16 9-16-9V15z"/><path d="m8 15 16 9 16-9M24 24v18"/></svg><b>Апартаментът се строи</b><p>Стени, отвори, мебели и светлина — в истинските размери.</p></li>
+        <li><span class="hp-num">04</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="6"/></svg><b>Разглеждате и променяте</b><p>Стил, мебели, материали, светлина — и сметката по стаи.</p></li>
+      </ol>
+      <p class="hp-more-row"><a class="hp-cta hp-cta-lg" href="/upload"><i aria-hidden="true"></i>Качи чертеж</a></p>
+    </div>
+  </section>
+
+  <!-- ============ точността ============ -->
+  <section class="hp-sec hp-precision" id="za-proekta" aria-labelledby="hp-prec-h">
+    <div class="hp-wrap hp-prec-grid">
+      <header>
+        <p class="hp-label">Точността</p>
+        <h2 id="hp-prec-h">Не картинка. <em>Модел с мерки.</em></h2>
+        <p>Изкуственият интелект само чете чертежа. Мащабът, стените, подредбата и цените се изчисляват — един и същ план дава един и същ апартамент.</p>
+        <figure class="hp-prec-fig">
+          <img src="/assets/renders/step-checks.webp" alt="Осветеността по стаи в примерния апартамент — изчислена карта" width="1800" height="1240" loading="lazy">
+          <figcaption class="hp-fig-meta">Осветеността по стаи — изчислена, не нарисувана</figcaption>
+        </figure>
+      </header>
+      <dl class="hp-facts">
+        <div><dt>Мащабът</dt><dd>От надписаните размери на чертежа — сверяват се помежду си; без размери — по общата площ.</dd></div>
+        <div><dt>Мебелите</dt><dd>В размерите, обявени от магазина. До всяка пише откъде са.</dd></div>
+        <div><dt>Цените</dt><dd>От страницата на магазина, с датата на проверка. Непроверена цена не се показва.</dd></div>
+        <div><dt>Подредбата</dt><dd>Проверява се за сблъсъци и място за минаване.</dd></div>
+        <div><dt>Светлината</dt><dd>Осветеност по EN 12464-1 за всяка стая.</dd></div>
+        <div><dt>Проверките</dt><dd><span data-bind="tests">878</span> автоматични теста при всяка промяна на кода. <a class="hp-link" href="/tochnost">Как се мери точността <span aria-hidden="true">→</span></a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ цените ============ -->
+  <section class="hp-sec hp-pricing" id="ceni" aria-labelledby="hp-price-h">
+    <div class="hp-wrap">
+      <header class="hp-split hp-split-tight">
+        <div>
+          <p class="hp-label">Цените</p>
+          <h2 id="hp-price-h">Плащате за плановете, <em>не за огледа.</em></h2>
+        </div>
+        <div class="hp-cycle">
+          <p>Огледът и сметката с продуктите са във всеки план.</p>
+          <div class="hp-seg" role="group" aria-label="Период на плащане">
+            <button type="button" data-cycle="month" aria-pressed="true">Месечно</button>
+            <button type="button" data-cycle="year" aria-pressed="false">Годишно <span>−20 %</span></button>
+          </div>
+        </div>
+      </header>
+      <div class="hp-plans" id="hp-plans"></div>
+      <p class="hp-note" id="hp-plans-note" role="status" hidden></p>
+    </div>
+  </section>
+
+  <!-- ============ въпросите ============ -->
+  <section class="hp-sec hp-faq" id="vaprosi" aria-labelledby="hp-faq-h">
+    <div class="hp-wrap hp-faq-grid">
+      <header>
+        <p class="hp-label">Въпросите</p>
+        <h2 id="hp-faq-h">Преди да <em>започнете.</em></h2>
+        <p>Не намирате отговор? Пишете ни на <a class="hp-link" href="mailto:support@dometria.app">support@dometria.app</a>.</p>
+      </header>
+      <div class="hp-qa">
+        <details><summary>Колко струва?</summary>
+          <p>Безплатният план дава 2 генерирания на месец, Про — 30, Макс — 150. Примерният апартамент, огледът и каталогът
+            са отворени за всички. „Пусни наново“ след грешка не се брои.</p></details>
+        <details><summary>Трябва ли ми регистрация?</summary>
+          <p>За собствен план — да: профил с имейл и парола или с Google. Примерният апартамент, огледът и каталогът са
+            отворени без профил.</p></details>
+        <details><summary>Какъв чертеж става?</summary>
+          <p>Снимка или скан на плана — PNG, JPEG или WebP, до 15 MB. Най-добре с надписани размери: по тях се смята мащабът.
+            PDF не се приема направо — запишете страницата с плана като картинка.</p></details>
+        <details><summary>Истински ли са цените?</summary>
+          <p>Да — взети са от страниците на магазините и всяка води към продукта. Цена, която не е проверена, не се показва.</p></details>
+        <details><summary>Мога ли да сменя мебелите и материалите?</summary>
+          <p>Да. В огледа сменяте стила, материалите на стените и пода, тавана и осветлението, а всеки предмет води към
+            продукта в магазина.</p></details>
+        <details><summary>Какво става с моя чертеж?</summary>
+          <p>Снимката се разчита с Gemini на Google, за да се намерят стените и размерите; всичко след това се прави на
+            сървъра на Dometria. Можете да изтриете плана и профила си по всяко време.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ финалът ============ -->
+  <section class="hp-final" aria-labelledby="hp-final-h">
+    <img src="/assets/home/final-1600.webp" srcset="/assets/home/final-960.webp 960w, /assets/home/final-1600.webp 1600w, /assets/home/final-2400.webp 2400w" sizes="100vw"
+         alt="Спалнята на примерния апартамент вечер" width="2400" height="1350" loading="lazy">
+    <div class="hp-final-in">
+      <h2 id="hp-final-h">Следващият ви дом <em>започва с чертеж.</em></h2>
+      <p>Качете плана и вижте какво може да стане пространството ви.</p>
+      <a class="hp-cta hp-cta-lg hp-cta-light" href="/upload"><i aria-hidden="true"></i>Създайте апартамента си</a>
+    </div>
+  </section>
+</main>
+
+<footer class="hp-footer">
+  <div class="hp-wrap">
+    <div class="hp-foot-top">
+      <div class="hp-foot-brand">
+        <a class="hp-logo" href="/"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+        <p>От чертеж на жилището до обзаведен 3D апартамент — с реални продукти и цени.</p>
+        <ul class="hp-social">
+          <li><a href="https://www.youtube.com/@dometria-app" target="_blank" rel="noopener noreferrer me" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="/assets/icons.svg#youtube"/></svg></a></li>
+          <li><a href="https://www.tiktok.com/@dometria_" target="_blank" rel="noopener noreferrer me" aria-label="TikTok" title="TikTok"><svg aria-hidden="true"><use href="/assets/icons.svg#tiktok"/></svg></a></li>
+          <li><a href="https://www.instagram.com/_dometria" target="_blank" rel="noopener noreferrer me" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="/assets/icons.svg#instagram"/></svg></a></li>
+          <li><a href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg></a></li>
+        </ul>
+      </div>
+      <nav aria-labelledby="hp-f1"><h2 id="hp-f1">Продукт</h2><ul>
+        <li><a href="/#kak-raboti">Как работи</a></li><li><a href="/#stilove">Стилове</a></li>
+        <li><a href="/catalog">Каталог</a></li><li><a href="/#ceni">Цени</a></li></ul></nav>
+      <nav aria-labelledby="hp-f2"><h2 id="hp-f2">Решения</h2><ul>
+        <li><a href="/3d-ot-chertezh">3D модел от чертеж</a></li><li><a href="/obzavezhdane">Обзавеждане с цени</a></li>
+        <li><a href="/za-brokeri">За брокери и дизайнери</a></li></ul></nav>
+      <nav aria-labelledby="hp-f3"><h2 id="hp-f3">Пример</h2><ul>
+        <li><a href="/demo/viewer.html">3D оглед</a></li><li><a href="/demo/viewer.html?tab=materials">Материали</a></li>
+        <li><a href="/demo/viewer.html?time=night&amp;tab=light">Осветление</a></li></ul></nav>
+      <nav aria-labelledby="hp-f4"><h2 id="hp-f4">Помощ</h2><ul>
+        <li><a href="/#vaprosi">Въпроси</a></li><li><a href="/tochnost">Точност</a></li>
+        <li><a href="/privacy">Поверителност</a></li><li><a href="/terms">Общи условия</a></li><li><a href="/cookies">Бисквитки</a></li><li><a href="/cookies#nastroiki-biskvitki" data-cookie-settings>Настройки на бисквитките</a></li></ul></nav>
+    </div>
+    <div class="hp-foot-bottom">
+      <span>© <span data-year>2026</span> Dometria</span>
+      <span>Поддръжка: <a href="mailto:support@dometria.app">support@dometria.app</a></span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script type="module" src="/assets/home.js"></script>
+</body>
+</html>

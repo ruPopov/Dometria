@@ -12,12 +12,22 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.parse
 from pathlib import Path
 
 from pydantic import BaseModel, Field, field_validator
 
 SHOPS_PATH = Path(__file__).parent.parent / "data" / "shops.json"
+
+# Home Max слага в заглавието артикулния номер и рекламна опашка:
+# „Моноблок VERSO 07240317 на топ цена — Home Max".
+ОПАШКА = re.compile(r"\s+\d{6,}\s+на топ цена.*$|\s+на топ цена.*$|\s+[—-]\s+Home Max.*$")
+
+
+def чисто_име(заглавие: str) -> str:
+    """Името на продукта без номера и рекламата на магазина."""
+    return ОПАШКА.sub("", (заглавие or "").split("|")[0].strip()).strip()
 
 
 class Shop(BaseModel):

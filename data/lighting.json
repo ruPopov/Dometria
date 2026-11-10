@@ -1,0 +1,338 @@
+{
+  "note": "Колко светлина дава всяко тяло и колко трябва на всяко помещение. Лампа, продавана без крушка, се смята с крушката за цокъла ѝ; тук са истинските продукти за тях.",
+  "bulbs": {
+    "E27": {
+      "name": "LED крушка Osram CLP75 E27 1055 lm 3000K 7W",
+      "shop": "Home Max",
+      "url": "https://www.home-max.bg/led-krushka-osram-clp75-e27-1055-lm-3000k-7w/",
+      "lumens": 1055,
+      "kelvin": 3000,
+      "price": 2.81,
+      "currency": "EUR",
+      "checked_on": "2026-09-24",
+      "watts": 7.0
+    },
+    "E14": {
+      "name": "LED крушка свещ E14 C37 8W 710 lm 3000K",
+      "shop": "Home Max",
+      "url": "https://www.home-max.bg/led-krushka-svest-e14-c37-8w-710-lm-3000k/",
+      "lumens": 710,
+      "kelvin": 3000,
+      "price": 1.27,
+      "currency": "EUR",
+      "checked_on": "2026-09-24",
+      "watts": 8.0
+    },
+    "G9": {
+      "name": "LED крушка G9 4W, топло бяла (типична стойност)",
+      "shop": "",
+      "url": "",
+      "lumens": 400,
+      "kelvin": 3000,
+      "price": null,
+      "currency": "EUR",
+      "note": "Home Max няма G9 крушка; 4W LED G9 дава 350–470 lm (votatec.ca, superbrightleds.com)",
+      "watts": 4.0,
+      "typical": true
+    },
+    "GU10": {
+      "name": "LED крушка Osram GU10 6,9 W 575 lm",
+      "shop": "Bauhaus",
+      "url": "https://bauhaus.bg/led-krushka-osram-gu10/p/123229",
+      "lumens": 575,
+      "price": 3.45,
+      "currency": "EUR",
+      "checked_on": "2026-10-14",
+      "watts": 6.9
+    }
+  },
+  "default_socket": {
+    "ceiling_lamp": "E27",
+    "floor_lamp": "E27"
+  },
+  "integrated_lm_per_w": 80,
+  "cove_strip": {
+    "name": "LED лента Optonica 2835 60 SMD/м 2900K IP54 5 м",
+    "shop": "Home Max",
+    "url": "https://www.home-max.bg/led-lenta-optonica-2835-60-smd-m-2900k-ip54-5-m/",
+    "lumens_per_m": 240,
+    "kelvin": 2800,
+    "watts_per_m": 4.8,
+    "roll_m": 5,
+    "price_per_roll": 6.64,
+    "currency": "EUR",
+    "checked_on": "2026-09-24"
+  },
+  "norms": {
+    "living": {
+      "min": 150,
+      "max": 300,
+      "u0": 0.4,
+      "note": "общо, с димиране на слоевете"
+    },
+    "kitchen": {
+      "min": 300,
+      "max": 500,
+      "u0": 0.4,
+      "note": "по работния плот"
+    },
+    "bedroom": {
+      "min": 100,
+      "max": 150,
+      "u0": 0.4,
+      "note": "общо; за четене 300 lx"
+    },
+    "bath": {
+      "min": 150,
+      "max": 300,
+      "u0": 0.4,
+      "note": "общо; при огледалото 400 lx"
+    },
+    "hall": {
+      "min": 100,
+      "max": 200,
+      "u0": 0.4,
+      "note": "зона за движение, EN 12464-1"
+    },
+    "storage": {
+      "min": 100,
+      "max": 200,
+      "u0": 0.4,
+      "note": "килер и склад; EN 12464-1 дава 100 lx за складови помещения"
+    }
+  },
+  "sources": [
+    "https://emprics.com/blogs/news/recommended-lux-levels-for-every-room-type-the-complete-guide",
+    "https://luxmeterpro.com/lux-levels/corridor-and-stairwell-lux-levels",
+    "https://www.eaton.com/br/en-us/company/news-insights/lighting-resource/homes/spacing-guide-for-recessed-led-lighting0.html",
+    "https://votatec.ca/blog/g9-led-bulb-guide/",
+    "https://www.daibau.bg/ceni/gipsovi_raboti",
+    "https://remont.chichi.bg/okachen-tavan-vidove-i-montaj/",
+    "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+    "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+  ],
+  "ceilings": [
+    {
+      "id": "plain",
+      "name": "Гладък таван",
+      "note": "боядисан таван, светлината е от луните и лампите"
+    },
+    {
+      "id": "cove",
+      "name": "Окачен таван с LED лента",
+      "note": "гипсокартонен борд по периметъра, с ниша, от която лентата свети нагоре към тавана; завесата влиза в нишата",
+      "rooms": [
+        "living",
+        "bedroom",
+        "hall"
+      ],
+      "band_mm": 400,
+      "drop_mm": 120,
+      "glow_mm": 450,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        }
+      },
+      "kind": "cove"
+    },
+    {
+      "id": "floating",
+      "kind": "floating",
+      "name": "Плаващ таван с LED лента",
+      "note": "гипсокартонен остров в средата на стаята, спуснат под тавана; скрита LED лента по горния му ръб огрява тавана около него — островът сякаш плава",
+      "rooms": [
+        "living",
+        "bedroom"
+      ],
+      "inset_mm": 650,
+      "drop_mm": 160,
+      "thickness_mm": 70,
+      "glow_mm": 600,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        }
+      }
+    },
+    {
+      "id": "floating_wood",
+      "kind": "floating",
+      "slats": true,
+      "name": "Плаващ таван с дървени ламели",
+      "note": "същият остров, облицован отдолу с дъбови ламели върху тъмен филц — в тон с ламелите на стената; лентата огрява тавана около него",
+      "rooms": [
+        "living",
+        "bedroom"
+      ],
+      "inset_mm": 650,
+      "drop_mm": 160,
+      "thickness_mm": 70,
+      "glow_mm": 600,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        },
+        "slats": {
+          "name": "PVC ламперия Дъб Котидж 20х300 см",
+          "shop": "Home Max",
+          "price_per_m2": 8.65,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/pvc-lamperiya-dub-kotidj-20h300-sm/"
+        }
+      }
+    },
+    {
+      "id": "lines",
+      "kind": "lines",
+      "name": "Окачен таван с LED линии",
+      "note": "гладък гипсокартонен таван с вградени светещи линии — алуминиеви профили с лента, успоредни на дългата стена",
+      "rooms": [
+        "living",
+        "hall",
+        "kitchen"
+      ],
+      "drop_mm": 60,
+      "inset_mm": 600,
+      "spacing_mm": 1300,
+      "parts": {
+        "gypsum": {
+          "name": "Окачен таван от гипсокартон, материали и труд",
+          "price_per_m2": 29.0,
+          "range": [
+            20,
+            38
+          ],
+          "currency": "EUR",
+          "url": "https://www.daibau.bg/ceni/gipsovi_raboti",
+          "note": "средата на пазарния диапазон 20–38 €/м²"
+        },
+        "profile": {
+          "name": "Профил за LED лента за вграждане, 2 м",
+          "shop": "Home Max",
+          "length_m": 2,
+          "price": 8.69,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/profil-za-led-lenta-za-vgrajdane-16-99/"
+        },
+        "driver": {
+          "name": "Захранване за LED лента Optonica 60W 12V 5A",
+          "shop": "Home Max",
+          "watts": 60,
+          "price": 7.66,
+          "currency": "EUR",
+          "url": "https://www.home-max.bg/zahranvane-za-led-lenta-60w-12v5a-plastic/",
+          "note": "натоварва се до 80 % — 48 W на захранване"
+        }
+      }
+    }
+  ],
+  "norms_note": "EN 12464-1 е за работни места; за жилищата стойностите са препоръки от източниците по-долу. От стандарта е методът: работна равнина 0,75 м, средна осветеност, U₀ и коефициент на поддръжка 0,8.",
+  "bulbs_decorative": {
+    "note": "в полилей с три и повече крушки и в аплик за четене или украса се слагат по-меки — иначе стаята става витрина",
+    "E27": {
+      "name": "LED крушка Osram Star Classic A 3,4 W E27 2700 K 470 lm",
+      "shop": "Bauhaus",
+      "url": "https://bauhaus.bg/led-krushka-osram-star-classic-a/p/162858",
+      "lumens": 470,
+      "kelvin": 2700,
+      "price": 5.55,
+      "currency": "EUR",
+      "checked_on": "2026-10-14",
+      "watts": 3.4
+    },
+    "E14": {
+      "name": "LED крушка Osram 3,4 W E14 2700 K 470 lm",
+      "shop": "Bauhaus",
+      "url": "https://bauhaus.bg/led-krushka-osram/p/162836",
+      "lumens": 470,
+      "kelvin": 2700,
+      "price": 5.95,
+      "currency": "EUR",
+      "checked_on": "2026-10-14",
+      "watts": 3.4
+    }
+  },
+  "electricity": {
+    "note": "За оценката на консумацията в огледа. И двете стойности се сменят там; тук са началните.",
+    "eur_per_kwh": 0.155,
+    "eur_per_kwh_source": "КЕВР, решение Ц-13 от 1.07.2026: дневна цена за домакинства с мрежовите услуги и ДДС — Енерго-Про 0,1551, EVN 0,1546, Електрохолд 0,1543 €/kWh",
+    "hours_per_day": 4,
+    "hours_per_day_note": "примерно: колко часа на ден средно светят лампите; не е измерено"
+  }
+}

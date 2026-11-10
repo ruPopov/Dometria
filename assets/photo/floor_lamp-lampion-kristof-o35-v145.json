@@ -1,0 +1,19 @@
+{
+  "item_id": "floor_lamp-lampion-kristof-o35-v145",
+  "category": "floor_lamp",
+  "builder": "lamp_floor",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/lampion-kristof-o35v145sm-stomana",
+  "photo_used": "цвят „стомана“ от името",
+  "size_mm": [
+    350.0,
+    350.0,
+    1450.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 988,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "350×350×1450 мм от реда в каталога, построен в Blender, цвят „стомана“ от името, направо на пода",
+  "faces_minus_z": true
+}

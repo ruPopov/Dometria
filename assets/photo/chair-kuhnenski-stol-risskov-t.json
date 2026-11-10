@@ -1,0 +1,19 @@
+{
+  "item_id": "chair-kuhnenski-stol-risskov-t",
+  "category": "chair",
+  "builder": "chair_shell",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-risskov-tmnozeleno-kadife-cherno",
+  "photo_used": "цвят „тъмнозелен / черно“ от името",
+  "size_mm": [
+    580.0,
+    600.0,
+    820.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 6816,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "580×600×820 мм от реда в каталога, построен в Blender, цвят „тъмнозелен / черно“ от името, на метална рамка",
+  "faces_minus_z": true
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плащане — Dometria</title>
+<meta name="description" content="Абонамент за Dometria — Про или Макс, месечно или годишно.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/checkout.css">
+</head>
+<body class="co-page">
+<a class="skip" href="#co-main">Към съдържанието</a>
+
+<!-- Страницата за плащане — като истинска: вляво поръчката (план, период,
+     какво включва, сумата), вдясно плащането. Горната част — по „Checkout
+     Block“ (21st.dev): заглавие, защитена връзка, стъпки. Плаща се през Creem:
+     „Плати“ води към защитената им страница (карта, Apple Pay, Google Pay), щом
+     Creem има ключове (CREEM_SETUP.md); дотогава на мястото ѝ е формата за карта,
+     а плановете се взимат с промо код. -->
+<header class="co-top">
+  <a class="co-logo" href="/" title="Към началната страница"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+  <a class="co-backlink" href="/#ceni">Към плановете</a>
+  <span class="co-ssl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Защитена връзка</span>
+</header>
+
+<main class="co-main" id="co-main">
+  <div class="co-title">
+    <h1>Поръчка и плащане</h1>
+    <p>Абонамент за Dometria — спирате го по всяко време.</p>
+  </div>
+  <ol class="co-steps" aria-label="Стъпки">
+    <li class="on" data-step="1"><i>1</i>План</li>
+    <li data-step="2"><i>2</i>Плащане</li>
+    <li data-step="3"><i>3</i>Завършено</li>
+  </ol>
+
+  <div class="co-grid" id="co-grid">
+    <!-- поръчката -->
+    <section class="co-card co-order" aria-labelledby="order-h">
+      <h2 id="order-h">Вашата поръчка</h2>
+      <fieldset class="co-plans" id="co-plans">
+        <legend class="sr-only">План</legend>
+      </fieldset>
+      <div class="co-cycle" role="radiogroup" aria-label="Период">
+        <button type="button" role="radio" data-cycle="month" aria-checked="true">Месечно</button>
+        <button type="button" role="radio" data-cycle="year" aria-checked="false">Годишно <em>−20 %</em></button>
+      </div>
+      <ul class="co-features" id="co-features"></ul>
+      <dl class="co-lines">
+        <div><dt id="co-line-name"></dt><dd id="co-line-price"></dd></div>
+        <div class="co-discount" id="co-discount-row" hidden><dt>Промо код <span id="co-code-tag"></span></dt><dd id="co-discount"></dd></div>
+        <div class="co-total"><dt>Общо днес</dt><dd id="co-total"></dd></div>
+      </dl>
+      <p class="co-after" id="co-after"></p>
+    </section>
+
+    <!-- плащането -->
+    <section class="co-card co-pay" aria-labelledby="pay-h">
+      <h2 id="pay-h">Данни за плащане</h2>
+      <div class="co-account">
+        <span class="co-avatar" id="co-avatar"><i>·</i></span>
+        <span><b id="co-name">…</b><small id="co-email"></small></span>
+        <a class="co-switch" href="/login?next=/checkout" id="co-switch">Не сте вие?</a>
+      </div>
+
+      <!-- поле за промо код няма; код идва само с линк (/checkout?plan=pro&code=…) -->
+      <div class="co-applied" id="co-applied" hidden>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg><b id="co-applied-code"></b><small id="co-applied-text"></small></span>
+        <button type="button" id="co-remove" aria-label="Махни промо кода">×</button>
+      </div>
+      <p class="co-msg" id="co-msg" role="status"></p>
+
+      <div class="co-method" id="co-method">
+        <div class="co-method-head"><span id="co-method-title">Дебитна или кредитна карта</span>
+          <span class="co-brands" aria-hidden="true"><b>VISA</b><b class="mc"><i></i><i></i></b><b class="ax">AMEX</b></span></div>
+        <!-- когато Creem е включен: картата се въвежда на защитената страница на Creem -->
+        <div class="co-creem" id="co-creem" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <p><b>Плащате на защитената страница на Creem</b>
+            <span>С карта, Apple Pay или Google Pay. Данните на картата се въвеждат там и Dometria не ги вижда. Creem издава фактурата с ДДС.</span></p>
+        </div>
+        <!-- картата — по „Credit Card Form“ (21st.dev): отгоре картата, която се
+             попълва, докато пишете, и се обръща към CVV; отдолу полетата. Данните
+             остават в браузъра: полетата нямат name, не са във форма и
+             checkout.js не ги праща никъде. -->
+        <div class="cc" id="cc">
+          <div class="cc-scene">
+            <div class="cc-card" id="cc-card">
+              <div class="cc-face cc-front" aria-hidden="true">
+                <span class="cc-glow"></span>
+                <div class="cc-top"><span class="cc-chip"></span><span class="cc-brand" id="cc-brand"></span></div>
+                <div class="cc-number" id="cc-number-view"></div>
+                <div class="cc-bottom">
+                  <div class="cc-holder"><small>Титуляр</small><b id="cc-name-view">ИМЕ ФАМИЛИЯ</b></div>
+                  <div class="cc-expires"><small>Валидна до</small><b id="cc-exp-view">ММ/ГГ</b></div>
+                </div>
+                <span class="cc-focus" id="cc-focus"></span>
+              </div>
+              <div class="cc-face cc-back" aria-hidden="true">
+                <span class="cc-glow"></span>
+                <span class="cc-stripe"></span>
+                <div class="cc-sign"><small>CVV</small><b id="cc-cvv-view"></b></div>
+                <span class="cc-brand" id="cc-brand-back"></span>
+              </div>
+            </div>
+          </div>
+          <div class="cc-fields">
+            <div class="cc-field" data-field="number">
+              <label for="cc-number">Номер на картата</label>
+              <input id="cc-number" inputmode="numeric" autocomplete="cc-number" spellcheck="false" placeholder="1234 5678 9012 3456" maxlength="23">
+              <small class="cc-err" id="cc-number-err"></small>
+            </div>
+            <div class="cc-field" data-field="name">
+              <label for="cc-name">Титуляр</label>
+              <input id="cc-name" autocomplete="cc-name" spellcheck="false" placeholder="Както е изписано на картата" maxlength="26">
+              <small class="cc-err" id="cc-name-err"></small>
+            </div>
+            <div class="cc-split">
+              <div class="cc-field" data-field="exp" role="group" aria-labelledby="cc-exp-l">
+                <span class="cc-l" id="cc-exp-l">Валидна до</span>
+                <div class="cc-exp-pick">
+                  <select id="cc-month" autocomplete="cc-exp-month" aria-label="Месец"><option value="">Месец</option></select>
+                  <select id="cc-year" autocomplete="cc-exp-year" aria-label="Година"><option value="">Година</option></select>
+                </div>
+                <small class="cc-err" id="cc-exp-err"></small>
+              </div>
+              <div class="cc-field" data-field="cvv">
+                <label for="cc-cvv">CVV</label>
+                <input id="cc-cvv" inputmode="numeric" autocomplete="cc-csc" spellcheck="false" placeholder="•••" maxlength="4">
+                <small class="cc-err" id="cc-cvv-err"></small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="co-nocard" id="co-nocard" hidden>С този промо код не е нужна карта.</p>
+
+      <button type="button" class="co-btn co-go" id="co-go" disabled>Попълнете всички полета</button>
+      <p class="co-msg co-pay-msg" id="co-pay-msg" role="status"></p>
+      <p class="co-fine">Продължавайки, приемате <a href="/terms" target="_blank" rel="noopener">общите условия</a> и <a href="/privacy" target="_blank" rel="noopener">политиката за поверителност</a>.</p>
+    </section>
+  </div>
+
+  <!-- готово -->
+  <section class="co-card co-done" id="co-done" hidden aria-live="polite">
+    <svg class="co-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+    <h2 id="co-done-title"></h2>
+    <p id="co-done-text"></p>
+    <div class="co-done-actions">
+      <a class="co-btn co-go" href="/upload#nov">Нов план</a>
+      <a class="co-btn" href="/upload#nastroiki/plan">План и използване</a>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/assets/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "item_id": "wall_art-komplekt-plant-3x30x30",
+  "category": "wall_art",
+  "builder": "wall_art",
+  "product_url": "https://bauhaus.bg/komplekt-ramkirani-kartini-plant/p/140632",
+  "photo_used": "цвят „черн“ от името",
+  "size_mm": [
+    1000.0,
+    25.0,
+    300.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 1272,
+  "built_on": "2026-10-14",
+  "verdict": "годен",
+  "why": "1000×25×300 мм от реда в каталога, построен в Blender, цвят „черн“ от името, направо на пода",
+  "faces_minus_z": true
+}

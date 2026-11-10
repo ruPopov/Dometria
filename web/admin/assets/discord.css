@@ -1,0 +1,133 @@
+/* --- раздел „Discord“: съставяне вляво, преглед като в Discord вдясно ---------------- */
+.dc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,460px);gap:16px;align-items:start}
+.dc-compose{display:grid;gap:16px;min-width:0}
+.dc-compose .card h2 small.bad{color:var(--bad)}
+.dc-side{position:sticky;top:16px;display:grid;gap:12px}
+.dc-muted{margin:0;color:var(--ink-3)}
+.dc-hint{margin:10px 0 0;color:var(--ink-3);font-size:.82rem}
+.dc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0}
+.dc-row > .dc-l{flex:1 1 180px}
+.dc-l{display:grid;gap:5px;margin:8px 0;color:var(--ink-3);font:500 .7rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.dc-compose input:not([type=checkbox]):not([type=color]),.dc-compose select,.dc-compose textarea{width:100%;min-width:0;padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;
+  background:rgba(252,248,239,.72);color:var(--ink);font:400 .92rem/1.45 var(--sans);letter-spacing:0;text-transform:none;outline:0;transition:border-color .2s,box-shadow .2s}
+.dc-compose textarea{resize:vertical}
+.dc-compose input:focus,.dc-compose select:focus,.dc-compose textarea:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(72,117,255,.18)}
+.dc-text{min-height:160px;font-family:var(--mono) !important;font-size:.88rem !important}
+.dc-checks{gap:8px 18px}
+.dc-checks label,.dc-check{display:inline-flex;align-items:center;gap:7px;color:var(--ink-2);font-size:.88rem;cursor:pointer}
+.dc-editing{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(167,129,1,.4);border-radius:14px;background:rgba(167,129,1,.1);color:var(--ink-2)}
+.dc-editing .btn{margin-left:auto}
+.dc-tools{position:relative;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.dc-tools button{min-width:32px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink-2);font:600 .8rem/1 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+.dc-tools button:hover{background:rgba(60,101,237,.12);border-color:var(--line-2)}
+.dc-menu{position:absolute;top:34px;left:0;z-index:5;display:grid;max-height:260px;min-width:240px;overflow:auto;padding:6px;border:1px solid var(--line-2);border-radius:12px;
+  background:#f6f2e9;box-shadow:0 20px 40px -18px rgba(30,32,26,.45)}
+.dc-menu button{display:flex;align-items:center;gap:8px;padding:7px 10px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;font:500 .88rem/1.2 var(--sans);text-transform:none;letter-spacing:0}
+.dc-menu button:hover{background:var(--hover)}
+.dc-menu img{width:20px;height:20px}
+.dc-embed,.dc-comp{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c,var(--line-2));border-radius:12px;background:var(--panel-2)}
+.dc-comp{border-left-color:#5865f2}
+.dc-embed-head{display:flex;align-items:center;gap:8px}
+.dc-fold{flex:1;padding:4px 0;border:0;background:none;text-align:left;font:600 .9rem/1.3 var(--sans);cursor:pointer;color:var(--ink)}
+.dc-rowname{flex:1;font:600 .9rem/1.3 var(--sans)}
+.dc-mini{display:inline-flex;gap:4px}
+.dc-mini button,.dc-x,.dc-field > button,.dc-opt > button,.dc-file button{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink-3);cursor:pointer;flex:none}
+.dc-mini button:hover,.dc-x:hover,.dc-field > button:hover,.dc-opt > button:hover{background:var(--hover);color:var(--ink)}
+.dc-colors{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dc-colors input[type=color]{width:42px;height:32px;padding:0;border:1px solid var(--line-2);border-radius:8px;background:none;cursor:pointer}
+.dc-sw{width:22px;height:22px;border:1px solid rgba(0,0,0,.18);border-radius:50%;cursor:pointer}
+.dc-fields{display:grid;gap:8px;margin:8px 0}
+.dc-field{display:grid;grid-template-columns:1fr 1.4fr auto auto;gap:8px;align-items:center}
+.dc-field label{display:inline-flex;gap:5px;color:var(--ink-3);font-size:.8rem;white-space:nowrap}
+.dc-opt{display:grid;grid-template-columns:64px 1fr 1fr 1.2fr auto;gap:8px;align-items:center;margin:6px 0}
+.dc-emo{text-align:center}
+.dc-emo-l{flex:0 0 76px !important}
+.dc-btn-ed{padding:8px 0;border-bottom:1px dashed var(--line)}
+.dc-btn-ed:last-of-type{border-bottom:0}
+.dc-files{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.dc-file{display:inline-flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:.86rem}
+.dc-file small{color:var(--ink-3)}
+.dc-upload{cursor:pointer}
+.dc-switch{position:relative;display:inline-block;width:42px;height:24px;margin-left:auto}
+.dc-switch input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1}
+.dc-switch span{position:absolute;inset:0;border-radius:999px;background:rgba(96,105,86,.35);transition:background-color .2s}
+.dc-switch span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.dc-switch input:checked+span{background:var(--brand-2)}
+.dc-switch input:checked+span::after{transform:translateX(18px)}
+.dc-preview-head{display:flex;align-items:baseline;gap:10px;color:var(--ink-3);font:500 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.dc-preview-head small{margin-left:auto;letter-spacing:.04em;text-transform:none;font-size:.8rem}
+.dc-actions{display:flex;gap:10px;align-items:center}
+.dc-actions .btn.primary{flex:1}
+.dc-history{margin-top:16px}
+.dc-posts{display:grid;gap:10px}
+.dc-post{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.dc-post p{margin:4px 0;color:var(--ink-2)}
+.dc-post small{color:var(--ink-3)}
+.dc-post.gone{opacity:.55}
+.dc-post-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media (max-width: 1100px){ .dc-grid{grid-template-columns:1fr} .dc-side{position:static} }
+@media (max-width: 640px){ .dc-field,.dc-opt{grid-template-columns:1fr} }
+
+/* --- прегледът: тъмната тема на Discord ----------------------------------------------- */
+.dc-preview{padding:16px 16px 18px;border-radius:14px;background:#313338;color:#dbdee1;font:400 15px/1.375 "gg sans","Noto Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.6);overflow-wrap:anywhere;color-scheme:dark}
+.dcp-msg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.dcp-ava{width:40px;height:40px;border-radius:50%}
+.dcp-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.dcp-head b{color:#f2f3f5;font-weight:600}
+.dcp-app{padding:1px 5px;border-radius:4px;background:#5865f2;color:#fff;font:600 10px/16px sans-serif}
+.dcp-head small{color:#949ba4;font-size:12px}
+.dcp-empty{color:#949ba4;font-style:italic}
+.dcp-content > div{min-height:1px}
+.dcp-gap{height:.4em}
+.dcp-h1{margin:8px 0 4px;color:#f2f3f5;font-size:24px;font-weight:700;line-height:1.3}
+.dcp-h2{margin:8px 0 4px;color:#f2f3f5;font-size:20px;font-weight:700;line-height:1.3}
+.dcp-h3{margin:8px 0 4px;color:#f2f3f5;font-size:16px;font-weight:700}
+.dcp-sub{color:#949ba4;font-size:12px}
+.dcp-quote{margin:0;padding:0 0 0 12px;border-left:4px solid #4e5058}
+.dcp-list{margin:4px 0;padding-left:22px}
+.dcp-nested{margin-left:18px}
+.dc-preview a{color:#00a8fc;text-decoration:none}
+.dc-preview a:hover{text-decoration:underline}
+.dcp-code{padding:.1em .3em;border-radius:4px;background:#2b2d31;font:.85em/1.2 Consolas,"Andale Mono",monospace}
+.dcp-pre{margin:6px 0;padding:8px 10px;border:1px solid #1e1f22;border-radius:4px;background:#2b2d31;white-space:pre-wrap;font:14px/1.3 Consolas,"Andale Mono",monospace;color:#dbdee1}
+.dcp-spoiler{padding:0 2px;border-radius:3px;background:#1e1f22;color:transparent;cursor:pointer}
+.dcp-spoiler.open{background:rgba(255,255,255,.1);color:inherit}
+.dcp-spoiler:not(.open) > *{visibility:hidden}
+.dcp-mention{padding:0 2px;border-radius:3px;background:rgba(88,101,242,.3);color:#c9cdfb;font-weight:500}
+.dcp-emoji{width:1.375em;height:1.375em;vertical-align:bottom;object-fit:contain}
+.dcp-time{padding:0 2px;border-radius:3px;background:rgba(255,255,255,.06)}
+.dcp-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dcp-attach{max-width:100%;max-height:300px;border-radius:8px}
+.dcp-file{display:inline-flex;gap:8px;padding:10px 12px;border:1px solid #1e1f22;border-radius:8px;background:#2b2d31}
+.dcp-embed{display:flex;gap:16px;max-width:520px;margin-top:6px;padding:8px 16px 16px 12px;border-left:4px solid var(--c);border-radius:4px;background:#2b2d31}
+.dcp-embed-main{flex:1;min-width:0;display:grid;gap:8px;padding-top:8px}
+.dcp-author{display:flex;align-items:center;gap:8px;color:#f2f3f5;font-size:14px;font-weight:600}
+.dcp-author img,.dcp-footer img{width:24px;height:24px;border-radius:50%}
+.dcp-footer img{width:20px;height:20px}
+.dcp-title{color:#f2f3f5;font-size:16px;font-weight:600}
+.dcp-desc{font-size:14px}
+.dcp-fields{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+.dcp-field{font-size:14px}
+.dcp-field b{display:block;margin-bottom:2px;color:#f2f3f5;font-weight:600}
+.dcp-image{max-width:100%;max-height:300px;border-radius:4px;object-fit:contain;justify-self:start}
+.dcp-thumb{flex:none;width:80px;height:80px;margin-top:8px;border-radius:4px;object-fit:cover}
+.dcp-imgph{display:grid;place-items:center;min-height:80px;background:#1e1f22;color:#949ba4;font-size:12px}
+.dcp-footer{display:flex;align-items:center;gap:8px;color:#949ba4;font-size:12px}
+.dcp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dcp-button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:8px;color:#fff;font-size:14px;font-weight:500;cursor:default}
+.dcp-button.primary{background:#5865f2}.dcp-button.secondary{background:#4e5058}.dcp-button.success{background:#248046}.dcp-button.danger{background:#da373c}
+.dcp-button i{font-style:normal;opacity:.8}
+.dcp-select{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;max-width:400px;height:40px;padding:0 12px;border:1px solid #1e1f22;border-radius:8px;background:#2b2d31;color:#949ba4;cursor:pointer}
+.dcp-select i{font-style:normal}
+.dcp-select-list{position:absolute;left:0;right:0;top:44px;z-index:2;display:none;padding:4px;border:1px solid #1e1f22;border-radius:8px;background:#2b2d31;color:#dbdee1}
+.dcp-select:focus .dcp-select-list,.dcp-select:hover .dcp-select-list{display:grid}
+.dcp-select-list div{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:8px;border-radius:4px}
+.dcp-select-list div:hover{background:#35373c}
+.dcp-select-list small{grid-column:2;color:#949ba4}
+.dcp-poll{max-width:440px;margin-top:6px;padding:14px;border:1px solid #1e1f22;border-radius:8px;background:#2b2d31;display:grid;gap:8px}
+.dcp-poll-q{color:#f2f3f5;font-size:17px;font-weight:600}
+.dcp-poll small{color:#949ba4;font-size:12px}
+.dcp-poll-a{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #3f4147;border-radius:8px;background:#313338}
+.dcp-poll-a i{width:16px;height:16px;margin-left:auto;border:2px solid #80848e;border-radius:50%}
+.dcp-silent{margin-top:6px;color:#949ba4;font-size:12px}

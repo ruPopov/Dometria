@@ -1,0 +1,19 @@
+{
+  "item_id": "floor_lamp-lampion-kent-o30xv140sm",
+  "category": "floor_lamp",
+  "builder": "lamp_dome",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/lampion-kent-o30xv140sm-bezhov",
+  "photo_used": "цвят „бежов“ от името",
+  "size_mm": [
+    300.0,
+    300.0,
+    1400.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 2268,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "300×300×1400 мм от реда в каталога, построен в Blender, цвят „бежов“ от името, направо на пода",
+  "faces_minus_z": true
+}

@@ -1,0 +1,44 @@
+{
+  "model": "gemini-3.8-flash",
+  "photos": [
+    {
+      "index": 0,
+      "kind": "product_plain"
+    },
+    {
+      "index": 1,
+      "kind": "product_plain"
+    },
+    {
+      "index": 2,
+      "kind": "other"
+    },
+    {
+      "index": 3,
+      "kind": "detail"
+    },
+    {
+      "index": 4,
+      "kind": "product_plain"
+    },
+    {
+      "index": 5,
+      "kind": "product_plain"
+    }
+  ],
+  "body_colour": "#f7f7f8",
+  "body_material": "painted",
+  "front_colour": null,
+  "front_material": null,
+  "top_colour": null,
+  "frame_colour": null,
+  "base": "side_panels",
+  "leg_height_mm": null,
+  "drawers": 1,
+  "drawer_place": "front",
+  "grid_cols": 0,
+  "grid_rows": 0,
+  "headboard": null,
+  "confidence": 0.95,
+  "notes": "Minimalist white desk with solid panel sides and a single handleless drawer on the left."
+}

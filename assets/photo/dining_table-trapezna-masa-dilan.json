@@ -1,0 +1,19 @@
+{
+  "item_id": "dining_table-trapezna-masa-dilan",
+  "category": "dining_table",
+  "builder": "table",
+  "product_url": "https://www.onlinemebeli.bg/products/trapezna-masa-dilan-raztegatelnа",
+  "photo_used": "",
+  "size_mm": [
+    850.0,
+    1400.0,
+    750.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 1692,
+  "built_on": "2026-10-22",
+  "verdict": "годен",
+  "why": "850×1400×750 мм от реда в каталога, построен в Blender, на крака",
+  "faces_minus_z": true
+}

@@ -147,7 +147,7 @@ def test_сгрешен_размер_не_разваля_мащаба(raw):
 def test_без_размери_но_с_известна_площ(raw):
     no_dims = raw.model_copy(deep=True)
     no_dims.measurements = []
-    result = read_plan(no_dims, known_area_m2=53.36)  # площта на външния контур
+    result = read_plan(no_dims, known_area_m2=53.4375)  # площта на външния контур (с плътните ъгли)
     assert result.calibration.method == "from_area"
     # уточняващите итерации свеждат грешката до хилядни от процента
     assert result.calibration.mm_per_px == pytest.approx(SCALE, rel=1e-4)

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика за бисквитките — Dometria</title>
+<meta name="description" content="Кои бисквитки и записи в браузъра използва Dometria, за какво и колко дълго — и как да промените избора си по всяко време.">
+<style>
+  :root{color-scheme:dark;
+    --bg:#f2eee5; --paper:#f9f5ed; --ink:#1e211b; --ink-2:#34382f; --muted:#565e4e;
+    --line:#c1bcb3; --accent:#3c65ed; --accent-soft:#cbc6bd;
+    --radius:16px; --wrap:1120px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-underline-offset:3px}
+  a:hover{text-decoration-thickness:2px}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+  /* горе */
+  .top{border-bottom:1px solid var(--line);background:var(--paper)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
+  .brand svg{width:28px;height:28px;color:var(--accent)}
+  .top nav a{color:var(--ink-2);text-decoration:none;font-size:15px}
+  .top nav a:hover{color:var(--ink)}
+
+  .hero{padding-top:clamp(40px,7vw,80px);padding-bottom:clamp(28px,4vw,44px)}
+  h1{margin:0 0 14px;font-size:clamp(1.875rem,4vw,2.5rem);line-height:1.15;letter-spacing:-.02em}
+  .lead{max-width:720px;margin:0;color:var(--ink-2);font-size:clamp(1rem,1.6vw,1.12rem)}
+  .updated{margin-top:18px;color:var(--muted);font-size:14px}
+
+  /* съдържание */
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;align-items:start;padding-bottom:72px}
+  .toc{position:sticky;top:24px;padding:0}
+  .toc b{display:block;margin-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .toc ol{margin:0;padding:0;list-style:none;counter-reset:t}
+  .toc li{counter-increment:t}
+  .toc a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14.5px;line-height:1.4}
+  .toc a::before{content:counter(t) ".";color:var(--muted);min-width:20px}
+  .toc a:hover{background:var(--accent-soft);color:var(--ink)}
+
+  article{min-width:0}
+  section{padding:28px 0;border-top:1px solid var(--line)}
+  section:first-child{border-top:0;padding-top:0}
+  h2{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font-size:clamp(1.25rem,2.2vw,1.5rem);line-height:1.3;letter-spacing:-.015em}
+  h2 span{color:var(--accent);font-variant-numeric:tabular-nums}
+  h3{margin:20px 0 6px;font-size:1.02rem}
+  p{margin:0 0 12px;color:var(--ink-2)}
+  p:last-child,ul:last-child{margin-bottom:0}
+  ul{margin:0 0 12px;padding-left:20px;color:var(--ink-2)}
+  li{margin:4px 0}
+  li::marker{color:var(--accent)}
+  strong{color:var(--ink)}
+  .note{margin-top:14px;padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink-2);font-size:15px}
+  .table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:15px}
+  .table th,.table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .table th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  .table td{color:var(--ink-2)}
+  .table td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  .mail{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 16px;border-radius:10px;
+        background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600}
+  .mail:hover{opacity:.9}
+  code{font-size:.92em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+  footer a{color:var(--muted)}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:20px}
+    .toc{position:static}
+    .table td:first-child{white-space:normal}
+  }
+  @media (max-width:560px){
+    .table thead{display:none}
+    .table tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+    .table td{display:block;padding:2px 0;border:0}
+  }
+  @media print{
+    .top nav,.toc{display:none}
+    .layout{display:block}
+    section{border:0;padding:0 0 12px}
+  }
+</style>
+<style>
+  /* EN | БГ — същият превключвател като в лентата на сайта */
+  .top nav{display:flex;align-items:center;gap:18px}
+  .lang-switch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;height:32px;padding:3px;
+    border:1px solid rgba(60,101,237,.22);border-radius:8px;background:rgba(36,48,30,.05)}
+  .lang-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:6px;background:#3b67fe;
+    box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(36,48,30,.14);transition:transform .35s cubic-bezier(.2,0,0,1)}
+  html[lang="bg"] .lang-thumb{transform:translateX(100%)}
+  .top nav .lang-switch a{position:relative;z-index:1;display:grid;place-items:center;min-width:34px;padding:0 9px;border-radius:6px;
+    color:var(--ink);opacity:.62;font-size:13px;font-weight:600;letter-spacing:.04em}
+  .top nav .lang-switch a:hover{opacity:.95}
+  html[lang="en"] .lang-switch a[data-lang="en"],html[lang="bg"] .lang-switch a[data-lang="bg"]{color:#fff;opacity:1;pointer-events:none}
+  /* социалните мрежи във футъра */
+  footer .social{display:flex;gap:10px;margin:0;padding:0;list-style:none}
+  footer .social a{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--ink-2)}
+  footer .social a:hover{color:#fff;background:#3b67fe;border-color:transparent}
+  footer .social svg{width:16px;height:16px}
+  .actions{margin-top:22px}
+  .table td:first-child code{white-space:normal;word-break:break-word}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 11 L87 42 V87 H13 V42 Z" fill="#3b67fe" stroke="#3b67fe" stroke-width="14" stroke-linejoin="round"/><g transform="translate(25.37 86) scale(0.0585)" fill="#ffffff"><path d="M575.6009521484375 0.0 549.401123046875 -214.4000244140625 584.40087890625 -283.7999267578125 549.8011474609375 -372.199462890625 597.8009033203125 -770.0H809.7977294921875L750.998046875 -301.1995849609375L787.19775390625 0.0ZM619.6007080078125 -285.39990234375Q606.00048828125 -194.5999755859375 564.7003784179688 -126.70001220703125Q523.4002685546875 -58.800048828125 459.500244140625 -21.2000732421875Q395.6002197265625 16.39990234375 314.80029296875 16.39990234375Q231.2003173828125 16.39990234375 167.50030517578125 -21.40008544921875Q103.80029296875 -59.2000732421875 68.10028076171875 -127.4000244140625Q32.4002685546875 -195.5999755859375 32.4002685546875 -285.39990234375Q32.4002685546875 -376.1998291015625 68.10028076171875 -444.19976806640625Q103.80029296875 -512.19970703125 167.50030517578125 -549.9996948242188Q231.2003173828125 -587.7996826171875 314.80029296875 -587.7996826171875Q395.6002197265625 -587.7996826171875 459.500244140625 -550.4996948242188Q523.4002685546875 -513.19970703125 565.2003784179688 -445.499755859375Q607.00048828125 -377.7998046875 619.6007080078125 -285.39990234375ZM238.7972412109375 -285.39990234375Q238.7972412109375 -242.79931640625 256.2974853515625 -210.098876953125Q273.7977294921875 -177.3984375 304.89813232421875 -158.59820556640625Q335.99853515625 -139.7979736328125 376.3990478515625 -139.7979736328125Q417.799560546875 -139.7979736328125 454.7999267578125 -158.59820556640625Q491.80029296875 -177.3984375 520.1005859375 -210.098876953125Q548.40087890625 -242.79931640625 562.201171875 -285.39990234375Q548.40087890625 -328.00048828125 520.1005859375 -361.00091552734375Q491.80029296875 -394.0013427734375 454.7999267578125 -412.80157470703125Q417.799560546875 -431.601806640625 376.3990478515625 -431.601806640625Q335.99853515625 -431.601806640625 304.89813232421875 -412.80157470703125Q273.7977294921875 -394.0013427734375 256.2974853515625 -361.00091552734375Q238.7972412109375 -328.00048828125 238.7972412109375 -285.39990234375Z"/></g></svg>
+      dometria
+    </a>
+    <nav><div class="lang-switch"><span class="lang-thumb" aria-hidden="true"></span><a href="?lang=en" lang="en" data-lang="en">EN</a><a href="?lang=bg" lang="bg" data-lang="bg">БГ</a></div><a href="/">Към сайта</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <h1>Политика за бисквитките</h1>
+    <p class="lead">Какво Dometria пази във вашия браузър, защо, колко дълго и как да промените избора си по всяко време.</p>
+    <p class="updated">Последна актуализация: <time datetime="2026-11-08">8 ноември 2026 г.</time></p>
+    <p class="actions"><a class="mail" href="/cookies#nastroiki-biskvitki" data-cookie-settings>Отвори настройките на бисквитките</a></p>
+  </div>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Съдържание">
+      <b>Съдържание</b>
+      <ol>
+        <li><a href="#kakvo">Какво са бисквитките</a></li>
+        <li><a href="#zashto">Защо ги използваме</a></li>
+        <li><a href="#vidove">Видове бисквитки</a></li>
+        <li><a href="#neobhodimi">Необходими</a></li>
+        <li><a href="#funkcionalni">Функционални</a></li>
+        <li><a href="#analitichni">Аналитични</a></li>
+        <li><a href="#marketing">Маркетингови</a></li>
+        <li><a href="#treti">Услуги на трети страни</a></li>
+        <li><a href="#srokove">Срокове</a></li>
+        <li><a href="#promyana">Как да промените избора си</a></li>
+        <li><a href="#ottegliane">Оттегляне на съгласието</a></li>
+        <li><a href="#kontakt">Контакт</a></li>
+      </ol>
+    </nav>
+
+    <article>
+      <section id="kakvo">
+        <h2><span>1.</span> Какво са бисквитките</h2>
+        <p>Бисквитките са малки текстови файлове, които сайтът записва във вашия браузър и които браузърът изпраща обратно при следващите заявки към същия сайт. Така сайтът разбира например, че сте влезли в профила си.</p>
+        <p>Освен бисквитки Dometria използва и <strong>локалното хранилище на браузъра</strong> (localStorage). То също е място във вашето устройство, но не се изпраща към сървъра — четат го само скриптовете на нашите страници. Не използваме сесийно хранилище (sessionStorage), пиксели за проследяване или „отпечатъци“ на устройството.</p>
+        <p>Правилата са едни и същи за всички тези технологии: необходимите се използват без разрешение, а за всичко останало първо ви питаме.</p>
+      </section>
+
+      <section id="zashto">
+        <h2><span>2.</span> Защо Dometria ги използва</h2>
+        <p>За да работи приложението: да останете вписани, да помним избрания език и вашата работа в 3D огледа. И — само ако разрешите — за да помним дребни избори в интерфейса, като свитата странична лента или видяната разходка из таблото.</p>
+        <p>Не използваме бисквитки за реклама, за анализ на посещенията или за проследяване между сайтове. Не продаваме и не предоставяме данни от тях на никого.</p>
+      </section>
+
+      <section id="vidove">
+        <h2><span>3.</span> Видове бисквитки</h2>
+        <p>Разделяме ги в четири категории. Необходимите са винаги включени. Останалите са изключени, докато не ги разрешите, и можете да ги изключите по всяко време.</p>
+        <ul>
+          <li><strong>Необходими</strong> — без тях сайтът не работи.</li>
+          <li><strong>Функционални</strong> — помнят изборите ви в интерфейса.</li>
+          <li><strong>Аналитични</strong> — не се използват.</li>
+          <li><strong>Маркетингови</strong> — не се използват.</li>
+        </ul>
+      </section>
+
+      <section id="neobhodimi">
+        <h2><span>4.</span> Необходими</h2>
+        <p>Без тях сайтът не работи: входът в профила, езикът, който сте избрали, вашият избор за бисквитките и промените, които сами правите в 3D огледа. Не искаме разрешение за тях — законът го позволява за технологии, без които услугата, която сте поискали, не може да работи.</p>
+        <table class="table">
+          <thead><tr><th>Име</th><th>Вид</th><th>За какво</th><th>Доставчик</th><th>Срок</th></tr></thead>
+          <tbody>
+            <tr><td><code>as_session</code></td><td>Бисквитка</td><td>Поддържа ви вписани в профила. Недостъпна е за скриптовете в страницата (HttpOnly).</td><td>Dometria</td><td>30 дни или до изход</td></tr>
+            <tr><td><code>lang</code></td><td>Бисквитка</td><td>Помни избрания език на сайта — английски или български. Записва се, когато изберете език.</td><td>Dometria</td><td>1 година</td></tr>
+            <tr><td><code>dm_consent</code></td><td>Бисквитка</td><td>Помни избора ви за бисквитките, за да не ви питаме при всяко отваряне. Подписана е от сървъра, за да не може да бъде подменена.</td><td>Dometria</td><td>6 месеца</td></tr>
+            <tr><td><code>dm_admin, dm_studio, dm_mail</code></td><td>Бисквитка</td><td>Вход в служебните части (администрация, внос на продукти, поща) — само за екипа на Dometria.</td><td>Dometria</td><td>12 часа или до изход</td></tr>
+            <tr><td><code>archistudio-edits:…</code></td><td>Локално хранилище</td><td>Промените, които сами правите в 3D огледа (сменени мебели и материали) — за всеки оглед и стил.</td><td>Dometria</td><td>докато не натиснете „Ресет“ или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>mail-notify</code></td><td>Локално хранилище</td><td>В служебната поща — дали сте включили известията за нови писма. Само за екипа на Dometria.</td><td>Dometria</td><td>докато не го изключите или не изчистите данните на браузъра</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="funkcionalni">
+        <h2><span>5.</span> Функционални</h2>
+        <p>Помнят дребни избори в интерфейса, за да не ги правите отново: свита странична лента, затворен панел, обектив за разходката, видяна разходка из таблото, отложена покана за Discord. Без тях всичко работи — просто всеки път започвате от началния изглед.</p>
+        <p>Изключени са, докато не ги разрешите. Когато ги изключите, записаното от тях се изтрива веднага от браузъра.</p>
+        <table class="table">
+          <thead><tr><th>Име</th><th>Вид</th><th>За какво</th><th>Доставчик</th><th>Срок</th></tr></thead>
+          <tbody>
+            <tr><td><code>archistudio-dash-collapsed</code></td><td>Локално хранилище</td><td>Дали страничната лента в таблото е свита.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>archistudio-side-closed</code></td><td>Локално хранилище</td><td>Дали страничният панел в 3D огледа е затворен.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-walk-lens</code></td><td>Локално хранилище</td><td>Избраният обектив за разходката в 3D огледа — 1× или 0.5×.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-guide-dashboard</code></td><td>Локално хранилище</td><td>Че сте видели разходката из таблото, за да не се отваря сама отново. Пази имейла на профила.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-guide-viewer</code></td><td>Локално хранилище</td><td>Че сте видели разходката из 3D огледа, за да не се отваря сама отново.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-discord-invite</code></td><td>Локално хранилище</td><td>Че сте отложили поканата за Discord общността, за да не се показва отново. Пази имейла на профила.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-light-estimate</code></td><td>Локално хранилище</td><td>Часовете на ден и цената на тока, които сте въвели за оценката на консумацията на осветлението в 3D огледа.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-favourites</code></td><td>Локално хранилище</td><td>Любимите ви продукти в каталога, ако не сте влезли в профила. С профил те се пазят в него.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-search-history</code></td><td>Локално хранилище</td><td>Последните до шест търсения в каталога — за бързо връщане към тях.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="analitichni">
+        <h2><span>6.</span> Аналитични</h2>
+        <p>Dometria не използва инструменти за анализ на посещенията — нито Google Analytics, нито друг. Ако някога добавим такива, ще ви попитаме отделно, преди да се заредят.</p>
+      </section>
+
+      <section id="marketing">
+        <h2><span>7.</span> Маркетингови</h2>
+        <p>Dometria не използва рекламни бисквитки, пиксели или проследяване между сайтове. Ако това се промени, ще ви попитаме отделно, преди да се заредят.</p>
+      </section>
+
+      <section id="treti">
+        <h2><span>8.</span> Услуги на трети страни</h2>
+        <p>Страниците на Dometria не зареждат скриптове, шрифтове или вградено съдържание от други сайтове. Браузърът изпълнява само наши скриптове — това е зададено и в заглавката за сигурност на страниците (Content Security Policy).</p>
+        <p>Снимките на продуктите са от сайтовете на магазините, но се зареждат <strong>през нашия сървър</strong>: той ги взема веднъж и ги пази при себе си. Затова браузърът ви не се свързва с магазините, докато сами не отворите линк към тях.</p>
+        <p>Външни услуги се отварят само когато вие ги изберете — и тогава важат техните правила:</p>
+        <ul>
+          <li>вход с Google — само ако натиснете „Вход с Google“ (условията на Google за поверителност);</li>
+          <li>плащане — на страницата на Creem, доставчика ни за плащания;</li>
+          <li>линковете към магазините, Discord, YouTube, TikTok и Instagram — водят към техните сайтове.</li>
+        </ul>
+        <p>Отделно от бисквитките сървърът записва стандартни технически данни за всяка заявка (IP адрес, време, адрес, браузър) — за сигурност и отстраняване на грешки. Те са описани в <a href="/privacy#biskvitki">политиката за поверителност</a>.</p>
+      </section>
+
+      <section id="srokove">
+        <h2><span>9.</span> Срокове</h2>
+        <p>Срокът на всяка бисквитка и всеки запис е в таблиците по-горе. Записите в локалното хранилище нямат собствен срок — остават, докато не ги изтриете, не оттеглите съгласието или не изчистите данните на браузъра.</p>
+        <p>Изборът ви за бисквитките важи <strong>6 месеца</strong>. След това ви питаме отново, за да го потвърдите или промените. Законът не определя точен срок; избрахме 6 месеца, защото е достатъчно кратко, за да не разчитаме на стар избор, и следва препоръките на европейските надзорни органи. Ако променим целите, за които използваме бисквитки, ще ви попитаме отново веднага.</p>
+      </section>
+
+      <section id="promyana">
+        <h2><span>10.</span> Как да промените избора си</h2>
+        <p>По всяко време — чрез „Настройки на бисквитките“ в долната част на всяка страница, в менюто на профила в таблото или от бутона тук. Новият избор важи веднага, без да презареждате страницата и без да излизате от профила.</p>
+        <p><a class="mail" href="/cookies#nastroiki-biskvitki" data-cookie-settings>Отвори настройките на бисквитките</a></p>
+        <p>Можете да изтриете бисквитките и локалното хранилище и от настройките на браузъра си. Ако изтриете бисквитката <code>as_session</code>, ще трябва да влезете отново; ако изтриете <code>dm_consent</code>, ще ви попитаме отново.</p>
+        <p>За да можем да докажем какво сте избрали, пазим запис за всеки избор: случаен номер, датата и часа, версията на тази политика и избраните категории. Записът не съдържа име, имейл, IP адрес или друг идентификатор и се пази до 3 години.</p>
+      </section>
+
+      <section id="ottegliane">
+        <h2><span>11.</span> Оттегляне на съгласието</h2>
+        <p>Оттеглянето е толкова лесно, колкото даването: отворете настройките и изключете категорията или изберете „Отказ от незадължителните“. Записаното от нея се изтрива от браузъра веднага и спира да се използва.</p>
+        <p>Оттеглянето на съгласието за бисквитките не изтрива профила ви и данните в него. За тях вижте правата си в <a href="/privacy#prava">политиката за поверителност</a>.</p>
+      </section>
+
+      <section id="kontakt">
+        <h2><span>12.</span> Контакт</h2>
+        <p>Въпроси за бисквитките и поверителността изпращайте на:</p>
+        <p><a href="mailto:support@dometria.app">support@dometria.app</a></p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Dometria. Всички права запазени.</span>
+    <ul class="social">
+      <li><a href="https://www.youtube.com/@dometria-app" target="_blank" rel="noopener noreferrer me" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="/assets/icons.svg#youtube"/></svg></a></li>
+      <li><a href="https://www.tiktok.com/@dometria_" target="_blank" rel="noopener noreferrer me" aria-label="TikTok" title="TikTok"><svg aria-hidden="true"><use href="/assets/icons.svg#tiktok"/></svg></a></li>
+      <li><a href="https://www.instagram.com/_dometria" target="_blank" rel="noopener noreferrer me" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="/assets/icons.svg#instagram"/></svg></a></li>
+      <li><a href="https://discord.gg/BhPX8GyD2b" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><svg aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg></a></li>
+    </ul>
+    <span><a href="/">dometria.app</a> · <a href="/privacy">Политика за поверителност</a> · <a href="/terms">Общи условия</a> · <a href="/cookies">Политика за бисквитките</a> · <a href="/cookies#nastroiki-biskvitki" data-cookie-settings>Настройки на бисквитките</a></span>
+  </div>
+</footer>
+
+<script type="module" src="/assets/consent.js"></script>
+</body>
+</html>

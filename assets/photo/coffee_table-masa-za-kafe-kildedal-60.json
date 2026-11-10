@@ -1,0 +1,19 @@
+{
+  "item_id": "coffee_table-masa-za-kafe-kildedal-60",
+  "category": "coffee_table",
+  "builder": "table",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-kildedal-60x60-cvyat-travertin",
+  "photo_used": "цвят „травертин“ от името",
+  "size_mm": [
+    600.0,
+    600.0,
+    400.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 1692,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "600×600×400 мм от реда в каталога, построен в Blender, цвят „травертин“ от името, на крака",
+  "faces_minus_z": true
+}

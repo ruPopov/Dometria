@@ -1,0 +1,19 @@
+{
+  "item_id": "plant_small-izkustveno-rastenie-gill",
+  "category": "plant_small",
+  "builder": "plant",
+  "product_url": "https://jysk.bg/domashni-potrebi/dekoraciya/izkustveni-rasteniya/izkustveno-rastenie-gillian-o20xv22-sm-ss-saksiya",
+  "photo_used": "",
+  "size_mm": [
+    200.0,
+    200.0,
+    220.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 0,
+  "faces": 860,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "200×200×220 мм от реда в каталога, построен в Blender, направо на пода",
+  "faces_minus_z": true
+}

@@ -1,0 +1,19 @@
+{
+  "item_id": "sofa-divan-glostrup-2-mesten",
+  "category": "sofa",
+  "builder": "sofa",
+  "product_url": "https://jysk.bg/dnevna/divani/divan-glostrup-2-mesten-svetlokremav-plyush",
+  "photo_used": "цвят „светлокремав“ от името",
+  "size_mm": [
+    1370.0,
+    760.0,
+    780.0
+  ],
+  "size_from": "от реда в каталога",
+  "parts": 3,
+  "faces": 16504,
+  "built_on": "2026-09-27",
+  "verdict": "годен",
+  "why": "1370×760×780 мм от реда в каталога, построен в Blender, цвят „светлокремав“ от името, на крака",
+  "faces_minus_z": true
+}

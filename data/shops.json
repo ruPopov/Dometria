@@ -8,7 +8,14 @@
         "furniture",
         "decor",
         "lighting",
-        "textile"
+        "textile",
+        "cushion",
+        "throw",
+        "tray",
+        "bowl",
+        "sconce",
+        "curtain",
+        "blind"
       ]
     },
     {
@@ -51,7 +58,14 @@
       "covers": [
         "sanitary",
         "floor",
-        "kitchen"
+        "kitchen",
+        "downlight",
+        "sconce",
+        "toilet",
+        "sink",
+        "shower",
+        "kitchen_run",
+        "kitchen_upper"
       ]
     },
     {
@@ -60,6 +74,46 @@
       "search": "https://www.technopolis.bg/bg/search?text={q}",
       "covers": [
         "appliance"
+      ]
+    },
+    {
+      "id": "moemax",
+      "name": "mömax",
+      "search": "https://moemax.bg/?q={q}",
+      "covers": [
+        "furniture",
+        "decor",
+        "lighting",
+        "textile"
+      ]
+    },
+    {
+      "id": "onlinemebeli",
+      "name": "Онлайн Мебели",
+      "search": "https://www.onlinemebeli.bg/search?q={q}",
+      "covers": [
+        "furniture"
+      ]
+    },
+    {
+      "id": "aiko",
+      "name": "Айко",
+      "search": "https://aiko-bg.com/?s={q}",
+      "covers": [
+        "furniture",
+        "decor",
+        "textile"
+      ]
+    },
+    {
+      "id": "bauhaus",
+      "name": "Bauhaus",
+      "search": "https://bauhaus.bg/search?q={q}",
+      "covers": [
+        "sanitary",
+        "floor",
+        "kitchen",
+        "lighting"
       ]
     }
   ],
@@ -85,7 +139,7 @@
       "group": "furniture"
     },
     "tv_stand": {
-      "q": "тв шкаф за хол",
+      "q": "шкаф за телевизор",
       "group": "furniture"
     },
     "cabinet": {
@@ -144,6 +198,10 @@
       "q": "готварска печка",
       "group": "appliance"
     },
+    "hood": {
+      "q": "абсорбатор 60 см",
+      "group": "appliance"
+    },
     "toilet": {
       "q": "тоалетна чиния моноблок",
       "group": "sanitary"
@@ -166,6 +224,10 @@
     },
     "kitchen_run": {
       "q": "кухненски долен шкаф",
+      "group": "kitchen"
+    },
+    "kitchen_upper": {
+      "q": "кухненски горен шкаф",
       "group": "kitchen"
     },
     "ceiling_lamp": {
@@ -199,6 +261,86 @@
     "plant_small": {
       "q": "декоративна саксия",
       "group": "decor"
+    },
+    "cushion": {
+      "q": "декоративна възглавница за диван",
+      "group": "textile"
+    },
+    "throw": {
+      "q": "одеяло за диван",
+      "group": "textile"
+    },
+    "tray": {
+      "q": "декоративен поднос",
+      "group": "decor"
+    },
+    "bowl": {
+      "q": "декоративна купа",
+      "group": "decor"
+    },
+    "sconce": {
+      "q": "аплик за стена",
+      "group": "lighting"
+    },
+    "curtain": {
+      "q": "затъмняваща завеса за прозорец",
+      "group": "textile"
+    },
+    "blind": {
+      "q": "ролетна щора",
+      "group": "textile"
+    },
+    "downlight": {
+      "q": "LED луна за вграждане",
+      "group": "lighting"
+    },
+    "kitchen_sink": {
+      "q": "кухненска мивка за вграждане",
+      "group": "kitchen"
+    },
+    "faucet": {
+      "q": "смесител за кухня",
+      "group": "kitchen"
+    },
+    "vanity": {
+      "q": "шкаф за баня с умивалник",
+      "group": "sanitary"
+    },
+    "bath_cabinet": {
+      "q": "колонен шкаф за баня",
+      "group": "sanitary"
+    },
+    "shower_screen": {
+      "q": "параван за баня walk-in",
+      "group": "sanitary"
+    },
+    "shower_set": {
+      "q": "душ система",
+      "group": "sanitary"
+    },
+    "towel_rail": {
+      "q": "лира за баня",
+      "group": "sanitary"
+    },
+    "basin_faucet": {
+      "q": "смесител за умивалник",
+      "group": "sanitary"
+    },
+    "track": {
+      "q": "релса за осветление",
+      "group": "lighting"
+    },
+    "track_spot": {
+      "q": "спот за релса",
+      "group": "lighting"
+    },
+    "oven": {
+      "q": "фурна за вграждане",
+      "group": "appliance"
+    },
+    "hob": {
+      "q": "плот за вграждане",
+      "group": "appliance"
     }
   }
 }
