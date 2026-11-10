@@ -15,7 +15,9 @@
 Всяка снимка се описва: ``product`` — продуктът на равен фон (packshot),
 от който може да се извади силует; ``lifestyle`` — снимка в обзаведена
 стая. Коя е „отпред" и коя „отстрани" не се гадае: първата от JSON-LD е
-основната, останалите — ``additional``.
+основната, останалите — ``additional``. Когато магазинът сам казва какво
+показва кадърът (`core.ingest.gallery`), това се пази във ``view_hint`` и
+решава: изрязан изглед отзад е ``product`` и при сянка под краката.
 """
 from __future__ import annotations
 
@@ -30,13 +32,18 @@ from pathlib import Path
 from tools.product_photos import ATTR, IMG_TAG, SKIP, SRC_ATTRS, fetch
 
 MIN_SIDE = 400
-MAX_IMAGES = 8
+MAX_IMAGES = 16         # всички изгледи на продукта: изрязаните, отблизо и в стая
 IMAGE_DELAY_S = 0.7
 
 # сегменти за размер в адреса: /640/640/, -300x300, _thumb, ?w=200
 SIZE_BITS = re.compile(r"(/\d{2,4}/\d{2,4}/)|([-_]\d{2,4}x\d{2,4})|([-_](thumb|small|medium|large|xl)\b)|"
-                       r"([?&](w|h|width|height|size|quality|q)=\d+)", re.I)
+                       r"(/wd\d\.[a-z]+/)|([?&](w|h|width|height|size|quality|q)=\d+)", re.I)
 NUMS = re.compile(r"(\d{3,4})")
+# размер с дума в адреса („…/wd3.medium/256443“ при JYSK): числото там е номерът на кадъра
+SIZE_WORDS = {"thumb": 1, "thumbnail": 1, "small": 2, "teaser": 2, "quickview": 3, "medium": 3, "large": 4,
+              "xl": 5, "extralarge": 5, "xlarge": 5, "zoom": 6, "original": 7, "full": 7}
+SIZE_WORD = re.compile(r"(?<![a-z])(" + "|".join(SIZE_WORDS) + r")(?![a-z])", re.I)
+CUTOUT_VIEWS = ("front", "back", "side", "three_quarter", "top")
 
 
 @dataclass
@@ -50,6 +57,9 @@ class ImageRef:
     path: str = ""                 # свалено копие (source/)
     processed: str = ""            # изрязан силует (processed/)
     dhash: str = ""
+    view_hint: str = ""            # какво показва според магазина: front | side | back | three_quarter | detail | …
+    label: str = ""                # както го нарича магазинът („cut out front right“)
+    facing: str = ""               # под ъгъл: коя страна се вижда до лицето (left/right)
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -63,8 +73,29 @@ def _key(url: str) -> str:
 
 
 def _declared_size(url: str) -> int:
-    nums = [int(n) for n in NUMS.findall(urllib.parse.urlparse(url).path + urllib.parse.urlparse(url).query)]
-    return max(nums) if nums else 0
+    """Колко голям е вариантът според адреса: думата за размер тежи повече от
+    числата (при JYSK числото е номерът на кадъра, еднакъв за всички размери)."""
+    parts = urllib.parse.urlparse(url)
+    words = [SIZE_WORDS[w.lower()] for w in SIZE_WORD.findall(parts.path)]
+    nums = [int(n) for n in NUMS.findall(parts.path + parts.query)]
+    return (max(words) if words else 0) * 100_000 + (max(nums) if nums else 0)
+
+
+def _largest_of_srcset(srcset: str) -> str:
+    """Най-големият вариант в ``srcset`` — по обявената ширина или плътност,
+    не по мястото в списъка."""
+    best, best_size = "", -1.0
+    for part in srcset.split(","):
+        bits = part.strip().split()
+        if not bits:
+            continue
+        try:
+            size = float(bits[1][:-1]) * (1000 if bits[1].endswith("x") else 1) if len(bits) > 1 else 0.0
+        except ValueError:
+            size = 0.0
+        if size >= best_size:
+            best, best_size = bits[0], size
+    return best
 
 
 def collect_urls(html: str, page_url: str, json_ld_images: list[str]) -> list[tuple[str, str]]:
@@ -87,9 +118,7 @@ def collect_urls(html: str, page_url: str, json_ld_images: list[str]) -> list[tu
     for tag in IMG_TAG.findall(html):
         attrs = dict(ATTR.findall(tag))
         if "srcset" in attrs:
-            parts = [p.strip().split(" ")[0] for p in attrs["srcset"].split(",") if p.strip()]
-            if parts:
-                add(parts[-1], "gallery")
+            add(_largest_of_srcset(attrs["srcset"]), "gallery")
         for name in SRC_ATTRS:
             if name in attrs:
                 add(attrs[name], "gallery")
@@ -128,10 +157,13 @@ def background_is_plain(img) -> bool:
     return разлика < 18 and min(средно) > 200
 
 
-def download_images(refs: list[tuple[str, str]], folder: Path, limit: int = MAX_IMAGES) -> list[ImageRef]:
-    """Сваля, отсява малките и повторенията, описва всяка."""
+def download_images(refs: list[tuple[str, str]], folder: Path, limit: int = MAX_IMAGES,
+                    hints: dict[str, dict] | None = None) -> list[ImageRef]:
+    """Сваля, отсява малките и повторенията, описва всяка. `hints` — какво показва
+    кадърът според магазина (адрес → {view_hint, label, facing})."""
     from PIL import Image, ImageOps
 
+    hints = hints or {}
     folder.mkdir(parents=True, exist_ok=True)
     out: list[ImageRef] = []
     for url, source in refs:
@@ -156,11 +188,23 @@ def download_images(refs: list[tuple[str, str]], folder: Path, limit: int = MAX_
             continue
         name = f"{len(out):02d}-{hashlib.sha1(url.encode()).hexdigest()[:8]}.jpg"
         img.convert("RGB").save(folder / name, "JPEG", quality=92)
-        out.append(ImageRef(url, w, h, "product" if background_is_plain(img) else "lifestyle",
-                            "additional", source, str(folder / name), "", d))
+        hint = hints.get(url) or {}
+        обявен = hint.get("view_hint", "")
+        # магазинът казва „изрязан изглед“ — равен фон е и със сянка под краката;
+        # „в стая“ и „отблизо“ не са за силует и с бели стени
+        if обявен in CUTOUT_VIEWS:
+            вид = "product"
+        elif обявен in ("context", "detail", "function", "drawing"):
+            вид = "lifestyle"
+        else:
+            вид = "product" if background_is_plain(img) else "lifestyle"
+        out.append(ImageRef(url, w, h, вид, "additional", source, str(folder / name), "", d,
+                            обявен, hint.get("label", ""), hint.get("facing", "")))
     if out:
-        # основната: първата на равен фон, иначе първата изобщо
-        основна = next((o for o in out if o.type == "product"), out[0])
+        # основната: обявеният изглед отпред (после под ъгъл), иначе първата на равен фон
+        основна = (next((o for o in out if o.view_hint == "front"), None)
+                   or next((o for o in out if o.view_hint == "three_quarter"), None)
+                   or next((o for o in out if o.type == "product"), out[0]))
         основна.view = "primary"
     return out
 
