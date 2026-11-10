@@ -35,6 +35,9 @@ CASE_KINDS = {"cabinet", "nightstand", "tv_stand", "shoe_rack", "bath_cabinet", 
               "kitchen_run", "kitchen_upper"}
 GOOD_ENOUGH = 0.85
 MAX_BUILDS = 3
+MAX_PHOTOS = 10            # толкова снимки вижда описанието
+ИЗГЛЕД_С_ДУМИ = {"front": "отпред", "side": "отстрани", "back": "отзад", "three_quarter": "под ъгъл", "top": "отгоре",
+                 "detail": "отблизо", "context": "в стая", "function": "отворен/разгънат", "drawing": "чертеж"}
 
 DESCRIBE = """Ти си мебелен конструктор. Опиши ТОЗИ продукт — не типичен от вида му —
 така, че да се построи 3D модел, който човек веднага да познае. Гледай всички снимки.
@@ -153,12 +156,23 @@ class CaseReconstructor:
     def describe(self, record, image_paths: list[str]) -> tuple[CaseSpec, dict]:
         size = record.dimensions.size
         parts = getattr(record.dimensions, "parts", None) or []
+        from core.ingest.features import for_model
+
+        данни = for_model(getattr(record, "features", None) or {})
         payload = json.dumps({"заглавие": record.name, "описание": (record.description or "")[:1200],
                               **self.payload(record), "размери_мм_ШxДxВ": list(size),
-                              "части_на_комплекта": parts or None}, ensure_ascii=False)
-        imgs = [Path(p).read_bytes() for p in image_paths[:3]]
-        answer = _ask([self.describe_prompt, payload, *imgs], self.spec_cls,
-                      [f"{self.cache_tag}-describe-v2", self.describe_prompt, payload, *imgs], self.provider, self.cache_dir)
+                              "части_на_комплекта": parts or None,
+                              # обявеното от магазина е вярно: височината на седалката, материалите по части
+                              "от_спецификациите_на_магазина": данни or None}, ensure_ascii=False)
+        # всички снимки, не само първите три: изгледът отзад и кадрите отблизо показват
+        # краката, шевовете и дръжките; всяка — с това, което показва
+        обявени = {i.get("path"): i.get("view_hint", "") for i in (getattr(record, "images", None) or [])}
+        части: list = []
+        for n, p in enumerate(image_paths[:MAX_PHOTOS], start=1):
+            какво = ИЗГЛЕД_С_ДУМИ.get(обявени.get(p, ""), "")
+            части += [f"Снимка {n}" + (f" — {какво}" if какво else "") + ":", Path(p).read_bytes()]
+        answer = _ask([self.describe_prompt, payload, *части], self.spec_cls,
+                      [f"{self.cache_tag}-describe-v3", self.describe_prompt, payload, *части], self.provider, self.cache_dir)
         meta = {k: answer.pop(k) for k in ("model", "cached") if k in answer}
         return self.spec_cls.model_validate(answer), meta
 

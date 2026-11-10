@@ -6248,9 +6248,16 @@ def сглобка_по_описание(width: float, depth: float, height: flo
 def силует_по_снимки(width: float, depth: float, height: float, parts: int = 0,
                      photo: str | None = None, цвят=None, детайл=None,
                      legs: str = "none", параметри: dict | None = None):
-    """Тялото, извадено от силуетите на снимките (`core.reconstruct.hull`):
-    мрежата идва готова (PLY, в метри, лицето към +Y); тук се опростява до
-    разумен брой стени, получава материал и се вписва точно в габарита."""
+    """Тялото, извадено от силуетите на снимките (`core.reconstruct.hull`,
+    `core.reconstruct.carve`): мрежата идва готова (PLY, в метри, лицето към +Y);
+    тук се опростява до разумен брой стени, получава материал и се вписва точно
+    в габарита.
+
+    `classes` — тялото е от няколко материала (тапицерия, дървени крака): всеки
+    връх на мрежата носи кода на класа си като цвят (0 — черно, 1 — червено,
+    2 — зелено, 3 — синьо), а тук всяка стена получава материала на класа си.
+    Една мрежа, а не по една на материал: опростяването иначе отваря процепи
+    там, където частите се допират."""
     с = dict(параметри or {})
     bpy.ops.wm.ply_import(filepath=с["mesh"])
     тяло = bpy.context.selected_objects[0]
@@ -6263,8 +6270,33 @@ def силует_по_снимки(width: float, depth: float, height: float, pa
         опростяване.ratio = цел / стени
         bpy.ops.object.modifier_apply(modifier=опростяване.name)
     bpy.ops.object.shade_smooth()
-    вид, грапавост, метал = СГЛОБКА_ВИД.get(с.get("material"), ("плат", 0.9, 0.0))
-    материал(тяло, _hex(с.get("colour"), цвят or (0.6, 0.55, 0.5)), roughness=грапавост, metallic=метал, вид=вид)
+    класове = с.get("classes") or [{"colour": с.get("colour"), "material": с.get("material")}]
+    кодове = None
+    if len(класове) > 1 and len(тяло.data.color_attributes):
+        атрибут = тяло.data.color_attributes[0]
+        суров = [0.0] * (len(атрибут.data) * 4)
+        атрибут.data.foreach_get("color", суров)
+        кодове = (атрибут.domain, суров)
+    материали = []
+    for к in класове:
+        вид, грапавост, метал = СГЛОБКА_ВИД.get(к.get("material"), ("плат", 0.9, 0.0))
+        материал(тяло, _hex(к.get("colour"), цвят or (0.6, 0.55, 0.5)), roughness=грапавост, metallic=метал,
+                 вид=вид, жилка="vertical" if вид == "дърво" else None)
+        материали.append(тяло.data.materials[0])
+    тяло.data.materials.clear()
+    for м in материали:
+        тяло.data.materials.append(м)
+    if кодове is not None:
+        област, суров = кодове
+        for стена in тяло.data.polygons:
+            кои = стена.vertices if област == "POINT" else стена.loop_indices
+            r = sum(суров[i * 4] for i in кои) / len(кои)
+            g = sum(суров[i * 4 + 1] for i in кои) / len(кои)
+            b = sum(суров[i * 4 + 2] for i in кои) / len(кои)
+            най = max(r, g, b)
+            клас = 0 if най < 0.35 else (1 if r == най else 2 if g == най else 3)
+            стена.material_index = min(клас, len(материали) - 1)
+        тяло.data.color_attributes.remove(тяло.data.color_attributes[0])     # кодовете не са цвят — не отиват в GLB
     в_габарит(тяло, (width, depth, height))
     return тяло
 

@@ -52,7 +52,7 @@ def label_views(name: str, views: list[ViewInfo], provider=None, cache_dir: Path
 
     if not views:
         return views
-    imgs = [Path(v.path).read_bytes() for v in views[:8]]
+    imgs = [Path(v.path).read_bytes() for v in views[:12]]
     answer = _ask([PROMPT + name, *imgs], ViewLabels, ["views-v3", PROMPT, name, *imgs], provider, cache_dir)
     out = list(views)
     for lab in ViewLabels.model_validate({"labels": answer["labels"]}).labels:
