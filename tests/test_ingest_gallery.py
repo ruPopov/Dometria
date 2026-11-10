@@ -152,3 +152,32 @@ def test_refresh_чете_наново_без_да_пипа_поправките
     assert len(rec.images) == 6 and not стар.exists()                                 # старите файлове са махнати
     assert all((rec.folder / "source").glob("*.jpg")) and rec.features["seat_height_mm"] == 450.0
     assert "прочетена наново" in rec.history[-1].note
+
+
+def test_стар_запис_се_чете_наново_преди_строежа(тихо, monkeypatch):
+    """Запис отпреди галерията (без page_read_at) на магазин, който обявява изгледите:
+    `generate` първо чете страницата наново — веднъж."""
+    rec = pipeline.analyze(URL, download=False, use_gemini=False)
+    rec.page_read_at, rec.specs, rec.features, rec.images = "", {}, {}, []
+    rec.save()
+    строени = []
+    monkeypatch.setattr(pipeline, "_reconstruct", lambda r, как: строени.append(r) or r)
+    pipeline.generate(rec.id)
+    [видян] = строени
+    assert len(видян.images) == 6 and видян.features["seat_height_mm"] == 450.0 and видян.page_read_at
+    четения = []
+    monkeypatch.setattr(pipeline, "refresh", lambda *a, **k: четения.append(a))
+    pipeline.generate(rec.id)
+    assert not четения                                                      # втори път не се чете
+    assert not pipeline._има_галерия("https://shop.example/p/1") and pipeline._има_галерия(URL)
+
+
+def test_студиото_чете_наново_и_показва_спецификациите(тихо, monkeypatch):
+    from core.ingest import web
+
+    monkeypatch.setattr(web, "PRODUCTS", record.PRODUCTS)
+    rec = pipeline.analyze(URL, download=False, use_gemini=False)
+    код, отговор = web.post(f"/api/products/{rec.id}/refresh", b"{}")
+    assert код == 200 and len(отговор["images"]) == 6
+    assert отговор["features_text"]["височина на седалката от пода, мм"] == 450.0
+    assert отговор["images"][0]["view_hint"] == "front" and отговор["images"][0]["url"].startswith("/api/products/")

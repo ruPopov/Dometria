@@ -48,8 +48,11 @@ def _url(rec_id: str, path: str) -> str:
 
 
 def за_страницата(rec: ProductRecord) -> dict:
+    from core.ingest.features import for_model
+
     d = rec.model_dump()
     d["dimensions_verified"] = rec.dimensions_verified
+    d["features_text"] = for_model(rec.features)          # обявеното от магазина, с думи
     for img in d["images"]:
         img["url"] = _url(rec.id, img.get("path", ""))
         img["processed_url"] = _url(rec.id, img.get("processed", ""))
@@ -162,6 +165,8 @@ def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
             return 200, за_страницата(pipeline.edit(rec_id, data.get("fields") or {}))
         if action == "retype":
             return 200, за_страницата(pipeline.retype(rec_id, use_gemini=True))
+        if action == "refresh":                 # страницата наново: всички снимки, изгледите, спецификациите
+            return 200, за_страницата(pipeline.refresh(rec_id))
         if action == "confirm":
             return 200, за_страницата(pipeline.confirm_dimensions(rec_id))
         if action == "tripo-check":
