@@ -1,6 +1,7 @@
 """Вносът от адрес до каталога: анализ → генериране → проверка → одобрение.
 
     analyze(url)             DISCOVERED → EXTRACTED   (или FAILED с полета за попълване)
+    refresh(id)              страницата наново за внесен продукт: снимки, спецификации, варианти
     edit(id, полета)         човекът поправя/допълва; ръчните размери са потвърдени
     confirm_dimensions(id)   човекът потвърждава прочетените размери
     generate(id)             GENERATING → GENERATED → VALIDATED
@@ -22,7 +23,7 @@ from pathlib import Path
 
 from core.ingest.extract import ExtractedProduct, analyze_url
 from core.ingest.images import ImageRef, cut_out, download_images
-from core.ingest.record import PRODUCTS, Dimensions, ModelInfo, ProductRecord, history  # noqa: F401
+from core.ingest.record import PRODUCTS, Dimensions, Event, ModelInfo, ProductRecord, history, now  # noqa: F401
 
 LOW_CONFIDENCE = 0.6
 STYLES = ("modern", "nordic", "classic")
@@ -110,20 +111,55 @@ def analyze(url: str, use_cache: bool = True, allow_browser: bool = True,
     rec.category, rec.category_source, rec.category_confidence = ex.category, ex.category_source, ex.category_confidence
     rec.dimensions = _dims(ex)
     rec.materials, rec.color = ex.materials, ex.colour
+    rec.specs, rec.features, rec.variants = ex.specs, ex.features, ex.variants
     rec.warnings = list(ex.warnings)
     rec.declared_category = ex.declared_category
-    if download:
-        refs = download_images(ex.image_urls, rec.folder / "source")
-        for ref in refs:
-            ref.processed = cut_out(ref, rec.folder / "processed")
-        rec.images = [r.as_dict() for r in refs]
-        if not refs:
-            rec.warnings.append("не е свалена нито една снимка")
-    else:
-        rec.images = [ImageRef(u, source=s).as_dict() for u, s in ex.image_urls]
+    _снимки(rec, ex, download)
     _реши_вида(rec, use_gemini=use_gemini, provider=provider)
     rec.mark("EXTRACTED", f"прочетено ({ex.method}); размери: {rec.dimensions.source or 'няма'} "
                           f"({rec.dimensions.confidence})")
+    rec.save()
+    return rec
+
+
+def _снимки(rec: ProductRecord, ex: ExtractedProduct, download: bool = True) -> None:
+    """Снимките на продукта в записа: свалени наново (старите файлове се махат —
+    имената им идват от адреса и иначе остават сираци) и изрязани."""
+    if not download:
+        rec.images = [ImageRef(u, source=s, **(ex.image_hints.get(u) or {})).as_dict() for u, s in ex.image_urls]
+        return
+    for папка in ("source", "processed"):
+        for стар in (rec.folder / папка).glob("*") if (rec.folder / папка).is_dir() else ():
+            if стар.is_file():
+                стар.unlink()
+    refs = download_images(ex.image_urls, rec.folder / "source", hints=ex.image_hints)
+    for ref in refs:
+        ref.processed = cut_out(ref, rec.folder / "processed")
+    rec.images = [r.as_dict() for r in refs]
+    if not refs:
+        rec.warnings.append("не е свалена нито една снимка")
+
+
+def refresh(product_id_: str, use_cache: bool = False, allow_browser: bool = True) -> ProductRecord:
+    """Страницата се чете наново за вече внесен продукт: снимките (всички, в
+    най-големия размер, с изгледа според магазина), таблицата със спецификации,
+    вариантите и описанието. Името, видът, размерите, цената, моделът и
+    поправките на човека не се пипат — за тях е `edit`."""
+    rec = ProductRecord.load(product_id_)
+    ex = analyze_url(rec.source_url, use_cache=use_cache, allow_browser=allow_browser)
+    if not ex.ok:
+        raise ValueError("страницата не се чете: " + "; ".join(ex.warnings))
+    преди = len(rec.images)
+    if ex.image_urls:
+        _снимки(rec, ex)
+    rec.specs, rec.features, rec.variants = ex.specs, ex.features, ex.variants
+    if ex.description and not rec.description:
+        rec.description = ex.description
+    rec.view_analysis = {}              # изгледите се решават наново по новите снимки
+    rec.updated_at = now()
+    rec.history.append(Event(status=rec.status, at=rec.updated_at,
+                             note=f"страницата е прочетена наново: {len(rec.images)} снимки (бяха {преди}), "
+                                  f"{len(rec.specs)} реда спецификации"))
     rec.save()
     return rec
 

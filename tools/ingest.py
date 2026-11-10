@@ -6,6 +6,7 @@
     python -m tools.ingest confirm <id>               # размерите са верни
     python -m tools.ingest generate <id>              # 3D модел + проверка
     python -m tools.ingest approve <id> --styles modern nordic
+    python -m tools.ingest refresh <id>               # страницата наново: всички снимки (големи), спецификации
     python -m tools.ingest list
     python -m tools.ingest tripo-check <id> [--assign source/2.jpg=left …]
                                                       # кои снимки биха отишли към Tripo —
@@ -35,6 +36,17 @@ def _покажи(rec) -> None:
     if rec.color.get("name"):
         print(f"  цвят: {rec.color['name']}")
     print(f"  снимки: {len(rec.images)} ({sum(1 for i in rec.images if i.get('type') == 'product')} на равен фон)")
+    обявени = [f"{i['view_hint']}{'·' + i['facing'] if i.get('facing') else ''} {i.get('width')}×{i.get('height')}"
+               for i in rec.images if i.get("view_hint")]
+    if обявени:
+        print("  изгледи според магазина: " + ", ".join(обявени))
+    if rec.features:
+        from core.ingest.features import for_model
+
+        print("  от спецификациите: " + "; ".join(f"{k}: {v}" for k, v in for_model(rec.features).items()))
+    if rec.variants:
+        print("  варианти: " + ", ".join((v.get("colour") or v.get("name") or "?") + (" ←" if v.get("current") else "")
+                                        for v in rec.variants))
     if rec.model:
         m = rec.model
         print(f"  модел: {m.provider}/{m.method} · {m.final_mm} мм · {m.faces} стени · увереност {m.model_confidence}")
@@ -71,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("approve"); p.add_argument("id"); p.add_argument("--styles", nargs="+", required=True)
     p.add_argument("--accept-low-confidence", action="store_true")
     r = sub.add_parser("reject"); r.add_argument("id")
+    f = sub.add_parser("refresh", help="страницата наново: всички снимки в най-големия размер, спецификации, варианти")
+    f.add_argument("id"); f.add_argument("--cache", action="store_true", help="от кеша, ако страницата е четена днес")
     sub.add_parser("list")
     t = sub.add_parser("tripo-check", help="кои снимки биха отишли към Tripo (без заявка и без кредити)")
     t.add_argument("id"); t.add_argument("--assign", nargs="*", default=[], metavar="ПЪТ=ИЗГЛЕД")
@@ -99,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "analyze":
             rec = pipeline.analyze(args.url, use_cache=not args.no_cache, allow_browser=not args.no_browser)
+        elif args.cmd == "refresh":
+            rec = pipeline.refresh(args.id, use_cache=args.cache)
         elif args.cmd == "edit":
             rec = pipeline.edit(args.id, dict(f.split("=", 1) for f in args.fields))
         elif args.cmd == "confirm":

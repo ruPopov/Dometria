@@ -61,6 +61,10 @@ class ExtractedProduct:
     category_confidence: float = 0.0
     image_urls: list[tuple[str, str]] = field(default_factory=list)   # (адрес, източник)
     json_ld_images: list[str] = field(default_factory=list)
+    image_hints: dict[str, dict] = field(default_factory=dict)         # адрес → какво показва според магазина
+    specs: dict[str, str] = field(default_factory=dict)                # таблицата със спецификации, цялата
+    features: dict = field(default_factory=dict)                       # числата и материалите по части от нея
+    variants: list[dict] = field(default_factory=list)                 # вариантите на продукта (цвят, размер)
     dimensions: DimensionResult | None = None
     materials: list[dict] = field(default_factory=list)
     colour: dict = field(default_factory=dict)
@@ -190,6 +194,11 @@ class GenericExtractor:
         """Част от страницата, където магазинът крие спецификациите."""
         return ""
 
+    def gallery(self, html: str) -> list:
+        """Галерията, както я обявява магазинът (`core.ingest.gallery`): всички
+        кадри в най-големия размер и какво показва всеки. Празно — общият четец."""
+        return []
+
     # --- четенето ---------------------------------------------------------------
     def extract(self, page: Page) -> ExtractedProduct:
         html, url = page.html, page.url
@@ -235,9 +244,20 @@ class GenericExtractor:
                 setattr(p, field_, value)
                 p.sources[field_] = source
 
+        # вариантите — за сведение и за да не се смесят снимките им
+        for v in variants:
+            оферти = v.get("offers")
+            оферта = (оферти[0] if isinstance(оферти, list) and оферти else оферти) or {}
+            картини = _images_of(v.get("image"))
+            p.variants.append({"name": _text(v.get("name")), "colour": _text(v.get("color")),
+                               "sku": _text(v.get("sku")), "url": str(оферта.get("url") or v.get("url") or ""),
+                               "image": картини[0] if картини else "", "current": v is вариант})
+
         # 1. JSON-LD
         if главен:
             set_("name", _text(главен.get("name")), "json_ld")
+            if вариант is not None:        # описанието на групата често липсва — това на варианта е за този продукт
+                set_("description", _text(вариант.get("description"))[:1000], "json_ld")
             set_("description", _text(главен.get("description"))[:1000], "json_ld")
             set_("brand", _text(главен.get("brand")), "json_ld")
             set_("sku", _text(главен.get("sku") or главен.get("productID")), "json_ld")
@@ -322,10 +342,21 @@ class GenericExtractor:
         p.dimensions = extract_dimensions(full, p.name, p.category or "")
         declared_materials = [_text(главен.get("material"))] if главен.get("material") else []
         p.materials = extract_materials(full, p.name, declared_materials)
-        p.colour = extract_colour(full, p.name, _text(главен.get("color")) if главен else "")
+        обявен_цвят = _text((вариант or {}).get("color")) or (_text(главен.get("color")) if главен else "")
+        p.colour = extract_colour(full, p.name, обявен_цвят)
+        from core.ingest.features import features, spec_table
         from core.ingest.images import collect_urls
 
-        p.image_urls = collect_urls(html, url, p.json_ld_images)
+        p.specs = spec_table(full)
+        p.features = features(p.specs)
+        галерия = self.gallery(html)
+        if галерия:
+            # магазинът сам изброява кадрите на ТОЗИ продукт — без свързаните продукти,
+            # в най-големия размер и с вида на всеки
+            p.image_urls = [(g.url, "gallery_json") for g in галерия]
+            p.image_hints = {g.url: g.hint() for g in галерия}
+        else:
+            p.image_urls = collect_urls(html, url, p.json_ld_images)
         if p.price is None:
             p.warnings.append("цената не е намерена")
         if p.category is None:
@@ -341,6 +372,11 @@ class JyskAdapter(GenericExtractor):
 
     def clean_name(self, name: str) -> str:
         return super().clean_name(re.sub(r"\s*\|\s*JYSK.*$", "", name, flags=re.I))
+
+    def gallery(self, html: str) -> list:
+        from core.ingest.gallery import jysk_gallery
+
+        return jysk_gallery(html)
 
 
 class HomeMaxAdapter(GenericExtractor):
