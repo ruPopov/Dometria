@@ -28,6 +28,13 @@ from core.reconstruct.reconstructor import (REVIEW_BELOW, TOLERANCE_MM, Check, R
 
 FIT_LIMIT = 0.10
 SILHOUETTE_OK = 0.8
+ИМЕ_НА_ИЗГЛЕД = {"front": "отпред", "side": "отстрани", "back": "отзад", "three_quarter": "под ъгъл"}
+CARVE_CELLS = 190           # клетки по най-дългата ос на решетката за тялото от изгледите
+CARVE_FACES = 60000         # стени в готовия модел (преди LOD)
+CARVED_ENOUGH = 0.90        # над това (IoU в кадъра, по всеки изглед) тялото от изгледите стига и без сглобка
+BOX_FILL = 0.92             # силует, който запълва рамката си: кутия — лицата ѝ не личат в силуета
+ОБЯВЕН_ИЗГЛЕД = {"front": "front", "side": "side", "back": "back", "three_quarter": "three_quarter", "top": "top",
+                 "detail": "detail", "context": "context", "function": "context", "drawing": "drawing"}
 
 DESCRIBE = """Ти си 3D моделиер на мебели и предмети за дома. Опиши ТОЗИ предмет — не
 типичен представител на някакъв вид — като сглобка от части, така че от тях да се
@@ -248,11 +255,17 @@ def body_mesh(part, cells: int = 200):
 
 
 class AssemblyReconstructor(CaseReconstructor):
-    """Два кандидата, сравнени със снимките по всеки изглед:
+    """Кандидатите, сравнени със снимките по всеки изглед:
 
-    * **сглобка** — Gemini описва предмета от части, съдията поправя;
-    * **силуети** — обвивката по снимките отпред и отстрани (`hull`) —
-      само ако има снимка точно отстрани на равен фон.
+    * **изгледи** — тялото, изваяно от всички изрязани изгледи с истинската им
+      перспектива (`carve`): камерите се напасват сами, седалката се дълбае по
+      обявената височина, материалите са от самите снимки. Без Gemini. Строи
+      се пръв, щом има поне два изрязани изгледа (отпред/отзад + отстрани/под ъгъл);
+    * **сглобка** — Gemini описва предмета от части, съдията поправя — за
+      корпусните мебели (врати, чекмеджета, стъкла не личат в силуета) и когато
+      изгледите не стигат;
+    * **силуети** — старата обвивка по снимките отпред и отстрани (`hull`), с
+      липсващия изглед от сглобката — когато за „изгледи“ няма достатъчно снимки.
 
     Всеки кандидат се рендира от ъглите на снимките; мерят се силуетите
     (IoU на формата отпред и отстрани) и съдията гледа всички снимки до
@@ -285,11 +298,26 @@ class AssemblyReconstructor(CaseReconstructor):
 
         paths = [i["path"] for i in record.images if i.get("path")]
         views = classify_all(paths, record.dimensions.size) if paths else []
-        if views:
+        # магазинът сам казва какво показва кадърът (core.ingest.gallery) — това бие и
+        # пропорциите, и Gemini; пита се само за снимките без обявен изглед
+        обявени = {i["path"]: i for i in record.images if i.get("path") and i.get("view_hint")}
+        за_питане = []
+        for v in views:
+            обявен = обявени.get(v.path)
+            if not обявен:
+                за_питане.append(v)
+                continue
+            вид = ОБЯВЕН_ИЗГЛЕД.get(обявен["view_hint"], "detail")
+            v.reasons.append(f"магазинът: „{обявен.get('label') or обявен['view_hint']}“"
+                             + (f" (по пропорциите беше {v.kind})" if v.kind != вид else ""))
+            v.kind = вид
+        if за_питане:
             try:
-                views = label_views(record.name, views, self.provider, self.cache_dir)
+                label_views(record.name, за_питане, self.provider, self.cache_dir)     # сменя ги на място
             except Exception as error:
                 notes.append(f"изгледите — само по пропорциите (Gemini: {type(error).__name__})")
+        if обявени:
+            notes.append(f"изгледите са обявени от магазина ({len(обявени)} от {len(views)} снимки)")
         return views
 
     @staticmethod
@@ -527,6 +555,89 @@ class AssemblyReconstructor(CaseReconstructor):
                   "facing_from": от}
         return self._blender("silhouette", params, size, out_dir), params
 
+    # --- тялото от всички изгледи -----------------------------------------------------------
+    @staticmethod
+    def can_carve(photos: dict) -> bool:
+        """Стигат ли изгледите: поне два, единият отпред или отзад, другият отстрани или под ъгъл."""
+        return bool({"front", "back"} & set(photos)) and bool({"side", "three_quarter"} & set(photos))
+
+    @staticmethod
+    def box_like(photos: dict) -> bool:
+        """Кутия ли е продуктът: силуетите отпред и отстрани запълват рамката си. При
+        кутия силуетът не казва нищо за лицата — врати, чекмеджета, стъкла."""
+        from core.reconstruct.views import crop, load_rgb, mask_with_holes
+
+        дялове = []
+        for k in ("front", "side"):
+            if k in photos:
+                m = crop(mask_with_holes(load_rgb(photos[k].path, 400), holes=False))
+                if m.size:
+                    дялове.append(float(m.mean()))
+        return bool(дялове) and min(дялове) >= BOX_FILL
+
+    def build_carved(self, record, photos: dict, out_dir: Path, overrides: dict | None = None):
+        """Тялото, изваяно от всички изрязани изгледи (`core.reconstruct.carve`): камерите
+        се напасват, докато изгледите си съвпаднат; седалката се дълбае по обявената
+        от магазина височина; материалите са от самите снимки. Връща
+        ((glb, lod1), параметри, IoU в кадъра по изглед, изгледите с камерите им)."""
+        import trimesh
+
+        from core.reconstruct import carve
+        from core.reconstruct.hull import write_for_blender
+        from core.reconstruct.views import load_rgb, mask_with_holes
+        from tools.render_views import load_mesh
+
+        size = record.dimensions.size
+        ov = overrides or {}
+        свойства = getattr(record, "features", None) or {}
+        текст = " ".join([record.name or "", record.description or "",
+                          " ".join(f"{k}: {v}" for k, v in (getattr(record, "specs", None) or {}).items())])
+        # дупките в силуета са истински (пролуката под подлакътника), освен при стъкло и
+        # огледало — там отражението на фона изглежда като дупка
+        дупки = not any(w in текст.lower() for w in ("стъкл", "огледал", "glass", "mirror"))
+        views = [carve.View(k, mask_with_holes(load_rgb(photos[k].path, 900), holes=дупки or k == "side"), photos[k].path)
+                 for k in ("front", "side", "back", "three_quarter") if k in photos]
+        if "side" in photos and ov.get("side_facing") in ("left", "right"):
+            # посоката е казана от човека — не се пробват и двете
+            next(v for v in views if v.kind == "side").camera = carve.Camera(-90.0 if ov["side_facing"] == "right" else 90.0)
+        views, доклад = carve.calibrate(size, views)
+        occ, steps, _ = carve.carve(size, views, cells=CARVE_CELLS, mirror=доклад["mirror"])
+        седалка = {"carved": False, "why": "магазинът не обявява височина на седалката"}
+        височина = ov.get("seat_height_mm") or свойства.get("seat_height_mm")
+        if височина:
+            occ, седалка = carve.seat_cavity(occ, steps, float(височина),
+                                             ov.get("seat_depth_mm") or свойства.get("seat_depth_mm"))
+        mesh = carve.mesh_of(occ, steps)
+        класове = carve.colour_classes(views)
+        етикети = carve.paint(mesh, views, size, класове)
+        описани = []
+        for k, (rgb, дял) in enumerate(класове):
+            if not (етикети == k).any():
+                continue
+            описани.append({"colour": "#" + "".join(f"{int(round(float(c) * 255)):02x}" for c in rgb),
+                            "material": carve.material_of(rgb, k == 0, текст), "share": round(float(дял), 3), "code": k})
+        # кодът на класа — като цвят на върховете (0 черно, 1 червено, 2 зелено, 3 синьо);
+        # Blender дава на всяка стена материала на класа ѝ
+        кодове = np.array([[0, 0, 0, 255], [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]], np.uint8)
+        нов = {к["code"]: i for i, к in enumerate(описани)}
+        на_връх = np.zeros(len(mesh.vertices), np.int64)
+        for стар, i in sorted(нов.items(), key=lambda p: p[1]):
+            на_връх[np.unique(mesh.faces[етикети == стар])] = i
+        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=кодове[np.minimum(на_връх, 3)])
+        ply = write_for_blender(mesh, size, out_dir / "carved.ply")
+        params = {"mesh": str(ply), "classes": [{"colour": к["colour"], "material": к["material"], "share": к["share"]}
+                                                for к in описани],
+                  "colour": описани[0]["colour"], "material": описани[0]["material"], "faces": CARVE_FACES,
+                  "from_views": [v.kind for v in views], "cameras": {v.kind: v.camera.as_dict() for v in views},
+                  "calibration": доклад, "seat": седалка, "mirror": доклад["mirror"]}
+        glb, lod1 = self._blender("silhouette", params, size, out_dir)
+        готов = carve.from_gltf(load_mesh(glb), size)
+        ious = carve.measure(готов, views, size)
+        страна = next((v for v in views if v.kind == "side"), None)
+        if страна is not None:
+            photos["side"].facing = "right" if страна.camera.azimuth < 0 else "left"
+        return (glb, lod1), params, ious, views
+
     def _blender(self, builder: str, params: dict, size, out_dir: Path):
         import json as _json
         import subprocess
@@ -576,8 +687,41 @@ class AssemblyReconstructor(CaseReconstructor):
         gemini_ok = True
         spec = None
 
+        # 0) тялото от всички изрязани изгледи — с числа, без Gemini
+        cviews = None
+        if only in (None, "carved", "hull") and self.can_carve(photos):
+            try:
+                (glb, lod1), params, ious, cviews = self.build_carved(record, photos, out_dir, ov)
+                renders = self.renders(glb, previews, photos)
+                judgement = None
+                try:
+                    judgement = self.judge_all(photos, renders, None, views)
+                    judgement.corrected = None
+                except Exception as error:
+                    notes.append(f"съдията не оцени тялото от изгледите ({type(error).__name__}) — остават числата")
+                candidates.append((self._оценка(judgement, ious), "изгледи", glb.read_bytes(),
+                                   lod1.read_bytes() if lod1 else None, judgement, ious, None, params, 1))
+                к = params["calibration"]
+                notes.append(f"изгледи: камерите са напаснати по {len(cviews)} снимки (съгласуваност {к['score']:.0%}"
+                             + (", огледален продукт" if к["mirror"] else "") + "); IoU в кадъра "
+                             + ", ".join(f"{ИМЕ_НА_ИЗГЛЕД.get(k, k)} {v:.0%}" for k, v in ious.items()))
+                if params["seat"].get("carved"):
+                    notes.append(f"седалката е издълбана на {params['seat']['seat_height_mm']:.0f} мм от пода "
+                                 f"(облегалка {params['seat']['back_thickness_mm']:.0f} мм, "
+                                 f"подлакътници {params['seat']['arm_thickness_mm']:.0f} мм)")
+            except Exception as error:
+                cviews = None
+                notes.append(f"тялото от изгледите не стана ({type(error).__name__}: {str(error)[:120]})")
+        изгледи = next((c for c in candidates if c[1] == "изгледи"), None)
+        # тялото от изгледите стига, когато съвпада със снимките и продуктът не е кутия
+        # (при кутия лицата — врати, чекмеджета — не личат в силуета и решава описанието)
+        стига = изгледи is not None and (only in ("carved", "hull") or (
+            min(изгледи[5].values()) >= CARVED_ENOUGH and not self.box_like(photos)))
+        if стига and only is None:
+            notes.append("сглобка по описание не е правена — тялото от изгледите съвпада със снимките")
+
         # 1) сглобка по описание
-        if only != "hull":
+        if only == "assembly" or (only is None and not стига) or (only == "carved" and изгледи is None):
             if isinstance(ov.get("spec"), dict):
                 spec, meta = AssemblySpec.model_validate(ov["spec"]), {"source": "човек"}
                 notes.append("описанието е поправено от човек")
@@ -600,7 +744,14 @@ class AssemblyReconstructor(CaseReconstructor):
             for строеж in range(1, MAX_BUILDS + 1):
                 glb, lod1 = self.build(spec, size, out_dir)
                 renders = self.renders(glb, previews, photos)
-                ious = self.view_ious(photos, renders, glb)
+                if cviews is not None:
+                    # със същите камери като тялото от изгледите — двата кандидата се мерят еднакво
+                    from core.reconstruct import carve
+                    from tools.render_views import load_mesh
+
+                    ious = carve.measure(carve.from_gltf(load_mesh(glb), size), cviews, size)
+                else:
+                    ious = self.view_ious(photos, renders, glb)
                 judgement = None
                 if gemini_ok:
                     try:
@@ -621,7 +772,7 @@ class AssemblyReconstructor(CaseReconstructor):
         снимки = [k for k in ("front", "back", "side") if k in photos]
         сглобки = [c for c in candidates if c[1] == "сглобка"]
         може = bool(снимки) and (("side" in photos and len(снимки) > 1) or bool(сглобки))
-        if only != "assembly" and може:
+        if only != "assembly" and може and изгледи is None:
             # цветът — от най-светлата гледна точка: отпред или под ъгъл (профилът
             # отстрани обикновено е в сянка), не от самия силует
             a = load_rgb(next(photos[k].path for k in ("front", "three_quarter", "back", "side") if k in photos), 500)
@@ -650,7 +801,7 @@ class AssemblyReconstructor(CaseReconstructor):
                                    lod1.read_bytes() if lod1 else None, judgement, ious, None, params, 1))
             except Exception as error:
                 notes.append(f"обвивката по силуетите не стана ({type(error).__name__}: {str(error)[:120]})")
-        elif only == "hull":
+        elif only == "hull" and изгледи is None:
             raise ValueError("трябват снимки точно отпред и точно отстрани на равен фон (или сглобка за липсващия) — "
                              "обвивка по силуетите не става")
 
@@ -711,8 +862,24 @@ class AssemblyReconstructor(CaseReconstructor):
             if kind in ious:
                 праг = SILHOUETTE_OK if kind != "three_quarter" else 0.7      # перспектива и неизвестен ъгъл
                 out.append(Check(f"силует {име_изглед} (IoU)", "снимката", ious[kind], ious[kind] >= праг,
-                                 "моделът е построен от тази снимка — съвпада по построение" if kind in построен_от
+                                 ("в самия кадър, от напаснатата камера — мястото и мащабът също се броят"
+                                  if име == "изгледи" else
+                                  "моделът е построен от тази снимка — съвпада по построение") if kind in построен_от
                                  else "формата на снимката срещу модела от същия ъгъл"))
+        if име == "изгледи":
+            p = next(c[7] for c in candidates if c[1] == име)
+            к, с = p["calibration"], p["seat"]
+            out.append(Check("камерите са съгласувани", "≥ 0,95", к["score"], к["score"] >= 0.95,
+                             "колко от всеки силует обяснява тялото, когато се гледа от всички изгледи наведнъж"))
+            if с.get("carved"):
+                out.append(Check("седалка", f"{с['seat_height_mm']:.0f} мм от пода"
+                                 + (f", дълбочина {с['seat_depth_mm']:.0f} мм" if с.get("seat_depth_mm") else ""),
+                                 f"издълбана; облегалка {с['back_thickness_mm']:.0f} мм, "
+                                 f"подлакътници {с['arm_thickness_mm']:.0f} мм", True,
+                                 "по спецификациите на магазина — от снимките вътрешността не се вижда"))
+            out.append(Check("материали от снимките", "цветовете на изрязаните изгледи",
+                             ", ".join(f"{m['material']} {m['colour']}" for m in p["classes"]), True,
+                             "всяка стена взима цвета на снимката, от която се вижда най-добре"))
         if judgement:
             out.append(Check("съдия: същият продукт", "≥ 0,85", round(judgement.score, 2),
                              judgement.score >= GOOD_ENOUGH, "Gemini по всички снимки и изгледите от същите ъгли"))
