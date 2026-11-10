@@ -41,8 +41,10 @@ const NO_SEND = { accessory: 'друг предмет', context: 'в стая', 
   front_open: 'отворен', top: 'отгоре' };
 let tripoAssign = {}, tripoSel = null, shownCand = null;
 const VIEW = { front: 'отпред', front_open: 'отворен', three_quarter: '3/4', three_quarter_left: '3/4 отляво', top: 'отгоре', back: 'отзад', side: 'отстрани', detail: 'отблизо',
-  accessory: 'друг предмет', context: 'в стая', drawing: 'чертеж' };
-const PREVIEW = { front: 'Модел отпред', side: 'Модел отстрани', three_quarter: 'Модел 3/4', compare_front: 'Сравнение отпред', compare_34: 'Сравнение 3/4' };
+  accessory: 'друг предмет', context: 'в стая', drawing: 'чертеж', function: 'отворен' };
+const PREVIEW = { front: 'Модел отпред', side: 'Модел отстрани', three_quarter: 'Модел 3/4', compare_front: 'Сравнение отпред', compare_34: 'Сравнение 3/4',
+  compare_side: 'Сравнение отстрани', compare_back: 'Сравнение отзад' };
+const MEASURED = ['front', 'side', 'back', 'three_quarter', 'top'];      // изрязаните изгледи — от тях се мери
 const CHECK = { material_color: 'цвят и материал', proportions: 'пропорции', 'габарит, мм': 'габарит', 'силует отпред (IoU)': 'силует отпред',
   'съдия: същият продукт': 'същият продукт ли е (Gemini)', 'описанието пасва на размерите': 'описанието пасва на размерите' };
 const SOURCE = { json_ld: 'данните на страницата', product_specifications: 'таблицата с характеристики', ordered_label: '„Размери (ШxДxВ)“',
@@ -420,10 +422,14 @@ function dataCard(r) {
         <span class="muted">Видът е предложение — моделът не зависи от него; окончателно го избираш при одобрението.</span>
         ${td.gemini?.reasoning ? `<span class="muted">Gemini: ${esc(td.gemini.reasoning)}</span>` : ''}</p>
     </fieldset>
-    <div class="gallery-h"><b>${icon('i-image')}Снимки</b><small>${r.images.length} от страницата${r.model?.views?.length ? ` · ${r.model.views.filter((v) => v.kind === 'front').length} отпред се мерят` : ''}</small></div>
+    <div class="gallery-h"><b>${icon('i-image')}Снимки</b><small>${r.images.length} от страницата${r.images.some((i) => i.view_hint) ? ` · ${r.images.filter((i) => MEASURED.includes(i.view_hint)).length} изрязани изгледа, обявени от магазина` : r.model?.views?.length ? ` · ${r.model.views.filter((v) => v.kind === 'front').length} отпред се мерят` : ''}</small>
+      <button class="btn small" type="button" id="reread" title="Чете страницата наново: всички снимки в най-големия размер, изгледите и спецификациите" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><span>Прочети наново</span></button></div>
     <div class="gallery">${r.images.map((i, k) => `<button type="button" class="gimg" data-img="${esc(i.url || i.image_url)}" style="--i:${k}">
         <img src="${esc(i.url || i.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">
-        <span>${esc(kinds[i.path] ? VIEW[kinds[i.path]] || kinds[i.path] : i.view === 'primary' ? 'основна' : i.type === 'product' ? 'равен фон' : i.type === 'lifestyle' ? 'в стая' : '')}</span></button>`).join('') || '<p class="muted">Страницата не даде снимки.</p>'}</div>
+        <span>${esc(i.view_hint ? VIEW[i.view_hint] || i.view_hint : kinds[i.path] ? VIEW[kinds[i.path]] || kinds[i.path] : i.view === 'primary' ? 'основна' : i.type === 'product' ? 'равен фон' : i.type === 'lifestyle' ? 'в стая' : '')}${i.width ? ` · ${Math.max(i.width, i.height)} px` : ''}</span></button>`).join('') || '<p class="muted">Страницата не даде снимки.</p>'}</div>
+    ${Object.keys(r.features_text || {}).length ? `<details class="det" open><summary>От спецификациите на магазина</summary>
+      <dl class="report">${Object.entries(r.features_text).map(([k, v]) => `<dt>${esc(cap(k))}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : v)}</dd>`).join('')}</dl>
+      <p class="muted">По тях се строи: седалката се дълбае на обявената височина, материалите на частите са тези.</p></details>` : ''}
     ${warns(r.warnings).length ? `<ul class="warns">${warns(r.warnings).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
     <div class="card-foot"><button class="btn primary" type="button" id="save" disabled><span>Запази промените</span></button></div>
   </section>`;
@@ -470,6 +476,11 @@ function bindData(r) {
   $('#confirm')?.addEventListener('click', async (e) => {
     busy(e.currentTarget, true);
     try { await saveEdits(r); current = await api(`/api/products/${r.id}/confirm`, {}); toast('Размерите са потвърдени'); renderProduct(current); }
+    catch (er) { toast(er.message, 'bad'); busy(e.currentTarget, false); }
+  });
+  $('#reread').addEventListener('click', async (e) => {
+    busy(e.currentTarget, true);
+    try { current = await api(`/api/products/${r.id}/refresh`, {}); toast(`Прочетено наново: ${current.images.length} снимки`); renderProduct(current); }
     catch (er) { toast(er.message, 'bad'); busy(e.currentTarget, false); }
   });
   $('#retype').addEventListener('click', async (e) => {

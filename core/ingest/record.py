@@ -162,6 +162,7 @@ class ProductRecord(BaseModel):
     specs: dict = {}                  # таблицата със спецификации от страницата, цялата
     features: dict = {}               # числата и материалите по части от нея (core.ingest.features)
     variants: list[dict] = []         # вариантите на продукта (цвят, размер) — за сведение
+    page_read_at: str = ""            # кога страницата е четена с галерията и спецификациите; празно — стар запис
     source_url: str
     images: list[dict] = []
     model: ModelInfo | None = None

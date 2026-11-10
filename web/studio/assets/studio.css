@@ -140,6 +140,7 @@
 .gallery-h b{display:flex;align-items:center;gap:8px;font:600 .9rem/1 var(--display)}
 .gallery-h b svg{width:16px;height:16px;color:var(--brand-2)}
 .gallery-h small{margin-left:auto;color:var(--ink-3);font:500 .7rem/1 var(--mono)}
+.gallery-h .btn.small{height:30px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
 .gimg{display:grid;gap:5px;padding:0;border:0;background:none;color:var(--ink-3);font-size:.7rem;text-align:center;cursor:zoom-in;animation:rise .4s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
 .gimg img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line);transition:transform .25s var(--spring),box-shadow .25s}

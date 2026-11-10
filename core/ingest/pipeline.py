@@ -112,6 +112,7 @@ def analyze(url: str, use_cache: bool = True, allow_browser: bool = True,
     rec.dimensions = _dims(ex)
     rec.materials, rec.color = ex.materials, ex.colour
     rec.specs, rec.features, rec.variants = ex.specs, ex.features, ex.variants
+    rec.page_read_at = now()
     rec.warnings = list(ex.warnings)
     rec.declared_category = ex.declared_category
     _снимки(rec, ex, download)
@@ -156,7 +157,7 @@ def refresh(product_id_: str, use_cache: bool = False, allow_browser: bool = Tru
     if ex.description and not rec.description:
         rec.description = ex.description
     rec.view_analysis = {}              # изгледите се решават наново по новите снимки
-    rec.updated_at = now()
+    rec.updated_at = rec.page_read_at = now()
     rec.history.append(Event(status=rec.status, at=rec.updated_at,
                              note=f"страницата е прочетена наново: {len(rec.images)} снимки (бяха {преди}), "
                                   f"{len(rec.specs)} реда спецификации"))
@@ -227,8 +228,8 @@ def confirm_dimensions(product_id_: str) -> ProductRecord:
     return rec
 
 
-METHODS = {"assembly": "сглобка или силуети — по-доброто (без вид)", "assembly_only": "само сглобка от части",
-           "silhouette": "само по силуетите на снимките", "case": "корпус по описание",
+METHODS = {"assembly": "по изгледите или сглобка — по-доброто (без вид)", "assembly_only": "само сглобка от части",
+           "silhouette": "само по изрязаните изгледи на снимките", "case": "корпус по описание",
            "wardrobe_photo": "гардероб, премерен по снимката", "procedural": "по вида, без снимки"}
 
 
@@ -243,6 +244,13 @@ def _възстановяване(method: str):
         return AssemblyReconstructor(only="hull")
     return {"assembly": AssemblyReconstructor, "case": CaseReconstructor,
             "wardrobe_photo": WardrobeReconstructor}[method]()
+
+
+def _има_галерия(url: str) -> bool:
+    """Магазинът изброява ли сам кадрите на продукта с вида им (core.ingest.gallery)."""
+    from core.ingest.extract import GenericExtractor, extractor_for
+
+    return type(extractor_for(url)).gallery is not GenericExtractor.gallery
 
 
 def generate(product_id_: str, **options) -> ProductRecord:
@@ -260,6 +268,16 @@ def generate(product_id_: str, **options) -> ProductRecord:
     rec = ProductRecord.load(product_id_)
     if rec.dimensions.size is None:
         raise ValueError("без трите размера не се генерира — въведи ги")
+    if not rec.page_read_at and rec.source_url and _има_галерия(rec.source_url) \
+            and options.get("method") != "procedural" and not options.get("provider"):
+        # запис отпреди галерията и спецификациите: страницата се чете наново веднъж —
+        # снимките в най-големия размер и с обявения изглед дават много по-точен модел
+        try:
+            rec = refresh(rec.id, use_cache=True)
+        except Exception as error:              # магазинът не отговаря — строи се с каквото има
+            rec.page_read_at = now()
+            rec.warnings.append(f"страницата не се прочете наново ({str(error)[:80]}) — моделът е по старите снимки")
+            rec.save()
     if "overrides" in options:
         rec.overrides = {k: v for k, v in (options.get("overrides") or {}).items() if v not in (None, "")}
     if rec.overrides and "method" not in rec.overrides:     # поправки отпреди начините — за строения модел
