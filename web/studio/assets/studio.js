@@ -501,7 +501,6 @@ function modelCard(r) {
   const m = r.model, has = !!m?.path, d = r.dimensions;
   const v = r.validation || {};
   const canGen = d.width_mm && d.depth_mm && d.height_mm;
-  const methods = Object.entries(info?.methods || {});
   const prev = Object.entries(v.preview_urls || {});
   return `<section class="card mcard" style="--i:2">
     <h2>${icon('i-cube')}3D модел${has ? `<small>${esc(METHOD[m.method] || m.method || '')}</small>` : ''}</h2>
@@ -514,11 +513,9 @@ function modelCard(r) {
     </div>
     ${prev.length ? `<div class="previews">${prev.map(([k, u]) => `<button type="button" class="pv" data-img="${esc(u)}" data-cap="${esc(PREVIEW[k] || k)}"><img src="${esc(u)}" alt="" loading="lazy"><span>${esc(PREVIEW[k] || k)}</span></button>`).join('')}</div>` : ''}
     <div class="gen-row">
-      <label class="field sel grow"><select id="method" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><option value="">Автоматично — най-доброто</option>
-        <option value="${TRIPO}" ${info?.tripo?.configured ? '' : 'disabled'}>Tripo от няколко изгледа — кандидат, платено${info?.tripo?.configured ? '' : ' (липсва API ключ)'}</option>
-        <option value="trellis_single" ${info?.fal?.configured ? '' : 'disabled'}>TRELLIS от една снимка — кандидат, платено${info?.fal?.configured ? '' : ' (липсва FAL_KEY)'}</option>
+      <label class="field sel grow"><select id="method" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><option value="trellis_single" ${info?.fal?.configured ? '' : 'disabled'}>TRELLIS от една снимка — кандидат, платено${info?.fal?.configured ? '' : ' (липсва FAL_KEY)'}</option>
         <option value="trellis_multi" ${info?.fal?.configured ? '' : 'disabled'}>TRELLIS от няколко изгледа — кандидат, платено${info?.fal?.configured ? '' : ' (липсва FAL_KEY)'}</option>
-        ${methods.map(([k, t]) => `<option value="${esc(k)}" ${r.overrides?.method === k ? 'selected' : ''}>${esc(cap(t))}</option>`).join('')}</select><span>Как се строи</span></label>
+        </select><span>Как се строи</span></label>
       <button class="btn ${has ? '' : 'primary'}" type="button" id="generate" ${!canGen || isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}>${icon(has ? 'i-refresh' : 'i-cube')}<span>${has ? 'Генерирай пак' : 'Генерирай 3D модел'}</span></button>
     </div>
     <div class="tripo-box" id="tripoBox" hidden></div>
@@ -545,6 +542,7 @@ function bindModel(r) {
   $('#photoBack')?.addEventListener('click', () => { $('#photoOver').hidden = true; });
   $$('.pv').forEach((b) => b.addEventListener('click', () => showImage(b.dataset.img, b.dataset.cap)));
   $('#method').addEventListener('change', () => syncTripo(r));
+  if (!$('#method').disabled) syncTripo(r);
   $('#generate').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     if ($('#method').value === TRIPO) return tripoGenerate(r, btn);
