@@ -33,12 +33,14 @@ const METHOD = {
 const TRIPO = 'tripo_multiview';
 const FAL = ['trellis_single', 'trellis_multi'];
 const svc = (c) => (String(c?.generator || '').startsWith('trellis') ? 'TRELLIS' : 'Tripo');
+// състоянието на кандидата с името на истинската услуга (TRELLIS или Tripo)
+const candSt = (c) => { const x = CAND_STATUS[c.status] || [c.status, 'dim']; return [String(x[0]).replace('{s}', svc(c)), x[1]]; };
 let trellisIn = null;
 const CAND_STATUS = {
-  uploading: ['качва снимките в Tripo…', 'work'], creating: ['създава задачата в Tripo…', 'work'],
-  queued: ['на опашка в Tripo…', 'work'], running: ['Tripo генерира…', 'work'], downloading: ['сваля модела…', 'work'],
+  uploading: ['качва снимките в {s}…', 'work'], creating: ['създава задачата в {s}…', 'work'],
+  queued: ['на опашка в {s}…', 'work'], running: ['генерира…', 'work'], downloading: ['сваля модела…', 'work'],
   waiting_blender: ['чака Blender (опашка)…', 'work'], normalizing: ['Blender нормализира…', 'work'],
-  ready: ['готов за сравнение', 'ok'], failed: ['неуспех', 'bad'], timeout: ['още не е готов в Tripo', 'warn'],
+  ready: ['готов за сравнение', 'ok'], failed: ['неуспех', 'bad'], timeout: ['още не е готов в {s}', 'warn'],
   unknown: ['не е ясно дали е създадена', 'bad'],
 };
 const TKEYS = [['', '— не изпращай —'], ['front', 'отпред'], ['back', 'отзад'], ['left', 'лява страна'], ['right', 'дясна страна']];
@@ -651,7 +653,7 @@ function bindQuality(r) {
 /* Tripo: кои снимки отиват и като какъв изглед */
 function genText(r) {
   const c = (r.candidates || []).find((x) => x.active);
-  if (c) return `Tripo: ${(CAND_STATUS[c.status] || [c.status])[0]}${c.status === 'running' && c.progress ? ` ${c.progress} %` : ''}`
+  if (c) return `${svc(c)}: ${candSt(c)[0]}${c.status === 'running' && c.progress ? ` ${c.progress} %` : ''}`
     + (c.status === 'waiting_blender' && r.queued ? ` (${r.queued}-ри)` : '');
   return r.queued ? `Чака на опашка (${r.queued}-ри)` : 'Blender строи модела…';
 }
@@ -769,11 +771,11 @@ function candidatesCard(r) {
   return `<section class="card ccard" style="--i:4">
     <h2>${icon('i-cube')}Кандидати за сравнение<small>не влизат в каталога без твоето одобрение</small></h2>
     <div class="cands">${shop}${main}${cands.map((c) => candCol(r, c)).join('')}</div>
-    <p class="muted">Процентите са от независимата проверка на Dometria — габарит, силует и цвят срещу снимките на магазина. Tripo не дава оценка и тук няма такава.</p>
+    <p class="muted">Процентите са от независимата проверка на Dometria — габарит, силует и цвят срещу снимките на магазина. TRELLIS и Tripo не дават оценка и тук няма такава.</p>
   </section>`;
 }
 function candCol(r, c) {
-  const st = CAND_STATUS[c.status] || [c.status, 'dim'], v = c.validation, m = c.model;
+  const st = candSt(c), v = c.validation, m = c.model;
   const when = new Date(c.created_at).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const canResume = c.task_id && ['failed', 'timeout'].includes(c.status) && c.error_kind !== 'task_failed' && c.error_kind !== 'content' && c.error_kind !== 'local';
   return `<div class="cand" data-cand="${esc(c.id)}"><h3>${svc(c)}<small>${esc(c.model_version)}</small></h3>
@@ -940,7 +942,7 @@ function startPoll() {
       stopPoll();
       current = n;
       const ново = (n.candidates || []).find((c) => !c.active && c.updated_at > ((преди.candidates || []).find((x) => x.id === c.id)?.updated_at || ''));
-      if (ново) toast(ново.status === 'ready' ? `Tripo кандидатът е готов — сравни го със снимките` : (ново.error || 'Tripo кандидатът не стана'),
+      if (ново) toast(ново.status === 'ready' ? `${svc(ново)} кандидатът е готов — сравни го със снимките` : (ново.error || `${svc(ново)} кандидатът не стана`),
         ново.status === 'ready' ? 'ok' : 'bad');
       else toast(n.model?.path ? `Моделът е готов — увереност ${pct(n.model.model_confidence)}` : (n.error || 'Генерирането не стана'), n.model?.path ? 'ok' : 'bad');
       renderProduct(current);
