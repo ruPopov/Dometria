@@ -488,8 +488,11 @@ def test_страницата_на_студиото(готов):
     assert {v["path"] for v in отговор["views"]} >= {"source/1.png", "source/3.png"}
     assert КЛЮЧ not in json.dumps(отговор, ensure_ascii=False)
     код, данни = web.get("/api/ingest")
-    assert код == 200 and данни["generators"] == {"tripo_multiview": "Tripo от няколко изгледа"}
-    assert "tripo_multiview" not in данни["methods"]           # „Автоматично“ и сегашните начини не го ползват
+    assert код == 200 and данни["generators"] == {"tripo_multiview": "Tripo от няколко изгледа",
+                                                  "trellis_single": "TRELLIS от една снимка",
+                                                  "trellis_multi": "TRELLIS от няколко изгледа"}
+    # „Автоматично“ и сегашните начини не ползват платените генератори
+    assert not set(данни["generators"]) & set(данни["methods"])
 
 
 # --- истинският Blender (на сървъра) ------------------------------------------------------

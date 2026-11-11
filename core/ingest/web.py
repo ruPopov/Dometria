@@ -29,7 +29,7 @@ import json
 import threading
 from pathlib import Path
 
-from core.ingest import candidates, pipeline, tripo
+from core.ingest import candidates, fal, pipeline, tripo
 from core.ingest.record import ID, PRODUCTS, ProductRecord
 
 _работещи: set[str] = set()
@@ -73,6 +73,7 @@ def за_страницата(rec: ProductRecord) -> dict:
         c.pop("raw_path", None)
         c["active"] = c.get("status") in candidates.ACTIVE
     d["tripo"] = tripo.config()
+    d["fal"] = fal.config()
     return d
 
 
@@ -94,8 +95,8 @@ def overview() -> dict:
             "category_names": {k: category_name(k) for k in вид},
             "custom_categories": [k for k in вид if k not in builtin_categories()],
             "methods": pipeline.METHODS,
-            "generators": {candidates.GENERATOR: candidates.LABEL},
-            "tripo": tripo.config(),
+            "generators": {candidates.GENERATOR: candidates.LABEL} | fal.GENERATORS,
+            "tripo": tripo.config(), "fal": fal.config(),
             "styles": list(pipeline.STYLES), "browser": browser_available(),
             "image_to_3d": {"available": image_ok, "why": image_why}}
 
@@ -185,6 +186,17 @@ def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
             _, кандидат = candidates.prepare(rec_id, data.get("assignments") if isinstance(data.get("assignments"), dict) else None)
             _фон(rec_id, candidates.run, кандидат.id)
             return 202, за_страницата(ProductRecord.load(rec_id))
+        if action == "generate" and data.get("method") in fal.GENERATORS:      # TRELLIS през fal.ai — платено
+            _, кандидат = candidates.prepare_trellis(rec_id, data["method"])
+            _фон(rec_id, candidates.run, кандидат.id)
+            return 202, за_страницата(ProductRecord.load(rec_id))
+        if action == "trellis-check":                                         # кои снимки ще отидат — без заявка навън
+            if data.get("method") not in fal.GENERATORS:
+                raise ValueError("непознат генератор")
+            rec = ProductRecord.load(rec_id)
+            return 200, {"inputs": [i | {"url": _url(rec.id, str(rec.folder / i["path"]))}
+                                    for i in candidates.trellis_inputs(rec, data["method"])],
+                         "fal": fal.config()}
         if action == "candidate-resume":
             candidates.resume_check(rec_id, str(data.get("candidate", "")))
             _фон(rec_id, candidates.resume, str(data.get("candidate", "")))

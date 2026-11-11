@@ -32,7 +32,7 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from core.ingest import tripo
+from core.ingest import fal, tripo
 from core.ingest.record import Candidate, ModelInfo, ProductRecord, now
 
 GENERATOR = "tripo_multiview"
@@ -270,10 +270,97 @@ def prepare(rec_id: str, assignments: dict | None = None, provider=None, cache_d
     return rec, c
 
 
+TRELLIS_TURN = 0                # посоката на лицето от TRELLIS не е обявена — оправя се с „Нормализирай пак“
+TRELLIS_VIEWS = {"three_quarter": "под ъгъл", "front": "отпред", "side": "отстрани", "back": "отзад"}
+
+
+def _име(c: Candidate) -> str:
+    """Услугата на кандидата — за съобщенията."""
+    return "fal.ai" if c.generator in fal.GENERATORS else "Tripo"
+
+
+def _клиент(c: Candidate):
+    return fal.Client.from_env() if c.generator in fal.GENERATORS else tripo.Client.from_env()
+
+
+def trellis_inputs(rec: ProductRecord, generator: str) -> list[dict]:
+    """Снимките за TRELLIS: само цял продукт на равен фон, с изгледа, който магазинът
+    обявява. От една снимка — под ъгъл (от нея моделът вижда най-много), иначе отпред;
+    от няколко — всички различни изгледи (до четири)."""
+    по_изглед = {}
+    for img in rec.images:
+        вид, път = img.get("view_hint"), img.get("path")
+        if вид in TRELLIS_VIEWS and път and Path(път).exists() and _rel(rec, път) and вид not in по_изглед:
+            по_изглед[вид] = път
+    if not по_изглед:                       # магазин без обявени изгледи: основната изрязана снимка
+        първа = next((i for i in rec.images if i.get("processed") and i.get("path") and Path(i["path"]).exists()
+                      and _rel(rec, i["path"])), None)
+        if първа:
+            по_изглед["front"] = първа["path"]
+    ред = [k for k in ("three_quarter", "front", "side", "back") if k in по_изглед]
+    if generator == fal.SINGLE:
+        ред = ред[:1]
+    return [{"key": k, "view": TRELLIS_VIEWS[k], "kind": k, "path": _rel(rec, по_изглед[k]),
+             "recognized_by": "магазина"} for k in ред]
+
+
+def prepare_trellis(rec_id: str, generator: str) -> tuple[ProductRecord, Candidate]:
+    """Проверките **преди** платената заявка към fal.ai. Връща новия кандидат."""
+    if generator not in fal.GENERATORS:
+        raise ValueError("непознат генератор")
+    rec = ProductRecord.load(rec_id)
+    if not fal.config()["configured"]:
+        raise ValueError("fal.ai не е настроен — липсва FAL_KEY на сървъра. Използвай сегашните генератори.")
+    if rec.dimensions.size is None:
+        raise ValueError("без трите размера моделът не може да се мащабира — въведи ги")
+    ok, why = _blender_ok()
+    if not ok:
+        raise ValueError(why.replace("от Tripo ", "") + "; не пускам, за да не се харчат пари")
+    if any(c.status in ACTIVE + ("unknown",) for c in rec.candidates):
+        raise ValueError("за този продукт вече има задача при външен генератор (или не е ясно дали е създадена) — "
+                         "изчакай я или я провери, преди да пуснеш нова")
+    снимки = trellis_inputs(rec, generator)
+    if not снимки:
+        raise ValueError("няма снимка на целия продукт на равен фон — TRELLIS няма от какво да направи модел")
+    if generator == fal.MULTI and len(снимки) < 2:
+        raise ValueError("за „от няколко изгледа“ трябват поне два различни изгледа — избери „TRELLIS от една снимка“")
+    for s in снимки:
+        try:
+            fal.image_data_uri(rec.folder / s["path"])
+        except fal.GeneratorError as error:
+            raise ValueError(error.message) from None
+    cid = f"trellis-{now().replace(':', '').replace('-', '').replace('+0000', '')[:15].lower()}"
+    while any(c.id == cid for c in rec.candidates):
+        cid += "x"
+    c = Candidate(id=cid, generator=generator, label=fal.GENERATORS[generator], model_version="fal-ai/trellis",
+                  status="creating", turn=TRELLIS_TURN,
+                  images=[s | {"sha1": hashlib.sha1((rec.folder / s["path"]).read_bytes()).hexdigest()[:12]} for s in снимки])
+    c.event("creating", f"{len(снимки)} снимки: " + ", ".join(f"{s['view']} ({s['path']})" for s in снимки))
+    rec.candidates.append(c)
+    rec.save()
+    return rec, c
+
+
+def _run_trellis(rec_id: str, cid: str, client, lock, waiting) -> ProductRecord:
+    rec = ProductRecord.load(rec_id)
+    c = _cand(rec, cid)
+    try:
+        client = client or fal.Client.from_env()
+        c.task_id = client.submit([rec.folder / i["path"] for i in c.images], multi=c.generator == fal.MULTI)   # платената заявка — веднъж
+        _set(rec, c, "queued", f"заявка {c.task_id} ({c.model_version})")
+        return _follow(rec_id, cid, client, lock, waiting)
+    except tripo.TripoError as error:
+        return _fail(rec_id, cid, error)
+    except Exception as error:                               # последната защита — съобщение, не срив
+        return _fail(rec_id, cid, tripo.TripoError("unknown", fal.redact(tripo.redact(f"{type(error).__name__}: {error}"))))
+
+
 def run(rec_id: str, cid: str, client: tripo.Client | None = None, lock=None, waiting: list | None = None) -> ProductRecord:
     """Качване → задача (един път) → статус → сваляне → нормализиране → проверка."""
     rec = ProductRecord.load(rec_id)
     c = _cand(rec, cid)
+    if c.generator in fal.GENERATORS:
+        return _run_trellis(rec_id, cid, client, lock, waiting)
     try:
         client = client or tripo.Client.from_env()
         tokens = {}
@@ -302,7 +389,10 @@ def resume_check(rec_id: str, cid: str) -> None:
         raise ValueError("задачата вече се следи")
     if c.status == "ready":
         raise ValueError("кандидатът вече е готов")
-    if not tripo.config()["configured"]:
+    if c.generator in fal.GENERATORS:
+        if not fal.config()["configured"]:
+            raise ValueError("fal.ai не е настроен — липсва FAL_KEY на сървъра")
+    elif not tripo.config()["configured"]:
         raise ValueError("Tripo не е настроен — липсва TRIPO_API_KEY на сървъра")
 
 
@@ -313,7 +403,7 @@ def resume(rec_id: str, cid: str, client: tripo.Client | None = None, lock=None,
     c = _cand(rec, cid)
     _set(rec, c, "queued", "проверка на същата задача пак")
     try:
-        return _follow(rec_id, cid, client or tripo.Client.from_env(), lock, waiting)
+        return _follow(rec_id, cid, client or _клиент(c), lock, waiting)
     except tripo.TripoError as error:
         return _fail(rec_id, cid, error)
 
@@ -345,10 +435,12 @@ def _follow(rec_id, cid, client, lock, waiting) -> ProductRecord:
     c.tripo_created_at, c.tripo_completed_at = task.get("created_at") or "", task.get("completed_at") or ""
     folder = _folder(rec, c)
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "tripo.json").write_text(json.dumps(tripo.public_task(task), ensure_ascii=False, indent=2) + "\n",
-                                       encoding="utf-8")
-    _set(rec, c, "downloading", "задачата е готова в Tripo" + (f" ({c.credits_consumed} кредита)"
-                                                               if c.credits_consumed is not None else ""), 100)
+    от_fal = c.generator in fal.GENERATORS
+    (folder / ("fal.json" if от_fal else "tripo.json")).write_text(
+        json.dumps((fal.public_task if от_fal else tripo.public_task)(task), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
+    _set(rec, c, "downloading", f"задачата е готова в {_име(c)}" + (f" ({c.credits_consumed} кредита)"
+                                                                    if c.credits_consumed is not None else ""), 100)
     url = (task.get("output") or {}).get("model_url")
     client.download(url, folder / "raw.glb")
     c.raw_path = str(folder / "raw.glb")
@@ -396,7 +488,7 @@ def _normalize_validate(rec: ProductRecord, c: Candidate) -> None:
     folder = _folder(rec, c)
     raw = Path(c.raw_path)
     if not raw.exists():
-        raise FileNotFoundError("няма свален модел от Tripo")
+        raise FileNotFoundError("няма свален модел от генератора")
     real = rec.dimensions.size
     for stale in ("model.glb", "model.lod1.glb", "model.lod2.glb"):
         (folder / stale).unlink(missing_ok=True)
@@ -419,12 +511,15 @@ def _normalize_validate(rec: ProductRecord, c: Candidate) -> None:
     v.review_required = v.silhouette_score is None or not all(ch["ok"] for ch in v.checks)
     v.confidences = {"overall": final_confidence(BASE_CONFIDENCE, v)}
     c.model = ModelInfo(path=str(folder / "model.glb"), lod1=report.get("lod1", ""), lod2=report.get("lod2", ""),
-                        provider="tripo", method=GENERATOR, kind="reconstruction", builder="tripo",
+                        provider="fal" if c.generator in fal.GENERATORS else "tripo", method=c.generator or GENERATOR,
+                        kind="reconstruction", builder="trellis" if c.generator in fal.GENERATORS else "tripo",
                         model_confidence=v.confidences["overall"], generated_mm=report.get("generated_mm", []),
                         final_mm=m["size_mm"], scale_correction=report.get("scale", []), faces=m["faces"],
-                        notes=[f"Tripo {c.model_version}, задача {c.task_id}",
-                               f"лицето завъртяно на {c.turn}° (Tripo изнася с лице към +X по документацията); "
-                               "ако е обърнато — избери друга посока и нормализирай пак, без нова заявка",
+                        notes=[f"{c.label or _име(c)} ({c.model_version}), задача {c.task_id}",
+                               (f"лицето завъртяно на {c.turn}° (посоката на лицето от TRELLIS не е обявена); "
+                                if c.generator in fal.GENERATORS else
+                                f"лицето завъртяно на {c.turn}° (Tripo изнася с лице към +X по документацията); ")
+                               + "ако е обърнато — избери друга посока и нормализирай пак, без нова заявка",
                                *report.get("notes", [])],
                         views=[{"path": i["path"], "kind": i["key"]} for i in c.images])
     c.validation = v
@@ -470,7 +565,7 @@ def use(rec_id: str, cid: str) -> ProductRecord:
         raise ValueError("продуктът вече е в каталога")
     rec.model = c.model.model_copy(deep=True)
     rec.validation = c.validation.model_copy(deep=True)
-    rec.mark("VALIDATED", f"основен модел: кандидат {c.id} ({LABEL}, задача {c.task_id}) — избран от човек")
+    rec.mark("VALIDATED", f"основен модел: кандидат {c.id} ({c.label or LABEL}, задача {c.task_id}) — избран от човек")
     c.event("chosen", "избран за основен модел")
     rec.save()
     return rec
@@ -479,7 +574,7 @@ def use(rec_id: str, cid: str) -> ProductRecord:
 def _fail(rec_id: str, cid: str, error: tripo.TripoError) -> ProductRecord:
     rec = ProductRecord.load(rec_id)
     c = _cand(rec, cid)
-    c.error, c.error_kind = tripo.redact(error.message), error.kind
+    c.error, c.error_kind = fal.redact(tripo.redact(error.message)), error.kind
     статус = {"timeout": "timeout", "uncertain": "unknown"}.get(error.kind, "failed")
     _set(rec, c, статус, c.error)
     return rec

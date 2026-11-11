@@ -27,8 +27,13 @@ const METHOD = {
   described_parametric: 'корпус по описание', multi_view_parametric: 'премерен по снимките',
   multi_view: 'премерен по снимките', single_image: 'по една снимка', manual: 'ръчно', silhouette: 'по силуетите',
   tripo_multiview: 'Tripo от няколко изгледа',
+  trellis_single: 'TRELLIS от една снимка',
+  trellis_multi: 'TRELLIS от няколко изгледа',
 };
 const TRIPO = 'tripo_multiview';
+const FAL = ['trellis_single', 'trellis_multi'];
+const svc = (c) => (String(c?.generator || '').startsWith('trellis') ? 'TRELLIS' : 'Tripo');
+let trellisIn = null;
 const CAND_STATUS = {
   uploading: ['качва снимките в Tripo…', 'work'], creating: ['създава задачата в Tripo…', 'work'],
   queued: ['на опашка в Tripo…', 'work'], running: ['Tripo генерира…', 'work'], downloading: ['сваля модела…', 'work'],
@@ -511,6 +516,8 @@ function modelCard(r) {
     <div class="gen-row">
       <label class="field sel grow"><select id="method" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><option value="">Автоматично — най-доброто</option>
         <option value="${TRIPO}" ${info?.tripo?.configured ? '' : 'disabled'}>Tripo от няколко изгледа — кандидат, платено${info?.tripo?.configured ? '' : ' (липсва API ключ)'}</option>
+        <option value="trellis_single" ${info?.fal?.configured ? '' : 'disabled'}>TRELLIS от една снимка — кандидат, платено${info?.fal?.configured ? '' : ' (липсва FAL_KEY)'}</option>
+        <option value="trellis_multi" ${info?.fal?.configured ? '' : 'disabled'}>TRELLIS от няколко изгледа — кандидат, платено${info?.fal?.configured ? '' : ' (липсва FAL_KEY)'}</option>
         ${methods.map(([k, t]) => `<option value="${esc(k)}" ${r.overrides?.method === k ? 'selected' : ''}>${esc(cap(t))}</option>`).join('')}</select><span>Как се строи</span></label>
       <button class="btn ${has ? '' : 'primary'}" type="button" id="generate" ${!canGen || isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}>${icon(has ? 'i-refresh' : 'i-cube')}<span>${has ? 'Генерирай пак' : 'Генерирай 3D модел'}</span></button>
     </div>
@@ -541,6 +548,7 @@ function bindModel(r) {
   $('#generate').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     if ($('#method').value === TRIPO) return tripoGenerate(r, btn);
+    if (FAL.includes($('#method').value)) return trellisGenerate(r, btn);
     busy(btn, true);
     try {
       if (dirty) await saveEdits(r);
@@ -651,6 +659,7 @@ function genText(r) {
 }
 async function syncTripo(r) {
   const box = $('#tripoBox'), btn = $('#generate');
+  if (FAL.includes($('#method').value)) return syncTrellis(r);
   const on = $('#method').value === TRIPO;
   box.hidden = !on;
   $('span', btn).textContent = on ? 'Генерирай с Tripo' : (r.model?.path ? 'Генерирай пак' : 'Генерирай 3D модел');
@@ -682,6 +691,47 @@ function tripoBox(res) {
       : `<p class="banner warn">${icon('i-x')}<span>${esc(s.why)} ${esc(s.suggestion)}</span></p>`}
     <p class="muted">Посоката отстрани (лява/дясна) не се отгатва — посочи я само ако си сигурен. Документацията на Tripo не уточнява коя страна е „left“.</p>
     ${(res.notes || []).length ? `<p class="muted">${res.notes.map(esc).join(' ')}</p>` : ''}`;
+}
+// TRELLIS през fal.ai: показва кои снимки ще отидат, преди да се плати
+async function syncTrellis(r) {
+  const box = $('#tripoBox'), btn = $('#generate'), method = $('#method').value;
+  box.hidden = false;
+  $('span', btn).textContent = 'Генерирай с TRELLIS';
+  btn.disabled = true;
+  trellisIn = null;
+  box.innerHTML = '<p class="muted">Избирам снимките…</p>';
+  try {
+    const res = await api(`/api/products/${r.id}/trellis-check`, { method });
+    if ($('#method').value !== method) return;
+    trellisIn = res.inputs;
+    const цена = String(res.fal.price_usd).replace('.', ',');
+    box.innerHTML = `<p class="tripo-warn">${icon('i-spark')}<span><b>Снимките се изпращат към fal.ai</b> (външна услуга, модел TRELLIS) и се плаща
+      от сметката във fal.ai — около ${esc(цена)} $ на модел. Моделът става <b>кандидат за сравнение</b> — не влиза в каталога без твоето одобрение.
+      ${res.fal.configured ? '' : '<b>Липсва FAL_KEY на сървъра.</b>'}</span></p>
+      <ul class="tviews">${res.inputs.map((i) => `<li class="on"><img src="${esc(i.url)}" alt="" loading="lazy">
+        <div><b>${esc(cap(i.view))}</b><small>${esc(i.path.split('/').pop())} · изгледът е обявен от ${esc(i.recognized_by)}</small></div></li>`).join('')
+        || '<li class="muted">Няма снимка на целия продукт на равен фон.</li>'}</ul>
+      ${method === 'trellis_multi' && res.inputs.length < 2 ? `<p class="banner warn">${icon('i-x')}<span>За „от няколко изгледа“ трябват поне два различни изгледа — избери „TRELLIS от една снимка“.</span></p>` : ''}
+      <p class="muted">Посоката на лицето на готовия модел не е обявена от TRELLIS — ако излезе обърнат, избери друга посока при кандидата и „Нормализирай пак“ (без нова заявка).</p>`;
+    btn.disabled = !res.fal.configured || isBusy(r) || !res.inputs.length || (method === 'trellis_multi' && res.inputs.length < 2);
+  } catch (er) { box.innerHTML = `<p class="banner bad">${icon('i-x')}<span>${esc(cap(er.message))}</span></p>`; }
+}
+async function trellisGenerate(r, btn) {
+  const method = $('#method').value;
+  if (!trellisIn?.length) return toast('Няма снимка за изпращане', 'bad');
+  const ok = await modal({ title: 'Изпрати към fal.ai (TRELLIS)?', ok: 'Изпрати и генерирай', cancel: 'Назад',
+    html: `<p>${trellisIn.map((i) => `${esc(cap(i.view))} — ${esc(i.path.split('/').pop())}`).join('<br>')}</p>
+      <p class="muted">Снимките отиват към fal.ai за обработка и се плаща от сметката във fal.ai (около 0,02 $ на модел). Заявката не се повтаря сама.
+      Готовият модел се нормализира в Blender до истинските размери, проверява се и чака твоя преглед като кандидат.</p>` });
+  if (!ok) return;
+  busy(btn, true);
+  try {
+    if (dirty) await saveEdits(r);
+    current = await api(`/api/products/${r.id}/generate`, { method });
+    genStart = Date.now();
+    toast('Изпратено към fal.ai — ще те известя, когато кандидатът е готов');
+    renderProduct(current); loadOverview();
+  } catch (er) { toast(er.message, 'bad'); busy(btn, false); }
 }
 async function tripoGenerate(r, btn) {
   if (!tripoSel?.ok) return toast(tripoSel?.why || 'Провери снимките първо', 'bad');
@@ -728,18 +778,18 @@ function candCol(r, c) {
   const st = CAND_STATUS[c.status] || [c.status, 'dim'], v = c.validation, m = c.model;
   const when = new Date(c.created_at).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const canResume = c.task_id && ['failed', 'timeout'].includes(c.status) && c.error_kind !== 'task_failed' && c.error_kind !== 'content' && c.error_kind !== 'local';
-  return `<div class="cand" data-cand="${esc(c.id)}"><h3>Tripo<small>${esc(c.model_version)}</small></h3>
+  return `<div class="cand" data-cand="${esc(c.id)}"><h3>${svc(c)}<small>${esc(c.model_version)}</small></h3>
     <p><span class="tag ${st[1]}">${esc(st[0])}${c.status === 'running' && c.progress ? ` ${c.progress} %` : ''}</span>
       ${v ? `<span class="tag ${v.review_required ? 'warn' : 'ok'}">${v.review_required ? 'Нужен е преглед' : 'проверките минават'}</span>` : ''}</p>
     ${c.error ? `<p class="banner bad">${icon('i-x')}<span>${esc(c.error)}</span></p>` : ''}
-    ${v ? `<div class="cand-prev">${Object.entries(v.preview_urls || {}).slice(0, 3).map(([k, u]) => `<button type="button" class="pv" data-img="${esc(u)}" data-cap="Tripo: ${esc(PREVIEW[k] || k)}"><img src="${esc(u)}" alt="" loading="lazy"><span>${esc(PREVIEW[k] || k)}</span></button>`).join('')}</div>` : ''}
-    ${m ? numbers(m, v) + `<dl class="cand-num"><dt>Размери от Tripo</dt><dd>${mm(m.generated_mm)} (преди мащаба)</dd></dl>` : ''}
+    ${v ? `<div class="cand-prev">${Object.entries(v.preview_urls || {}).slice(0, 3).map(([k, u]) => `<button type="button" class="pv" data-img="${esc(u)}" data-cap="${svc(c)}: ${esc(PREVIEW[k] || k)}"><img src="${esc(u)}" alt="" loading="lazy"><span>${esc(PREVIEW[k] || k)}</span></button>`).join('')}</div>` : ''}
+    ${m ? numbers(m, v) + `<dl class="cand-num"><dt>Размери от ${svc(c)}</dt><dd>${mm(m.generated_mm)} (преди мащаба)</dd></dl>` : ''}
     ${(v?.checks || []).length ? `<ul class="checks one">${v.checks.map((ch) => `<li class="${ch.ok ? 'ok' : 'bad'}"><i>${icon(ch.ok ? 'i-check' : 'i-x')}</i><div><b>${esc(cap(ch.what))}</b><span>${esc(String(Array.isArray(ch.generated) ? ch.generated.join(' × ') : ch.generated))}</span></div></li>`).join('')}</ul>` : ''}
     <details class="det"><summary>Запис</summary><dl class="report">
       <dt>Генератор</dt><dd>${esc(c.label)} · ${esc(c.model_version)}</dd>
-      <dt>Задача в Tripo</dt><dd>${esc(c.task_id || '—')}</dd>
-      <dt>Пусната</dt><dd>${esc(when)}${c.tripo_completed_at ? ` · готова в Tripo ${esc(new Date(c.tripo_completed_at).toLocaleTimeString('bg-BG'))}` : ''}</dd>
-      <dt>Кредити</dt><dd>${c.credits_consumed == null ? 'Tripo не е върнал' : esc(c.credits_consumed)}</dd>
+      <dt>Задача в ${svc(c)}</dt><dd>${esc(c.task_id || '—')}</dd>
+      <dt>Пусната</dt><dd>${esc(when)}${c.tripo_completed_at ? ` · готова в ${svc(c)} ${esc(new Date(c.tripo_completed_at).toLocaleTimeString('bg-BG'))}` : ''}</dd>
+      <dt>Кредити</dt><dd>${c.credits_consumed == null ? 'не е върнато' : esc(c.credits_consumed)}</dd>
       <dt>Снимки</dt><dd>${c.images.map((i) => `${esc(i.view)} — ${esc(i.path.split('/').pop())} (${esc(i.recognized_by)})${i.sent_as ? ` · ${esc(i.sent_as)}` : ''}`).join('<br>')}</dd>
       <dt>Посока на лицето</dt><dd>завъртян на ${c.turn}°</dd>
       ${(m?.notes || []).length ? `<dt>Бележки</dt><dd>${m.notes.map(esc).join('<br>')}</dd>` : ''}
@@ -763,16 +813,16 @@ function bindCandidates(r) {
       viewer ??= new Viewer();
       viewer.mount($('#stage'));
       $('#photoOver').hidden = true;
-      try { await viewer.load(c.model.url + `?v=${encodeURIComponent(c.updated_at)}`); shownCand = c.id; toast('В 3D е Tripo кандидатът — основният модел не е сменен'); }
+      try { await viewer.load(c.model.url + `?v=${encodeURIComponent(c.updated_at)}`); shownCand = c.id; toast('В 3D е ' + svc(c) + ' кандидатът — основният модел не е сменен'); }
       catch (er) { toast(`Моделът не се зареди: ${er.message}`, 'bad'); }
       return;
     }
     let path, body = { candidate: c.id }, msg;
-    if (b.dataset.reno) { path = 'candidate-turn'; body.turn = +$(`[data-turn="${c.id}"]`, card).value; msg = 'Нормализирам пак — без нова заявка към Tripo'; }
+    if (b.dataset.reno) { path = 'candidate-turn'; body.turn = +$(`[data-turn="${c.id}"]`, card).value; msg = 'Нормализирам пак — без нова заявка към ' + svc(c); }
     if (b.dataset.resume) { path = 'candidate-resume'; msg = 'Проверявам същата задача — без нова генерация'; }
     if (b.dataset.use) {
       const ok = await modal({ title: 'Да стане ли основен модел?', ok: 'Избери', cancel: 'Назад',
-        html: '<p>Кандидатът от Tripo става основният модел на продукта. В каталога влиза чак след одобрението отдолу.</p>' });
+        html: '<p>Кандидатът от ' + svc(c) + ' става основният модел на продукта. В каталога влиза чак след одобрението отдолу.</p>' });
       if (!ok) return;
       path = 'candidate-use'; msg = 'Кандидатът е основният модел — прегледай го и го одобри';
     }
