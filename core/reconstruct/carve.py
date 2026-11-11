@@ -44,6 +44,7 @@ from scipy import ndimage
 РАЗСТОЯНИЕ_НАЧАЛО = 5.0         # пъти най-големия размер
 ГРАНИЦИ = {"elevation": (-4.0, 28.0), "distance": (1.8, 40.0)}
 СИМЕТРИЧЕН_ОТ = 0.93            # IoU на силуета отпред с огледалния му
+МИН_НАД_СЕДАЛКАТА_MM = 90.0     # под това над седалката е възглавница, не подлакътник
 ГУБИ_ОТ_ОГЛЕДАЛОТО = 0.012      # толкова покритие може да струва огледалното тяло, за да се приеме
 
 
@@ -361,7 +362,12 @@ def carve(size_mm, views: list[View], cells: int = 200, margin: float = 0.0025, 
         mask = view.mask
         h, w = mask.shape
         запас = max(1, int(round(margin * max(h, w))))
-        мека = ndimage.gaussian_filter(ndimage.binary_dilation(mask, iterations=запас).astype(np.float32), 0.8)
+        # Силуетът се размива колкото е една клетка в кадъра: заетостта на клетка на ръба
+        # става дял (0..1), не 0 или 1. С рязък ръб полегатите повърхности излизат на
+        # тераси — по една на всеки слой от решетката.
+        клетка_px = view.camera.scale * step
+        мека = ndimage.gaussian_filter(ndimage.binary_dilation(mask, iterations=запас).astype(np.float32),
+                                       max(0.8, 0.55 * клетка_px))
         for k, z in enumerate(оси[2]):
             pts = np.stack([X.ravel(), Y.ravel(), np.full(X.size, z)], 1)
             u, v, _ = view.camera.project(pts, size / 2)
@@ -372,13 +378,17 @@ def carve(size_mm, views: list[View], cells: int = 200, margin: float = 0.0025, 
     return occ, tuple(float(s / k) for s, k in zip(size, n)), bool(mirror)
 
 
-def mesh_of(occ: np.ndarray, steps, smooth: float = 1.4, taubin: int = 40):
+def mesh_of(occ: np.ndarray, steps, smooth: float = 1.4, taubin: int = 40, relax: int = 220):
     """Повърхността на тялото в мм на продукта (marching cubes + заглаждане);
-    трохите по ръба на маските отпадат."""
+    трохите по ръба на маските отпадат. `relax` — колко стъпки се отпускат дебелите
+    тапицирани части (виж `relax_thick`)."""
     import trimesh
     from skimage.measure import marching_cubes
 
-    обем = ndimage.gaussian_filter(np.pad(occ, 3), smooth) if smooth > 0 else np.pad(occ, 3)
+    обем = np.pad(occ, 3)
+    твърдо = обем > 0.5
+    if smooth > 0:
+        обем = ndimage.gaussian_filter(обем, smooth)
     verts, faces, _, _ = marching_cubes(обем, 0.5, spacing=steps)
     verts -= np.array(steps) * 2.5                 # подложката (3 клетки) и центъра на клетката (½)
     mesh = trimesh.Trimesh(verts, faces, process=True)
@@ -389,7 +399,48 @@ def mesh_of(occ: np.ndarray, steps, smooth: float = 1.4, taubin: int = 40):
                                         or [max(части, key=lambda p: len(p.faces))])
     # пресечените силуети дават ръбести равнини; Taubin ги заобля, без да свива тялото
     trimesh.smoothing.filter_taubin(mesh, lamb=0.6, nu=0.63, iterations=taubin)
+    if relax > 0:
+        relax_thick(mesh, твърдо, steps, relax)
     return mesh
+
+
+def relax_thick(mesh, solid: np.ndarray, steps, iterations: int = 220, depth: float = 7.0) -> None:
+    """Отпуска повърхността само на **дебелите** части (на място). Пресечените силуети
+    оставят по тапицерията плитки ивици и ръбове на 4–5 см един от друг — следи от
+    камерите, не форма на предмета; върху гладко тяло се виждат веднага. Връх е „върху
+    дебело“, ако на `depth` клетки навътре по нормалата още е дълбоко в тялото (тяло,
+    по-дебело от ~11 см); крак или летва са по-тънки — там се излиза от другата страна
+    и върхът не се пипа. Така краката и рамките остават каквито са, без да се късат.
+
+    `solid` — заетостта с подложка от 3 клетки (както в `mesh_of`)."""
+    from scipy.sparse import coo_matrix, diags
+
+    навътре = ndimage.distance_transform_edt(solid)
+    стъпки = np.array(steps, float)
+    v = np.asarray(mesh.vertices, float)
+    нормали = np.asarray(mesh.vertex_normals, float) * depth * float(стъпки.mean())
+    дълбоко = np.zeros(len(v))
+    for посока in (-1.0, 1.0):            # накъдето и да сочат нормалите на мрежата — едната страна е навътре
+        индекс = np.round((v + посока * нормали) / стъпки + 2.5).astype(int)
+        for ос in range(3):
+            индекс[:, ос] = np.clip(индекс[:, ос], 0, solid.shape[ос] - 1)
+        дълбоко = np.maximum(дълбоко, навътре[индекс[:, 0], индекс[:, 1], индекс[:, 2]])
+    тегло = np.clip((дълбоко - 4.0) / 3.0, 0.0, 1.0)
+    if not (тегло > 0).any():
+        return
+    ръбове = mesh.edges_unique
+    n = len(v)
+    A = coo_matrix((np.ones(len(ръбове) * 2), (np.r_[ръбове[:, 0], ръбове[:, 1]], np.r_[ръбове[:, 1], ръбове[:, 0]])),
+                   shape=(n, n)).tocsr()
+    степен = np.asarray(A.sum(1)).ravel()
+    средно = diags(1.0 / np.maximum(степен, 1.0)) @ A
+    # теглото се заглажда по повърхността: рязка граница между „пипа се“ и „не се пипа“ оставя гънка
+    for _ in range(6):
+        тегло = np.minimum(тегло, средно @ тегло) * 0.5 + тегло * 0.5
+    стъпка = (0.5 * тегло)[:, None]
+    for _ in range(iterations):
+        v = v + стъпка * (средно @ v - v)
+    mesh.vertices = v
 
 
 def silhouette_of(mesh, camera: Camera, shape, size_mm) -> np.ndarray:
@@ -430,15 +481,75 @@ def from_gltf(mesh, size_mm):
     return m
 
 
+def cutout_mask(a: np.ndarray, holes: bool = True) -> np.ndarray:
+    """Силуетът на изрязан студиен кадър — за ваене. `mask_with_holes` дели по цвят: при
+    светла тапицерия на светъл фон осветената страна на плата е точно в цвета на фона,
+    минава за фон и ръбът излиза нахапан — а всяка неравност по него става ръб по цялата
+    ширина на модела.
+
+    Фонът на студийна снимка обаче е **гладък**, а платът, дървото и плетката имат
+    тъкан. Затова фон е само това, което е и в цвета на фона, и гладко наоколо (местното
+    отклонение на яркостта в прозорец от около 1 % от кадъра), и е свързано с края на
+    кадъра; същото, но затворено вътре в предмета — дупка (пролуката под подлакътника).
+    Гладък предмет в цвета на фона (бял лак на бяло) се хваща от стария начин — по
+    ръба му; двата силуета се обединяват. Накрая контурът се изглажда на 0,3 % от
+    кадъра — колкото са власинките, много под дебелината на крак или летва."""
+    from core.reconstruct.views import hsv, mask_with_holes
+
+    h, w = a.shape[:2]
+    r = max(2, int(round(0.0022 * max(h, w))))          # малък прозорец: ореолът около предмета е тесен
+    яркост = a.mean(axis=2)
+    # тъканта е дребна неравност; меката сянка на пода е плавен преход — той се маха
+    # (яркостта минус загладената яркост), иначе сянката минава за „не гладко“
+    дребно = яркост - ndimage.gaussian_filter(яркост, float(r))
+    отклонение = np.sqrt(np.maximum(ndimage.uniform_filter(дребно ** 2, 2 * r + 1), 0.0))
+    ръб = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    фон_цвят = np.median(ръб, axis=0)
+    s_ = hsv(a)
+    # в цвета на фона (както в `product_mask`). „Безцветно и малко по-тъмно“ не се брои за
+    # фон: така изглежда меката сянка, но и гладък светлосив плат
+    като_фона = (np.abs(a - фон_цвят).max(axis=2) < 0.09) | ((s_[..., 2] > 0.86) & (s_[..., 1] < 0.08))
+    шум = float(np.median(np.concatenate([отклонение[0], отклонение[-1], отклонение[:, 0], отклонение[:, -1]])))
+    гладко = отклонение < max(0.006, 3.0 * шум)
+    кандидат = като_фона & гладко
+    етикети, _ = ndimage.label(кандидат)
+    по_края = set(np.unique(np.concatenate([етикети[0], етикети[-1], етикети[:, 0], етикети[:, -1]]))) - {0}
+    фон = np.isin(етикети, list(по_края))
+    # прозорецът „вижда“ ръба на предмета на 2r пиксела от него — фонът се връща дотам,
+    # но само през пиксели в неговия цвят (и не по-навътре: осветеният плат остава)
+    фон = ndimage.binary_dilation(фон, iterations=2 * r + 2, mask=като_фона)
+    # тесните пролуки (между два крака) са изцяло в „ореола“ на ръбовете — там фонът
+    # продължава докрай; навътре в осветения плат (далеч от всеки цветен ръб) — не
+    ореол = като_фона & ndimage.binary_dilation(~като_фона, iterations=2 * r + 2)
+    фон = ndimage.binary_propagation(фон, mask=фон | ореол)
+    mask = ndimage.binary_opening(ndimage.binary_fill_holes(~фон), iterations=2)
+    if holes:
+        вътре = кандидат & ~np.isin(етикети, list(по_края)) & mask
+        вътре = ndimage.binary_opening(вътре, iterations=2)
+        ет, брой = ndimage.label(вътре)
+        if брой:
+            големини = ndimage.sum(вътре, ет, range(1, брой + 1))
+            дупки = np.isin(ет, [i + 1 for i, g in enumerate(големини) if g >= 0.002 * mask.sum()])
+            mask &= ~ndimage.binary_dilation(дупки, iterations=2 * r + 2, mask=като_фона)
+    mask |= mask_with_holes(a, holes=holes)
+    сигма = max(1.0, 0.003 * max(h, w))
+    гладка = ndimage.gaussian_filter(mask.astype(np.float32), сигма) > 0.5
+    етикети, брой = ndimage.label(гладка)
+    if брой > 1:
+        големини = ndimage.sum(гладка, етикети, range(1, брой + 1))
+        гладка = етикети == (int(np.argmax(големини)) + 1)
+    return гладка
+
+
 def load_views(images: list[dict], holes: bool = True, max_side: int = 900) -> list[View]:
     """Изрязаните изгледи от записа (по един от вид): силуетът с дупките."""
-    from core.reconstruct.views import load_rgb, mask_with_holes
+    from core.reconstruct.views import load_rgb
 
     out, взети = [], set()
     for kind in ("front", "side", "back", "three_quarter"):
         for img in images:
             if img.get("view_hint") == kind and img.get("path") and Path(img["path"]).exists() and kind not in взети:
-                mask = mask_with_holes(load_rgb(img["path"], max_side), holes=holes)
+                mask = cutout_mask(load_rgb(img["path"], max_side), holes=holes)
                 if mask.sum() < 0.02 * mask.size:
                     continue
                 out.append(View(kind, mask, img["path"]))
@@ -498,6 +609,13 @@ def seat_cavity(occ: np.ndarray, steps, seat_height_mm: float, seat_depth_mm: fl
     if shell_mm is None:
         shell_mm = float(np.clip(дебелина * 0.85, 55.0, 0.2 * nx * sx))
     t_гръб, t_ръка = int(round(дебелина / sy)), int(round(shell_mm / sx))
+    # Колко високо е плътно над равнината на седалката във всяка отвесна колона. Между
+    # подлакътниците обвивката е пълна до тяхната височина — това се дълбае. Издутата
+    # среда на възглавницата и меките ръбове стърчат само няколко сантиметра над
+    # обявената височина — те са седалката, не се пипат (иначе остават люспи).
+    над = твърдо[:, :, k0:]
+    пълно_до = np.where(над.any(axis=2), над.shape[2] - np.argmax(над[:, :, ::-1], axis=2), 0)
+    висока = пълно_до * sz >= МИН_НАД_СЕДАЛКАТА_MM
     празно = np.zeros(occ.shape, bool)
     for k in range(k0, nz):
         if гръб_вън[k] < 0:
@@ -512,12 +630,12 @@ def seat_cavity(occ: np.ndarray, steps, seat_height_mm: float, seat_depth_mm: fl
             къде = np.where(ред)[0]
             i0, i1 = int(къде.min()) + t_ръка, int(къде.max()) - t_ръка + 1
             if i1 > i0:
-                празно[i0:i1, j, k] = True
+                празно[i0:i1, j, k] = висока[i0:i1, j]
     издълбано = int((празно & твърдо).sum())
     # меки ръбове на вдлъбнатината — тапицерията няма остри ръбове
     нова = np.minimum(occ, 1.0 - ndimage.gaussian_filter(празно.astype(np.float32), 1.3))
     дял = издълбано / max(1, int(твърдо.sum()))
-    if дял < 0.01:
+    if дял < 0.03:
         return occ, {"carved": False, "why": "над седалката вече е празно — няма подлакътници"}
     return нова, {"carved": True, "seat_height_mm": seat_height_mm, "seat_depth_mm": seat_depth_mm,
                   "back_thickness_mm": round(дебелина, 1), "arm_thickness_mm": round(shell_mm, 1),
@@ -532,7 +650,7 @@ def _lab(rgb: np.ndarray) -> np.ndarray:
     return lab(rgb.reshape(1, -1, 3))[0]
 
 
-def colour_classes(views: list[View], max_classes: int = 3, min_share: float = 0.03, merge_de: float = 20.0):
+def colour_classes(views: list[View], max_classes: int = 3, min_share: float = 0.01, merge_de: float = 16.0):
     """Основните цветове на продукта по всички изрязани снимки: [(sRGB 0..1, дял)].
     k-средни в Lab; близките се сливат (сянката на същия плат не е друг материал)."""
     from core.reconstruct.views import load_rgb
@@ -548,29 +666,34 @@ def colour_classes(views: list[View], max_classes: int = 3, min_share: float = 0
     if len(px) > 40000:
         px = px[np.random.default_rng(0).choice(len(px), 40000, replace=False)]
     L = _lab(px)
-    k = 5
-    центрове = L[np.linspace(0, len(L) - 1, k).astype(int)].copy()
-    for _ in range(15):
+    k = 7
+    # началото — по наситеността: дървото и платът се различават по нея, не по яркостта
+    ред = np.argsort(np.hypot(L[:, 1], L[:, 2]) + 0.25 * L[:, 0])
+    центрове = L[ред[np.linspace(0, len(L) - 1, k).astype(int)]].copy()
+    for _ in range(25):
         близък = np.argmin(((L[:, None] - центрове[None]) ** 2).sum(-1), axis=1)
         for j in range(k):
             if (близък == j).any():
                 центрове[j] = L[близък == j].mean(0)
+    # Сливане по центровете на групите (не „верижно“: редица от междинни оттенъци иначе
+    # свързва плата с дървото в един клас). Яркостта тежи малко (0,3) — засенчената ниша
+    # под седалката е същият плат, а дървото се отличава по наситеността, не по яркостта.
     групи = [[j] for j in range(k) if (близък == j).any()]
-    # сливане: яркостта тежи наполовина — сянка и осветено от един и същи материал
+    тегла = np.bincount(близък, minlength=k).astype(float)
+
+    def център(група):
+        return (центрове[група] * тегла[група, None]).sum(0) / тегла[група].sum()
+
     def разлика(a, b):
-        d = центрове[a] - центрове[b]
-        return float(np.sqrt((0.5 * d[0]) ** 2 + d[1] ** 2 + d[2] ** 2))
-    слято = True
-    while слято and len(групи) > 1:
-        слято = False
-        for a in range(len(групи)):
-            for b in range(a + 1, len(групи)):
-                if min(разлика(x, y) for x in групи[a] for y in групи[b]) < merge_de:
-                    групи[a] += групи.pop(b)
-                    слято = True
-                    break
-            if слято:
-                break
+        d = център(a) - център(b)
+        return float(np.sqrt((0.3 * d[0]) ** 2 + d[1] ** 2 + d[2] ** 2))
+
+    while len(групи) > 1:
+        двойки = [(разлика(групи[a], групи[b]), a, b) for a in range(len(групи)) for b in range(a + 1, len(групи))]
+        най, a, b = min(двойки)
+        if най >= merge_de:
+            break
+        групи[a] += групи.pop(b)
     out = []
     for група in групи:
         кои = np.isin(близък, група)
@@ -615,7 +738,7 @@ def paint(mesh, views: list[View], size_mm, classes) -> np.ndarray:
         допуск = 0.025 * float(max(size_mm))
         вижда_се = в_кадъра & (t <= най_близо[ключ] + допуск)
         вътре = np.zeros(n, bool)
-        вътре[в_кадъра] = ndimage.binary_erosion(v.mask, iterations=2)[row[в_кадъра], col[в_кадъра]]
+        вътре[в_кадъра] = ndimage.binary_erosion(v.mask, iterations=4)[row[в_кадъра], col[в_кадъра]]
         към_камерата = нормали @ към
         годни = вижда_се & вътре & (към_камерата > най_добро)
         if not годни.any():
@@ -623,8 +746,16 @@ def paint(mesh, views: list[View], size_mm, classes) -> np.ndarray:
         цвят = a[row[годни], col[годни]]
         d = _lab(цвят)[:, None, :] - клас_lab[None]
         разстояние = np.sqrt((0.5 * d[..., 0]) ** 2 + d[..., 1] ** 2 + d[..., 2] ** 2)
-        етикет[годни] = разстояние.argmin(1)
-        най_добро[годни] = към_камерата[годни]
+        # По ръба на силуета пробата може да падне върху фона (камерата е напасната до
+        # пиксел-два): светлият фон е по-близо до дървото, отколкото до тъмния плат, и
+        # по ръба излизат дървени петна. Проба, по-близка до фона, не се брои.
+        фон_lab = _lab(np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), axis=0)[None])[0]
+        df = _lab(цвят) - фон_lab[None]
+        до_фона = np.sqrt((0.5 * df[:, 0]) ** 2 + df[:, 1] ** 2 + df[:, 2] ** 2)
+        свои = до_фона > разстояние.min(1)
+        кои = np.where(годни)[0][свои]
+        етикет[кои] = разстояние[свои].argmin(1)
+        най_добро[кои] = към_камерата[кои]
     # съседите: невидимите взимат класа на видимите; после гласуване срещу петната
     съседи = mesh.face_adjacency
     for _ in range(60):

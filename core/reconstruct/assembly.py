@@ -584,7 +584,7 @@ class AssemblyReconstructor(CaseReconstructor):
 
         from core.reconstruct import carve
         from core.reconstruct.hull import write_for_blender
-        from core.reconstruct.views import load_rgb, mask_with_holes
+        from core.reconstruct.views import load_rgb
         from tools.render_views import load_mesh
 
         size = record.dimensions.size
@@ -595,7 +595,7 @@ class AssemblyReconstructor(CaseReconstructor):
         # дупките в силуета са истински (пролуката под подлакътника), освен при стъкло и
         # огледало — там отражението на фона изглежда като дупка
         дупки = not any(w in текст.lower() for w in ("стъкл", "огледал", "glass", "mirror"))
-        views = [carve.View(k, mask_with_holes(load_rgb(photos[k].path, 900), holes=дупки or k == "side"), photos[k].path)
+        views = [carve.View(k, carve.cutout_mask(load_rgb(photos[k].path, 900), holes=дупки or k == "side"), photos[k].path)
                  for k in ("front", "side", "back", "three_quarter") if k in photos]
         if "side" in photos and ov.get("side_facing") in ("left", "right"):
             # посоката е казана от човека — не се пробват и двете
