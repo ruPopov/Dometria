@@ -270,7 +270,7 @@ def prepare(rec_id: str, assignments: dict | None = None, provider=None, cache_d
     return rec, c
 
 
-TRELLIS_TURN = 0                # посоката на лицето от TRELLIS не е обявена — оправя се с „Нормализирай пак“
+TRELLIS_TURN = 180              # премерено на 11.11.2026: TRELLIS изнася с лице към +Z, у нас лицето гледа към −Z
 TRELLIS_VIEWS = {"three_quarter": "под ъгъл", "front": "отпред", "side": "отстрани", "back": "отзад"}
 
 
