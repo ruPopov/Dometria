@@ -201,3 +201,27 @@ def test_нов_вид_при_одобрението(тихо, видове):
     item = load(каталог).get(rec.catalogue_id)
     assert item.category == "daybed" and rec.catalogue_id.startswith("daybed-")
     assert rec.category_source == "user" and "нов вид" in rec.history[-1].note
+
+
+def test_кутия_без_описание_става_модел_по_вида(тихо, monkeypatch):
+    """Без Gemini и без изгледи за ваене сглобката е кутия с габарита; при известен
+    вид се строи по вида — диван, не кутия — със същите размери."""
+    from core.ingest.record import ModelInfo
+
+    rec = pipeline.analyze(URL, download=False)
+
+    def кутия(rec, възстановяване):
+        rec.model = ModelInfo(builder="assembly", params={"summary": "само габаритът — без описание"})
+        rec.mark("VALIDATED", "кутия")
+        rec.save()
+        return rec
+
+    monkeypatch.setattr(pipeline, "_reconstruct", кутия)
+    rec = pipeline.generate(rec.id, method="assembly")
+    assert rec.status == "VALIDATED" and rec.error == ""
+    assert rec.model.builder != "assembly" and rec.model.method == "procedural"
+    assert rec.model.final_mm == [2200.0, 950.0, 820.0]
+    assert any("по вида" in w for w in rec.warnings)
+    # изричният избор на човека („само сглобка“) не се подменя
+    rec = pipeline.generate(rec.id, method="assembly_only")
+    assert rec.model.builder == "assembly"

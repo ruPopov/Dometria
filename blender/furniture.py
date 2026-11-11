@@ -6297,8 +6297,27 @@ def силует_по_снимки(width: float, depth: float, height: float, pa
             клас = 0 if най < 0.35 else (1 if r == най else 2 if g == най else 3)
             стена.material_index = min(клас, len(материали) - 1)
         тяло.data.color_attributes.remove(тяло.data.color_attributes[0])     # кодовете не са цвят — не отиват в GLB
+    if с.get("uv"):
+        разгъни(тяло)
     в_габарит(тяло, (width, depth, height))
     return тяло
+
+
+def разгъни(обект) -> None:
+    """UV разгъвка на готовото тяло — за текстурата от снимките
+    (`core.reconstruct.texture`): тя се пече после, върху вече опростената мрежа,
+    и се вгражда в GLB. Разгъва се по ъгъла между стените (Smart UV): много малки
+    острови, но шевовете не личат — цветът идва от прожекция в пространството,
+    не от рисунка по разгъвката."""
+    for друг in bpy.context.scene.objects:
+        друг.select_set(друг is обект)
+    bpy.context.view_layer.objects.active = обект
+    if not обект.data.uv_layers:
+        обект.data.uv_layers.new(name="UVMap")
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.002)
+    bpy.ops.object.mode_set(mode="OBJECT")
 
 ВИДОВЕ = {"drawers": шкаф_с_чекмеджета, "wardrobe": гардероб, "sofa": диван,
           "table": маса, "chair": стол, "bed": легло, "shelf": етажерка,

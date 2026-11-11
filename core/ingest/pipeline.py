@@ -294,17 +294,27 @@ def generate(product_id_: str, **options) -> ProductRecord:
     if not method:
         method = "assembly" if снимки or not rec.category else "procedural"
     rec.mark("GENERATING", METHODS[method])
+    rec.error = ""                  # грешката от предишен опит не важи за този
     rec.save()
     try:
         if method != "procedural" and not options.get("provider"):
             възстановяване = _възстановяване(method)
             try:
-                return _reconstruct(rec, възстановяване)
+                rec = _reconstruct(rec, възстановяване)
             except ValueError as why:              # напр. няма изглед отпред за гардероба
                 if method == "assembly":
                     raise
                 rec.warnings.append(f"{METHODS[method]} не става ({why}) — сглобка по описание")
-                return _reconstruct(rec, _възстановяване("assembly"))
+                rec = _reconstruct(rec, _възстановяване("assembly"))
+            # Без описание от Gemini и без изгледи за ваене сглобката е една кутия с
+            # габарита. Ако видът е известен и има строител за него, по-вярно е
+            # представянето по вида: същите размери и цвят, но с форма на диван, а не кутия.
+            if not (method in ("assembly", "silhouette") and _само_габарит(rec) and rec.category
+                    and choose(rec, rec.images)[0] is not None):
+                return rec
+            rec.warnings.append("описание на формата няма (Gemini не е на разположение) и изгледите не стигат "
+                                "за ваене — моделът е по вида, с размерите и цвета от страницата")
+            rec.mark("GENERATING", METHODS["procedural"])
         if not rec.category:
             raise ValueError("без снимки моделът се строи по вида — избери вида или добави снимки")
         if options.get("provider"):
@@ -346,6 +356,13 @@ def generate(product_id_: str, **options) -> ProductRecord:
         rec.mark("FAILED", rec.error)
     rec.save()
     return rec
+
+
+def _само_габарит(rec: ProductRecord) -> bool:
+    """Сглобката е само кутия с габарита (`core.reconstruct.assembly.default_spec`)."""
+    m = rec.model
+    return bool(m and m.builder == "assembly"
+                and str((m.params or {}).get("summary", "")).startswith("само габаритът"))
 
 
 def _json_ready(obj):

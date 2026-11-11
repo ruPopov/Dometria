@@ -20,8 +20,16 @@
     истина, геометрията — не);
  8. началото — в центъра на отпечатъка, на пода (Z = 0);
  9. материали: повторенията се сливат, текстурите — до 1024 px;
-10. LOD1 (35 %) и LOD2 (12 %) с опростяване, ако моделът е тежък;
-11. износ в GLB.
+10. таван на стените (``--max-faces``): по-тежък модел се опростява — разгъвката
+    и текстурата му остават; модел без разгъвка получава такава (Smart UV), за
+    да може по-късно да носи текстура;
+11. нормалите: гладко до 35° между стените, над това ръбът остава остър —
+    генераторите често дават или изцяло гладък, или изцяло ръбест модел;
+12. LOD1 (35 %) и LOD2 (12 %) с опростяване, ако моделът е тежък;
+13. износ в GLB.
+
+Тялото остава едно: слят модел от генератор не се дели надеждно на „възглавници“
+и „подлакътници“ — отделните парчета само се броят (``parts`` в доклада).
 
 Накрая се печата ред ``NORMALIZE_REPORT {...}`` — габаритът преди и след,
 множителите, махнатото — за доклада на вноса.
@@ -53,6 +61,7 @@ def _args():
     p.add_argument("--turn", type=int, default=0, choices=[0, 90, 180, 270])
     p.add_argument("--max-texture", type=int, default=1024)
     p.add_argument("--lod-from", type=int, default=3000)
+    p.add_argument("--max-faces", type=int, default=60000)
     return p.parse_args(argv)
 
 
@@ -112,7 +121,8 @@ def _размер(обект):
     return [(hi[i] - lo[i]) / М for i in range(3)]
 
 
-def _махни_висящите(обект) -> int:
+def _махни_висящите(обект) -> tuple[int, int]:
+    """Връща (махнатите висящи парчета, останалите отделни парчета)."""
     import bmesh
 
     bm = bmesh.new()
@@ -153,7 +163,45 @@ def _махни_висящите(обект) -> int:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(обект.data)
     bm.free()
-    return махнати
+    return махнати, len(острови) - махнати
+
+
+def _опрости_до(обект, най_много: int) -> int:
+    """Стените (триъгълници) — най-много толкова. Връща новия им брой."""
+    стени = sum(len(p.vertices) - 2 for p in обект.data.polygons)
+    if най_много <= 0 or стени <= най_много:
+        return стени
+    for o in bpy.context.scene.objects:
+        o.select_set(o is обект)
+    bpy.context.view_layer.objects.active = обект
+    mod = обект.modifiers.new("таван", "DECIMATE")
+    mod.ratio = най_много / стени
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    return sum(len(p.vertices) - 2 for p in обект.data.polygons)
+
+
+def _разгъни(обект) -> bool:
+    """Разгъвка за модел без такава. Връща дали е направена."""
+    if обект.data.uv_layers:
+        return False
+    for o in bpy.context.scene.objects:
+        o.select_set(o is обект)
+    bpy.context.view_layer.objects.active = обект
+    обект.data.uv_layers.new(name="UVMap")
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.002)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return True
+
+
+def _нормали(обект) -> None:
+    for o in bpy.context.scene.objects:
+        o.select_set(o is обект)
+    bpy.context.view_layer.objects.active = обект
+    if обект.data.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35.0), keep_sharp_edges=True)
 
 
 def _материали(обект, max_px: int) -> int:
@@ -202,7 +250,7 @@ def main() -> None:
         завъртян = True
         бележки.append("завъртян на 90° — дългата страна към ширината")
 
-    махнати = _махни_висящите(обект)
+    махнати, парчета = _махни_висящите(обект)
     if махнати:
         бележки.append(f"махнати {махнати} висящи парчета")
     сред = _размер(обект)
@@ -216,7 +264,14 @@ def main() -> None:
     обект.location = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
     bpy.ops.object.transform_apply(location=True)
     материали = _материали(обект, a.max_texture)
-    лица = len(обект.data.polygons)
+    сурови_стени = sum(len(p.vertices) - 2 for p in обект.data.polygons)
+    лица = _опрости_до(обект, a.max_faces)
+    if лица < сурови_стени:
+        бележки.append(f"опростен от {сурови_стени} до {лица} стени")
+    разгънат = _разгъни(обект)
+    if разгънат:
+        бележки.append("без разгъвка от генератора — направена е (Smart UV)")
+    _нормали(обект)
     _изнеси(a.out)
 
     lods = {}
@@ -242,7 +297,8 @@ def main() -> None:
     отчет = {"generated_mm": [round(v, 1) for v in суров], "before_scale_mm": [round(v, 1) for v in сред],
              "turn": a.turn,
              "final_mm": [round(v, 1) for v in _размер(обект)], "scale": [round(k, 4) for k in множители],
-             "rotated": завъртян, "removed_parts": махнати, "faces": лица, "materials": материали,
+             "rotated": завъртян, "removed_parts": махнати, "parts": парчета, "faces": лица,
+             "raw_faces": сурови_стени, "uv_made": разгънат, "materials": материали,
              "lods": lods, "notes": бележки}
     print("NORMALIZE_REPORT " + json.dumps(отчет, ensure_ascii=False))
 

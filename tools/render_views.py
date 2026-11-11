@@ -105,6 +105,17 @@ def с_цветовете_на_материалите(сцена):
         преобразуване, име = сцена.graph[възел]
         геометрия = сцена.geometry[име].copy()
         геометрия.apply_transform(преобразуване)
+        изглед = сцена.geometry[име].visual
+        if getattr(getattr(изглед, "material", None), "baseColorTexture", None) is not None \
+                and getattr(изглед, "uv", None) is not None:
+            # модел с текстура (от снимките, от Tripo): цветът на всеки връх се взима
+            # от нея — иначе целият излиза в цвета на материала (бял или тъмносив)
+            try:
+                геометрия.visual = геометрия.visual.to_color()
+                части.append(геометрия)
+                continue
+            except Exception:                              # noqa: BLE001
+                pass
         цвят = материален_цвят(сцена.geometry[име])
         if цвят is not None:
             геометрия.visual = trimesh.visual.ColorVisuals(

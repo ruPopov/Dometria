@@ -40,7 +40,19 @@ def measure_glb(path: Path) -> dict:
             "floor_mm": round(float(lo[1]) * 1000.0, 1),
             "centre_xz_mm": [round(float(centre[0]), 1), round(float(centre[2]), 1)],
             "faces": int(len(mesh.faces)),
-            "parts": int(len(mesh.split(only_watertight=False))) if len(mesh.faces) < 200_000 else -1}
+            "parts": _parts(mesh) if len(mesh.faces) < 200_000 else -1}
+
+
+def _parts(mesh) -> int:
+    """Броят на несвързаните парчета — по геометрията, не по разгъвката. Модел с
+    текстура има върховете си удвоени по шевовете на разгъвката: `mesh.split()` го
+    брои като стотици парчета и за всяко копира текстурата (гигабайти памет).
+    Затова върховете се сливат по място и се броят само свързаните острови."""
+    голо = trimesh.Trimesh(np.asarray(mesh.vertices), np.asarray(mesh.faces), process=False)
+    голо.merge_vertices(merge_tex=True, merge_norm=True)
+    if not len(голо.faces):
+        return 0
+    return int(len(trimesh.graph.connected_components(голо.face_adjacency, nodes=np.arange(len(голо.faces)))))
 
 
 def accuracy(real_mm, got_mm) -> float:

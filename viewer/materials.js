@@ -286,13 +286,18 @@ function dress(source, seed, style){
   const spec = KINDS[kind] || {};
   const m = physical(source);
   const key = seed + ':' + source.name;
+  // Текстура от снимките на продукта (`archi_photo`, core.reconstruct.texture):
+  // шарката и цветът вече са истинските — тонът не се разлюлява и шарката на
+  // библиотеката не се слага отгоре. Физиката по вида (блясъкът на плата) остава.
+  const photo = !!(source.userData.archi_photo && m.map);
 
   // малко различие: тон, светлина, грапавост
   const hsl = {};
   m.color.getHSL(hsl);
-  m.color.setHSL(hsl.h + (rnd(key, 1) - 0.5) * 0.012,
-                 Math.min(1, hsl.s * (1 + (rnd(key, 2) - 0.5) * 0.10)),
-                 Math.min(1, hsl.l * (1 + (rnd(key, 3) - 0.5) * 0.06)));
+  if(!photo)
+    m.color.setHSL(hsl.h + (rnd(key, 1) - 0.5) * 0.012,
+                   Math.min(1, hsl.s * (1 + (rnd(key, 2) - 0.5) * 0.10)),
+                   Math.min(1, hsl.l * (1 + (rnd(key, 3) - 0.5) * 0.06)));
   m.roughness = THREE.MathUtils.clamp(m.roughness * (1 + (rnd(key, 4) - 0.5) * 0.12),
                                       0.02, 1.0);
   if(spec.minRough) m.roughness = Math.max(m.roughness, spec.minRough);
@@ -331,7 +336,7 @@ function dress(source, seed, style){
     return m;
   }
   if(spec.sheen){
-    m.sheen = spec.sheen;
+    m.sheen = photo ? spec.sheen * 0.5 : spec.sheen;
     m.sheenRoughness = spec.sheenRoughness;
     m.sheenColor = m.color.clone().lerp(new THREE.Color(1, 1, 1), 0.35);
   }
@@ -339,7 +344,7 @@ function dress(source, seed, style){
     m.clearcoat = spec.clearcoat;
     m.clearcoatRoughness = spec.clearcoatRoughness;
   }
-  const entry = manifest.materials[spec.texture || kind];
+  const entry = photo ? null : manifest.materials[spec.texture || kind];
   if(entry){
     const scale = entry.meters * (0.9 + rnd(key, 5) * 0.2);
     triplanar(m, {

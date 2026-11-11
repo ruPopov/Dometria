@@ -629,10 +629,21 @@ class AssemblyReconstructor(CaseReconstructor):
                                                 for к in описани],
                   "colour": описани[0]["colour"], "material": описани[0]["material"], "faces": CARVE_FACES,
                   "from_views": [v.kind for v in views], "cameras": {v.kind: v.camera.as_dict() for v in views},
-                  "calibration": доклад, "seat": седалка, "mirror": доклад["mirror"]}
+                  "calibration": доклад, "seat": седалка, "mirror": доклад["mirror"],
+                  "uv": ov.get("texture") is not False}
         glb, lod1 = self._blender("silhouette", params, size, out_dir)
         готов = carve.from_gltf(load_mesh(glb), size)
         ious = carve.measure(готов, views, size)
+        if params["uv"]:
+            # снимките — обратно върху тялото, през напаснатите камери
+            # (core.reconstruct.texture). Не стане ли, моделът остава едноцветен.
+            try:
+                from core.reconstruct import texture
+
+                params["texture"] = texture.apply(glb, views, size, mirror=доклад["mirror"], lod1=lod1,
+                                                  previews=out_dir.parent / "previews")
+            except Exception as error:
+                params["texture"] = {"error": f"{type(error).__name__}: {str(error)[:160]}"}
         страна = next((v for v in views if v.kind == "side"), None)
         if страна is not None:
             photos["side"].facing = "right" if страна.camera.azimuth < 0 else "left"
@@ -832,6 +843,13 @@ class AssemblyReconstructor(CaseReconstructor):
 
         checks = self.checks_for(glb, size, ious, judgement, spec_b, име, оценка, candidates)
         conf = self.confidences_for(record, judgement, ious, checks, gemini_ok, spec_b)
+        if име == "изгледи" and len((params or {}).get("from_views") or []) < 3:
+            # Два изгледа стигат, за да съвпадне силуетът от тях (IoU 96 %), но не и за
+            # формата: откъдето никой не е снимал, тялото е предположение (легло само
+            # отпред и под ъгъл излиза буца отгоре). Не минава за сигурен модел.
+            conf["structure"] = round(min(conf["structure"], 0.6), 3)
+            conf["overall"] = round(min(conf["overall"], REVIEW_BELOW - 0.01), 3)
+            notes.append("само два изгледа — откъм неснетите страни формата е предположение; нужен е преглед")
         evidence = {"chosen": {"value": име, "confidence": round(оценка, 3),
                                "source": "½ съдия + ½ силуети по изгледите"},
                     "views": {"value": {k: v.path.rsplit("/", 1)[-1] for k, v in photos.items()},
