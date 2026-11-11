@@ -13,6 +13,9 @@ studio.<домейна на сайта>; server.py пренасочва тук �
     POST /api/login, /api/logout
     POST /api/analyze {url, fresh?}
     POST /api/products/<id>/edit|retype|confirm|generate|approve|reject   (core/ingest/web.py)
+    POST /api/products/<id>/delete        записът от вноса се маха (предметът в каталога остава)
+    GET  /api/catalogue, /api/catalogue/<id>, /api/catalogue/<id>/model   каталогът (core/studio_catalogue.py)
+    POST /api/catalogue/<id>/edit|hide|delete|remodel
 
 Защита: бисквитка само за този адрес (HttpOnly, SameSite=Strict, Secure през
 HTTPS), POST само с JSON от същия адрес, CSP без чужди скриптове (картата на
@@ -193,6 +196,10 @@ def _get(h, път: str, кой: dict | None) -> None:
         код, отговор = внос.get("/api/ingest")
     elif път.startswith("/api/products/"):
         код, отговор = внос.get(път)
+    elif път == "/api/catalogue" or път.startswith("/api/catalogue/"):
+        from core import studio_catalogue
+
+        код, отговор = studio_catalogue.get(път)
     else:
         return _error(h, 404, "няма такъв адрес")
     return _file(h, отговор) if isinstance(отговор, Path) else _json(h, отговор, код)
@@ -217,6 +224,10 @@ def _post(h, път: str, кой: dict | None) -> None:
         код, отговор = внос.post("/api/ingest/analyze", тяло)
     elif път.startswith("/api/products/"):
         код, отговор = внос.post(път, тяло, кой=кой["email"])
+    elif път.startswith("/api/catalogue/"):
+        from core import studio_catalogue
+
+        код, отговор = studio_catalogue.post(път, тяло, кой=кой["email"])
     else:
         return _error(h, 404, "няма такъв адрес")
     return _json(h, отговор, код)

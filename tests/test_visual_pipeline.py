@@ -97,6 +97,12 @@ def test_всеки_модел_носи_вида_на_материалите_с�
     for item in catalogue.items:
         if not item.built:
             continue
+        # Моделите от външен генератор (TRELLIS, Tripo — Dometria Studio) идват със
+        # собствена текстура от снимките на продукта; огледът ги показва както са
+        # (viewer/materials.js: без `archi` материалът не се пипа).
+        описание = item.model_path.with_suffix(".json")
+        if описание.exists() and json.loads(описание.read_text(encoding="utf-8")).get("builder") in ("trellis", "tripo"):
+            continue
         gltf = glb_json(item.model_path)
         for материал in gltf.get("materials", []):
             вид = (материал.get("extras") or {}).get("archi")

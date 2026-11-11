@@ -175,6 +175,7 @@ class ProductRecord(BaseModel):
     view_analysis: dict = {}          # какво показва всяка снимка (за кандидатите от Tripo)
     candidates: list[Candidate] = []  # модели от външен генератор за сравнение
     catalogue_id: str | None = None
+    replaces: str = ""                # ред от каталога, чийто 3D модел този запис сменя (Dometria Studio)
     history: list[Event] = []
     created_at: str = Field(default_factory=now)
     updated_at: str = Field(default_factory=now)
@@ -215,6 +216,7 @@ class ProductRecord(BaseModel):
                 "model_status": (self.model.method if self.model and self.model.path else "няма модел"),
                 "confidence": self.model.model_confidence if self.model else None,
                 "catalogue_id": self.catalogue_id,
+                "replaces": self.replaces,
                 "image": next((i.get("processed") or i.get("path") or "" for i in self.images if i.get("view") == "primary"),
                               self.images[0].get("processed") or self.images[0].get("path") or "" if self.images else ""),
                 "image_url": next((i.get("image_url", "") for i in self.images if i.get("view") == "primary"),

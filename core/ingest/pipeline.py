@@ -503,6 +503,9 @@ def approve(product_id_: str, styles: list[str], accept_low_confidence: bool = F
                          f"одобри изрично въпреки ниската увереност")
     from core.catalogue import load
 
+    if rec.replaces:                            # нов модел на предмет, който вече е в каталога
+        return _смени_модела(rec, styles, catalogue_path or CATALOGUE_PATH, models_dir or SOURCES["photo"],
+                             category, category_name)
     вече = next((i.id for i in load(catalogue_path or CATALOGUE_PATH).items
                  if i.product and i.product.url.split("?")[0].rstrip("/") == rec.source_url.split("?")[0].rstrip("/")),
                 None)
@@ -537,6 +540,46 @@ def approve(product_id_: str, styles: list[str], accept_low_confidence: bool = F
     rec.catalogue_id, rec.styles = row["id"], list(styles)
     rec.mark("APPROVED", f"в каталога като {row['id']}"
                          + (f" (нов вид „{вид}“ — без рецепта за стаята, не се слага сам)" if нов else "")
+                         + (" (въпреки ниската увереност)" if rec.model.model_confidence < LOW_CONFIDENCE else ""))
+    rec.save()
+    return rec
+
+
+def _смени_модела(rec: ProductRecord, styles: list[str], catalogue_path: Path, folder: Path,
+                  category: str | None, category_name: str | None) -> ProductRecord:
+    """Одобрение на запис, пуснат от каталога в Dometria Studio („Нов 3D
+    модел“): редът остава същият (id, продукт, цена), сменят се моделът и
+    размерите му. Старите файлове отиват при прибраните — не се губят."""
+    from core.catalogue import load, patch_item
+    from core.studio_catalogue import прибери
+
+    ид = rec.replaces
+    стар = next((i for i in load(catalogue_path).items if i.id == ид), None)
+    if стар is None:
+        raise ValueError(f"ред „{ид}“ вече го няма в каталога — внеси продукта като нов")
+    вид, _ = choose_category(rec, category or стар.category, category_name)
+    rec.category, rec.category_source, rec.category_confidence = вид, "user", 1.0
+    size_from = _size_from(rec.dimensions.source)
+    прибери(ид, folder, причина="сменен модел")
+    shutil.copy2(Path(rec.model.path), folder / f"{ид}.glb")
+    if rec.model.lod1 and Path(rec.model.lod1).exists():
+        shutil.copy2(rec.model.lod1, folder / f"{ид}.lod1.glb")
+    (folder / f"{ид}.json").write_text(json.dumps({
+        "item_id": ид, "category": rec.category, "builder": rec.model.builder,
+        "product_url": rec.source_url, "size_mm": list(rec.dimensions.size), "size_from": size_from,
+        "parts": rec.model.parts, "faces": rec.model.faces, "built_on": date.today().isoformat(),
+        "faces_minus_z": True,
+        "verdict": "годен", "provider": rec.model.provider, "method": rec.model.method,
+        "model_confidence": rec.model.model_confidence,
+        "why": f"нов модел от Dometria Studio: {rec.model.method}, одобрен от човек",
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    patch_item(ид, {"model": f"photo:{ид}", "category": вид, "styles": list(styles),
+                    "natural_mm": list(rec.model.final_mm), "size_mm": list(rec.dimensions.size),
+                    "size_from": size_from, "fit": "stretch",
+                    "note": f"нов модел от Dometria Studio ({rec.model.method}, увереност {rec.model.model_confidence})"},
+               remove=("model_yaw_deg",), path=catalogue_path)
+    rec.catalogue_id, rec.styles = ид, list(styles)
+    rec.mark("APPROVED", f"новият модел смени стария на {ид}"
                          + (" (въпреки ниската увереност)" if rec.model.model_confidence < LOW_CONFIDENCE else ""))
     rec.save()
     return rec

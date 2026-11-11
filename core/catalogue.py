@@ -258,6 +258,9 @@ class Item(BaseModel):
     # Празно — където подхожда видът: детското легло 90×200 не е за
     # спалнята на възрастните, а бюрото VANDBORG става и за двете.
     rooms: list[Literal["kids"]] = Field(default_factory=list)
+    # Скрит от човек в Dometria Studio: редът и моделът остават, но предметът
+    # не се показва в каталога и не влиза в обзавеждането (виж `confirmed`).
+    hidden: bool = False
     product: Product | None = None
     options: list[Option] = Field(
         default_factory=list, description="Другите потвърдени варианти за същия предмет"
@@ -311,7 +314,8 @@ class Item(BaseModel):
         остане празно, отколкото в него да стои предмет, на чийто въпрос
         „откъде да го купя" няма отговор.
         """
-        return (self.product is not None
+        return (not self.hidden
+                and self.product is not None
                 and self.product.price is not None
                 and self.product.match in {"exact", "similar"})
 
@@ -498,6 +502,22 @@ def append_item(row: dict, path: Path = CATALOGUE_PATH) -> None:
         временен.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                             encoding="utf-8")
         временен.replace(path)
+
+
+def remove_item(item_id: str, path: Path = CATALOGUE_PATH) -> dict:
+    """Маха един ред — под същото заключване. Връща махнатия ред, за да
+    може да се прибере при изтритите (Dometria Studio)."""
+    with _заключен(path):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        ред = next((item for item in data["items"] if item["id"] == item_id), None)
+        if ред is None:
+            raise KeyError(f"няма ред с id {item_id!r}")
+        data["items"].remove(ред)
+        временен = path.with_suffix(".json.tmp")
+        временен.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8")
+        временен.replace(path)
+        return ред
 
 
 @contextmanager

@@ -6518,6 +6518,40 @@
       }
     },
     {
+      "id": "armchair-kreslo-guldbjerg-tekstil",
+      "name": "Кресло GULDBJERG текстил цвят тъмен пясък",
+      "category": "armchair",
+      "model": "photo:armchair-kreslo-guldbjerg-tekstil",
+      "natural_mm": [
+        540.0,
+        790.0,
+        800.0
+      ],
+      "size_mm": [
+        540.0,
+        790.0,
+        800.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/dnevna/kresla/kreslo-guldbjerg-tekstil-cvyat-tmen-pyask",
+        "price": 125.0,
+        "currency": "EUR",
+        "checked_on": "2026-10-22",
+        "match": "exact",
+        "image": "https://cdn4.jysk.com/getimage/wd3.large/263915",
+        "name": "Кресло GULDBJERG текстил цвят тъмен пясък"
+      },
+      "note": "внесен от адрес (tripo_multiview, увереност 0.59)"
+    },
+    {
       "id": "wardrobe-garderob-norton-szf3",
       "name": "Гардероб Norton - SZF3D4S – огледало, рафтове и 4 чекмеджета",
       "category": "wardrobe",
@@ -6979,6 +7013,40 @@
       "rooms": [
         "kids"
       ]
+    },
+    {
+      "id": "armchair-kreslo-bullerup-svetlokr",
+      "name": "Кресло BULLERUP светлокремав плюшен текстил",
+      "category": "armchair",
+      "model": "photo:armchair-kreslo-bullerup-svetlokr",
+      "natural_mm": [
+        690.0,
+        700.0,
+        750.0
+      ],
+      "size_mm": [
+        690.0,
+        700.0,
+        750.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "JYSK",
+        "url": "https://jysk.bg/dnevna/kresla/kreslo-bullerup-svetlokremav-plyushen-tekstil",
+        "price": 115.0,
+        "currency": "EUR",
+        "checked_on": "2026-11-11",
+        "match": "exact",
+        "image": "https://cdn4.jysk.com/getimage/wd3.large/237456",
+        "name": "Кресло BULLERUP светлокремав плюшен текстил"
+      },
+      "note": "внесен от адрес (trellis_multi, увереност 0.587)"
     }
   ]
 }

@@ -13,6 +13,7 @@
     POST /api/products/<id>/generate      {"method"?, "overrides"?} — във фонов поток, по един наведнъж
     POST /api/products/<id>/approve       {"styles": […], "category", "accept_low_confidence": bool}
     POST /api/products/<id>/reject
+    POST /api/products/<id>/delete        записът и папката му се махат; редът в каталога остава
 
 Tripo от няколко изгледа (`core/ingest/candidates.py`) — кандидат за сравнение,
 само по натискане на човек; ключът е на сървъра и не излиза оттук:
@@ -234,6 +235,12 @@ def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
                 rec.history[-1].note += f" · одобрен от {кой}"
                 rec.save()
             return 200, за_страницата(rec)
+        if action == "delete":                  # само записът от вноса — каталогът не се пипа
+            ProductRecord.load(rec_id)
+            import shutil
+
+            shutil.rmtree(PRODUCTS / rec_id)
+            return 200, {"ok": True, "id": rec_id}
         if action == "reject":
             причина = str(data.get("why", "")).strip()[:300]
             return 200, за_страницата(pipeline.reject(rec_id, причина or (f"отказан от {кой}" if кой else "")))
