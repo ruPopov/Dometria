@@ -52,3 +52,40 @@ def test_поправката_пази_материалите(tmp_path):
         d = p.read_bytes(); n = struct.unpack("<I", d[12:16])[0]
         return json.loads(d[20:20 + n]).get("materials")
     assert материали(out) == материали(src)
+
+
+def _разцепен_по_шевовете(path: Path) -> int:
+    """Затворена кутия, чиято разгъвка е на много малки парчета: всяка стена с
+    свои върхове и свое място в текстурата — както ги изнасят TRELLIS и Tripo.
+    Вносът в Blender я разцепва по шевовете на стотици „острови“. Връща стените."""
+    from PIL import Image
+
+    кутия = trimesh.creation.box((2.0, 0.9, 0.8))
+    for _ in range(5):                 # стени под 5 % от диагонала — като при реконструкция
+        кутия = кутия.subdivide()
+    върхове = кутия.vertices[кутия.faces].reshape(-1, 3)        # всяка стена — свои три върха
+    стени = np.arange(len(върхове)).reshape(-1, 3)
+    n = len(стени)
+    страна = int(np.ceil(np.sqrt(n)))
+    uv = np.zeros((len(върхове), 2))
+    for i in range(n):                                          # всяка стена — отделно квадратче
+        x0, y0 = (i % страна) / страна, (i // страна) / страна
+        uv[стени[i]] = [(x0, y0), (x0 + 0.8 / страна, y0), (x0, y0 + 0.8 / страна)]
+    вид = trimesh.visual.TextureVisuals(uv=uv, image=Image.new("RGB", (64, 64), (230, 225, 215)))
+    trimesh.Trimesh(върхове, стени, visual=вид, process=False).export(path)
+    return n
+
+
+@pytest.mark.skipif(not BLENDER.exists(), reason="няма Blender")
+def test_шевовете_на_текстурата_не_са_висящи_парчета(tmp_path):
+    """Регресия (11.11.2026): малките парчета от разгъвката минаваха за висящ
+    шум и се триеха — по дивана от TRELLIS оставаха дупки (391 парчета), през
+    които прозираше тъмната вътрешност като черни петна."""
+    src, out = tmp_path / "raw.glb", tmp_path / "product.glb"
+    стени = _разцепен_по_шевовете(src)
+    отчет = normalize_external(src, out, REAL, "sofa")
+    assert отчет["removed_parts"] == 0, отчет
+    assert отчет["faces"] == стени
+    готов = trimesh.load(out, force="mesh", process=False)
+    готов.merge_vertices(merge_tex=True, merge_norm=True)
+    assert готов.is_watertight, "без дупки"

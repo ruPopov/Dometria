@@ -127,6 +127,11 @@ def _махни_висящите(обект) -> tuple[int, int]:
 
     bm = bmesh.new()
     bm.from_mesh(обект.data)
+    # Първо шевовете: вносът на glTF разцепва мрежата по шевовете на текстурата
+    # и всяко парче от разгъвката излиза отделен „остров“. Без това сливане тук
+    # малките парчета от самия предмет минаваха за висящи и се трият — оставаха
+    # дупки, през които прозира тъмната вътрешност (черните петна по TRELLIS).
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.1 * М)
     bm.verts.ensure_lookup_table()
     видени, острови = set(), []
     for v in bm.verts:
@@ -159,7 +164,6 @@ def _махни_висящите(обект) -> tuple[int, int]:
             махнати += 1
     if за_махане:
         bmesh.ops.delete(bm, geom=list(set(за_махане)), context="VERTS")
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.1 * М)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(обект.data)
     bm.free()
