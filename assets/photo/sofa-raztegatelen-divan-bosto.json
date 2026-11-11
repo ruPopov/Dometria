@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-bosto",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://www.mebeli.bg/meka-mebel/raztegatelni-divani/raztegatelen-divan-boston-769.html",
+  "size_mm": [
+    2330.0,
+    1080.0,
+    1030.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 30921,
+  "built_on": "2026-11-11",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.565,
+  "why": "внесен от mebeli.bg: trellis_single, одобрен от човек"
+}

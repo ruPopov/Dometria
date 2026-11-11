@@ -7047,6 +7047,39 @@
         "name": "Кресло BULLERUP светлокремав плюшен текстил"
       },
       "note": "внесен от адрес (trellis_multi, увереност 0.587)"
+    },
+    {
+      "id": "sofa-raztegatelen-divan-bosto",
+      "name": "Разтегателен диван Boston 769",
+      "category": "sofa",
+      "model": "photo:sofa-raztegatelen-divan-bosto",
+      "natural_mm": [
+        2330.0,
+        1080.0,
+        1030.0
+      ],
+      "size_mm": [
+        2330.0,
+        1080.0,
+        1030.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "classic"
+      ],
+      "product": {
+        "shop": "mebeli.bg",
+        "url": "https://www.mebeli.bg/meka-mebel/raztegatelni-divani/raztegatelen-divan-boston-769.html",
+        "price": 1012.0,
+        "currency": "EUR",
+        "checked_on": "2026-11-11",
+        "match": "exact",
+        "image": "https://img.mebeli.bg/detailed/4806/raztegatelen-divan-boston-769_4806798.jpg",
+        "name": "Разтегателен диван Boston 769"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.565)"
     }
   ]
 }
