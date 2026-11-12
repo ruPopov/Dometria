@@ -196,6 +196,8 @@ def _get(h, път: str, кой: dict | None) -> None:
         код, отговор = внос.get("/api/ingest")
     elif път.startswith("/api/products/"):
         код, отговор = внос.get(път)
+    elif път == "/api/batch":
+        return _json(h, _пакет())
     elif път == "/api/catalogue" or път.startswith("/api/catalogue/"):
         from core import studio_catalogue
 
@@ -203,6 +205,27 @@ def _get(h, път: str, кой: dict | None) -> None:
     else:
         return _error(h, 404, "няма такъв адрес")
     return _file(h, отговор) if isinstance(отговор, Path) else _json(h, отговор, код)
+
+
+def _пакет() -> dict:
+    """Пакетният внос (tools/batch_trellis.py): броят по състояния, разходът,
+    стиловете и стаите на одобрените, неуспешните с причината."""
+    import collections
+
+    файл = auth.ROOT / "var" / "batch-trellis.json"
+    try:
+        d = json.loads(файл.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"exists": False}
+    items = d.get("items", {})
+    по = collections.Counter(i.get("status") for i in items.values())
+    одобрени = [i for i in items.values() if i.get("status") == "approved"]
+    return {"exists": True, "running": d.get("running", False), "started": d.get("started"), "finished": d.get("finished"),
+            "target": d.get("target"), "max_usd": d.get("max_usd"), "spent_usd": round(d.get("submits", 0) * d.get("price_usd", 0), 2),
+            "counts": dict(по), "styles": dict(collections.Counter(i.get("style") for i in одобрени)),
+            "rooms": dict(collections.Counter(i.get("room") for i in одобрени)),
+            "failed": [{"name": i.get("name") or u.rsplit("/", 1)[-1], "url": u, "record": i.get("record"), "note": i.get("note"),
+                        "room": i.get("room")} for u, i in items.items() if i.get("status") == "failed"][-60:]}
 
 
 def _post(h, път: str, кой: dict | None) -> None:

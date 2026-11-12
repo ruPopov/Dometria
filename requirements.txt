@@ -21,3 +21,6 @@ playwright>=1.63
 
 # Пощата (mail.<домейна>): безопасен HTML на чужди писма
 nh3>=0.2.18
+# изрязване на предмета от снимка за TRELLIS (core/ingest/cutout.py) — модел isnet-general-use, на процесора
+rembg[cpu]==2.0.87
+opencv-python-headless==5.0.0.93

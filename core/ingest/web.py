@@ -14,6 +14,8 @@
     POST /api/products/<id>/approve       {"styles": […], "category", "accept_low_confidence": bool}
     POST /api/products/<id>/reject
     POST /api/products/<id>/delete        записът и папката му се махат; редът в каталога остава
+    POST /api/products/<id>/cutout        {"image": път, "box"?: [x0,y0,x1,y1] 0–1} — изрязан предмет (чернова)
+    POST /api/products/<id>/cutout-save   {"file": чернова, "view"} — черновата става снимка за TRELLIS
 
 Tripo от няколко изгледа (`core/ingest/candidates.py`) — кандидат за сравнение,
 само по натискане на човек; ключът е на сървъра и не излиза оттук:
@@ -234,6 +236,44 @@ def post(path: str, body: bytes, кой: str = "") -> tuple[int, dict]:
             if кой:
                 rec.history[-1].note += f" · одобрен от {кой}"
                 rec.save()
+            return 200, за_страницата(rec)
+        if action == "cutout":                  # изрязване на предмета — чернова за преглед
+            from core.ingest import cutout
+
+            rec = ProductRecord.load(rec_id)
+            src = file_of(rec_id, str(data.get("image", "")))
+            if src is None:
+                return 400, {"error": "няма такава снимка"}
+            кутия = data.get("box")
+            if кутия is not None and (not isinstance(кутия, list) or len(кутия) != 4):
+                return 400, {"error": "правоъгълникът е четири числа"}
+            for стара in (rec.folder / "cut").glob("draft-*.png"):
+                стара.unlink(missing_ok=True)
+            out = rec.folder / "cut" / f"draft-{src.stem}-{int(__import__('time').time())}.png"
+            рез = cutout.cut(src, out, tuple(кутия) if кутия else None)
+            return 200, {"preview": _url(rec_id, str(out)), "file": out.relative_to(rec.folder).as_posix(),
+                         "share": рез["share"], "size": рез["size"]}
+        if action == "cutout-save":
+            from datetime import datetime
+
+            rec = ProductRecord.load(rec_id)
+            изглед = str(data.get("view", ""))
+            if изглед not in candidates.TRELLIS_VIEWS:
+                return 400, {"error": "избери от коя страна е снимано"}
+            чернова = file_of(rec_id, str(data.get("file", "")))
+            if чернова is None or not чернова.name.startswith("draft-") or чернова.parent.name != "cut":
+                return 400, {"error": "няма такава чернова — изрежи пак"}
+            готова = чернова.with_name(чернова.name.removeprefix("draft-").rsplit("-", 1)[0]
+                                       + f"-{изглед}-{datetime.now():%H%M%S}.png")
+            чернова.rename(готова)
+            from PIL import Image
+
+            with Image.open(готова) as im:
+                w, h = im.size
+            rec.images.insert(0, {"path": str(готова), "processed": str(готова), "type": "product", "view": "",
+                                  "view_hint": изглед, "source": "cut", "width": w, "height": h})
+            rec.warnings.append(f"изрязана снимка ({candidates.TRELLIS_VIEWS[изглед]}) — за TRELLIS")
+            rec.save()
             return 200, за_страницата(rec)
         if action == "delete":                  # само записът от вноса — каталогът не се пипа
             ProductRecord.load(rec_id)

@@ -217,6 +217,10 @@ class ProductRecord(BaseModel):
                 "confidence": self.model.model_confidence if self.model else None,
                 "catalogue_id": self.catalogue_id,
                 "replaces": self.replaces,
+                "error": (self.error or "")[:240],
+                "candidate": ({"status": self.candidates[-1].status, "generator": self.candidates[-1].generator,
+                               "progress": self.candidates[-1].progress, "error": (self.candidates[-1].error or "")[:240]}
+                              if self.candidates else None),
                 "image": next((i.get("processed") or i.get("path") or "" for i in self.images if i.get("view") == "primary"),
                               self.images[0].get("processed") or self.images[0].get("path") or "" if self.images else ""),
                 "image_url": next((i.get("image_url", "") for i in self.images if i.get("view") == "primary"),

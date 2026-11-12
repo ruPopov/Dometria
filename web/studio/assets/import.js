@@ -67,11 +67,20 @@ export async function loadOverview() {
 
 /* ---------- записите ---------- */
 const when = (iso) => new Date(iso).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const CAND_SHORT = { uploading: 'качва', creating: 'праща', queued: 'на опашка', running: 'генерира', downloading: 'сваля',
+  waiting_blender: 'чака Blender', normalizing: 'Blender', failed: 'неуспех', timeout: 'не е готов', unknown: 'неясно' };
+const candActive = (h) => h.candidate && ['uploading', 'creating', 'queued', 'running', 'downloading', 'waiting_blender', 'normalizing'].includes(h.candidate.status);
+const isFailed = (h) => h.status === 'FAILED' || (h.candidate?.status === 'failed' && h.status !== 'APPROVED');
 function recRow(h) {
-  const st = h.busy || h.status === 'GENERATING' ? ['строи се', 'work'] : (STATUS[h.status] || [h.status, 'dim']);
+  const c = h.candidate;
+  const st = candActive(h) ? [`TRELLIS: ${CAND_SHORT[c.status] || c.status}${c.status === 'running' && c.progress ? ` ${c.progress} %` : ''}`, 'work']
+    : isFailed(h) ? ['неуспех', 'bad']
+      : h.busy || h.status === 'GENERATING' ? ['строи се', 'work'] : (STATUS[h.status] || [h.status, 'dim']);
+  const защо = isFailed(h) ? (h.error || c?.error || '') : '';
   return `<li class="rec"><a href="#/p/${esc(h.id)}">
       <span class="rec-img">${h.thumb ? `<img src="${esc(h.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon('i-box')}</span>
-      <span class="rec-text"><b>${esc(h.name || h.url)}</b><small>${esc(h.store || '')} · ${esc(when(h.date))}${h.replaces ? ' · нов модел за предмет от каталога' : ''}</small></span>
+      <span class="rec-text"><b>${esc(h.name || h.url)}</b><small>${esc(h.store || '')} · ${esc(when(h.date))}${h.replaces ? ' · нов модел за предмет от каталога' : ''}</small>
+        ${защо ? `<em class="rec-why">${esc(защо.replace(/^пакетен внос: /, ''))}</em>` : ''}</span>
       <span class="tag ${st[1]}">${esc(st[0])}</span></a>
     <button class="btn icon" type="button" data-del="${esc(h.id)}" title="Изтрий записа" aria-label="Изтрий записа">${icon('i-trash')}</button></li>`;
 }
@@ -82,7 +91,9 @@ function renderList() {
   let items = info.history.filter((h) => {
     if (limit) return true;
     if (filter === 'done') return h.status === 'APPROVED';
-    if (filter === 'open') return !['APPROVED', 'REJECTED'].includes(h.status);
+    if (filter === 'failed') return isFailed(h);
+    if (filter === 'work') return candActive(h) || h.busy || h.status === 'GENERATING';
+    if (filter === 'open') return !['APPROVED', 'REJECTED'].includes(h.status) && !isFailed(h);
     return true;
   });
   if (limit) items = items.slice(0, limit);
@@ -115,7 +126,8 @@ export async function renderRecords() {
   view.className = 'view';
   view.innerHTML = `
     <div class="cmeta"><div class="toggle text" id="recfilter" role="group" aria-label="Кои записи">
-        ${[['open', 'За работа'], ['done', 'Одобрени'], ['', 'Всички']].map(([v, t]) => `<button type="button" data-v="${v}" class="${filter === v ? 'on' : ''}"><span>${t}</span></button>`).join('')}</div></div>
+        ${[['open', 'За работа'], ['work', 'Генерират се'], ['failed', 'Неуспешни'], ['done', 'Одобрени'], ['', 'Всички']].map(([v, t]) => `<button type="button" data-v="${v}" class="${filter === v ? 'on' : ''}"><span>${t}</span></button>`).join('')}</div></div>
+    <section class="card batch" id="batch" hidden></section>
     <ul class="reclist" id="reclist"><li class="sk" style="height:72px"></li><li class="sk" style="height:72px"></li></ul>`;
   $('#recfilter').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -126,6 +138,44 @@ export async function renderRecords() {
   });
   bindList();
   try { await loadOverview(); } catch (er) { toast(er.message, 'bad'); }
+  drawBatch();
+  clearInterval(batchTimer);
+  batchTimer = setInterval(() => {                       // докато страницата е отворена — на 15 с
+    if (!$('#batch')) { clearInterval(batchTimer); return; }
+    if (document.hidden) return;
+    drawBatch(); loadOverview().catch(() => {});
+  }, 15000);
+}
+
+let batchTimer = null;
+const ROOM_ORDER = ['хол', 'спалня', 'трапезария', 'коридор', 'кабинет', 'детска', 'осветление'];
+async function drawBatch() {
+  const box = $('#batch');
+  if (!box) return;
+  let b;
+  try { b = await api('/api/batch'); } catch { return; }
+  if (!b.exists) { box.hidden = true; return; }
+  const n = b.counts || {}, ok = n.approved || 0, bad = n.failed || 0;
+  const working = (n.reading || 0) + (n.trellis || 0), чака = n.waiting || 0;
+  const дял = Math.min(100, Math.round(100 * ok / (b.target || 1)));
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="batch-h"><div><span class="lbl">Пакетен внос · JYSK</span>
+        <b>${ok} от ${b.target} в каталога</b></div>
+      <span class="st-pill ${b.running ? 'work' : ok >= b.target ? 'ok' : 'dim'}"><i></i><span>${b.running ? 'върви' : 'спрян'}</span></span></div>
+    <div class="batch-bar"><span style="width:${дял}%"></span></div>
+    <dl class="batch-num">
+      <div><dt>Одобрени</dt><dd>${ok}</dd></div>
+      <div><dt>Генерират се</dt><dd>${working}</dd></div>
+      <div><dt>Чакат</dt><dd>${чака}</dd></div>
+      <div><dt>Неуспешни</dt><dd class="${bad ? 'bad' : ''}">${bad}</dd></div>
+      <div><dt>fal.ai</dt><dd>${String(b.spent_usd.toFixed(2)).replace('.', ',')} $ <small>от ${String(b.max_usd).replace('.', ',')} $</small></dd></div>
+    </dl>
+    <div class="batch-split">
+      <div><span class="lbl">Стил</span>${['modern', 'nordic', 'classic'].map((s) => `<span class="tag">${esc(STYLE[s])} · ${(b.styles || {})[s] || 0}</span>`).join('')}</div>
+      <div><span class="lbl">Стаи</span>${ROOM_ORDER.filter((r) => (b.rooms || {})[r]).map((r) => `<span class="tag">${esc(r)} · ${b.rooms[r]}</span>`).join('') || '<span class="muted">още няма</span>'}</div>
+    </div>
+    ${bad ? `<details class="det"><summary>Неуспешните (${bad}) и защо</summary><ul class="batch-fail">${b.failed.slice().reverse().map((f) => `<li>${f.record ? `<a href="#/p/${esc(f.record)}">${esc(f.name)}</a>` : `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a>`}<span>${esc(f.note || '')}</span></li>`).join('')}</ul></details>` : ''}`;
 }
 
 /* — нов продукт по адрес — */
@@ -295,9 +345,11 @@ function dataCard(r) {
     </fieldset>
     <div class="gallery-h"><b>${icon('i-image')}Снимки</b><small>${r.images.length} от страницата${r.images.some((i) => i.view_hint) ? ` · ${r.images.filter((i) => MEASURED.includes(i.view_hint)).length} изрязани изгледа, обявени от магазина` : r.model?.views?.length ? ` · ${r.model.views.filter((v) => v.kind === 'front').length} отпред се мерят` : ''}</small>
       <button class="btn small" type="button" id="reread" title="Чете страницата наново: всички снимки в най-големия размер, изгледите и спецификациите" ${isBusy(r) || r.status === 'APPROVED' ? 'disabled' : ''}><span>Прочети наново</span></button></div>
-    <div class="gallery">${r.images.map((i, k) => `<button type="button" class="gimg" data-img="${esc(i.url || i.image_url)}" style="--i:${k}">
+    <div class="gallery">${r.images.map((i, k) => `<div class="gwrap"><button type="button" class="gimg" data-img="${esc(i.url || i.image_url)}" style="--i:${k}">
         <img src="${esc(i.url || i.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">
-        <span>${esc(i.view_hint ? VIEW[i.view_hint] || i.view_hint : kinds[i.path] ? VIEW[kinds[i.path]] || kinds[i.path] : i.view === 'primary' ? 'основна' : i.type === 'product' ? 'равен фон' : i.type === 'lifestyle' ? 'в стая' : '')}${i.width ? ` · ${Math.max(i.width, i.height)} px` : ''}</span></button>`).join('') || '<p class="muted">Страницата не даде снимки.</p>'}</div>
+        <span>${esc(i.view_hint ? VIEW[i.view_hint] || i.view_hint : kinds[i.path] ? VIEW[kinds[i.path]] || kinds[i.path] : i.view === 'primary' ? 'основна' : i.type === 'product' ? 'равен фон' : i.type === 'lifestyle' ? 'в стая' : '')}${i.width ? ` · ${Math.max(i.width, i.height)} px` : ''}${i.source === 'cut' ? ' · изрязана' : ''}</span></button>
+        ${i.url && i.source !== 'cut' && !isBusy(r) && r.status !== 'APPROVED' ? `<button type="button" class="gcut" data-cut="${esc(i.url)}" title="Очертай предмета — фонът около него се маха" aria-label="Изрежи предмета">${icon('i-crop')}</button>` : ''}</div>`).join('') || '<p class="muted">Страницата не даде снимки.</p>'}</div>
+    <p class="muted gallery-tip">Няма снимка на равен фон? Натисни ${icon('i-crop')} на снимка, очертай предмета и той става годен за TRELLIS.</p>
     ${Object.keys(r.features_text || {}).length ? `<details class="det" open><summary>От спецификациите на магазина</summary>
       <dl class="report">${Object.entries(r.features_text).map(([k, v]) => `<dt>${esc(cap(k))}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : v)}</dd>`).join('')}</dl>
       <p class="muted">По тях се строи: седалката се дълбае на обявената височина, материалите на частите са тези.</p></details>` : ''}
@@ -360,6 +412,7 @@ function bindData(r) {
     catch (er) { toast(er.message, 'bad'); busy(e.currentTarget, false); }
   });
   $$('.gimg').forEach((b) => b.addEventListener('click', () => showImage(b.dataset.img, b.querySelector('span').textContent || 'Снимка от магазина')));
+  $$('.gcut').forEach((b) => b.addEventListener('click', () => openCutter(r, b.dataset.cut)));
 }
 
 /* 3D модел */
@@ -386,6 +439,70 @@ function modelCard(r) {
     </div>
     <div class="tripo-box" id="tripoBox" hidden></div>
   </section>`;
+}
+/* изрязването: очертаваш предмета, сървърът маха фона, избираш изгледа */
+function openCutter(r, url) {
+  const rel = decodeURIComponent(url.split('/file/')[1] || '');
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="box cutter" role="dialog" aria-modal="true" aria-label="Изрежи предмета">
+      <h3>Изрежи предмета</h3>
+      <p class="muted">Очертай с мишката или с пръст правоъгълник около предмета — само около него, без съседните неща. Ако не очертаеш, се търси най-забележимото на снимката.</p>
+      <div class="cut-stage"><div class="cut-pane"><div class="cut-img"><img src="${esc(url)}" alt="" draggable="false"><i class="cut-sel" hidden></i></div><span class="lbl">Снимката</span></div>
+        <div class="cut-pane"><div class="cut-out"><span class="muted">Резултатът ще е тук</span></div><span class="lbl">Без фона</span></div></div>
+      <div class="cut-row">
+        <label class="field sel"><select id="cutView">${Object.entries({ three_quarter: 'под ъгъл', front: 'отпред', side: 'отстрани', back: 'отзад' }).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select><span>От коя страна е снимано</span></label>
+      </div>
+      <p class="m-err" role="alert" hidden></p>
+      <div class="row-btns"><button class="btn" type="button" data-a="no">Затвори</button>
+        <button class="btn" type="button" data-a="cut">${icon('i-crop')}<span>Изрежи</span></button>
+        <button class="btn primary" type="button" data-a="save" disabled>${icon('i-check')}<span>Запази за TRELLIS</span></button></div></div>`;
+  document.body.append(m);
+  const wrap = $('.cut-img', m), sel = $('.cut-sel', m), err = $('.m-err', m);
+  let box = null, start = null, draft = null;
+  const pt = (e) => { const b = wrap.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))]; };
+  const show = () => {
+    if (!box) { sel.hidden = true; return; }
+    sel.hidden = false;
+    Object.assign(sel.style, { left: `${box[0] * 100}%`, top: `${box[1] * 100}%`, width: `${(box[2] - box[0]) * 100}%`, height: `${(box[3] - box[1]) * 100}%` });
+  };
+  wrap.addEventListener('pointerdown', (e) => { e.preventDefault(); wrap.setPointerCapture(e.pointerId); start = pt(e); box = null; show(); });
+  wrap.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    const p = pt(e);
+    box = [Math.min(start[0], p[0]), Math.min(start[1], p[1]), Math.max(start[0], p[0]), Math.max(start[1], p[1])];
+    show();
+  });
+  wrap.addEventListener('pointerup', () => { start = null; if (box && (box[2] - box[0]) * (box[3] - box[1]) < 0.01) { box = null; show(); } });
+  const close = () => { removeEventListener('keydown', onKey, true); m.remove(); };
+  function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+  addEventListener('keydown', onKey, true);
+  m.addEventListener('click', async (e) => {
+    if (e.target === m) return close();
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'no') return close();
+    if (a === 'cut') {
+      const btn = e.target.closest('button');
+      busy(btn, true); err.hidden = true;
+      try {
+        const res = await api(`/api/products/${r.id}/cutout`, { image: rel, box });
+        draft = res.file;
+        $('.cut-out', m).innerHTML = `<img src="${esc(res.preview)}?v=${Date.now()}" alt="Изрязаният предмет">`;
+        $('[data-a="save"]', m).disabled = false;
+      } catch (er) { err.textContent = cap(er.message); err.hidden = false; }
+      busy(btn, false);
+    }
+    if (a === 'save' && draft) {
+      const btn = e.target.closest('button');
+      busy(btn, true);
+      try {
+        current = await api(`/api/products/${r.id}/cutout-save`, { file: draft, view: $('#cutView', m).value });
+        close();
+        toast('Изрязаната снимка е готова — TRELLIS ще я ползва');
+        renderProduct(current);
+      } catch (er) { err.textContent = cap(er.message); err.hidden = false; busy(btn, false); }
+    }
+  });
 }
 function showImage(src, caption) {
   const o = $('#photoOver');

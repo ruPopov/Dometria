@@ -494,3 +494,45 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px!important;curs
   .login-mark svg{width:40px;height:40px;color:var(--cobalt)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* --- пакетният внос ---------------------------------------------------------------- */
+.batch{margin-bottom:18px}
+.batch-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.batch-h b{display:block;font:500 1.6rem/1.15 var(--serif)}
+.batch-bar{height:4px;margin:14px 0 16px;background:var(--rule);overflow:hidden}
+.batch-bar span{display:block;height:100%;background:var(--ink);transition:width .6s var(--ease)}
+.batch-num{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin:0;border:1px solid var(--rule);background:var(--rule)}
+.batch-num div{padding:10px 12px;background:var(--white)}
+.batch-num dt{font:500 .6rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.batch-num dd{margin:6px 0 0;font:500 1.35rem/1 var(--serif)}
+.batch-num dd small{font:500 .66rem/1 var(--mono);color:var(--ink-3)}
+.batch-num dd.bad{color:var(--bad)}
+.batch-split{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:14px}
+.batch-split>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.batch-split .lbl{width:100%;margin-bottom:2px}
+.batch-fail{margin:10px 0 0;padding:0;list-style:none;font-size:.84rem}
+.batch-fail li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:7px 0;border-top:1px solid var(--rule)}
+.batch-fail span{color:var(--ink-3)}
+.rec-why{display:block;margin-top:2px;overflow:hidden;color:var(--bad);font-size:.76rem;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){.batch-num{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-split,.batch-fail li{grid-template-columns:1fr}}
+
+/* --- изрязването -------------------------------------------------------------------- */
+.gwrap{position:relative}
+.gcut{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--rule-2);border-radius:var(--r);
+  background:rgba(253,252,249,.92);color:var(--ink);cursor:pointer;opacity:.85;transition:opacity .15s,background-color .15s}
+.gcut svg{width:15px;height:15px}
+.gcut:hover{opacity:1;background:var(--ink);color:var(--white)}
+.gallery-tip{display:flex;align-items:center;gap:6px;margin-top:10px}
+.gallery-tip svg{width:13px;height:13px}
+.modal .box.cutter{width:min(920px,100%);max-height:calc(100vh - 40px);overflow:auto}
+.cut-stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cut-pane{display:grid;gap:6px;align-content:start}
+.cut-img{position:relative;line-height:0;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--rule)}
+.cut-img img{width:100%;height:auto;max-height:60vh;object-fit:contain;pointer-events:none}
+.cut-sel{position:absolute;border:2px solid var(--cobalt);background:rgba(47,91,255,.12);box-shadow:0 0 0 9999px rgba(36,48,30,.35);pointer-events:none}
+.cut-out{display:grid;place-items:center;min-height:240px;border:1px solid var(--rule);
+  background:repeating-conic-gradient(#e7e4dc 0 25%,#fdfcf9 0 50%) 0 0/20px 20px}
+.cut-out img{max-width:100%;max-height:60vh;object-fit:contain}
+.cut-row{display:flex;gap:12px;align-items:flex-end}
+.cut-row .field{min-width:240px}
+@media (max-width:860px){.cut-stage{grid-template-columns:1fr}}
