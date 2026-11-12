@@ -1690,6 +1690,9 @@ class RoomFurnisher:
         вътре = self.room.polygon.buffer(-300.0)
         полилеи = [p for p in self.placements
                    if self.catalogue.get(p.item_id).category in ("ceiling_lamp", "downlight")]
+        # релсата със спотовете: луна до нея се застъпва с нея (видя се, щом новите
+        # мебели в хола преместиха релсата над решетката)
+        релси = [p for p in self.placements if self.catalogue.get(p.item_id).category in ("track", "track_spot")]
 
         широко, дълбоко = високо_x - ниско_x, високо_y - ниско_y
 
@@ -1702,6 +1705,8 @@ class RoomFurnisher:
                     if not вътре.contains(Point(x, y)):
                         continue
                     if any(math.dist((x, y), p.centre_mm) < 700.0 for p in полилеи):
+                        continue
+                    if any(p.footprint.buffer(250.0).contains(Point(x, y)) for p in релси):
                         continue
                     точки.append((x, y))
             return точки

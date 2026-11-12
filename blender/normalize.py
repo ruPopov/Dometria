@@ -380,6 +380,15 @@ def main() -> None:
             o.select_set(o is копие)
         bpy.context.view_layer.objects.active = копие
         bpy.ops.object.modifier_apply(modifier=mod.name)
+        # опростяването изтрива тънки краища (ръб, крачета) и габаритът се свива с
+        # милиметри — опростеният модел пак до размера на основния
+        цел, сега = _размер(обект), _размер(копие)
+        if all(сега):
+            копие.scale = [ц / с for ц, с in zip(цел, сега)]
+            bpy.ops.object.transform_apply(scale=True)
+            lo, hi = _габарит(копие)
+            копие.location = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
+            bpy.ops.object.transform_apply(location=True)
         обект.hide_set(True)
         bpy.ops.export_scene.gltf(filepath=път, export_format="GLB", use_selection=True, export_yup=True,
                                   export_extras=True)

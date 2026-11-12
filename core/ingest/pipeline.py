@@ -427,9 +427,12 @@ def _reconstruct(rec: ProductRecord, възстановяване) -> ProductRec
 
 
 def _size_from(source: str) -> str:
-    if "user" in source:
+    """Откъде са размерите за каталога. „+user“ е потвърждение на прочетеното — то си
+    остава от страницата; „ръчно“ е само когато човекът е въвел числата."""
+    основа = (source or "").split("+")[0]
+    if основа == "user":
         return "ръчно"
-    if source == "product_name":
+    if основа == "product_name":
         return "име"
     return "страница"
 
