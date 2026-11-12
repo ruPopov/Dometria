@@ -1,0 +1,21 @@
+{
+  "item_id": "chair-kuhnenski-stol-ejby-byal",
+  "category": "chair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-ejby-byal",
+  "size_mm": [
+    410.0,
+    480.0,
+    870.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 9735,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.473,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

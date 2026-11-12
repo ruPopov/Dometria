@@ -1,0 +1,21 @@
+{
+  "item_id": "ottoman-taburetka-nysted-76x38-s",
+  "category": "ottoman",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/taburetki/taburetka-nysted-76x38-s-myasto-za-skhranenie-svkremav-plyush",
+  "size_mm": [
+    760.0,
+    380.0,
+    380.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 10128,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.592,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

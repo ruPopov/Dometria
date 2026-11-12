@@ -1,0 +1,21 @@
+{
+  "item_id": "shoe_rack-pei-ka-bislev-tekstil-cv",
+  "category": "shoe_rack",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/koridor/mebeli-za-koridor/peyki-za-koridor/peyka-bislev-tekstil-cvyat-tmen-pyask",
+  "size_mm": [
+    800.0,
+    400.0,
+    420.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12030,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.587,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

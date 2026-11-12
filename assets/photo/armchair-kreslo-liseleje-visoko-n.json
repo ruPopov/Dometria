@@ -1,0 +1,21 @@
+{
+  "item_id": "armchair-kreslo-liseleje-visoko-n",
+  "category": "armchair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/kresla/kreslo-liseleje-visoko-natural",
+  "size_mm": [
+    660.0,
+    800.0,
+    870.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 27417,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.56,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

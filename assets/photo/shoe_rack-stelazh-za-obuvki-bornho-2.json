@@ -1,0 +1,21 @@
+{
+  "item_id": "shoe_rack-stelazh-za-obuvki-bornho-2",
+  "category": "shoe_rack",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/stelazh-za-obuvki-bornholm-stifirashch-1-raft-cheren",
+  "size_mm": [
+    560.0,
+    300.0,
+    230.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 6374,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.523,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

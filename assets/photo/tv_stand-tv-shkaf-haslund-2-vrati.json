@@ -1,0 +1,21 @@
+{
+  "item_id": "tv_stand-tv-shkaf-haslund-2-vrati",
+  "category": "tv_stand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-haslund-2-vrati-cvyat-svetl-db",
+  "size_mm": [
+    1380.0,
+    380.0,
+    480.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 11852,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.537,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

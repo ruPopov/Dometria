@@ -1,0 +1,21 @@
+{
+  "item_id": "tray-masa-podnos-serup-40x52",
+  "category": "tray",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-podnos-serup-40x52-cvyat-natural-zeleno-pepelyavolilavo",
+  "size_mm": [
+    400.0,
+    520.0,
+    580.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 18488,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.585,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

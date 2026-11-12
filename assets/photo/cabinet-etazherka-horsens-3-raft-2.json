@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-etazherka-horsens-3-raft-2",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/etazherki/etazherka-horsens-3-rafta-tyasna-byala",
+  "size_mm": [
+    400.0,
+    290.0,
+    1200.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 13728,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.5,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "desk-byuro-astrup-40x60-chern",
+  "category": "desk",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/ofis/byura/byuro-astrup-40x60-cherno",
+  "size_mm": [
+    400.0,
+    600.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 13354,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.524,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

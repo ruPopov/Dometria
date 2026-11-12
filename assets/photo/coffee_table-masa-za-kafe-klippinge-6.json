@@ -1,0 +1,21 @@
+{
+  "item_id": "coffee_table-masa-za-kafe-klippinge-6",
+  "category": "coffee_table",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-klippinge-61x101-svetlokafyava",
+  "size_mm": [
+    610.0,
+    1010.0,
+    400.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 9754,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.459,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

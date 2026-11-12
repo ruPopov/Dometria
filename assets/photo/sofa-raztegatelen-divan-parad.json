@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-parad",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/raztegatelen-divan-paradis-svetlo-kremav-plyush-cvyat-db",
+  "size_mm": [
+    2090.0,
+    830.0,
+    820.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 11169,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.58,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

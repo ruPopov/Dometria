@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-skrin-s-3-chekmedzheta-s",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skrinove/skrin-s-3-chekmedzheta-skave-bezhov",
+  "size_mm": [
+    800.0,
+    450.0,
+    860.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 11086,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.577,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

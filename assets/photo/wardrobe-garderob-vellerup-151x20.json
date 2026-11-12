@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-vellerup-151x20",
+  "category": "wardrobe",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderob-vellerup-151x200-3-vrati-3-chekm-cvyat-svetl-db",
+  "size_mm": [
+    1510.0,
+    590.0,
+    2000.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 6887,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.595,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

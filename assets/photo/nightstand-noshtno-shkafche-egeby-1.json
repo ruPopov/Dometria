@@ -1,0 +1,21 @@
+{
+  "item_id": "nightstand-noshtno-shkafche-egeby-1",
+  "category": "nightstand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-egeby-1-chekmedzhe-byalo",
+  "size_mm": [
+    460.0,
+    720.0,
+    600.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12126,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.536,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

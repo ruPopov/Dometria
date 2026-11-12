@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-skrin-oreby-3-kutii-byal",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skrinove/skrin-oreby-3-kutii-byal-bezhov",
+  "size_mm": [
+    370.0,
+    300.0,
+    810.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 26463,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.562,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

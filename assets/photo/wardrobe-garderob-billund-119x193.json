@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-billund-119x193",
+  "category": "wardrobe",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderob-billund-119x193-4-vr-2-chek-byal-cvyat-naturalen-db",
+  "size_mm": [
+    1190.0,
+    510.0,
+    1930.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 32062,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.591,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

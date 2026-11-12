@@ -1,0 +1,21 @@
+{
+  "item_id": "bed-leglo-s-myasto-za-sahran",
+  "category": "bed",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/spalnya/legla/detski-legla/leglo-s-myasto-za-skhranenie-limfjorden-90-180x200-bezhovo",
+  "size_mm": [
+    990.0,
+    2050.0,
+    560.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 10344,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.549,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

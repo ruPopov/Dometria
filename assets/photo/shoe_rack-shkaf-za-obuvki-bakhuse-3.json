@@ -1,0 +1,21 @@
+{
+  "item_id": "shoe_rack-shkaf-za-obuvki-bakhuse-3",
+  "category": "shoe_rack",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-bakhuse-2-otdeleniya-cvyat-topl-db",
+  "size_mm": [
+    650.0,
+    250.0,
+    850.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 15118,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.592,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

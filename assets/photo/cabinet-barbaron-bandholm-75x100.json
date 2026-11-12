@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-barbaron-bandholm-75x100",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/detski-mebeli/barbaron-bandholm-75x100x90-bezhov-tekstil",
+  "size_mm": [
+    750.0,
+    900.0,
+    1000.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 18220,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.56,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

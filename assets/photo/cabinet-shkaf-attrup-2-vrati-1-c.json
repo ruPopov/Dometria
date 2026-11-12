@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-shkaf-attrup-2-vrati-1-c",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/vitrini/shkaf-attrup-2-vrati-1-chekmedzhe-cvyat-naturalen-db",
+  "size_mm": [
+    910.0,
+    420.0,
+    1800.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 13996,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.593,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

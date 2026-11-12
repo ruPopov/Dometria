@@ -1,0 +1,21 @@
+{
+  "item_id": "nightstand-noshtno-shkafche-hemme-1",
+  "category": "nightstand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-hemme-1-chekmedzhe-naturalen-db",
+  "size_mm": [
+    370.0,
+    320.0,
+    600.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 14006,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.493,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

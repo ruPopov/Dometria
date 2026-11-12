@@ -1,0 +1,21 @@
+{
+  "item_id": "ottoman-taburetka-vildsund-52x41",
+  "category": "ottoman",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/taburetki/taburetka-vildsund-52x41-kafyav-plyush-nat-db",
+  "size_mm": [
+    520.0,
+    410.0,
+    410.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 28048,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.558,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

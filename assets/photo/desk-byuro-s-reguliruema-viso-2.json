@@ -1,0 +1,21 @@
+{
+  "item_id": "desk-byuro-s-reguliruema-viso-2",
+  "category": "desk",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/ofis/reguliruemi-byura/byuro-s-reguliruema-visochina-assentoft-70x130-cherno",
+  "size_mm": [
+    700.0,
+    1300.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8282,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.419,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

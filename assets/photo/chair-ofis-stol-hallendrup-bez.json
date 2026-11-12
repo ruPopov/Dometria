@@ -1,0 +1,21 @@
+{
+  "item_id": "chair-ofis-stol-hallendrup-bez",
+  "category": "chair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/ofis/ofis-stolove/ofis-stol-hallendrup-bezhov-tekstil-bezhov",
+  "size_mm": [
+    620.0,
+    660.0,
+    780.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12010,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.504,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

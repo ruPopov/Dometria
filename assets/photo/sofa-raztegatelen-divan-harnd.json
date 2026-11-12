@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-harnd",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/raztegatelen-divan-harndrup-tmnosin-tekstil",
+  "size_mm": [
+    2100.0,
+    1000.0,
+    850.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8660,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.556,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

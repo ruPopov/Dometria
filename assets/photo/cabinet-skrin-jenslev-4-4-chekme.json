@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-skrin-jenslev-4-4-chekme",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skrinove/skrin-jenslev-44-chekmedzheta-byal",
+  "size_mm": [
+    1390.0,
+    360.0,
+    890.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 9249,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.583,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

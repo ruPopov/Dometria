@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-nejed",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/raztegatelen-divan-nejede-svetlosiv",
+  "size_mm": [
+    1910.0,
+    860.0,
+    870.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 10098,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.57,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-vitrina-sandby-2-vrati-c",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/vitrini/vitrina-sandby-2-vrati-cvyat-db-cherna",
+  "size_mm": [
+    900.0,
+    410.0,
+    1800.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8336,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.594,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

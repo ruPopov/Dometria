@@ -1,0 +1,21 @@
+{
+  "item_id": "mirror-ogledalo-kongerslev-68x1",
+  "category": "mirror",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/ogledala/ogledalo-kongerslev-68x120-cvyat-topl-db",
+  "size_mm": [
+    680.0,
+    30.0,
+    1200.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8580,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.582,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

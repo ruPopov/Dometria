@@ -1,0 +1,21 @@
+{
+  "item_id": "dining_table-kuhnenska-masa-kliplev-1",
+  "category": "dining_table",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-kliplev-o120-cvyat-naturalen-db",
+  "size_mm": [
+    1280.0,
+    1280.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 25576,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.546,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

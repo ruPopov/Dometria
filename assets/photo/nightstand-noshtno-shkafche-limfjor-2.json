@@ -1,0 +1,21 @@
+{
+  "item_id": "nightstand-noshtno-shkafche-limfjor-2",
+  "category": "nightstand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-limfjorden-2-chekmedzheta-cvyat-svetl-db",
+  "size_mm": [
+    410.0,
+    480.0,
+    560.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 59999,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.581,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

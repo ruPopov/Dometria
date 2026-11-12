@@ -1,0 +1,21 @@
+{
+  "item_id": "coffee_table-masa-za-kafe-gelsted-60x",
+  "category": "coffee_table",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/masa-za-kafe-gelsted-60x60-cvyat-travertin",
+  "size_mm": [
+    600.0,
+    600.0,
+    350.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 43554,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.581,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

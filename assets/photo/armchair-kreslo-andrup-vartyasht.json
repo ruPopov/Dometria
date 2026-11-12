@@ -1,0 +1,21 @@
+{
+  "item_id": "armchair-kreslo-andrup-vartyasht",
+  "category": "armchair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/kresla/kreslo-andrup-vrtyashch-se-tmno-kafyav-tekstil",
+  "size_mm": [
+    740.0,
+    730.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 59999,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.595,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

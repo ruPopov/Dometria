@@ -1,0 +1,21 @@
+{
+  "item_id": "chair-kuhnenski-stol-adslev-be-2",
+  "category": "chair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-adslev-bez-podlaktnici-bezhov-naturalen-db",
+  "size_mm": [
+    490.0,
+    580.0,
+    820.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 9677,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.566,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

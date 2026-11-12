@@ -1,0 +1,21 @@
+{
+  "item_id": "coat_rack-stoi-ka-za-drehi-gudme-d",
+  "category": "coat_rack",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/stoyki-za-drekhi/stoyka-za-drekhi-gudme-dvoyna-cherno-khrom",
+  "size_mm": [
+    830.0,
+    430.0,
+    930.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 10070,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.456,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

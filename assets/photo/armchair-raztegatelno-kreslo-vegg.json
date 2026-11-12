@@ -1,0 +1,21 @@
+{
+  "item_id": "armchair-raztegatelno-kreslo-vegg",
+  "category": "armchair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/detski-mebeli/raztegatelno-kreslo-vegger-siv-tekstil",
+  "size_mm": [
+    730.0,
+    740.0,
+    600.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 26173,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.58,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

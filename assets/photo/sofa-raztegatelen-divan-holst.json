@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-holst",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/raztegatelen-divan-holsted-siv-tekstil-natural",
+  "size_mm": [
+    1800.0,
+    920.0,
+    820.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8450,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.537,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

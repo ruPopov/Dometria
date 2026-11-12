@@ -1,0 +1,21 @@
+{
+  "item_id": "armchair-kreslo-hundested-svetlok",
+  "category": "armchair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/kresla/kreslo-hundested-svetlokremav-plyush-cvyat-naturalen-db",
+  "size_mm": [
+    720.0,
+    800.0,
+    980.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 21694,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.563,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

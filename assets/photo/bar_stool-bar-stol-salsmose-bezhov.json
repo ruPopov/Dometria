@@ -1,0 +1,21 @@
+{
+  "item_id": "bar_stool-bar-stol-salsmose-bezhov",
+  "category": "bar_stool",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/bar-stolove-i-bar-masi/bar-stol-salsmose-bezhov-tekstil-naturalen-db",
+  "size_mm": [
+    440.0,
+    320.0,
+    660.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 9201,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.485,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

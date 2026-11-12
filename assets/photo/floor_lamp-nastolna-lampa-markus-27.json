@@ -1,0 +1,21 @@
+{
+  "item_id": "floor_lamp-nastolna-lampa-markus-27",
+  "category": "floor_lamp",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/nastolna-lampa-markus-o27xv36-sm-siva",
+  "size_mm": [
+    270.0,
+    270.0,
+    360.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 14378,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.531,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

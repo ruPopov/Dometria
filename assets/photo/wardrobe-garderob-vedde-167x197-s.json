@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-vedde-167x197-s",
+  "category": "wardrobe",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderob-vedde-167x197-s-ogledalo-cvyat-div-tmen-db",
+  "size_mm": [
+    1670.0,
+    530.0,
+    1970.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 21482,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.592,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

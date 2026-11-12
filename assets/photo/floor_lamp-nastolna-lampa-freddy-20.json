@@ -1,0 +1,21 @@
+{
+  "item_id": "floor_lamp-nastolna-lampa-freddy-20",
+  "category": "floor_lamp",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/nastolna-lampa-freddy-o20-x-v28-sm-bled-kaki",
+  "size_mm": [
+    200.0,
+    200.0,
+    280.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 13721,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.554,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

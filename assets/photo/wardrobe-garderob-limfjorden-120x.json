@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-limfjorden-120x",
+  "category": "wardrobe",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderob-limfjorden-120x200-2-vrati-3-chekm-byal",
+  "size_mm": [
+    1200.0,
+    580.0,
+    2000.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 5610,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.591,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

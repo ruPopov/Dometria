@@ -1,0 +1,21 @@
+{
+  "item_id": "ottoman-taburetka-auning-38x38-s",
+  "category": "ottoman",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/taburetki/taburetka-auning-38x38-s-myasto-za-skhranenie-kadife-tpyask",
+  "size_mm": [
+    380.0,
+    380.0,
+    380.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 27956,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.587,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

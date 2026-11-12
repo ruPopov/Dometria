@@ -1,0 +1,21 @@
+{
+  "item_id": "chair-kuhnenski-stol-adslev-an",
+  "category": "chair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-stolove/kukhnenski-stol-adslev-antracitno-siv-tekstil-cheren",
+  "size_mm": [
+    590.0,
+    590.0,
+    820.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12372,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.56,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

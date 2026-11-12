@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-byufet-dyvig-100-sm-2-pl",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/byufeti/byufet-dyvig-100-sm-2-plzgashchi-roletni-vrati-cvyat-pyask",
+  "size_mm": [
+    1000.0,
+    400.0,
+    800.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 13410,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.587,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

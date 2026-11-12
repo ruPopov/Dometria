@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-etazherka-lindved-6-raft",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/etazherki/etazherka-lindved-6-rafta-2-vrati-byala",
+  "size_mm": [
+    800.0,
+    410.0,
+    1830.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12029,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.399,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

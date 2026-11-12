@@ -1,0 +1,21 @@
+{
+  "item_id": "bed-kontinentalno-leglo-140x",
+  "category": "bed",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/spalnya/legla/kontinentalni-legla/kontinentalno-leglo-140x200-velfjorden-flya-sivo-40-tvrd",
+  "size_mm": [
+    1400.0,
+    2000.0,
+    40.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12310,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.53,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

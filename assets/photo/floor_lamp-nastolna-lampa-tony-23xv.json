@@ -1,0 +1,21 @@
+{
+  "item_id": "floor_lamp-nastolna-lampa-tony-23xv",
+  "category": "floor_lamp",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/nastolna-lampa-tony-o23xv34sm-natural",
+  "size_mm": [
+    230.0,
+    230.0,
+    340.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 27740,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.489,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

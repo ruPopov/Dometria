@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-etazherka-broby-5-rafta",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/etazherki/etazherka-broby-5-rafta-tyasna-bambuk-byalo",
+  "size_mm": [
+    370.0,
+    350.0,
+    1500.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 12446,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.435,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

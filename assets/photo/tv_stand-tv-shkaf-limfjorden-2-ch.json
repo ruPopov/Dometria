@@ -1,0 +1,21 @@
+{
+  "item_id": "tv_stand-tv-shkaf-limfjorden-2-ch",
+  "category": "tv_stand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-limfjorden-2-chekmedzheta-1-vrata-byal",
+  "size_mm": [
+    1820.0,
+    450.0,
+    420.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 23062,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.409,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-damhus-100x174",
+  "category": "wardrobe",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/stoyki-za-drekhi/garderob-damhus-100x174-tmnosiv",
+  "size_mm": [
+    1000.0,
+    460.0,
+    1740.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 26061,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.592,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

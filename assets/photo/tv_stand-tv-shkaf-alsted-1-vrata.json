@@ -1,0 +1,21 @@
+{
+  "item_id": "tv_stand-tv-shkaf-alsted-1-vrata",
+  "category": "tv_stand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-alsted-1-vrata-2-chekmedzheta-natdb",
+  "size_mm": [
+    1800.0,
+    400.0,
+    430.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 35288,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.449,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

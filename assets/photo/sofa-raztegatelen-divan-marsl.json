@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-marsl",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/raztegatelen-divan-marslev-3-mesten-tmnosiv-tekstil",
+  "size_mm": [
+    2260.0,
+    930.0,
+    800.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8580,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.578,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

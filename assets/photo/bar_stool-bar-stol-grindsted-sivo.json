@@ -1,0 +1,21 @@
+{
+  "item_id": "bar_stool-bar-stol-grindsted-sivo",
+  "category": "bar_stool",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/bar-stolove-i-bar-masi/bar-stol-grindsted-sivo-kadife-cherno",
+  "size_mm": [
+    470.0,
+    460.0,
+    1020.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 5544,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.496,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

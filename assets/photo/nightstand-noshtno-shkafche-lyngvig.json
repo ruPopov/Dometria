@@ -1,0 +1,21 @@
+{
+  "item_id": "nightstand-noshtno-shkafche-lyngvig",
+  "category": "nightstand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/spalnya/noshchni-shkafcheta/noshchno-shkafche-lyngvig-2-plzgashchi-vrati-tmen-db",
+  "size_mm": [
+    450.0,
+    350.0,
+    600.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 15072,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.581,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

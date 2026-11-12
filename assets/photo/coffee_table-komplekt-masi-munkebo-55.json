@@ -1,0 +1,21 @@
+{
+  "item_id": "coffee_table-komplekt-masi-munkebo-55",
+  "category": "coffee_table",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/masichki-za-kafe/komplekt-masi-munkebo-o55-o45-cvyat-tmen-db-2-broya",
+  "size_mm": [
+    610.0,
+    600.0,
+    430.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 9012,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.418,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

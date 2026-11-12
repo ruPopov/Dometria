@@ -1,0 +1,21 @@
+{
+  "item_id": "wardrobe-garderob-markskel-162x21",
+  "category": "wardrobe",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/garderobi/garderob-markskel-162x210-byal-cvyat-div-naturalen-db",
+  "size_mm": [
+    1620.0,
+    610.0,
+    2100.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8140,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.594,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

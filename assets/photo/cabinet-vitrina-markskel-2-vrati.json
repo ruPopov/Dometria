@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-vitrina-markskel-2-vrati",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/vitrini/vitrina-markskel-2-vrati-byala-cvyat-div-naturalen-db",
+  "size_mm": [
+    900.0,
+    430.0,
+    1980.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 21276,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.591,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

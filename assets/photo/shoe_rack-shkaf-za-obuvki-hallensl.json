@@ -1,0 +1,21 @@
+{
+  "item_id": "shoe_rack-shkaf-za-obuvki-hallensl",
+  "category": "shoe_rack",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skhranenie-na-obuvki/shkaf-za-obuvki-hallenslev-3-otdeleniya-byal-0",
+  "size_mm": [
+    500.0,
+    150.0,
+    1040.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 5556,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.577,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

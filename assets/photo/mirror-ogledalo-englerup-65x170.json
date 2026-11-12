@@ -1,0 +1,21 @@
+{
+  "item_id": "mirror-ogledalo-englerup-65x170",
+  "category": "mirror",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/ogledala/ogledalo-englerup-65x170-s-20-krushki",
+  "size_mm": [
+    650.0,
+    150.0,
+    1700.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8544,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.474,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "ottoman-taburetka-orebo-84x45-sv",
+  "category": "ottoman",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/taburetki/taburetka-orebo-84x45-svetlo-kremava-plyushena",
+  "size_mm": [
+    840.0,
+    450.0,
+    400.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 18118,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.579,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

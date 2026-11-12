@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-skrin-s-3-chekmedzheta-o",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/skrinove/skrin-s-3-chekmedzheta-odense-cvyat-topl-db-cherno",
+  "size_mm": [
+    900.0,
+    450.0,
+    850.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 10140,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.589,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

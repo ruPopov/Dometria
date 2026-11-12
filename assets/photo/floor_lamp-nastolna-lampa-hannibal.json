@@ -1,0 +1,21 @@
+{
+  "item_id": "floor_lamp-nastolna-lampa-hannibal",
+  "category": "floor_lamp",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/domashni-potrebi/osvetlenie/lampi/nastolna-lampa-hannibal-o19xv25-sm-bambuk",
+  "size_mm": [
+    190.0,
+    190.0,
+    250.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 48330,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.576,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

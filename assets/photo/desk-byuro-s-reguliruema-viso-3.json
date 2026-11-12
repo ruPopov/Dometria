@@ -1,0 +1,21 @@
+{
+  "item_id": "desk-byuro-s-reguliruema-viso-3",
+  "category": "desk",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/ofis/reguliruemi-byura/byuro-s-reguliruema-visochina-lundtoft-70x130-bezhovo",
+  "size_mm": [
+    700.0,
+    1300.0,
+    710.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 14367,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.416,
+  "why": "нов модел от Dometria Studio: trellis_single, одобрен от човек"
+}

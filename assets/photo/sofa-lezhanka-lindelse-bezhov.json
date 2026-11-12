@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-lezhanka-lindelse-bezhov",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/lezhanka-lindelse-bezhov-plyush-cherno",
+  "size_mm": [
+    1710.0,
+    730.0,
+    610.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 7826,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.526,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

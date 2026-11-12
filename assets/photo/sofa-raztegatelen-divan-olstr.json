@@ -1,0 +1,21 @@
+{
+  "item_id": "sofa-raztegatelen-divan-olstr",
+  "category": "sofa",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/raztegatelni-divani/raztegatelen-divan-olstrup-15-mesten-siv-tekstil-cvyat-db",
+  "size_mm": [
+    1050.0,
+    740.0,
+    840.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 59008,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.581,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "dining_table-kuhnenska-masa-agerby-90",
+  "category": "dining_table",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-agerby-90x190-stklo-naturalen-db",
+  "size_mm": [
+    900.0,
+    1900.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 4940,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.467,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

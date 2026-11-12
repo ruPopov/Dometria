@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-vitrina-virum-visoka-2-v",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/vitrini/vitrina-virum-visoka-2-vrati-pyask",
+  "size_mm": [
+    800.0,
+    350.0,
+    1870.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 7468,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.588,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

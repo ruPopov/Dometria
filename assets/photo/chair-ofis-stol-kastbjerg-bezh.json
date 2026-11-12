@@ -1,0 +1,21 @@
+{
+  "item_id": "chair-ofis-stol-kastbjerg-bezh",
+  "category": "chair",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/ofis/ofis-stolove/ofis-stol-kastbjerg-bezhov-izkustvena-kozha",
+  "size_mm": [
+    680.0,
+    770.0,
+    1140.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 13518,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.56,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

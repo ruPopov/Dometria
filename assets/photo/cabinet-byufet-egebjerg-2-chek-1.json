@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-byufet-egebjerg-2-chek-1",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/byufeti/byufet-egebjerg-2-chek-1-vrata-siv-svetl-db",
+  "size_mm": [
+    1500.0,
+    420.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 11456,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.568,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

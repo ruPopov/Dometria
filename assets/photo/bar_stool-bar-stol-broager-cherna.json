@@ -1,0 +1,21 @@
+{
+  "item_id": "bar_stool-bar-stol-broager-cherna",
+  "category": "bar_stool",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/bar-stolove-i-bar-masi/bar-stol-broager-cherna-izkustvena-kozha-khrom",
+  "size_mm": [
+    450.0,
+    480.0,
+    890.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 4795,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.543,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

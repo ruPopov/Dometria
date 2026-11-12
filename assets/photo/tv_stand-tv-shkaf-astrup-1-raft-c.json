@@ -1,0 +1,21 @@
+{
+  "item_id": "tv_stand-tv-shkaf-astrup-1-raft-c",
+  "category": "tv_stand",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/dnevna/tv-shkafove/tv-shkaf-astrup-1-raft-cheren",
+  "size_mm": [
+    900.0,
+    240.0,
+    490.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 10520,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.544,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

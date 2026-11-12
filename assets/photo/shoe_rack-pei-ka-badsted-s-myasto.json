@@ -1,0 +1,21 @@
+{
+  "item_id": "shoe_rack-pei-ka-badsted-s-myasto",
+  "category": "shoe_rack",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/koridor/mebeli-za-koridor/peyki-za-koridor/peyka-badsted-s-myasto-za-skhranenie-bezhov-tekstil",
+  "size_mm": [
+    950.0,
+    370.0,
+    450.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 8898,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.573,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

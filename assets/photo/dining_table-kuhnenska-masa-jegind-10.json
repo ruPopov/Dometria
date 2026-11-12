@@ -1,0 +1,21 @@
+{
+  "item_id": "dining_table-kuhnenska-masa-jegind-10",
+  "category": "dining_table",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/kukhnenski-masi/kukhnenska-masa-jegind-o105-byalo-natural",
+  "size_mm": [
+    1100.0,
+    1100.0,
+    750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 14146,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.429,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

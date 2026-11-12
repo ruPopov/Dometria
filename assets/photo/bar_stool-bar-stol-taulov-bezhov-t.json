@@ -1,0 +1,21 @@
+{
+  "item_id": "bar_stool-bar-stol-taulov-bezhov-t",
+  "category": "bar_stool",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/trapezariya/bar-stolove-i-bar-masi/bar-stol-taulov-bezhov-tekstil-khrom",
+  "size_mm": [
+    530.0,
+    450.0,
+    830.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 7762,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.544,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}

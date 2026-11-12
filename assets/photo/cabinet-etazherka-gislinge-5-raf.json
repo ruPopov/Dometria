@@ -1,0 +1,21 @@
+{
+  "item_id": "cabinet-etazherka-gislinge-5-raf",
+  "category": "cabinet",
+  "builder": "trellis",
+  "product_url": "https://jysk.bg/skhranenie/etazherki/etazherka-gislinge-5-rafta-byala",
+  "size_mm": [
+    670.0,
+    250.0,
+    1750.0
+  ],
+  "size_from": "ръчно",
+  "parts": 0,
+  "faces": 14140,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.496,
+  "why": "внесен от JYSK: trellis_single, одобрен от човек"
+}
