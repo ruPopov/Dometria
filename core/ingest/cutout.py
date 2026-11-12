@@ -94,3 +94,40 @@ def cut(src: Path, out: Path, box: tuple[float, float, float, float] | None = No
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(rgba, "RGBA").save(out, optimize=True)
     return {"path": str(out), "share": round(дял, 3), "size": [int(x1_ - x0_), int(y1_ - y0_)]}
+
+
+def _равен_фон(a: np.ndarray, праг: int = 8) -> np.ndarray | None:
+    """Снимка на равен фон (packshot): фонът е един тон по краищата — всичко,
+    свързано с краищата и близо до него, е фон. Хваща и бял скрин на почти бял
+    фон, където моделите (rembg, а и самият TRELLIS) не намират предмета и
+    TRELLIS „опича“ сянката — черен модел. None, ако фонът не е равен."""
+    from scipy import ndimage
+
+    краища = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]).astype(np.int16)
+    фон = np.median(краища, axis=0)
+    if np.mean(np.abs(краища - фон).max(axis=1) < праг) < 0.9:          # краищата не са един тон
+        return None
+    близо = np.abs(a.astype(np.int16) - фон).max(axis=2) < праг
+    етикети, _ = ndimage.label(близо)
+    по_края = set(np.unique(np.concatenate([етикети[0], етикети[-1], етикети[:, 0], етикети[:, -1]]))) - {0}
+    return ndimage.binary_opening(~np.isin(етикети, list(по_края)), iterations=2)
+
+
+def for_trellis(src: Path, out: Path, pad: int = 12) -> dict:
+    """Снимката за TRELLIS с прозрачен фон: при равен фон — по тона на фона,
+    иначе — rembg. Така TRELLIS не гадае сам кое е предметът."""
+    from PIL import Image
+
+    img = Image.open(src).convert("RGB")
+    a = np.asarray(img)
+    маска = _равен_фон(a)
+    if маска is None or not (НАЙ_МАЛКО <= маска.mean() <= НАЙ_МНОГО):
+        return cut(src, out, None, pad) | {"how": "rembg"}
+    маска = _чисто(маска)
+    ys, xs = np.where(маска)
+    y0, y1 = max(0, ys.min() - pad), min(маска.shape[0], ys.max() + pad + 1)
+    x0, x1 = max(0, xs.min() - pad), min(маска.shape[1], xs.max() + pad + 1)
+    rgba = np.dstack([a, (маска * 255).astype(np.uint8)])[y0:y1, x0:x1]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(rgba, "RGBA").save(out, optimize=True)
+    return {"path": str(out), "share": round(float(маска.mean()), 3), "size": [int(x1 - x0), int(y1 - y0)], "how": "равен фон"}

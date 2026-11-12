@@ -443,6 +443,10 @@ def _follow(rec_id, cid, client, lock, waiting) -> ProductRecord:
                                                                     if c.credits_consumed is not None else ""), 100)
     url = (task.get("output") or {}).get("model_url")
     client.download(url, folder / "raw.glb")
+    if от_fal:                                   # входът беше потъмнен (fal.GAIN) — текстурата обратно
+        shutil.copy2(folder / "raw.glb", folder / "raw.fal.glb")
+        if fal.brighten_glb(folder / "raw.glb"):
+            c.event(c.status, f"текстурата е изсветлена ×{1 / fal.GAIN:.2f} (входът е потъмнен за TRELLIS)")
     c.raw_path = str(folder / "raw.glb")
     rec.save()
     return _local(rec_id, cid, lock, waiting)

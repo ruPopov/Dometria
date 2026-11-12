@@ -69,9 +69,13 @@ class Състояние:
     def __init__(self, target: int, max_usd: float, price: float):
         self.lock = threading.Lock()
         стар = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-        self.d = {"started": datetime.now().isoformat(timespec="seconds"), "running": True, "target": target,
-                  "max_usd": max_usd, "price_usd": price, "submits": стар.get("submits", 0) if стар.get("running") else 0,
-                  "items": {}}
+        self.run = стар.get("run", 1) + 1 if стар else 1
+        # предишните пакети остават: целта, разходът и записите се трупат
+        self.d = {"started": datetime.now().isoformat(timespec="seconds"), "running": True, "run": self.run,
+                  "target": стар.get("target", 0) + target, "run_target": target,
+                  "max_usd": max_usd, "price_usd": price, "submits": стар.get("submits", 0),
+                  "run_submits_from": стар.get("submits", 0),
+                  "items": {u: i for u, i in стар.get("items", {}).items() if i.get("status") in ("approved", "failed")}}
         self.save()
 
     def save(self) -> None:
@@ -85,12 +89,13 @@ class Състояние:
             self.d["items"].setdefault(url, {}).update(kw, at=datetime.now().isoformat(timespec="seconds"))
             self.save()
 
-    def брой(self, status: str) -> int:
-        return sum(1 for i in self.d["items"].values() if i.get("status") == status)
+    def брой(self, status: str, само_този: bool = True) -> int:
+        return sum(1 for i in self.d["items"].values()
+                   if i.get("status") == status and (not само_този or i.get("run") == self.run))
 
     def може_заявка(self) -> bool:
-        with self.lock:
-            if (self.d["submits"] + 1) * self.d["price_usd"] > self.d["max_usd"] + 1e-9:
+        with self.lock:                                     # --max-usd е за този пакет
+            if (self.d["submits"] - self.d["run_submits_from"] + 1) * self.d["price_usd"] > self.d["max_usd"] + 1e-9:
                 return False
             self.d["submits"] += 1
             self.save()
@@ -115,7 +120,7 @@ def _име(u: str) -> str:
     return max(u.split("/")[5:], key=lambda x: len(x.split("-")))
 
 
-def избери(адреси: list[str], вече: set[str], target: int) -> list[tuple[str, str, str, str]]:
+def избери(адреси: list[str], вече: set[str], target: int, стаи: set[str] | None = None) -> list[tuple[str, str, str, str]]:
     """[(адрес, раздел, стая, вид)] — по квоти и раздели на ред, без разновидности."""
     по_раздел: dict[str, list[str]] = collections.defaultdict(list)
     родители = {u.rsplit("/", 1)[0] for u in адреси}
@@ -142,17 +147,27 @@ def избери(адреси: list[str], вече: set[str], target: int) -> li
                 видени.add(ключ)
                 уникални.append(u)
         по_раздел[раздел] = уникални
-    мащаб = target / sum(КВОТИ.values())
-    избрани = []
-    for стая, квота in КВОТИ.items():
+    квоти = {с: к for с, к in КВОТИ.items() if not стаи or с in стаи}
+    мащаб = target / sum(квоти.values())
+    по_стая = {}
+    for стая, квота in квоти.items():
         раздели = [р for р in РАЗДЕЛИ if РАЗДЕЛИ[р][0] == стая and по_раздел.get(р)]
         опашки = {р: list(по_раздел[р]) for р in раздели}
         нужни = max(1, round(квота * мащаб * 1.35))         # с резерв — част от продуктите отпадат
+        ред = []
         while нужни > 0 and any(опашки.values()):
             for р in раздели:
                 if опашки[р] and нужни > 0:
-                    избрани.append((опашки[р].pop(0), р, стая, РАЗДЕЛИ[р][1]))
+                    ред.append((опашки[р].pop(0), р, стая, РАЗДЕЛИ[р][1]))
                     нужни -= 1
+        по_стая[стая] = ред
+    # стаите на ред според дела си: ако почти нищо не отпада, целта се стига с всички стаи,
+    # а не с първите две (така първият пакет изчерпа хола и спалнята)
+    избрани, взети = [], collections.Counter()
+    while any(по_стая.values()):
+        стая = min((с for с in по_стая if по_стая[с]), key=lambda с: взети[с] / квоти[с])
+        избрани.append(по_стая[стая].pop(0))
+        взети[стая] += 1
     return избрани
 
 
@@ -257,7 +272,7 @@ def един(адрес: str, раздел: str, стая: str, вид: str, st:
     if стая == "детска":
         patch_item(rec.catalogue_id, {"rooms": ["kids"]})
     st.item(адрес, status="approved", item=rec.catalogue_id, style=избран, confidence=rec.model.model_confidence)
-    if st.брой("approved") >= st.d["target"]:
+    if st.брой("approved") >= st.d["run_target"]:
         стоп.set()
 
 
@@ -268,6 +283,7 @@ def main() -> None:
     a.add_argument("--max-usd", type=float, default=6.0)
     a.add_argument("--workers", type=int, default=12)
     a.add_argument("--blender", type=int, default=3)
+    a.add_argument("--rooms", default="", help="само тези стаи, със запетая: кабинет,детска")
     a.add_argument("--dry", action="store_true")
     args = a.parse_args()
 
@@ -282,7 +298,8 @@ def main() -> None:
     база = {"jysk": "https://jysk.bg"}[args.shop]
     вече = {i.product.url.split("?")[0].rstrip("/") for i in load().items if i.product}
     вече |= {h["url"].split("?")[0].rstrip("/") for h in history()}
-    избрани = избери(sitemap(база), вече, args.target)
+    стаи = {x.strip() for x in args.rooms.split(",") if x.strip()} or None
+    избрани = избери(sitemap(база), вече, args.target, стаи)
     print(f"избрани {len(избрани)}: " + ", ".join(f"{k} {v}" for k, v in collections.Counter(x[2] for x in избрани).items()), flush=True)
     if args.dry:
         for x in избрани:
@@ -290,7 +307,7 @@ def main() -> None:
         return
     st = Състояние(args.target, args.max_usd, fal.PRICE_USD)
     for адрес, раздел, стая, _ in избрани:
-        st.d["items"][адрес] = {"status": "waiting", "room": стая, "section": раздел}
+        st.d["items"][адрес] = {"status": "waiting", "room": стая, "section": раздел, "run": st.run}
     st.save()
     blender, четене, стоп = threading.Semaphore(args.blender), threading.Semaphore(4), threading.Event()
     стилове = collections.Counter({s: 0 for s in СТИЛ_ДУМИ})
@@ -301,7 +318,7 @@ def main() -> None:
             while опашка or текущи:
                 while опашка and len(текущи) < args.workers and not стоп.is_set():
                     # не пускай повече, отколкото още трябват (с малко резерв за отпадналите)
-                    if st.брой("approved") + len(текущи) >= args.target + 6:
+                    if st.брой("approved") + len(текущи) >= args.target + 6:      # този пакет
                         break
                     x = опашка.pop(0)
                     f = pool.submit(един, *x, st, blender, четене, стилове, стоп)

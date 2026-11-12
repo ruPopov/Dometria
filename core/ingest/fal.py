@@ -81,25 +81,107 @@ def redact(text: str, key: str | None = None) -> str:
     return re.sub(r"(?i)(authorization:\s*key\s+)\S+", r"\1***", text)
 
 
-def image_data_uri(path: Path) -> str:
-    """Снимката като вграден адрес: JPEG до 1536 px, на бял фон при прозрачност."""
+# Светлите предмети излизаха с черна текстура: TRELLIS прелива над 255 и бялото се
+# завърта към 0 (скрин KORUP: средна яркост 1,6 от 255). Предметът се изпраща потъмнен
+# (×GAIN) на чисто бял фон, а свалената текстура се изсветлява обратно (brighten_glb).
+GAIN = 0.82
+
+
+def _за_trellis(path: Path):
+    """Предметът потъмнен на чисто бял фон. Снимка без прозрачност първо се изрязва
+    (core.ingest.cutout.for_trellis); ако не стане — праща се както е."""
+    import tempfile
+
+    import numpy as np
     from PIL import Image
 
-    try:
-        with Image.open(path) as img:
+    with Image.open(path) as img:
+        img.load()
+        img = img.convert("RGBA") if img.mode in ("RGBA", "LA", "P") else img.convert("RGB")
+    if img.mode == "RGB":
+        from core.ingest import cutout
+
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                рез = cutout.for_trellis(path, Path(tmp) / "cut.png")
+                with Image.open(рез["path"]) as cut:
+                    img = cut.convert("RGBA")
+            except (cutout.CutoutError, OSError, ValueError):
+                return img                                   # без маска: както досега
+    a = np.asarray(img).astype(np.float32)
+    rgb, alpha = a[..., :3] * GAIN, a[..., 3:4] / 255.0
+    предмет = Image.fromarray((rgb * alpha + 255.0 * (1 - alpha)).round().astype(np.uint8), "RGB")
+    # на квадратно бяло платно с поле — предметът в средата, както TRELLIS го очаква
+    страна = int(max(предмет.size) * 1.15)
+    платно = Image.new("RGB", (страна, страна), (255, 255, 255))
+    платно.paste(предмет, ((страна - предмет.width) // 2, (страна - предмет.height) // 2))
+    return платно
+
+
+def brighten_glb(path: Path, gain: float = 1 / GAIN) -> bool:
+    """Текстурата за цвят в GLB — по-светла (обратното на GAIN). Пипат се само
+    байтовете на снимката; геометрията и всичко друго остават. Връща дали е сменена."""
+    import json as _json
+    import struct
+
+    import numpy as np
+    from PIL import Image
+
+    data = path.read_bytes()
+    n = struct.unpack("<I", data[12:16])[0]
+    gltf = _json.loads(data[20:20 + n])
+    rest = data[20 + n:]
+    binary = rest[8:8 + struct.unpack("<I", rest[:4])[0]]
+    цветни = {m.get("pbrMetallicRoughness", {}).get("baseColorTexture", {}).get("index")
+              for m in gltf.get("materials", [])} - {None}
+    снимки = {gltf["textures"][t]["source"] for t in цветни}
+    if not снимки:
+        return False
+    изгледи = gltf["bufferViews"]
+    нови = {}
+    for i in снимки:
+        bv = изгледи[gltf["images"][i]["bufferView"]]
+        стари = binary[bv.get("byteOffset", 0):bv.get("byteOffset", 0) + bv["byteLength"]]
+        with Image.open(io.BytesIO(стари)) as img:
             img.load()
-            if img.mode in ("RGBA", "LA", "P"):
-                img = img.convert("RGBA")
-                фон = Image.new("RGB", img.size, (255, 255, 255))
-                фон.paste(img, mask=img.split()[3])
-                img = фон
-            else:
-                img = img.convert("RGB")
-            if min(img.size) < 256:
-                raise GeneratorError("bad_image", f"снимката {path.name} е под 256 px — твърде малка за модел")
-            img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
-            buf = io.BytesIO()
-            img.save(buf, "JPEG", quality=92)
+            режим = "RGBA" if "A" in img.getbands() else "RGB"
+            a = np.asarray(img.convert(режим)).astype(np.float32)
+        a[..., :3] = np.clip(a[..., :3] * gain, 0, 255)
+        buf = io.BytesIO()
+        Image.fromarray(a.round().astype(np.uint8), режим).save(buf, "PNG")
+        нови[gltf["images"][i]["bufferView"]] = (buf.getvalue(), i)
+    out = bytearray()
+    for k in sorted(range(len(изгледи)), key=lambda k: изгледи[k].get("byteOffset", 0)):
+        bv = изгледи[k]
+        парче = нови[k][0] if k in нови else binary[bv.get("byteOffset", 0):bv.get("byteOffset", 0) + bv["byteLength"]]
+        out += b"\x00" * (-len(out) % 4)
+        bv["byteOffset"], bv["byteLength"] = len(out), len(парче)
+        out += парче
+    for _, i in нови.values():
+        gltf["images"][i]["mimeType"] = "image/png"
+    out += b"\x00" * (-len(out) % 4)
+    gltf["buffers"][0]["byteLength"] = len(out)
+    chunk = _json.dumps(gltf, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    chunk += b" " * (-len(chunk) % 4)
+    body = struct.pack("<I", len(chunk)) + b"JSON" + chunk + struct.pack("<I", len(out)) + b"BIN\x00" + bytes(out)
+    path.write_bytes(b"glTF" + struct.pack("<II", 2, 12 + len(body)) + body)
+    return True
+
+
+def image_data_uri(path: Path) -> str:
+    """Снимката като вграден адрес: JPEG до 1536 px — предметът изрязан, потъмнен
+    (×GAIN) и на чисто бял фон (`_за_trellis`)."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as оригинал:                  # размерът — на самата снимка, не на изрязаното
+            малка = min(оригинал.size) < 256
+        img = _за_trellis(path)
+        if малка:
+            raise GeneratorError("bad_image", f"снимката {path.name} е под 256 px — твърде малка за модел")
+        img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=92)
     except GeneratorError:
         raise
     except Exception as error:

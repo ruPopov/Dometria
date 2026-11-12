@@ -89,3 +89,23 @@ def test_шевовете_на_текстурата_не_са_висящи_па�
     готов = trimesh.load(out, force="mesh", process=False)
     готов.merge_vertices(merge_tex=True, merge_norm=True)
     assert готов.is_watertight, "без дупки"
+
+
+
+@pytest.mark.skipif(not BLENDER.exists(), reason="няма Blender")
+def test_сянката_на_пода_се_маха(tmp_path):
+    """Регресия (12.11.2026): сянката от снимката ставаше плоча под масата (JEGIND,
+    HALSKOV). Плочата извън отпечатъка се маха, краката остават, размерите — истинските."""
+    плот = trimesh.creation.box((1.0, 0.04, 0.6)).apply_translation((0, 0.43, 0))
+    крака = [trimesh.creation.box((0.04, 0.42, 0.04)).apply_translation((x, 0.21, z))
+             for x in (-0.45, 0.45) for z in (-0.25, 0.25)]
+    сянка = trimesh.creation.box((1.8, 0.004, 1.2)).apply_translation((0.3, 0.002, 0.2))   # по-широка, встрани
+    trimesh.util.concatenate([плот, *крака, сянка]).export(tmp_path / "raw.glb")
+    истински = (1000.0, 600.0, 450.0)
+    отчет = normalize_external(tmp_path / "raw.glb", tmp_path / "out.glb", истински, "coffee_table")
+    assert any("сянката" in n for n in отчет.get("notes", [])), отчет
+    готов = trimesh.load(tmp_path / "out.glb", force="mesh", process=False)
+    m = measure_glb(tmp_path / "out.glb")
+    assert np.allclose(m["size_mm"], истински, atol=3.0), m       # без плочата — масата е колкото е
+    ниски = готов.vertices[готов.vertices[:, 1] < 0.01]
+    assert len(ниски) and np.ptp(ниски[:, 0]) < 1.0                # долу са само краката, не плоча 1,8 м

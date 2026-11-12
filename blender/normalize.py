@@ -170,6 +170,85 @@ def _махни_висящите(обект) -> tuple[int, int]:
     return махнати, len(острови) - махнати
 
 
+def _махни_сянката(обект) -> int:
+    """Сянката на пода от снимката: TRELLIS я прави плоча под предмета и около него.
+    Махат се стените изцяло в долните 2 % от височината, които
+    **гледат нагоре** (горната страна на плочата под масата — дъното на шкафа и
+    капачките на краката гледат надолу и остават), или са **извън** отпечатъка
+    (ръбът на плочата встрани). Вика се след мащаба, с пода на z = 0."""
+    import bmesh
+    from mathutils.geometry import convex_hull_2d
+
+    bm = bmesh.new()
+    bm.from_mesh(обект.data)
+    zs = [v.co.z for v in bm.verts]
+    if not zs:
+        bm.free()
+        return 0
+    дъно, връх = min(zs), max(zs)
+    пояс = дъно + 0.02 * (връх - дъно)
+    горе = [(v.co.x, v.co.y) for v in bm.verts if v.co.z > пояс]
+    if len(горе) < 10:
+        bm.free()
+        return 0
+    обвивка = [горе[i] for i in convex_hull_2d(горе)]
+    cx = sum(x for x, _ in обвивка) / len(обвивка)
+    cy = sum(y for _, y in обвивка) / len(обвивка)
+    обвивка = [(cx + (x - cx) * 1.01, cy + (y - cy) * 1.01) for x, y in обвивка]
+
+    def вътре(x, y) -> bool:
+        в = False
+        for (x1, y1), (x2, y2) in zip(обвивка, обвивка[1:] + обвивка[:1]):
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                в = not в
+        return в
+
+    за_махане = []
+    for f in bm.faces:
+        if all(v.co.z <= пояс for v in f.verts):
+            c = f.calc_center_median()
+            if f.normal.z > 0.8 or not вътре(c.x, c.y):        # гледа нагоре (горната страна на плочата) или е встрани
+                за_махане.append(f)
+    if за_махане:
+        bmesh.ops.delete(bm, geom=за_махане, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    # плочата като отделно парче: почти плоско (под 3 % от височината), на пода и не
+    # самият предмет — материалът на TRELLIS е двустранен и тя личи и отгоре
+    bm.faces.ensure_lookup_table()
+    видени, острови = set(), []
+    for f in bm.faces:
+        if f.index in видени:
+            continue
+        стек, остров = [f], []
+        видени.add(f.index)
+        while стек:
+            x = стек.pop()
+            остров.append(x)
+            for e in x.edges:
+                for y in e.link_faces:
+                    if y.index not in видени:
+                        видени.add(y.index)
+                        стек.append(y)
+        острови.append(остров)
+    if len(острови) > 1:
+        най_голям = max(острови, key=len)
+        плочи = []
+        for остров in острови:
+            if остров is най_голям:
+                continue
+            zs = [v.co.z for f in остров for v in f.verts]
+            if max(zs) - min(zs) < 0.03 * (връх - дъно) and min(zs) <= пояс:
+                плочи += остров
+        if плочи:
+            bmesh.ops.delete(bm, geom=плочи, context="FACES")
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+            за_махане += плочи
+    if за_махане:
+        bm.to_mesh(обект.data)
+    bm.free()
+    return len(за_махане)
+
+
 def _опрости_до(обект, най_много: int) -> int:
     """Стените (триъгълници) — най-много толкова. Връща новия им брой."""
     стени = sum(len(p.vertices) - 2 for p in обект.data.polygons)
@@ -267,6 +346,16 @@ def main() -> None:
     lo, hi = _габарит(обект)
     обект.location = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
     bpy.ops.object.transform_apply(location=True)
+    сянка = _махни_сянката(обект)
+    if сянка:
+        бележки.append(f"махната сянката на пода от снимката ({сянка} стени извън отпечатъка)")
+        lo, hi = _габарит(обект)                       # без плочата отпечатъкът е по-малък — пак до размерите
+        сега = _размер(обект)
+        обект.scale = [a.width / сега[0], a.depth / сега[1], a.height / сега[2]]
+        bpy.ops.object.transform_apply(scale=True)
+        lo, hi = _габарит(обект)
+        обект.location = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
+        bpy.ops.object.transform_apply(location=True)
     материали = _материали(обект, a.max_texture)
     сурови_стени = sum(len(p.vertices) - 2 for p in обект.data.polygons)
     лица = _опрости_до(обект, a.max_faces)

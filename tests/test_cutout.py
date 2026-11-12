@@ -102,3 +102,37 @@ def test_стилът_по_името_и_изравнен():
     брой = collections.Counter({"nordic": 20, "modern": 2, "classic": 3})
     assert пакет.стил("Маса натурален дъб", брой) != "nordic"                   # твърде напред — изравнява
     assert пакет.стил("Табуретка", collections.Counter({"nordic": 5, "modern": 1, "classic": 3})) == "modern"
+
+
+
+def test_бял_предмет_на_почти_бял_фон_отива_потъмнен_на_бяло(tmp_path):
+    """Регресия (12.11.2026): белият скрин KORUP на фон 245 излизаше с черна текстура —
+    TRELLIS прелива над 255. Към него отива предметът ×GAIN на чисто бял фон."""
+    import base64
+    import io
+
+    a = np.full((600, 500, 3), 245, np.uint8)
+    a[100:520, 120:380] = 252                                  # бял скрин
+    a[100:520, 370:380] = 205                                  # сянката по ръба му
+    Image.fromarray(a).save(tmp_path / "korup.jpg")
+    uri = fal.image_data_uri(tmp_path / "korup.jpg")
+    img = np.asarray(Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))).convert("RGB")).astype(int)
+    assert (img[:5, :5] >= 250).all()                           # фонът — чисто бял
+    средата = img[img.shape[0] // 2, img.shape[1] // 2]
+    assert (abs(средата - 252 * fal.GAIN) <= 6).all()           # предметът — потъмнен, не 252
+    assert img.shape[0] == img.shape[1]                          # квадратно платно
+
+
+def test_текстурата_се_изсветлява_обратно(tmp_path):
+    import trimesh
+
+    вид = trimesh.visual.TextureVisuals(uv=np.random.default_rng(1).random((8, 2)),
+                                        image=Image.new("RGB", (64, 64), (150, 120, 90)))
+    trimesh.Trimesh(trimesh.creation.box().vertices, trimesh.creation.box().faces, visual=вид,
+                    process=False).export(tmp_path / "raw.glb")
+    преди = trimesh.load(tmp_path / "raw.glb", force="mesh", process=False)
+    assert fal.brighten_glb(tmp_path / "raw.glb")
+    след = trimesh.load(tmp_path / "raw.glb", force="mesh", process=False)
+    цвят = np.asarray(след.visual.material.baseColorTexture.convert("RGB"))[0, 0]
+    assert list(цвят) == [round(min(255, v / fal.GAIN)) for v in (150, 120, 90)]
+    assert np.allclose(преди.vertices, след.vertices) and len(преди.faces) == len(след.faces)
