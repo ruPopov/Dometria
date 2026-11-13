@@ -77,7 +77,6 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
 
         t.goto(адрес)
         assert "сам снима" in t.inner_text("#lead-auto") and t.is_hidden("#lead-manual")
-        t.fill("#s-ceil", "264")
         if КАДРИ:
             t.screenshot(path=f"{КАДРИ}/a1-start.png", full_page=True)
         t.click('[data-ck="none"]')
@@ -90,20 +89,20 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
               window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', s.aim ||
                 {alpha: (s.yaw - 90 + 360) % 360, beta: 90 + s.pitch, gamma: 0})); }, 30); }""")
         t.click("#start-go")
-        # 1) ъглите на стаята — горе, при тавана (височината му е въведена)
+        # 1) ъглите на стаята: първият долу и горе (оттам е височината), останалите горе, накрая пак първият
         t.wait_for_selector("#live:not([hidden])")
-        assert "тавана" in t.inner_text("#step-hint")
-        for x, y in сцена_.СТАЯ:
-            a = scan3d._ъгли_към(*сцена_.към_човека(x, y), 2640.0, 1400.0, scan.РЪКА_MM)
+        assert "пода" in t.inner_text("#step-hint")
+        точки = [(*сцена_.СТАЯ[0], 0.0), *[(x, y, 2640.0) for x, y in сцена_.СТАЯ], (*сцена_.СТАЯ[0], 2640.0)]
+        for x, y, z in точки:
+            a = scan3d._ъгли_към(*сцена_.към_човека(x, y), z, 1400.0, scan.РЪКА_MM)
             t.evaluate("a => { window.__spin.aim = {alpha: a[0], beta: a[1], gamma: a[2]}; }", a)
             t.wait_for_timeout(450)
             t.wait_for_function("document.querySelector('.scan-cross').classList.contains('steady')")
             with t.expect_response(lambda r: "/mark" in r.url) as отговор:
                 t.click("#mark")
             assert отговор.value.status == 200, отговор.value.text()
-        with t.expect_response(lambda r: "/mark" in r.url):
-            t.click("#next")                                        # „Затвори стаята“
-        t.wait_for_function("document.querySelector('#next').dataset.act === 'auto'")
+        t.wait_for_function("document.querySelector('#next').dataset.act === 'auto'")     # затвори се сама
+        assert "16.56" in t.inner_text("#step-hint") and "4,60" in t.inner_text("#step-hint")   # размерите — за проверка
         if КАДРИ:
             t.screenshot(path=f"{КАДРИ}/a1b-corners.png")
         # 2) сканирането
@@ -139,6 +138,7 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
             к.wait_for_timeout(1500)
             к.screenshot(path=f"{КАДРИ}/a4-desktop.png")
         assert "go" in t.get_attribute("#auto-done", "class")
+        assert к.evaluate("document.querySelector('#watch-cloud') !== null")
         with t.expect_response(lambda r: r.url.endswith("/outline"), timeout=90000) as отговор:
             t.click("#auto-done")
         assert отговор.value.status == 200, отговор.value.text()

@@ -118,10 +118,12 @@ function stepText(){
   const s = scan;
   if(!s.polygon){
     if(s.corners.length === 1 && !s.ceiling_mm && !skippedHeight)
-      return [t('Височина на тавана'), t('Вдигнете кръстчето към същия ъгъл горе, при тавана.')];
+      return [t('Същият ъгъл — горе'), AUTO ? t('Вдигнете кръстчето право нагоре по същия ъгъл — до тавана или до корниза. Към същата височина ще сочите и при останалите ъгли.')
+        : t('Вдигнете кръстчето към същия ъгъл горе, при тавана.')];
     return [t('Ъгъл {номер}', {номер: s.corners.length + 1}),
-      s.corners.length ? t('Следващият ъгъл по ред. Ако е скрит зад мебел — насочете към същия ъгъл при тавана.')
-        : s.ceiling_mm ? t('Насочете кръстчето към ъгъл на стаята — горе, където стените срещат тавана.')
+      s.corners.length ? (AUTO && s.ceiling_mm ? t('Следващият ъгъл по ред — горе, на същата височина като първия. Накрая посочете пак първия ъгъл или натиснете „Затвори стаята“.')
+        : t('Следващият ъгъл по ред. Ако е скрит зад мебел — насочете към същия ъгъл при тавана.'))
+        : AUTO ? t('Първият ъгъл се мери долу: насочете кръстчето там, където двете стени срещат пода. Изберете ъгъл, който се вижда добре.')
         : t('Застанете в средата на стаята. Насочете кръстчето към ъгъл, където стената среща пода.')];
   }
   if(mode === 'opening') return [t('Врата или прозорец'), s.pending === 'opening'
@@ -131,6 +133,8 @@ function stepText(){
     if(s.pending === 'furniture-top') return [t('Мебел — височина'), t('Горният преден ръб на мебелта. Тук се прави и снимка.')];
     return [t('Мебел'), category ? t('Преден ъгъл на мебелта, където стъпва на пода.') : t('Изберете вида на мебелта долу.')];
   }
+  const size = t('{площ} m², стени: {стени} м.', {площ: s.area_m2, стени: s.walls.map(w => m(w.length_mm)).join(' · ')});
+  if(AUTO && !s.auto?.ok) return [t('Вярна ли е стаята?'), size + ' ' + t('Ако размерите не приличат на истинските — „Назад“ и посочете ъглите пак. Ако са добре — „Сканирай в 3D“, без да мърдате от мястото си.')];
   return [t('Стаята е затворена'), AUTO ? t('Добавете вратите и прозорците, после „Сканирай в 3D“ — мебелите се заснемат сами. Не мърдайте от мястото си.')
     : t('Добавете вратите, прозорците и мебелите, после „Провери“.')];
 }
@@ -216,7 +220,7 @@ function showCheck(){
 let resumeAuto = () => {};
 async function startPhone(){
   for(const id of ['lead', 'facts']){ $(`#${id}-auto`).hidden = !AUTO; $(`#${id}-manual`).hidden = AUTO; }
-  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO; $('#ceil-field').hidden = !AUTO;
+  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO;
   if(KEY){
     $('#paired').hidden = false;
     $('#to-manual').href = `/scan?k=${KEY}&manual`; $('#to-auto').href = `/scan?k=${KEY}`;
@@ -257,8 +261,6 @@ async function startPhone(){
         height_cm: parseFloat($('#s-height').value.replace(',', '.')), auto: AUTO});
       if(AUTO){
         // 1) ъглите с кръстчето (долу), 2) сканирането — моделът ляга в отбелязаната стая
-        const ceil = parseFloat($('#s-ceil').value.replace(',', '.'));
-        if(ceil) scan = await post(`/api/scan/${scan.id}/mark`, {step: 'ceiling', ceiling_mm: ceil * 10});
         const {run} = await import('./scan-auto.js');
         resumeAuto = () => {
           $('#check').hidden = true; $('#live').hidden = true; $('#auto').hidden = false;
@@ -352,11 +354,13 @@ async function startWatch(){
     $('#watch-plan').hidden = !!s.auto && !s.polygon;
     $('#watch-cloud').hidden = !s.auto;
     if(cloud && s.auto?.room) cloud.setRoom(s.auto.room);
+    cloud?.setEye(s.height_mm);
     if(s.auto && cloudOf !== s.id){                      // автоматичното сканиране: 3D моделът на живо
       const id = cloudOf = s.id;
       import('./scan-auto.js').then(({CloudView, followCloud}) => {
         if(cloud) cloud.reset(); else cloud = new CloudView($('#watch-cloud'), {orbit: true});
         if(current?.auto?.room) cloud.setRoom(current.auto.room);
+        cloud.setEye(current?.height_mm);
         followCloud(cloud, id, () => cloudOf === id);
       });
     }

@@ -18,7 +18,6 @@
  "Премерена с рулетка стена": "A tape-measured wall",
  "Истинската ѝ дължина, см": "Its real length, cm",
  "Калибрирай": "Calibrate",
- "Височина на тавана, см": "Ceiling height, cm",
  "Обратно към сканирането": "Back to scanning",
  "Построй в 3D": "Build in 3D",
  "Сканиране на живо": "Live scan",
@@ -85,8 +84,6 @@
  "±3–8 % (оценка от снимките, без калибриране)": "±3–8% (estimated from the pictures, not calibrated)",
  "Две стъпки от едно и също място. Първо посочвате с кръстчето ъглите на стаята — така стените са точни. После бавно се завъртате, телефонът сам снима и в стаята се появяват мебелите в 3D. Празното в модела е това, което още не е заснето.": "Two steps from the same spot. First you point the crosshair at the corners of the room — that makes the walls accurate. Then you turn slowly, the phone takes the pictures by itself and the furniture appears in the room in 3D. Whatever is empty in the model has not been captured yet.",
  "<b>Точност</b> Стените идват от ъглите, които посочвате: около 2–4 % от дължината, с една премерена стена — 1–2 %. Мебелите се оценяват от снимките и са по-груби. Това не е лазерно мерене.": "<b>Accuracy</b> The walls come from the corners you point at: about 2–4% of the length, 1–2% with one tape-measured wall. Furniture is estimated from the pictures and is rougher. This is not laser measurement.",
- "<b>Преди да започнете</b> Светнете лампите и застанете там, откъдето се виждат всички ъгли при тавана. Не мърдайте от това място до края — въртите се, без да ходите.": "<b>Before you start</b> Switch on the lights and stand where every ceiling corner is visible. Do not move from that spot until the end — turn around without walking.",
- "Ако я знаете, ъглите се посочват горе, при тавана — там не ги закриват мебели. Ако не я знаете, оставете празно: първият ъгъл се посочва долу и горе.": "If you know it, the corners are pointed at up by the ceiling — no furniture hides them there. If not, leave it empty: the first corner is pointed at both at the floor and at the ceiling.",
  "кадърът не съвпадна с отбелязаната стая — стойте на мястото, от което посочихте ъглите": "the frame did not match the marked room — stay on the spot you marked the corners from",
  "QR код за телефона": "QR code for the phone",
  "Сканирайте кода с камерата на телефона": "Scan the code with your phone camera",
@@ -96,5 +93,7 @@
  "Стаята се строи в 3D. Планът се отваря на компютъра, от който сканирахте кода.": "The room is being built in 3D. The plan opens on the computer you scanned the code from.",
  "Сканирай още една стая": "Scan another room",
  "кодът от компютъра е изтекъл — сканирайте го отново": "the code from the computer has expired — scan it again",
- "Сканирайте кода с телефона си и започнете — стаята ще се появи тук, докато я снимате.": "Scan the code with your phone and start — the room will appear here while you capture it."
+ "Сканирайте кода с телефона си и започнете — стаята ще се появи тук, докато я снимате.": "Scan the code with your phone and start — the room will appear here while you capture it.",
+ "<b>Преди да започнете</b> Светнете лампите и застанете там, откъдето се виждат всички горни ъгли на стаята и поне един ъгъл на пода. Не мърдайте от това място до края — въртите се, без да ходите.": "<b>Before you start</b> Switch on the lights and stand where every upper corner of the room and at least one floor corner is visible. Do not move from that spot until the end — turn around without walking.",
+ "Височина на тавана, см": "Ceiling height, cm"
 }

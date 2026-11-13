@@ -353,7 +353,13 @@ def mark(scan_id: str, owner: int, data: dict) -> dict:
                     нов["photo"] = str(data["photo"])[:80]
             s["marks"].append(нов)
             try:
-                compute(s, strict=True)                # лошото отбелязване не влиза в сесията
+                g = compute(s, strict=True)            # лошото отбелязване не влиза в сесията
+                # ъгъл, посочен пак върху първия → стаята се затваря (хората обикалят и се връщат на него)
+                if стъпка == "corner" and len(g["corners"]) >= 4 and not g["polygon"]:
+                    първи, последен = g["corners"][0], g["corners"][-1]
+                    if math.dist(първи, последен) < max(400.0, 0.15 * math.hypot(*първи)):
+                        s["marks"][-1] = {"step": "close"}
+                        compute(s, strict=True)
             except ScanError:
                 s["marks"].pop()
                 raise

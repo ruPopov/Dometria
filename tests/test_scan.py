@@ -215,3 +215,10 @@ def test_ключът_от_qr_кода(tmp_path, monkeypatch):
     assert scan.pair(8) != ключ and scan.paired(ключ) == 7                 # новият ключ не гаси стария
     monkeypatch.setattr(scan.time, "time", lambda: 4e9)                    # след време ключът изтича
     assert scan.paired(ключ) is None
+
+
+def test_първият_ъгъл_посочен_пак_затваря_стаята(сесия):
+    for i, (x, y) in enumerate(Г_СТАЯ):
+        scan.mark(сесия["id"], 7, {"step": "corner", **ъгли_към((x, y, 0), (1800, 1500), 37.0)})
+    състояние = scan.mark(сесия["id"], 7, {"step": "corner", **ъгли_към((60, -40, 0), (1800, 1500), 37.0)})
+    assert състояние["polygon"] and len(състояние["polygon"]) == 6 and състояние["area_m2"] == pytest.approx(21.3, abs=0.2)

@@ -670,10 +670,16 @@
  "Сканира се „{име}“ — {стая}. Моделът расте с всеки кадър; въртете го с мишката.": "Scanning “{име}” — {стая}. The model grows with every frame; rotate it with the mouse.",
  "кадри": "frames",
  "Така — завъртете се още веднъж.": "That's it — turn around once more.",
- "Насочете кръстчето към ъгъл на стаята — горе, където стените срещат тавана.": "Point the crosshair at a corner of the room — up where the walls meet the ceiling.",
  "Добавете вратите и прозорците, после „Сканирай в 3D“ — мебелите се заснемат сами. Не мърдайте от мястото си.": "Add the doors and windows, then “Scan in 3D” — the furniture is captured automatically. Do not move from your spot.",
  "Сканирай в 3D": "Scan in 3D",
  "Наклонете телефона леко надолу — към мебелите и пода.": "Tilt the phone slightly down — towards the furniture and the floor.",
  "Сега нагоре": "Now upwards",
- "Вдигнете телефона към горната част на стените и се завъртете още веднъж — за високите мебели.": "Raise the phone towards the top of the walls and turn around once more — for the tall furniture."
+ "Вдигнете телефона към горната част на стените и се завъртете още веднъж — за високите мебели.": "Raise the phone towards the top of the walls and turn around once more — for the tall furniture.",
+ "Същият ъгъл — горе": "Same corner — up top",
+ "Вдигнете кръстчето право нагоре по същия ъгъл — до тавана или до корниза. Към същата височина ще сочите и при останалите ъгли.": "Raise the crosshair straight up the same corner — to the ceiling or to the cornice. You will point at the same height for the other corners.",
+ "Първият ъгъл се мери долу: насочете кръстчето там, където двете стени срещат пода. Изберете ъгъл, който се вижда добре.": "The first corner is measured at the floor: point the crosshair where the two walls meet the floor. Pick a corner you can see well.",
+ "Следващият ъгъл по ред — горе, на същата височина като първия. Накрая посочете пак първия ъгъл или натиснете „Затвори стаята“.": "The next corner in order — up top, at the same height as the first. Finally point at the first corner again or press “Close the room”.",
+ "{площ} m², стени: {стени} м.": "{площ} m², walls: {стени} m.",
+ "Вярна ли е стаята?": "Is the room right?",
+ "Ако размерите не приличат на истинските — „Назад“ и посочете ъглите пак. Ако са добре — „Сканирай в 3D“, без да мърдате от мястото си.": "If the sizes do not look like the real ones — “Back” and point at the corners again. If they are fine — “Scan in 3D”, without moving from your spot."
 }

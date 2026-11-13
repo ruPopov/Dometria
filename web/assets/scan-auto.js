@@ -13,23 +13,38 @@ for(let i = 0; i < 256; i++){ const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.
 
 /* ---- 3D моделът: точки с цвят; клетка от панорамата на сървъра → едно място в буфера ---- */
 export class CloudView{
+  /* Моделът е „панорама с дълбочина“ от мястото на човека: мрежа 720×320 клетки, във всяка — точка с цвят.
+     Съседните клетки с близка дълбочина се свързват в триъгълници → плътни стени и мебели, не точки.
+     Където дълбочината скача (ръб на мебел) повърхността се къса; самотните клетки остават като точки. */
   constructor(canvas, {orbit = false} = {}){
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'low-power'});
+    this.renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'low-power'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x14180f);
     this.camera = new THREE.PerspectiveCamera(58, 1, 0.05, 80);
     this.camera.position.set(3.6, 4.6, 3.6);
     this.camera.lookAt(0, 0.9, 0);
-    this.slot = new Int32Array(КЛЕТКИ).fill(-1);
-    this.count = 0; this.tick = 0;
+    this.filled = new Uint8Array(КЛЕТКИ);
+    this.range = new Float32Array(КЛЕТКИ);               // разстоянието от окото — за да се знае къде да се къса
+    this.eye = 1.4; this.count = 0; this.tick = 0; this.dirty = false; this.lastMesh = 0;
     const g = this.geometry = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(КЛЕТКИ * 3), 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(КЛЕТКИ * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(КЛЕТКИ * 6), 1).setUsage(THREE.DynamicDrawUsage));
     g.setDrawRange(0, 0);
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 40);
-    this.points = new THREE.Points(g, new THREE.PointsMaterial({size: 0.045, vertexColors: true, sizeAttenuation: true}));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide}));
+    this.mesh.frustumCulled = false;
+    this.scene.add(this.mesh);
+    // самотните клетки — като точки (отделна геометрия, същите буфери)
+    const pg = this.pointGeometry = new THREE.BufferGeometry();
+    pg.setAttribute('position', g.attributes.position);
+    pg.setAttribute('color', g.attributes.color);
+    pg.setIndex(new THREE.BufferAttribute(new Uint32Array(КЛЕТКИ), 1).setUsage(THREE.DynamicDrawUsage));
+    pg.setDrawRange(0, 0);
+    pg.boundingSphere = g.boundingSphere;
+    this.points = new THREE.Points(pg, new THREE.PointsMaterial({size: 0.03, vertexColors: true, sizeAttenuation: true}));
     this.points.frustumCulled = false;
     this.scene.add(this.points);
     const grid = new THREE.GridHelper(12, 24, 0x4a5540, 0x2a3222);
@@ -57,6 +72,7 @@ export class CloudView{
     const loop = () => { if(!this.alive) return; this.render(); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
+  setEye(mm){ if(mm) this.eye = mm / 1000; }             // височината на телефона — центърът на панорамата
   /* двоичното парче от /api/scan/<id>/cloud: 'DSC1', tick, W, H, n | клетки u32 | xyz i16 (мм) | rgb u8 */
   apply(buffer){
     const view = new DataView(buffer);
@@ -67,21 +83,45 @@ export class CloudView{
       rgb = new Uint8Array(buffer, 16 + 10 * n, 3 * n);
     const pos = this.geometry.attributes.position.array, col = this.geometry.attributes.color.array;
     for(let i = 0; i < n; i++){
-      const cell = cells[i];
-      if(cell >= КЛЕТКИ) continue;
-      let s = this.slot[cell];
-      if(s < 0){ s = this.slot[cell] = this.count++; }
+      const s = cells[i];
+      if(s >= КЛЕТКИ) continue;
+      if(!this.filled[s]){ this.filled[s] = 1; this.count++; }
       // светът на сървъра е X изток, Y север, Z нагоре (мм) → three.js: x, y нагоре, −z север (м)
-      pos[3 * s] = xyz[3 * i] / 1000; pos[3 * s + 1] = xyz[3 * i + 2] / 1000; pos[3 * s + 2] = -xyz[3 * i + 1] / 1000;
+      const x = xyz[3 * i] / 1000, y = xyz[3 * i + 2] / 1000, z = -xyz[3 * i + 1] / 1000;
+      pos[3 * s] = x; pos[3 * s + 1] = y; pos[3 * s + 2] = z;
+      this.range[s] = Math.hypot(x, y - this.eye, z);
       col[3 * s] = LIN[rgb[3 * i]]; col[3 * s + 1] = LIN[rgb[3 * i + 1]]; col[3 * s + 2] = LIN[rgb[3 * i + 2]];
     }
-    this.geometry.attributes.position.needsUpdate = true;
-    this.geometry.attributes.color.needsUpdate = true;
-    this.geometry.setDrawRange(0, this.count);
+    if(n){
+      this.geometry.attributes.position.needsUpdate = true;
+      this.geometry.attributes.color.needsUpdate = true;
+      this.dirty = true;
+    }
     this.tick = tick;
     return n;
   }
-  reset(){ this.slot.fill(-1); this.count = 0; this.tick = 0; this.geometry.setDrawRange(0, 0); }
+  /* триъгълниците между съседните клетки (и през шева на 360°) */
+  remesh(){
+    const W = 720, H = 320, filled = this.filled, range = this.range, index = this.geometry.index.array,
+      lone = this.pointGeometry.index.array, used = this.used || (this.used = new Uint8Array(КЛЕТКИ));
+    used.fill(0);
+    let k = 0;
+    const near = (a, b) => { const p = range[a], q = range[b]; return p < q ? q < p * 1.12 : p < q * 1.12; };
+    for(let r = 0; r < H - 1; r++){
+      for(let c = 0; c < W; c++){
+        const a = r * W + c, b = r * W + (c + 1) % W, d = a + W, e = b + W;
+        const fa = filled[a], fb = filled[b], fd = filled[d], fe = filled[e];
+        if(fa && fb && fd && near(a, b) && near(a, d) && near(b, d)){ index[k++] = a; index[k++] = b; index[k++] = d; used[a] = used[b] = used[d] = 1; }
+        if(fb && fe && fd && near(b, e) && near(e, d) && near(b, d)){ index[k++] = b; index[k++] = e; index[k++] = d; used[b] = used[e] = used[d] = 1; }
+      }
+    }
+    let p = 0;
+    for(let s = 0; s < КЛЕТКИ; s++) if(filled[s] && !used[s]) lone[p++] = s;
+    this.geometry.index.needsUpdate = true; this.geometry.setDrawRange(0, k);
+    this.pointGeometry.index.needsUpdate = true; this.pointGeometry.setDrawRange(0, p);
+    this.triangles = k / 3;
+  }
+  reset(){ this.filled.fill(0); this.count = 0; this.tick = 0; this.dirty = true; }
   /* отбелязаната стая — тел по ръбовете ѝ: в него ляга моделът */
   setRoom(room){
     const key = JSON.stringify(room);
@@ -89,6 +129,7 @@ export class CloudView{
     this.roomKey = key;
     if(this.wire){ this.scene.remove(this.wire); this.wire.geometry.dispose(); }
     const v = [], c = room.corners.map(p => [p[0] / 1000, -p[1] / 1000]), top = room.ceiling ? room.ceiling / 1000 : 0;
+    if(top) this.lid.constant = Math.min(2.05, top - 0.2);  // капакът на макета — под тавана
     c.forEach((a, i) => {
       const b = c[(i + 1) % c.length];
       v.push(a[0], 0, a[1], b[0], 0, b[1]);
@@ -107,6 +148,8 @@ export class CloudView{
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     }
+    const now = performance.now();
+    if(this.dirty && now - this.lastMesh > 350){ this.remesh(); this.dirty = false; this.lastMesh = now; }
     if(this.heading != null){
       const r = this.heading * Math.PI / 180, fx = Math.cos(r), fz = -Math.sin(r);
       this.me.rotation.y = r;
@@ -122,7 +165,7 @@ export class CloudView{
     this.renderer.clippingPlanes = this.camera.position.y > 2.2 ? [this.lid] : [];
     this.renderer.render(this.scene, this.camera);
   }
-  dispose(){ this.alive = false; this.controls?.dispose(); this.geometry.dispose(); this.renderer.dispose(); }
+  dispose(){ this.alive = false; this.controls?.dispose(); this.geometry.dispose(); this.pointGeometry.dispose(); this.renderer.dispose(); }
 }
 
 /* тегли новото от модела, докато `alive()` е вярно (дълга заявка — както прегледа на живо) */
@@ -165,6 +208,7 @@ export function run({scan, stream, samples, post, toast, done}){
   let state = scan, running = true, sending = 0, lastShot = 0, finishing = false;
   const shots = [];                                      // {d, at, bad}
   const view = new CloudView($('#cloud'));
+  view.setEye(scan.height_mm);
   const video = $('#cam2');
   video.srcObject = stream;
   const grab = document.createElement('canvas');

@@ -103,7 +103,7 @@ def test_от_сканирането_до_3d_плана(сайт):
         for i, (x, y) in enumerate(СТАЯ):
             отбележи(към(x, y, 0))
             if i == 0:
-                assert "таван" in t.inner_text("#step-title").lower()
+                assert "горе" in t.inner_text("#step-title").lower()
                 отбележи(към(x, y, 2650))
         к.wait_for_function("document.querySelector('#watch-info').textContent.includes('6')")      # на живо: 6 ъгъла
         if КАДРИ:
