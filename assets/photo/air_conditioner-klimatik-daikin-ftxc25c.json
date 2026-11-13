@@ -1,0 +1,21 @@
+{
+  "item_id": "air_conditioner-klimatik-daikin-ftxc25c",
+  "category": "air_conditioner",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/klimatik-daikin-ftxc25c-rxc25c",
+  "size_mm": [
+    770.0,
+    225.0,
+    286.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 4466,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.557,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

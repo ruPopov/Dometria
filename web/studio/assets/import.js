@@ -148,7 +148,7 @@ export async function renderRecords() {
 }
 
 let batchTimer = null;
-const ROOM_ORDER = ['хол', 'спалня', 'трапезария', 'коридор', 'кабинет', 'детска', 'осветление'];
+const ROOM_ORDER = ['хол', 'спалня', 'трапезария', 'кухня', 'баня', 'коридор', 'кабинет', 'детска', 'осветление'];
 async function drawBatch() {
   const box = $('#batch');
   if (!box) return;

@@ -1,0 +1,21 @@
+{
+  "item_id": "washer-peralnya-it-wash-slim-g5",
+  "category": "washer",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/peralnya-it-wash-slim-g510",
+  "size_mm": [
+    850.0,
+    595.0,
+    460.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 21157,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.517,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

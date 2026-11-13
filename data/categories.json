@@ -1,0 +1,36 @@
+{
+  "categories": {
+    "air_conditioner": {
+      "name": "Климатик",
+      "created_on": "2026-11-12"
+    },
+    "dishwasher": {
+      "name": "Съдомиялна",
+      "created_on": "2026-11-12"
+    },
+    "microwave": {
+      "name": "Микровълнова",
+      "created_on": "2026-11-12"
+    },
+    "dryer": {
+      "name": "Сушилня",
+      "created_on": "2026-11-12"
+    },
+    "water_heater": {
+      "name": "Бойлер",
+      "created_on": "2026-11-12"
+    },
+    "heater": {
+      "name": "Отоплителен уред",
+      "created_on": "2026-11-12"
+    },
+    "coffee_machine": {
+      "name": "Кафемашина",
+      "created_on": "2026-11-12"
+    },
+    "vacuum": {
+      "name": "Прахосмукачка",
+      "created_on": "2026-11-12"
+    }
+  }
+}

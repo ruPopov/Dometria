@@ -1,0 +1,21 @@
+{
+  "item_id": "stove-gotvarska-pechka-diploma-3",
+  "category": "stove",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/gotvarska-pechka-diplomat-fic-50652egfw",
+  "size_mm": [
+    500.0,
+    890.0,
+    650.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 59998,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.577,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

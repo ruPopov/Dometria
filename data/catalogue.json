@@ -14631,6 +14631,4119 @@
         "name": "Офис стол KASTBJERG бежов изкуствена кожа"
       },
       "note": "внесен от адрес (trellis_single, увереност 0.56)"
+    },
+    {
+      "id": "fridge-hladilnik-arielli-ahs-12",
+      "name": "Хладилник ARIELLI AHS-120LN",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-arielli-ahs-12",
+      "natural_mm": [
+        470.0,
+        450.0,
+        860.0
+      ],
+      "size_mm": [
+        470.0,
+        450.0,
+        860.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-arielli-ahs-120ln",
+        "price": 94.59,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/0d86960b48041f84ebcfd5b4a7e4f07005f0e4ca.jpg",
+        "name": "Хладилник ARIELLI AHS-120LN"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.582)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-45sm",
+      "name": "Съдомиялна машина 45см Arielli ADW8-7636VN Silver",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-45sm",
+      "natural_mm": [
+        448.0,
+        610.0,
+        845.0
+      ],
+      "size_mm": [
+        448.0,
+        610.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-45sm-arielli-adw8-7636vn-silver",
+        "price": 280.7,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/b1bc87245e8e9697af83ce64c881f05e41c59f3d.jpg",
+        "name": "Съдомиялна машина 45см Arielli ADW8-7636VN Silver"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.584)",
+      "hidden": true
+    },
+    {
+      "id": "stove-gotvarska-pechka-amica-6",
+      "name": "Готварска печка AMICA 618CE2.30(W) 55355",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-amica-6",
+      "natural_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-amica-618ce2-30-w-55355",
+        "price": 377.84,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/39a7002cc7c4057507fadc06eaef785e2ec217e4.jpg",
+        "name": "Готварска печка AMICA 618CE2.30(W) 55355"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.578)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-arie",
+      "name": "Фурна за вграждане ARIELLI AME-562BL",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-arie",
+      "natural_mm": [
+        595.0,
+        595.0,
+        530.0
+      ],
+      "size_mm": [
+        595.0,
+        595.0,
+        530.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-arielli-ame-562bl",
+        "price": 173.33,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/c79b8464c9dbcae35c66de1ace22c5e27515cfe3.jpg",
+        "name": "Фурна за вграждане ARIELLI AME-562BL"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.595)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-45sm-2",
+      "name": "Съдомиялна машина 45см MIDEA WQP8-7202",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-45sm-2",
+      "natural_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-45sm-midea-wqp8-7202",
+        "price": 239.8,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/7803afaa75a584d40ecb5b9855774b390f4c8a58.jpg",
+        "name": "Съдомиялна машина 45см MIDEA WQP8-7202"
+      },
+      "note": "цвят „сив“ от описанието; внесен от адрес (trellis_single, увереност 0.57)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-arielli",
+      "name": "Готварска печка ARIELLI C-5042FL",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-arielli",
+      "natural_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-5042fl",
+        "price": 173.33,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/f342163cb076056ae228d0eec2b102a0c80c7405.jpg",
+        "name": "Готварска печка ARIELLI C-5042FL"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.521)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h09a4-ffr1d",
+      "name": "Климатик ASW-H09A4/FFR1DI-EU",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h09a4-ffr1d",
+      "natural_mm": [
+        750.0,
+        200.0,
+        285.0
+      ],
+      "size_mm": [
+        750.0,
+        200.0,
+        285.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h09a4-ffr1di-eu",
+        "price": 326.72,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/987f5ac6196dc565f1d52b15ea1edccae6c00eff.jpg",
+        "name": "Климатик ASW-H09A4/FFR1DI-EU"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.569)"
+    },
+    {
+      "id": "washer-peralnya-arielli-awm80-1",
+      "name": "Пералня Аrielli AWM80-14586S",
+      "category": "washer",
+      "model": "photo:washer-peralnya-arielli-awm80-1",
+      "natural_mm": [
+        600.0,
+        520.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        520.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-arielli-awm80-14586s",
+        "price": 305.0,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/68a853bd6c3b78442aa2049317bd39925b9781a4.png",
+        "name": "Пералня Аrielli AWM80-14586S"
+      },
+      "note": "цвят „сив“ от описанието; внесен от адрес (trellis_single, увереност 0.568)",
+      "hidden": true
+    },
+    {
+      "id": "coffee_machine-kafemashina-8v1-voltz-ov",
+      "name": "Кафемашина 8в1 Voltz OV51171J8R",
+      "category": "coffee_machine",
+      "model": "photo:coffee_machine-kafemashina-8v1-voltz-ov",
+      "natural_mm": [
+        130.0,
+        300.0,
+        250.0
+      ],
+      "size_mm": [
+        130.0,
+        300.0,
+        250.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/kafemashina-8v1-voltz-ov51171j8r",
+        "price": 84.99,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/32bb37b9fe1a89fb9cb37fb991b1251944a11c90.png",
+        "name": "Кафемашина 8в1 Voltz OV51171J8R"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.548)"
+    },
+    {
+      "id": "dryer-sushilnya-arielli-ad-105",
+      "name": "Сушилня Arielli AD-1053HPS",
+      "category": "dryer",
+      "model": "photo:dryer-sushilnya-arielli-ad-105",
+      "natural_mm": [
+        595.0,
+        670.0,
+        850.0
+      ],
+      "size_mm": [
+        595.0,
+        670.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sushilnya-arielli-ad-1053hps",
+        "price": 369.0,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/60ca21e7b712e69638af18a966961a7042481cf3.jpg",
+        "name": "Сушилня Arielli AD-1053HPS"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.556)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-arielli-ars-12",
+      "name": "Хладилник ARIELLI ARS-121/2LNE",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-arielli-ars-12",
+      "natural_mm": [
+        472.0,
+        450.0,
+        850.0
+      ],
+      "size_mm": [
+        472.0,
+        450.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-arielli-ars-121-2lne",
+        "price": 132.42,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/e8b34266adc14ca7ef472a2a851cb54d65e755a7.jpg",
+        "name": "Хладилник ARIELLI ARS-121/2LNE"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.585)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h09a4-lsr1d",
+      "name": "Климатик ASW-H09A4/LSR1DI-EU (Wifi)",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h09a4-lsr1d",
+      "natural_mm": [
+        800.0,
+        198.0,
+        300.0
+      ],
+      "size_mm": [
+        800.0,
+        198.0,
+        300.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h09a4-lsr1di-eu-wifi",
+        "price": 331.83,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/66d5236fb522f14b0eb50ec98176d99797609349.JPG",
+        "name": "Климатик ASW-H09A4/LSR1DI-EU (Wifi)"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.558)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-arielli-2",
+      "name": "Готварска печка ARIELLI C-5055-9F",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-arielli-2",
+      "natural_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-5055-9f",
+        "price": 259.0,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/e93553403b45e25d74dda81d77e267045a709b8c.jpg",
+        "name": "Готварска печка ARIELLI C-5055-9F"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.524)"
+    },
+    {
+      "id": "washer-peralnya-crown-al-100t",
+      "name": "Пералня Crown AL 100T",
+      "category": "washer",
+      "model": "photo:washer-peralnya-crown-al-100t",
+      "natural_mm": [
+        600.0,
+        510.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        510.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-crown-al-100t",
+        "price": 229.57,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/760505da00ef28f3102b7e218f421262e0fe857c.jpeg",
+        "name": "Пералня Crown AL 100T"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.576)"
+    },
+    {
+      "id": "hood-absorbator-arielli-ath-4",
+      "name": "Абсорбатор Arielli ATH-465BL",
+      "category": "hood",
+      "model": "photo:hood-absorbator-arielli-ath-4",
+      "natural_mm": [
+        600.0,
+        320.0,
+        172.0
+      ],
+      "size_mm": [
+        600.0,
+        320.0,
+        172.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/absorbator-arielli-ath-465bl",
+        "price": 81.3,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/47bb49bb970650f0b0f7a93c425843cbe1599e29.jpg",
+        "name": "Абсорбатор Arielli ATH-465BL"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.558)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-arielli-3",
+      "name": "Готварска печка ARIELLI C 5060 CER",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-arielli-3",
+      "natural_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-5060-cer",
+        "price": 278.65,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/d8d2376618076372d6cc11e99494dbbcc87d845d.jpg",
+        "name": "Готварска печка ARIELLI C 5060 CER"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.578)"
+    },
+    {
+      "id": "fridge-hladilnik-cheren-elite-r",
+      "name": "Хладилник черен ELITE RF-1504B 100л",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-cheren-elite-r",
+      "natural_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-cheren-elite-rf-1504b-100l",
+        "price": 127.31,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/16d95e4ab9cbf27b13a7e37f77d8ad30b57bd939.jpg",
+        "name": "Хладилник черен ELITE RF-1504B 100л"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.519)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-45sm-3",
+      "name": "Съдомиялна машина 45см WHIRLPOOL WSFC3M17X",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-45sm-3",
+      "natural_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-45sm-whirlpool-wsfc3m17x",
+        "price": 321.6,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/16590e3b1e93582ab2094bc7f65796a87eaacf16.jpg",
+        "name": "Съдомиялна машина 45см WHIRLPOOL WSFC3M17X"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.419)",
+      "hidden": true
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h12a4-ffr1d",
+      "name": "Климатик ASW-H12A4/FFR1DI-EU",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h12a4-ffr1d",
+      "natural_mm": [
+        750.0,
+        200.0,
+        285.0
+      ],
+      "size_mm": [
+        750.0,
+        200.0,
+        285.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h12a4-ffr1di-eu",
+        "price": 357.39,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/42b5ec98643ba2e42b312dafd5e65a03e30f117b.jpg",
+        "name": "Климатик ASW-H12A4/FFR1DI-EU"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.564)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-60sm",
+      "name": "Съдомиялна машина 60см Whirlpool ADP 500 WH",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-60sm",
+      "natural_mm": [
+        590.0,
+        590.0,
+        850.0
+      ],
+      "size_mm": [
+        590.0,
+        590.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-60sm-whirlpool-adp-500-wh",
+        "price": 336.94,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/10ad9489e986d0d8afad222930dfa47315e42447.jpg",
+        "name": "Съдомиялна машина 60см Whirlpool ADP 500 WH"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.572)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-arielli-4",
+      "name": "Готварска печка ARIELLI C 6060 FL",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-arielli-4",
+      "natural_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-6060-fl",
+        "price": 204.01,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/5c0384a07c7183ab810764dffa671d8e246f5741.jpg",
+        "name": "Готварска печка ARIELLI C 6060 FL"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.529)"
+    },
+    {
+      "id": "washer-peralnya-crown-li-87ft-8",
+      "name": "Пералня Crown LI 87FT/870FT",
+      "category": "washer",
+      "model": "photo:washer-peralnya-crown-li-87ft-8",
+      "natural_mm": [
+        600.0,
+        557.0,
+        845.0
+      ],
+      "size_mm": [
+        600.0,
+        557.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-crown-li-87ft-870ft",
+        "price": 244.91,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/22eaab3d0ed534dc2a4cfe7b75fd7688886e6533.jpeg",
+        "name": "Пералня Crown LI 87FT/870FT"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.572)"
+    },
+    {
+      "id": "fridge-hladilnik-crown-df-112a",
+      "name": "Хладилник Crown DF-112A SI",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-crown-df-112a",
+      "natural_mm": [
+        480.0,
+        450.0,
+        840.0
+      ],
+      "size_mm": [
+        480.0,
+        450.0,
+        840.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-crown-df-112a-si",
+        "price": 142.65,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/ee3daae2e28bc4bda285d5c72f8f2e8e86153990.jpeg",
+        "name": "Хладилник Crown DF-112A SI"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.581)"
+    },
+    {
+      "id": "fridge-hladilnik-crown-df-111a",
+      "name": "Хладилник Crown DF 111A(DF-11A)",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-crown-df-111a",
+      "natural_mm": [
+        479.9,
+        449.9,
+        840.0
+      ],
+      "size_mm": [
+        480.0,
+        450.0,
+        840.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-crown-df-111a-df-11a",
+        "price": 111.97,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1ea5113a1b1b81d08f3b2310457d41aead2455eb.jpeg",
+        "name": "Хладилник Crown DF 111A(DF-11A)"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.536)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h12a4-lsr1d",
+      "name": "Климатик ASW-H12A4/LSR1DI-EU (Wifi)",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h12a4-lsr1d",
+      "natural_mm": [
+        800.0,
+        198.0,
+        300.0
+      ],
+      "size_mm": [
+        800.0,
+        198.0,
+        300.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h12a4-lsr1di-eu-wifi",
+        "price": 357.39,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/8c270b7fc73df2b73c387b9bdc0021b91f737058.JPG",
+        "name": "Климатик ASW-H12A4/LSR1DI-EU (Wifi)"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.552)"
+    },
+    {
+      "id": "fridge-hladilnik-crown-gn-1101e",
+      "name": "Хладилник Crown GN 1101E",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-crown-gn-1101e",
+      "natural_mm": [
+        480.0,
+        560.0,
+        838.0
+      ],
+      "size_mm": [
+        480.0,
+        560.0,
+        838.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-crown-gn-1101e",
+        "price": 166.17,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/2d46fee9fd8785f3757af6e7a01a71d9c41e5206.png",
+        "name": "Хладилник Crown GN 1101E"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.531)"
+    },
+    {
+      "id": "tv-televizor-arielli-led32n",
+      "name": "Телевизор ARIELLI LED32N218T2 SMART",
+      "category": "tv",
+      "model": "photo:tv-televizor-arielli-led32n",
+      "natural_mm": [
+        420.0,
+        713.0,
+        66.0
+      ],
+      "size_mm": [
+        420.0,
+        713.0,
+        66.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-arielli-led32n218t2-smart",
+        "price": 142.65,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/c6807eb7c10e0656115d4e59fce991eeae0ac5ef.jpg",
+        "name": "Телевизор ARIELLI LED32N218T2 SMART"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.449)",
+      "hidden": true
+    },
+    {
+      "id": "hood-absorbator-hansa-okc-613",
+      "name": "Абсорбатор Hansa OKC 613 RBH",
+      "category": "hood",
+      "model": "photo:hood-absorbator-hansa-okc-613",
+      "natural_mm": [
+        1040.0,
+        600.0,
+        500.0
+      ],
+      "size_mm": [
+        1040.0,
+        600.0,
+        500.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/absorbator-hansa-okc-613-rbh",
+        "price": 265.36,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/4ab7f48351b8fd4a99f9c3d35253e40d6356b684.jpg",
+        "name": "Абсорбатор Hansa OKC 613 RBH"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.47)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-arielli-5",
+      "name": "Готварска печка ARIELLI C-6060FL ECO",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-arielli-5",
+      "natural_mm": [
+        600.0,
+        560.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        560.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-6060fl-eco",
+        "price": 224.46,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/11fad98c8ed8817df8e6e129531cad956253a170.jpg",
+        "name": "Готварска печка ARIELLI C-6060FL ECO"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.539)"
+    },
+    {
+      "id": "microwave-mikrovalnova-furna-ariel",
+      "name": "Микровълнова фурна ARIELLI MM-720C2BL",
+      "category": "microwave",
+      "model": "photo:microwave-mikrovalnova-furna-ariel",
+      "natural_mm": [
+        440.0,
+        358.0,
+        259.0
+      ],
+      "size_mm": [
+        440.0,
+        358.0,
+        259.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/mikrovulnova-furna-arielli-mm-720c2bl",
+        "price": 71.07,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/87f2345fb1d2b2f8a34959e4d885a3b38ed7ad04.jpg",
+        "name": "Микровълнова фурна ARIELLI MM-720C2BL"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.572)"
+    },
+    {
+      "id": "fridge-hladilnik-daewoo-fn-146r",
+      "name": "Хладилник DAEWOO FN-146R",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-daewoo-fn-146r",
+      "natural_mm": [
+        480.0,
+        530.0,
+        860.0
+      ],
+      "size_mm": [
+        480.0,
+        530.0,
+        860.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-daewoo-fn-146r",
+        "price": 137.54,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/e8954d4e230a96a513a993f482886b9782ca6780.png",
+        "name": "Хладилник DAEWOO FN-146R"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.583)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h18a4-ffr1d",
+      "name": "Климатик ASW-H18A4/FFR1DI-EU",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h18a4-ffr1d",
+      "natural_mm": [
+        900.0,
+        225.0,
+        310.0
+      ],
+      "size_mm": [
+        900.0,
+        225.0,
+        310.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h18a4-ffr1di-eu",
+        "price": 561.91,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/556c7ddf6caafdb6e588f646c66a87a6900f2ffc.jpg",
+        "name": "Климатик ASW-H18A4/FFR1DI-EU"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.559)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-canada",
+      "name": "Готварска печка Canada Класик",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-canada",
+      "natural_mm": [
+        480.0,
+        730.0,
+        550.0
+      ],
+      "size_mm": [
+        480.0,
+        730.0,
+        550.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-canada-klasik",
+        "price": 439.2,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/7ab1088548a9f4d88f7cc8ac649fee9849104025.jpg",
+        "name": "Готварска печка Canada Класик"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.576)"
+    },
+    {
+      "id": "fridge-hladilnik-daewoo-fus122f",
+      "name": "Хладилник Daewoo FUS122FWT0BG",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-daewoo-fus122f",
+      "natural_mm": [
+        54.0,
+        59.5,
+        83.8
+      ],
+      "size_mm": [
+        54.0,
+        59.5,
+        83.8
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-daewoo-fus122fwt0bg",
+        "price": 178.44,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/db5bb1c3de6f866fbdb7ef3e8f4b076c9bff7e2e.png",
+        "name": "Хладилник Daewoo FUS122FWT0BG"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.589)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h18a4-lsr1d",
+      "name": "Климатик ASW-H18A4/LSR1DI-EU (Wifi)",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h18a4-lsr1d",
+      "natural_mm": [
+        970.0,
+        235.0,
+        315.0
+      ],
+      "size_mm": [
+        970.0,
+        235.0,
+        315.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h18a4-lsr1di-eu-wifi",
+        "price": 561.91,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/cea3f608f3f32ab54c1439e0e4a6340e3294e996.JPG",
+        "name": "Климатик ASW-H18A4/LSR1DI-EU (Wifi)"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.568)"
+    },
+    {
+      "id": "microwave-mikrovalnova-furna-crown",
+      "name": "Микровълнова фурна Crown CDMO-2066B",
+      "category": "microwave",
+      "model": "photo:microwave-mikrovalnova-furna-crown",
+      "natural_mm": [
+        262.0,
+        452.0,
+        344.0
+      ],
+      "size_mm": [
+        262.0,
+        452.0,
+        344.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/mikrovulnova-furna-crown-cdmo-2066b",
+        "price": 69.02,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/09fe4461b9286086e103f888cd1156cdd77496c2.jpeg",
+        "name": "Микровълнова фурна Crown CDMO-2066B"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.516)"
+    },
+    {
+      "id": "washer-peralnya-heinner-hwm-508",
+      "name": "Пералня Heinner HWM-5080D++",
+      "category": "washer",
+      "model": "photo:washer-peralnya-heinner-hwm-508",
+      "natural_mm": [
+        597.0,
+        497.0,
+        845.0
+      ],
+      "size_mm": [
+        597.0,
+        497.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-heinner-hwm-5080d",
+        "price": 250.02,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/a15536cce0cd4cfe896ebfa6c1f0383af66db99a.jpg",
+        "name": "Пералня Heinner HWM-5080D++"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.572)"
+    },
+    {
+      "id": "fridge-hladilnik-elite-bcc-9100",
+      "name": "Хладилник ELITE BCC-9100B 100л черен",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-elite-bcc-9100",
+      "natural_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-elite-bcc-9100b-100l-cheren",
+        "price": 122.2,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/62af79acbb644c58b902719fd2b6867719c16810.jpg",
+        "name": "Хладилник ELITE BCC-9100B 100л черен"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.516)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-chugune",
+      "name": "Готварска печка чугунена MILAS",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-chugune",
+      "natural_mm": [
+        725.0,
+        970.0,
+        460.0
+      ],
+      "size_mm": [
+        725.0,
+        970.0,
+        460.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-chugunena-milas",
+        "price": 919.81,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/c7cd3546e7f5bab6cba0105cd6b9457f199d044e.jpg",
+        "name": "Готварска печка чугунена MILAS"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.575)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h24a4-ffr1d",
+      "name": "Климатик ASW-H24A4/FFR1DI-EU",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h24a4-ffr1d",
+      "natural_mm": [
+        800.0,
+        300.0,
+        690.0
+      ],
+      "size_mm": [
+        800.0,
+        300.0,
+        690.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h24a4-ffr1di-eu",
+        "price": 766.43,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/148d47f351248b61bdece21bd3f8ca3866e2dae0.jpg",
+        "name": "Климатик ASW-H24A4/FFR1DI-EU"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.543)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-arie",
+      "name": "Съдомиялна машина ARIELLI ADW8-7636VN WHITE",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-arie",
+      "natural_mm": [
+        448.0,
+        610.0,
+        845.0
+      ],
+      "size_mm": [
+        448.0,
+        610.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-arielli-adw8-7636vn-white",
+        "price": 270.47,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/f583977b98c3dbeb631245d0fdd13892eb30c96a.jpg",
+        "name": "Съдомиялна машина ARIELLI ADW8-7636VN WHITE"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.559)",
+      "hidden": true
+    },
+    {
+      "id": "hood-absorbator-hansa-okp-631",
+      "name": "Абсорбатор Hansa OKP 631 GH",
+      "category": "hood",
+      "model": "photo:hood-absorbator-hansa-okp-631",
+      "natural_mm": [
+        600.0,
+        500.0,
+        568.0
+      ],
+      "size_mm": [
+        600.0,
+        500.0,
+        568.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/absorbator-hansa-okp-631-gh",
+        "price": 306.26,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/ae7f7e2feffd585c7cef77bec13d6d7e0bcc35f0.jpg",
+        "name": "Абсорбатор Hansa OKP 631 GH"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.508)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-elite-bcc-9100-2",
+      "name": "Хладилник ELITE BCC-9100W 100л бял",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-elite-bcc-9100-2",
+      "natural_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-elite-bcc-9100w-100l-byal",
+        "price": 152.88,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/5a3b2f370bfe3f5b1716e5a06fd3be5fc94dfb3f.jpg",
+        "name": "Хладилник ELITE BCC-9100W 100л бял"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.583)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-edes",
+      "name": "Фурна за вграждане Edesa EOE-5010X",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-edes",
+      "natural_mm": [
+        450.0,
+        330.0,
+        440.0
+      ],
+      "size_mm": [
+        450.0,
+        330.0,
+        440.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-edesa-eoe-5010x",
+        "price": 229.57,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/d27c29ff9b83a19168c12534b4175500faff5ee5.jpg",
+        "name": "Фурна за вграждане Edesa EOE-5010X"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.583)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-diploma",
+      "name": "Готварска печка Diplomat DPL BW20",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-diploma",
+      "natural_mm": [
+        630.0,
+        380.0,
+        480.0
+      ],
+      "size_mm": [
+        630.0,
+        380.0,
+        480.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-diplomat-dpl-bw20",
+        "price": 137.54,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/cdb0a49357388f52e75890935b90e2a2cf6a2126.png",
+        "name": "Готварска печка Diplomat DPL BW20"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.551)"
+    },
+    {
+      "id": "air_conditioner-klimatik-asw-h24a4-lsr1d",
+      "name": "Климатик ASW-H24A4/LSR1DI-EU (Wifi)",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-asw-h24a4-lsr1d",
+      "natural_mm": [
+        800.0,
+        300.0,
+        690.0
+      ],
+      "size_mm": [
+        800.0,
+        300.0,
+        690.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-asw-h24a4-lsr1di-eu-wifi",
+        "price": 715.3,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/f23391b314a5582e77a03c30ab281d877c3d3c2d.JPG",
+        "name": "Климатик ASW-H24A4/LSR1DI-EU (Wifi)"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.516)"
+    },
+    {
+      "id": "washer-peralnya-indesit-bwsa-51",
+      "name": "Пералня Indesit BWSA 51051 W EE N",
+      "category": "washer",
+      "model": "photo:washer-peralnya-indesit-bwsa-51",
+      "natural_mm": [
+        600.0,
+        420.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        420.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-indesit-bwsa-51051-w-ee-n",
+        "price": 244.91,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/595528539a3fe7f9c4b1f8570671c8e9b9b39ffd.jpg",
+        "name": "Пералня Indesit BWSA 51051 W EE N"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.503)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic",
+      "name": "Конвектор Airelec BASIC 1500W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic",
+      "natural_mm": [
+        600.0,
+        80.0,
+        400.0
+      ],
+      "size_mm": [
+        600.0,
+        80.0,
+        400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-1500w-189-00",
+        "price": 96.63,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/c7aa5fcf49aef3959d97a4aa449d1af728631d8d.jpg",
+        "name": "Конвектор Airelec BASIC 1500W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.534)",
+      "hidden": true
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-crow",
+      "name": "Съдомиялна машина Crown WQP6-3602AW",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-crow",
+      "natural_mm": [
+        440.0,
+        550.0,
+        500.0
+      ],
+      "size_mm": [
+        440.0,
+        550.0,
+        500.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-crown-wqp6-3602aw",
+        "price": 185.0,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/48ca0bdef1dc5e04c6dd58d3312425b4758aba98.png",
+        "name": "Съдомиялна машина Crown WQP6-3602AW"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.563)"
+    },
+    {
+      "id": "fridge-hladilnik-elite-rf-1502w",
+      "name": "Хладилник ELITE RF-1502W",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-elite-rf-1502w",
+      "natural_mm": [
+        465.0,
+        845.0,
+        510.0
+      ],
+      "size_mm": [
+        465.0,
+        845.0,
+        510.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-elite-rf-1502w",
+        "price": 127.31,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/f2bc58e9619bcc3a654486092878a28a99db3759.jpg",
+        "name": "Хладилник ELITE RF-1502W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.535)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-elec",
+      "name": "Фурнa за вграждане ELECTROLUX EOB 5450 AOX",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-elec",
+      "natural_mm": [
+        594.2,
+        593.9,
+        567.0
+      ],
+      "size_mm": [
+        594.0,
+        594.0,
+        567.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-electrolux-eob-5450-aox",
+        "price": 306.26,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/11b9f6bc61918cc462e1589256647bc98813f887.jpg",
+        "name": "Фурнa за вграждане ELECTROLUX EOB 5450 AOX"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.593)"
+    },
+    {
+      "id": "fridge-hladilnik-heinner-hf-hs2",
+      "name": "Хладилник HEINNER HF-HS243",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-heinner-hf-hs2",
+      "natural_mm": [
+        550.0,
+        542.0,
+        1610.0
+      ],
+      "size_mm": [
+        550.0,
+        542.0,
+        1610.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-heinner-hf-hs243",
+        "price": 319.56,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/045a50958755080dcebfe448a2175ffe20e75f38.jpg",
+        "name": "Хладилник HEINNER HF-HS243"
+      },
+      "note": "цвят „бял с черна дръжка“ от описанието; внесен от адрес (trellis_single, увереност 0.537)"
+    },
+    {
+      "id": "washer-peralnya-indesit-mtwsa-5",
+      "name": "Пералня Indesit MTWSA 51051 W EE - slim",
+      "category": "washer",
+      "model": "photo:washer-peralnya-indesit-mtwsa-5",
+      "natural_mm": [
+        600.0,
+        420.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        420.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-indesit-mtwsa-51051-w-ee-slim",
+        "price": 244.91,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/f55a5a61ed167cc40fa9617d3d1110f1505c164d.jpeg",
+        "name": "Пералня Indesit MTWSA 51051 W EE - slim"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.491)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-diploma-2",
+      "name": "Готварска печка DIPLOMAT ELC-500G",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-diploma-2",
+      "natural_mm": [
+        500.0,
+        660.0,
+        850.0
+      ],
+      "size_mm": [
+        500.0,
+        660.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-diplomat-elc-500g",
+        "price": 178.44,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/4f8e9d6a7bf25f8492130c7d7e19ce6e1514b8a6.jpg",
+        "name": "Готварска печка DIPLOMAT ELC-500G"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.484)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-daew",
+      "name": "Съдомиялна машина Daewoo DA123FW0BG",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-daew",
+      "natural_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-daewoo-da123fw0bg",
+        "price": 285.81,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/6e19c9812f82cdff6ed37514aff56e4ec70b5d15.jpeg",
+        "name": "Съдомиялна машина Daewoo DA123FW0BG"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.533)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-crown-32pv11fb",
+      "name": "Телевизор Crown 32PV11FB LED",
+      "category": "tv",
+      "model": "photo:tv-televizor-crown-32pv11fb",
+      "natural_mm": [
+        750.0,
+        160.0,
+        465.0
+      ],
+      "size_mm": [
+        750.0,
+        160.0,
+        465.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-crown-32pv11fb-led",
+        "price": 101.75,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3e6d3015160ee0701193d930b126c04669d205ba.jpeg",
+        "name": "Телевизор Crown 32PV11FB LED"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.575)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic-2",
+      "name": "Конвектор Airelec BASIC 3000 W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic-2",
+      "natural_mm": [
+        1000.0,
+        80.0,
+        400.0
+      ],
+      "size_mm": [
+        1000.0,
+        80.0,
+        400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-3000-w",
+        "price": 137.54,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1650f45efdac2a679d843f6d80065da6aea7a92b.jpg",
+        "name": "Конвектор Airelec BASIC 3000 W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.486)",
+      "hidden": true
+    },
+    {
+      "id": "washer-peralnya-it-wash-slim-g5",
+      "name": "Пералня IT Wash Slim G510",
+      "category": "washer",
+      "model": "photo:washer-peralnya-it-wash-slim-g5",
+      "natural_mm": [
+        850.0,
+        595.0,
+        460.0
+      ],
+      "size_mm": [
+        850.0,
+        595.0,
+        460.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-it-wash-slim-g510",
+        "price": 224.46,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/d12eef8d1788ba6bc8a82f194be5ad9ef46ee14d.jpg",
+        "name": "Пералня IT Wash Slim G510"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.517)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-diploma-3",
+      "name": "Готварска печка DIPLOMAT FIC 50652EGFW",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-diploma-3",
+      "natural_mm": [
+        500.0,
+        890.0,
+        650.0
+      ],
+      "size_mm": [
+        500.0,
+        890.0,
+        650.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-diplomat-fic-50652egfw",
+        "price": 270.47,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1ef3c1d18241bf93028ac6e2c6a08a44b1c2c873.jpg",
+        "name": "Готварска печка DIPLOMAT FIC 50652EGFW"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.577)",
+      "hidden": true
+    },
+    {
+      "id": "air_conditioner-klimatik-daewoo-dsb-f094",
+      "name": "Климатик Daewoo DSB-F0945ELH-V",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-daewoo-dsb-f094",
+      "natural_mm": [
+        800.0,
+        185.0,
+        280.0
+      ],
+      "size_mm": [
+        800.0,
+        185.0,
+        280.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-daewoo-dsb-f0945elh-v",
+        "price": 372.73,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/e270373628890521259c85dccf58e0166760d7e7.png",
+        "name": "Климатик Daewoo DSB-F0945ELH-V"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.454)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-lg-gbp-31dslzn",
+      "name": "Хладилник LG GBP-31DSLZN",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-lg-gbp-31dslzn",
+      "natural_mm": [
+        595.0,
+        682.0,
+        1860.0
+      ],
+      "size_mm": [
+        595.0,
+        682.0,
+        1860.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-lg-gbp-31dslzn",
+        "price": 480.1,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/21e91d8b23e939a89f6c52fb706b325d467e586c.jpg",
+        "name": "Хладилник LG GBP-31DSLZN"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.591)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic-3",
+      "name": "Конвектор Airelec BASIC PRO 1000W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic-3",
+      "natural_mm": [
+        440.0,
+        80.0,
+        400.0
+      ],
+      "size_mm": [
+        440.0,
+        80.0,
+        400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-pro-1000w",
+        "price": 106.86,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/206ad681e110816fe4be40516772a01a1f50963b.jpg",
+        "name": "Конвектор Airelec BASIC PRO 1000W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.53)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-s-dolen-frizer",
+      "name": "Хладилник с долен фризер SAMUS SCW344E",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-dolen-frizer",
+      "natural_mm": [
+        550.0,
+        560.0,
+        1800.0
+      ],
+      "size_mm": [
+        550.0,
+        560.0,
+        1800.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-dolen-frizer-samus-scw344e",
+        "price": 372.73,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/01c6995e809a5f9256a164dff1ed55565690fba0.jpg",
+        "name": "Хладилник с долен фризер SAMUS SCW344E"
+      },
+      "note": "цвят „размери: 55х56х180 см“ от описанието; внесен от адрес (trellis_single, увереност 0.531)"
+    },
+    {
+      "id": "air_conditioner-klimatik-daewoo-dsb-f124",
+      "name": "Климатик Daewoo DSB-F1245ELH-V",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-daewoo-dsb-f124",
+      "natural_mm": [
+        799.0,
+        183.0,
+        280.0
+      ],
+      "size_mm": [
+        799.0,
+        183.0,
+        280.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-daewoo-dsb-f1245elh-v",
+        "price": 393.18,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/874e11e68b8e36b76bfeb623ff8a94daa79e3b9c.png",
+        "name": "Климатик Daewoo DSB-F1245ELH-V"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.45)",
+      "hidden": true
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-elit",
+      "name": "Фурна за вграждане ELITE BIOE-2562I, инокс",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-elit",
+      "natural_mm": [
+        570.0,
+        600.0,
+        570.0
+      ],
+      "size_mm": [
+        570.0,
+        600.0,
+        570.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-elite-bioe-2562i-inoks",
+        "price": 183.55,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/6889b1a9a51e6ee8ff098e266e4f2bc3e14f6b72.jpg",
+        "name": "Фурна за вграждане ELITE BIOE-2562I, инокс"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.582)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-elite-e-2",
+      "name": "Готварска печка ELITE EFC-6060",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-elite-e-2",
+      "natural_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-elite-efc-6060",
+        "price": 265.36,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3232f3ac519b6274d45b9b5baacd48be05c9ed72.jpg",
+        "name": "Готварска печка ELITE EFC-6060"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.506)"
+    },
+    {
+      "id": "washer-peralnya-mashina-arielli",
+      "name": "Пералня машина ARIELLI AWM-60110U",
+      "category": "washer",
+      "model": "photo:washer-peralnya-mashina-arielli",
+      "natural_mm": [
+        850.0,
+        600.0,
+        480.0
+      ],
+      "size_mm": [
+        850.0,
+        600.0,
+        480.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-mashina-arielli-awm-60110u",
+        "price": 204.01,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/097b0ad8b6885367ef0c820d2dfc4f380ca50b68.jpg",
+        "name": "Пералня машина ARIELLI AWM-60110U"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.492)"
+    },
+    {
+      "id": "fridge-hladilnik-s-edna-vrata-a",
+      "name": "Хладилник с една врата Arielli ARS-104RN",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-edna-vrata-a",
+      "natural_mm": [
+        475.0,
+        445.0,
+        845.0
+      ],
+      "size_mm": [
+        475.0,
+        445.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-edna-vrata-arielli-ars-104rn",
+        "price": 152.88,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/ab98802082204354f3ea209a7f96f74d87e8a910.jpg",
+        "name": "Хладилник с една врата Arielli ARS-104RN"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.381)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-finl",
+      "name": "Съдомиялна машина Finlux DFX 4566ATW",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-finl",
+      "natural_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-finlux-dfx-4566atw",
+        "price": 270.47,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/ea8e2e45f067f1d73adaca78c9f38963bf1bf44c.jpeg",
+        "name": "Съдомиялна машина Finlux DFX 4566ATW"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.546)"
+    },
+    {
+      "id": "microwave-mikrovalnova-furna-daewo",
+      "name": "Микровълнова фурна DAEWOO KOR-81A723",
+      "category": "microwave",
+      "model": "photo:microwave-mikrovalnova-furna-daewo",
+      "natural_mm": [
+        465.0,
+        280.0,
+        363.0
+      ],
+      "size_mm": [
+        465.0,
+        280.0,
+        363.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/mikrovulnova-furna-daewoo-kor-81a723",
+        "price": 65.96,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/13d52d8db179a95e78355aa9ddaf4d314f456501.png",
+        "name": "Микровълнова фурна DAEWOO KOR-81A723"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.563)"
+    },
+    {
+      "id": "fridge-hladilnik-s-edna-vrata-e",
+      "name": "Хладилник с една врата ELITE BCC-90120G",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-edna-vrata-e",
+      "natural_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_mm": [
+        510.0,
+        465.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-edna-vrata-elite-bcc-90120g",
+        "price": 168.22,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/cadd632ada056c20e28a6ca86f565971493e53eb.png",
+        "name": "Хладилник с една врата ELITE BCC-90120G"
+      },
+      "note": "цвят „сив“ от описанието; внесен от адрес (trellis_single, увереност 0.586)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic-4",
+      "name": "Конвектор Airelec BASIC PRO 2000 W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic-4",
+      "natural_mm": [
+        840.0,
+        80.0,
+        400.0
+      ],
+      "size_mm": [
+        840.0,
+        80.0,
+        400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-pro-2000-w",
+        "price": 137.54,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/96799a0c7ebdd50ab766795286fa9d81825207a6.jpg",
+        "name": "Конвектор Airelec BASIC PRO 2000 W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.461)",
+      "hidden": true
+    },
+    {
+      "id": "stove-gotvarska-pechka-gamalux",
+      "name": "Готварска печка GAMALUX I 6011 INOX",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-gamalux",
+      "natural_mm": [
+        270.0,
+        143.0,
+        70.0
+      ],
+      "size_mm": [
+        270.0,
+        143.0,
+        70.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-gamalux-i-6011-inox",
+        "price": 285.81,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/df37cdc06bfd4666e0e644f0bef0c409490eac03.jpg",
+        "name": "Готварска печка GAMALUX I 6011 INOX"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.466)"
+    },
+    {
+      "id": "air_conditioner-klimatik-daikin-ftxc25c",
+      "name": "Климатик Daikin FTXC25C/RXC25C",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-daikin-ftxc25c",
+      "natural_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-daikin-ftxc25c-rxc25c",
+        "price": 644.23,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/13752f9e0f9b3675bbf9808be4eb2a470b83f59e.jpg",
+        "name": "Климатик Daikin FTXC25C/RXC25C"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.557)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-gore",
+      "name": "Фурна за вграждане GORENJE BO615E01XK",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-gore",
+      "natural_mm": [
+        597.0,
+        547.0,
+        595.0
+      ],
+      "size_mm": [
+        597.0,
+        547.0,
+        595.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-gorenje-bo615e01xk",
+        "price": 219.85,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3d6ab1e1fd22667312db2737d193acb4d57c4066.JPG",
+        "name": "Фурна за вграждане GORENJE BO615E01XK"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.49)",
+      "hidden": true
+    },
+    {
+      "id": "washer-peralnya-sas-sushilnya-h",
+      "name": "Пералня със сушилня HOTPOINT-ARISTON AQD970D49EU/B",
+      "category": "washer",
+      "model": "photo:washer-peralnya-sas-sushilnya-h",
+      "natural_mm": [
+        850.0,
+        600.0,
+        616.0
+      ],
+      "size_mm": [
+        850.0,
+        600.0,
+        616.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-sus-sushilnya-hotpoint-ariston-aqd970d49eu-b",
+        "price": 551.68,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3cdba0e8403774c60d0347a959f73b1357e6ab4b.jpg",
+        "name": "Пералня със сушилня HOTPOINT-ARISTON AQD970D49EU/B"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.496)",
+      "hidden": true
+    },
+    {
+      "id": "air_conditioner-klimatik-daikin-ftxc35c",
+      "name": "Климатик Daikin FTXC35C/RXC35C",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-daikin-ftxc35c",
+      "natural_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-daikin-ftxc35c-rxc35c",
+        "price": 691.27,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/92a1c742b3f72de9310b7e66df8e61e3276d8bd8.jpg",
+        "name": "Климатик Daikin FTXC35C/RXC35C"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.562)"
+    },
+    {
+      "id": "tv-televizor-elite-40-dled",
+      "name": "Телевизор ELITE 40\" DLED SMART SLED-40DVBT10S",
+      "category": "tv",
+      "model": "photo:tv-televizor-elite-40-dled",
+      "natural_mm": [
+        912.0,
+        90.0,
+        523.0
+      ],
+      "size_mm": [
+        912.0,
+        90.0,
+        523.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-elite-40-dled-smart-sled-40dvbt10s",
+        "price": 306.26,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/de87734c2cee6f5c3a3a7df8ed5b9107ea6471f0.png",
+        "name": "Телевизор ELITE 40\" DLED SMART SLED-40DVBT10S"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.579)"
+    },
+    {
+      "id": "fridge-hladilnik-s-edna-vrata-m",
+      "name": "Хладилник с една врата MIDEA HS-130RN",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-edna-vrata-m",
+      "natural_mm": [
+        500.0,
+        550.0,
+        850.0
+      ],
+      "size_mm": [
+        500.0,
+        550.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-edna-vrata-midea-hs-130rn",
+        "price": 122.2,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/b59a36b8bb2fa7fee7732248e8b800452234913c.jpg",
+        "name": "Хладилник с една врата MIDEA HS-130RN"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.531)"
+    },
+    {
+      "id": "air_conditioner-klimatik-daikin-ftxp25m",
+      "name": "Климатик Daikin FTXP25M/RXP25M /L",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-daikin-ftxp25m",
+      "natural_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-daikin-ftxp25m-rxp25m-l",
+        "price": 964.81,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/a6b018baa70a97dd3e5ed5a306304d641e6de2c1.jpg",
+        "name": "Климатик Daikin FTXP25M/RXP25M /L"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.556)"
+    },
+    {
+      "id": "fridge-hladilnik-s-edna-vrata-t",
+      "name": "Хладилник с една врата Tesla RS0906H",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-edna-vrata-t",
+      "natural_mm": [
+        480.0,
+        450.0,
+        850.0
+      ],
+      "size_mm": [
+        480.0,
+        450.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-edna-vrata-tesla-rs0906h",
+        "price": 168.22,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/a2ada1823ce35c35109b218b6ebb7ffeb777a861.jpg",
+        "name": "Хладилник с една врата Tesla RS0906H"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.575)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic-5",
+      "name": "Конвектор Airelec BASIC PRO 2500 W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic-5",
+      "natural_mm": [
+        1000.0,
+        80.0,
+        400.0
+      ],
+      "size_mm": [
+        1000.0,
+        80.0,
+        400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-pro-2500-w",
+        "price": 152.88,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/28116efcc8235ce08898fa5b1707bbef278d390d.jpg",
+        "name": "Конвектор Airelec BASIC PRO 2500 W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.486)",
+      "hidden": true
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-hans",
+      "name": "Фурна за вграждане Hansa BOEI 64010030",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-hans",
+      "natural_mm": [
+        595.0,
+        560.0,
+        560.0
+      ],
+      "size_mm": [
+        595.0,
+        560.0,
+        560.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-hansa-boei-64010030",
+        "price": 224.46,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1b6a2541147ac4419be07d2cf44f3614214ad6aa.jpg",
+        "name": "Фурна за вграждане Hansa BOEI 64010030"
+      },
+      "note": "цвят „inox“ от описанието; внесен от адрес (trellis_single, увереност 0.547)",
+      "hidden": true
+    },
+    {
+      "id": "air_conditioner-klimatik-daikin-ftxp35m",
+      "name": "Климатик Daikin FTXP35M/RXP35M/L",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-daikin-ftxp35m",
+      "natural_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_mm": [
+        770.0,
+        225.0,
+        286.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-daikin-ftxp35m-rxp35m-l",
+        "price": 907.54,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/17607111c2e37e71cb91efc5a855d4b94c1760a9.jpg",
+        "name": "Климатик Daikin FTXP35M/RXP35M/L"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.556)"
+    },
+    {
+      "id": "coffee_machine-kafemashina-delonghi-ec",
+      "name": "Кафемашина DELONGHI EC 156.B",
+      "category": "coffee_machine",
+      "model": "photo:coffee_machine-kafemashina-delonghi-ec",
+      "natural_mm": [
+        190.0,
+        240.0,
+        290.0
+      ],
+      "size_mm": [
+        190.0,
+        240.0,
+        290.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/kafemashina-delonghi-ec-156-b",
+        "price": 122.2,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/76953b958018fe2c98188f0cc79f5c93b4c1cf32.jpg",
+        "name": "Кафемашина DELONGHI EC 156.B"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.525)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic-6",
+      "name": "Конвектор Airelec BASIC PRO 500 W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic-6",
+      "natural_mm": [
+        280.0,
+        80.0,
+        400.0
+      ],
+      "size_mm": [
+        280.0,
+        80.0,
+        400.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-pro-500-w",
+        "price": 101.75,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/b292d063b6040341b9b027b5593bda23110f2089.jpg",
+        "name": "Конвектор Airelec BASIC PRO 500 W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.5)",
+      "hidden": true
+    },
+    {
+      "id": "stove-gotvarska-pechka-grand-f",
+      "name": "Готварска печка Гранд Фантазия",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-grand-f",
+      "natural_mm": [
+        890.0,
+        510.0,
+        750.0
+      ],
+      "size_mm": [
+        890.0,
+        510.0,
+        750.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-grand-fantaziya",
+        "price": 142.65,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/d021cf82ae74292bebb7d0bc9e10a00bd54b0980.jpg",
+        "name": "Готварска печка Гранд Фантазия"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.553)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-hans-2",
+      "name": "Фурна за вграждане Hansa BOEI68161",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-hans-2",
+      "natural_mm": [
+        595.0,
+        595.0,
+        575.0
+      ],
+      "size_mm": [
+        595.0,
+        595.0,
+        575.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-hansa-boei68161",
+        "price": 255.13,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3152d830ca234d048dc1d4e2308cd1721e12d405.jpg",
+        "name": "Фурна за вграждане Hansa BOEI68161"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.584)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-s-frizer-ariel-2",
+      "name": "Хладилник с фризер ARIELLI ARD-122",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-frizer-ariel-2",
+      "natural_mm": [
+        474.0,
+        527.0,
+        1130.0
+      ],
+      "size_mm": [
+        474.0,
+        527.0,
+        1130.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-frizer-arielli-ard-122",
+        "price": 173.33,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/0fc26dbc78dd841e23a0130916a90c54d6d39211.jpg",
+        "name": "Хладилник с фризер ARIELLI ARD-122"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.592)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-hansa-f",
+      "name": "Готварска печка Hansa FCCI 69228",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-hansa-f",
+      "natural_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-hansa-fcci-69228",
+        "price": 459.65,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/5a19ba88035227ef95240cffd0f9c88b94616908.jpg",
+        "name": "Готварска печка Hansa FCCI 69228"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.59)",
+      "hidden": true
+    },
+    {
+      "id": "air_conditioner-klimatik-fujitsu-asha09k",
+      "name": "Климатик Fujitsu ASHA09KLWA/AOHA09KLWA",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-fujitsu-asha09k",
+      "natural_mm": [
+        805.0,
+        194.0,
+        285.0
+      ],
+      "size_mm": [
+        805.0,
+        194.0,
+        285.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-fujitsu-asha09klwa-aoha09klwa",
+        "price": 459.65,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1baea0381e62c437ec929cbf37f0add4531cb1bc.jpg",
+        "name": "Климатик Fujitsu ASHA09KLWA/AOHA09KLWA"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.513)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-arielli-led-22",
+      "name": "ТЕЛЕВИЗОР ARIELLI LED 2288 FHD",
+      "category": "tv",
+      "model": "photo:tv-televizor-arielli-led-22",
+      "natural_mm": [
+        502.0,
+        90.0,
+        288.0
+      ],
+      "size_mm": [
+        502.0,
+        90.0,
+        288.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-arielli-led-2288-fhd",
+        "price": 106.86,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/f153f94901e211a594a0bc52210114bd5b7aa2b8.jpg",
+        "name": "ТЕЛЕВИЗОР ARIELLI LED 2288 FHD"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.573)"
+    },
+    {
+      "id": "tv-televizor-arielli-led43d-2",
+      "name": "Телевизор ARIELLI LED43DN6A7 ANDROID SMART",
+      "category": "tv",
+      "model": "photo:tv-televizor-arielli-led43d-2",
+      "natural_mm": [
+        981.0,
+        90.0,
+        562.0
+      ],
+      "size_mm": [
+        981.0,
+        90.0,
+        562.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-arielli-led43dn6a7-android-smart",
+        "price": 244.91,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/59e52e68b15c84c7cb1b2ab586bc7e52b34f2e2f.jpg",
+        "name": "Телевизор ARIELLI LED43DN6A7 ANDROID SMART"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.419)",
+      "hidden": true
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-arie-2",
+      "name": "Фурна за вграждане ARIELLI AOE-760BT",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-arie-2",
+      "natural_mm": [
+        595.0,
+        567.0,
+        595.0
+      ],
+      "size_mm": [
+        595.0,
+        567.0,
+        595.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-arielli-aoe-760bt",
+        "price": 255.13,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/62c5f1e26b9e46c40881de64d2c427bad16cccf7.jpg",
+        "name": "Фурна за вграждане ARIELLI AOE-760BT"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.593)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-crow",
+      "name": "Фурна за вграждане CROWN FCM 105 АIX/ FCM 106AIX",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-crow",
+      "natural_mm": [
+        595.0,
+        567.0,
+        595.0
+      ],
+      "size_mm": [
+        595.0,
+        567.0,
+        595.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-crown-fcm-105-aix-fcm-106aix",
+        "price": 152.88,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/d49bc123bf3c1aaf2cbf98d1210a904ced2485ed.png",
+        "name": "Фурна за вграждане CROWN FCM 105 АIX/ FCM 106AIX"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.53)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-crown-32a16bg",
+      "name": "Телевизор Crown 32A16BG ANDROID",
+      "category": "tv",
+      "model": "photo:tv-televizor-crown-32a16bg",
+      "natural_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-crown-32a16bg-android",
+        "price": 193.78,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/0af6dca9d2704b40ba711b33fc87222138a58b18.jpeg",
+        "name": "Телевизор Crown 32A16BG ANDROID"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.558)"
+    },
+    {
+      "id": "tv-televizor-crown-32fb12aw",
+      "name": "Телевизор Crown 32FB12AWH SMART",
+      "category": "tv",
+      "model": "photo:tv-televizor-crown-32fb12aw",
+      "natural_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-crown-32fb12awh-smart",
+        "price": 117.09,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/3106bbc78f3766c1f474db7e72f9539931cea9e8.jpeg",
+        "name": "Телевизор Crown 32FB12AWH SMART"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.559)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-crow-2",
+      "name": "Фурна за вграждане Crown FCM 106AIX",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-crow-2",
+      "natural_mm": [
+        595.0,
+        567.0,
+        595.0
+      ],
+      "size_mm": [
+        595.0,
+        567.0,
+        595.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-crown-fcm-106aix",
+        "price": 173.33,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/2f30817f6ca07b8a3b49806b4088f5991caa6296.jpeg",
+        "name": "Фурна за вграждане Crown FCM 106AIX"
+      },
+      "note": "цвят „инокс“ от описанието; внесен от адрес (trellis_single, увереност 0.593)"
+    },
+    {
+      "id": "tv-televizor-crown-led-lcd",
+      "name": "Телевизор CROWN LED LCD 32202SM SMART",
+      "category": "tv",
+      "model": "photo:tv-televizor-crown-led-lcd",
+      "natural_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-crown-led-lcd-32202sm-smart",
+        "price": 183.55,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/73d0f04c720c1f559c7393da56a63dc77468fa84.jpg",
+        "name": "Телевизор CROWN LED LCD 32202SM SMART"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.564)"
+    },
+    {
+      "id": "tv-televizor-daewoo-32de04h",
+      "name": "Телевизор Daewoo 32DE04HL/2",
+      "category": "tv",
+      "model": "photo:tv-televizor-daewoo-32de04h",
+      "natural_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-daewoo-32de04hl-2",
+        "price": 127.31,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/17e6cd718f793c5e334f64999c094cf18ab6f4d6.jpeg",
+        "name": "Телевизор Daewoo 32DE04HL/2"
+      },
+      "note": "цвят „черен“ от описанието; внесен от адрес (trellis_single, увереност 0.58)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-daewoo-led-l32",
+      "name": "Телевизор DAEWOO LED L32T630VPE",
+      "category": "tv",
+      "model": "photo:tv-televizor-daewoo-led-l32",
+      "natural_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-daewoo-led-l32t630vpe",
+        "price": 173.33,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/a1e3340fd132bd3ed03f7b9227264f4a890f1983.jpg",
+        "name": "Телевизор DAEWOO LED L32T630VPE"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.505)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-elite-cled-323",
+      "name": "Телевизор ELITE CLED-32300HD",
+      "category": "tv",
+      "model": "photo:tv-televizor-elite-cled-323",
+      "natural_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_mm": [
+        730.0,
+        90.0,
+        418.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-elite-cled-32300hd",
+        "price": 229.57,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/b68e2288de856f33d765530f8b39a8c06baa1281.jpg",
+        "name": "Телевизор ELITE CLED-32300HD"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.492)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-elite-led-19v1",
+      "name": "Телевизор ELITE LED-19V12HD",
+      "category": "tv",
+      "model": "photo:tv-televizor-elite-led-19v1",
+      "natural_mm": [
+        433.0,
+        90.0,
+        248.0
+      ],
+      "size_mm": [
+        433.0,
+        90.0,
+        248.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-elite-led-19v12hd",
+        "price": 147.76,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/4feec9bcc01ca613fe0b9cc7be1ac95877c48759.jpg",
+        "name": "Телевизор ELITE LED-19V12HD"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.448)",
+      "hidden": true
+    },
+    {
+      "id": "tv-televizor-finlux-43-ffb",
+      "name": "Телевизор Finlux 43-FFB-4561",
+      "category": "tv",
+      "model": "photo:tv-televizor-finlux-43-ffb",
+      "natural_mm": [
+        981.0,
+        90.0,
+        562.0
+      ],
+      "size_mm": [
+        981.0,
+        90.0,
+        562.0
+      ],
+      "size_from": "оценка",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/televizor-finlux-43-ffb-4561",
+        "price": 224.46,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/de3a11e79c361f2a4c88a865490f38c30110c719.jpeg",
+        "name": "Телевизор Finlux 43-FFB-4561"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.514)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-arielli-6",
+      "name": "Готварска печка ARIELLI C-5060FL",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-arielli-6",
+      "natural_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        500.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-5060fl",
+        "price": 214.23,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/057a0ea6a6ecdf57628c944fc90c7f194d7c4d5b.jpg",
+        "name": "Готварска печка ARIELLI C-5060FL"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.529)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-45sm-4",
+      "name": "Съдомиялна машина 45см MIDEA WQP8-7202S",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-45sm-4",
+      "natural_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_mm": [
+        450.0,
+        600.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-45sm-midea-wqp8-7202s",
+        "price": 255.13,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/74dfb061827277efdd0d17cf698cd77cce829dec.jpg",
+        "name": "Съдомиялна машина 45см MIDEA WQP8-7202S"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.568)"
+    },
+    {
+      "id": "fridge-hladilnik-arielli-ars-12-2",
+      "name": "Хладилник ARIELLI ARS-121/2LNEDG",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-arielli-ars-12-2",
+      "natural_mm": [
+        472.0,
+        450.0,
+        850.0
+      ],
+      "size_mm": [
+        472.0,
+        450.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-arielli-ars-121-2lnedg",
+        "price": 137.54,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/88bef7886835a1df6044bca11f7589604d49cd1b.jpg",
+        "name": "Хладилник ARIELLI ARS-121/2LNEDG"
+      },
+      "note": "цвят „сив“ от описанието; внесен от адрес (trellis_single, увереност 0.588)"
+    },
+    {
+      "id": "washer-peralnya-crown-al-80t",
+      "name": "Пералня Crown AL 80T",
+      "category": "washer",
+      "model": "photo:washer-peralnya-crown-al-80t",
+      "natural_mm": [
+        600.0,
+        500.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        500.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-crown-al-80t",
+        "price": 188.67,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/bbc96eaa4f7e3fba85da246deab45c875cf258c0.jpeg",
+        "name": "Пералня Crown AL 80T"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.567)"
+    },
+    {
+      "id": "fridge-hladilnik-heinner-hf-hs2-2",
+      "name": "Хладилник HEINNER HF-HS243SF+",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-heinner-hf-hs2-2",
+      "natural_mm": [
+        550.0,
+        542.0,
+        1610.0
+      ],
+      "size_mm": [
+        550.0,
+        542.0,
+        1610.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-heinner-hf-hs243sf",
+        "price": 290.93,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/7f80422f9cb1a058a7b13f2368f390dc11d2c645.jpg",
+        "name": "Хладилник HEINNER HF-HS243SF+"
+      },
+      "note": "цвят „сребрист с черна дръжка“ от описанието; внесен от адрес (trellis_single, увереност 0.551)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-diploma-4",
+      "name": "Готварска печка Diplomat DPL W20CE",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-diploma-4",
+      "natural_mm": [
+        580.0,
+        505.0,
+        480.0
+      ],
+      "size_mm": [
+        580.0,
+        505.0,
+        480.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-diplomat-dpl-w20ce",
+        "price": 204.01,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/e56ac6e36cc0f04b3cadd5500ba2aaa60ad35c5f.png",
+        "name": "Готварска печка Diplomat DPL W20CE"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.576)"
+    },
+    {
+      "id": "dishwasher-sadomiyalna-mashina-arie-2",
+      "name": "Съдомиялна машина ARIELLI ADW8-7704C",
+      "category": "dishwasher",
+      "model": "photo:dishwasher-sadomiyalna-mashina-arie-2",
+      "natural_mm": [
+        450.0,
+        549.9,
+        815.0
+      ],
+      "size_mm": [
+        450.0,
+        550.0,
+        815.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/sudomiyalna-mashina-arielli-adw8-7704c",
+        "price": 234.68,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/30c9f6db0c842ebf7f2e18c236e7e5f8ec9c044b.jpg",
+        "name": "Съдомиялна машина ARIELLI ADW8-7704C"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.559)"
+    },
+    {
+      "id": "oven-furna-za-vgrazhdane-arie-3",
+      "name": "Фурна за вграждане ARIELLI AME-760NSS",
+      "category": "oven",
+      "model": "photo:oven-furna-za-vgrazhdane-arie-3",
+      "natural_mm": [
+        595.0,
+        564.9,
+        595.0
+      ],
+      "size_mm": [
+        595.0,
+        565.0,
+        595.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/furna-za-vgrajdane-arielli-ame-760nss",
+        "price": 209.12,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/c5c789d7e58aced38d3b86fa94132414f0ee1051.jpg",
+        "name": "Фурна за вграждане ARIELLI AME-760NSS"
+      },
+      "note": "цвят „сив“ от описанието; внесен от адрес (trellis_single, увереност 0.596)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-diploma-5",
+      "name": "Готварска печка DIPLOMAT FIC 60664EGFW",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-diploma-5",
+      "natural_mm": [
+        445.0,
+        445.0,
+        345.0
+      ],
+      "size_mm": [
+        445.0,
+        445.0,
+        345.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-diplomat-fic-60664egfw",
+        "price": 296.04,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/4e612df1f3e1fc6a9bc33d73cd05d08dc65cfc75.jpg",
+        "name": "Готварска печка DIPLOMAT FIC 60664EGFW"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.543)"
+    },
+    {
+      "id": "heater-konvektor-airelec-basic-7",
+      "name": "Конвектор Airelec BASIC PRO 1500W",
+      "category": "heater",
+      "model": "photo:heater-konvektor-airelec-basic-7",
+      "natural_mm": [
+        440.0,
+        400.0,
+        80.0
+      ],
+      "size_mm": [
+        440.0,
+        400.0,
+        80.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/konvektor-airelec-basic-pro-1500w",
+        "price": 120.15,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/31a3a999a189746adb141a0513c0194ef5dc339c.jpg",
+        "name": "Конвектор Airelec BASIC PRO 1500W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.532)",
+      "hidden": true
+    },
+    {
+      "id": "washer-peralnya-heinner-hwm-v70",
+      "name": "Пералня Heinner HWM-V7010D++",
+      "category": "washer",
+      "model": "photo:washer-peralnya-heinner-hwm-v70",
+      "natural_mm": [
+        597.0,
+        497.0,
+        845.0
+      ],
+      "size_mm": [
+        597.0,
+        497.0,
+        845.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/peralnya-heinner-hwm-v7010d",
+        "price": 296.04,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/041ad81c6693c27578fd922a640fcdef7ff4482b.jpg",
+        "name": "Пералня Heinner HWM-V7010D++"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.531)"
+    },
+    {
+      "id": "stove-gotvarska-pechka-diploma-6",
+      "name": "Готварска печка DIPLOMAT ELC-600G",
+      "category": "stove",
+      "model": "photo:stove-gotvarska-pechka-diploma-6",
+      "natural_mm": [
+        600.0,
+        650.0,
+        850.0
+      ],
+      "size_mm": [
+        600.0,
+        650.0,
+        850.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/gotvarska-pechka-diplomat-elc-600g",
+        "price": 198.89,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/bff92be6d962f2f39aca36aad153c723a5327f2c.png",
+        "name": "Готварска печка DIPLOMAT ELC-600G"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.548)"
+    },
+    {
+      "id": "microwave-mikrovalnova-furna-crown-2",
+      "name": "Микровълнова фурна Crown CDMO-2067W",
+      "category": "microwave",
+      "model": "photo:microwave-mikrovalnova-furna-crown-2",
+      "natural_mm": [
+        262.0,
+        452.0,
+        344.0
+      ],
+      "size_mm": [
+        262.0,
+        452.0,
+        344.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/mikrovulnova-furna-crown-cdmo-2067w",
+        "price": 69.02,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/975fad327a60f9bb1399ec778974c8a713a7db65.jpeg",
+        "name": "Микровълнова фурна Crown CDMO-2067W"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.52)"
+    },
+    {
+      "id": "air_conditioner-klimatik-fujitsu-asha12k",
+      "name": "Климатик Fujitsu ASHА12KLWA/AOHA12KLWA",
+      "category": "air_conditioner",
+      "model": "photo:air_conditioner-klimatik-fujitsu-asha12k",
+      "natural_mm": [
+        805.0,
+        194.0,
+        285.0
+      ],
+      "size_mm": [
+        805.0,
+        194.0,
+        285.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/klimatik-fujitsu-asha12klwa-aoha12klwa",
+        "price": 505.67,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/1056cc200d45751225358fa73d29bc74acd89b5b.jpg",
+        "name": "Климатик Fujitsu ASHА12KLWA/AOHA12KLWA"
+      },
+      "note": "внесен от адрес (trellis_single, увереност 0.511)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-s-frizer-ariel-3",
+      "name": "Хладилник с фризер ARIELLI ARD-162RN",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-frizer-ariel-3",
+      "natural_mm": [
+        474.0,
+        535.0,
+        1496.0
+      ],
+      "size_mm": [
+        474.0,
+        535.0,
+        1496.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-frizer-arielli-ard-162rn",
+        "price": 183.55,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/205e29b4132f55fed532193c21c9b1537975d264.jpg",
+        "name": "Хладилник с фризер ARIELLI ARD-162RN"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.564)",
+      "hidden": true
+    },
+    {
+      "id": "fridge-hladilnik-s-edna-vrata-a-2",
+      "name": "Хладилник с една врата Arielli ARS-120LN",
+      "category": "fridge",
+      "model": "photo:fridge-hladilnik-s-edna-vrata-a-2",
+      "natural_mm": [
+        475.0,
+        450.0,
+        825.0
+      ],
+      "size_mm": [
+        475.0,
+        450.0,
+        825.0
+      ],
+      "size_from": "страница",
+      "fit": "stretch",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "product": {
+        "shop": "home-max.bg",
+        "url": "https://www.home-max.bg/hladilnik-s-edna-vrata-arielli-ars-120ln",
+        "price": 111.97,
+        "currency": "EUR",
+        "checked_on": "2026-11-12",
+        "match": "exact",
+        "image": "https://www.home-max.bg/static/media/ups/cached/0ee77f5778f0cb47a1678e3072291bd6da05bf2b.jpg",
+        "name": "Хладилник с една врата Arielli ARS-120LN"
+      },
+      "note": "цвят „бял“ от описанието; внесен от адрес (trellis_single, увереност 0.507)",
+      "hidden": true
     }
   ]
 }

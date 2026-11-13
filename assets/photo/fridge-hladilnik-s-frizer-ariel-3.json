@@ -1,0 +1,21 @@
+{
+  "item_id": "fridge-hladilnik-s-frizer-ariel-3",
+  "category": "fridge",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/hladilnik-s-frizer-arielli-ard-162rn",
+  "size_mm": [
+    474.0,
+    535.0,
+    1496.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 23134,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.564,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

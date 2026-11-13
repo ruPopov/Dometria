@@ -1,0 +1,21 @@
+{
+  "item_id": "oven-furna-za-vgrazhdane-arie-2",
+  "category": "oven",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/furna-za-vgrajdane-arielli-aoe-760bt",
+  "size_mm": [
+    595.0,
+    567.0,
+    595.0
+  ],
+  "size_from": "оценка",
+  "parts": 0,
+  "faces": 59999,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.593,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

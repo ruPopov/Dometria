@@ -1,0 +1,21 @@
+{
+  "item_id": "air_conditioner-klimatik-daewoo-dsb-f094",
+  "category": "air_conditioner",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/klimatik-daewoo-dsb-f0945elh-v",
+  "size_mm": [
+    800.0,
+    185.0,
+    280.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 5500,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.454,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

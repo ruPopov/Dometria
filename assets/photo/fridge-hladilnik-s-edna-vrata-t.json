@@ -1,0 +1,21 @@
+{
+  "item_id": "fridge-hladilnik-s-edna-vrata-t",
+  "category": "fridge",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/hladilnik-s-edna-vrata-tesla-rs0906h",
+  "size_mm": [
+    480.0,
+    450.0,
+    850.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 10144,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.575,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

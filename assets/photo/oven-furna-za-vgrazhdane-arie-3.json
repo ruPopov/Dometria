@@ -1,0 +1,21 @@
+{
+  "item_id": "oven-furna-za-vgrazhdane-arie-3",
+  "category": "oven",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/furna-za-vgrajdane-arielli-ame-760nss",
+  "size_mm": [
+    595.0,
+    565.0,
+    595.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 59998,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.596,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "heater-konvektor-airelec-basic",
+  "category": "heater",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/konvektor-airelec-basic-1500w-189-00",
+  "size_mm": [
+    600.0,
+    80.0,
+    400.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 27647,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.534,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

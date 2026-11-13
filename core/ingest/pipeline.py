@@ -434,6 +434,8 @@ def _size_from(source: str) -> str:
         return "ръчно"
     if основа == "product_name":
         return "име"
+    if основа.startswith("estimate"):
+        return "оценка"
     return "страница"
 
 

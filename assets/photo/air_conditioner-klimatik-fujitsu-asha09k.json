@@ -1,0 +1,21 @@
+{
+  "item_id": "air_conditioner-klimatik-fujitsu-asha09k",
+  "category": "air_conditioner",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/klimatik-fujitsu-asha09klwa-aoha09klwa",
+  "size_mm": [
+    805.0,
+    194.0,
+    285.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 18796,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.513,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

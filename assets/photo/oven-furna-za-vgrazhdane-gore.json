@@ -1,0 +1,21 @@
+{
+  "item_id": "oven-furna-za-vgrazhdane-gore",
+  "category": "oven",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/furna-za-vgrajdane-gorenje-bo615e01xk",
+  "size_mm": [
+    597.0,
+    547.0,
+    595.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 15738,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.49,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

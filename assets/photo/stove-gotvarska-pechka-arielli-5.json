@@ -1,0 +1,21 @@
+{
+  "item_id": "stove-gotvarska-pechka-arielli-5",
+  "category": "stove",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/gotvarska-pechka-arielli-c-6060fl-eco",
+  "size_mm": [
+    600.0,
+    560.0,
+    850.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 39362,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.539,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

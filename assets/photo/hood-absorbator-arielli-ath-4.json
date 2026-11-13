@@ -1,0 +1,21 @@
+{
+  "item_id": "hood-absorbator-arielli-ath-4",
+  "category": "hood",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/absorbator-arielli-ath-465bl",
+  "size_mm": [
+    600.0,
+    320.0,
+    172.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 35657,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.558,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

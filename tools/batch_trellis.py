@@ -53,6 +53,23 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Dometria-katalog"}
 }
 КВОТИ = {"хол": 52, "спалня": 44, "трапезария": 40, "коридор": 20, "кабинет": 22, "детска": 7, "осветление": 15}
 
+# Home Max: адресите са без раздел — видът е по началото на името
+# (начало, вид у нас, стая, квота); уредите стават за всеки стил
+УРЕДИ = [
+    ("hladilnik", "fridge", "кухня", 18), ("sudomiyalna-mashina", "dishwasher", "кухня", 14),
+    ("gotvarska-pechka", "stove", "кухня", 14), ("furna-za-vgrajdane", "oven", "кухня", 7), ("malka-furna", "oven", "кухня", 3),
+    ("absorbator", "hood", "кухня", 10), ("mikrovulnova", "microwave", "кухня", 10),
+    ("kafemashina", "coffee_machine", "кухня", 6),
+    ("peralnya", "washer", "баня", 14), ("sushilnya", "dryer", "баня", 4), ("bojler", "water_heater", "баня", 8),
+    ("klimatik", "air_conditioner", "хол", 18), ("televizor", "tv", "хол", 14),
+    ("konvektor", "heater", "хол", 5), ("maslen-radiator", "heater", "хол", 3),
+    ("prahosmukachka", "vacuum", "хол", 4),
+]
+НОВИ_ВИДОВЕ = {"air_conditioner": "Климатик", "dishwasher": "Съдомиялна", "microwave": "Микровълнова",
+               "dryer": "Сушилня", "water_heater": "Бойлер", "heater": "Отоплителен уред",
+               "coffee_machine": "Кафемашина", "vacuum": "Прахосмукачка"}
+ВСИЧКИ_СТИЛОВЕ = ["modern", "nordic", "classic"]
+
 # стилът — по думите в името (корените; тежестта е колко силно казва стила)
 СТИЛ_ДУМИ = {
     "nordic": {"дъб": 2, "натурал": 2, "бял": 1, "бяла": 1, "бяло": 1, "бук": 2, "светл": 1, "бамбук": 2, "ракит": 2,
@@ -113,6 +130,84 @@ def sitemap(база: str) -> list[str]:
     for s in страници:
         out += re.findall(r"<loc>([^<]+)</loc>", get(s.replace("&amp;", "&")))
     return [u.split("?")[0].rstrip("/") for u in out]
+
+
+def sitemap_gz(база: str) -> list[str]:
+    """Home Max: sitemap → sitemap-N.xml.gz."""
+    import gzip
+
+    def get(u):
+        return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+
+    корен = get(f"{база}/sitemap/sitemap.xml").decode("utf-8", "replace")
+    out = []
+    for s in re.findall(r"<loc>([^<]+)</loc>", корен):
+        данни = get(s)
+        try:
+            данни = gzip.decompress(данни)
+        except OSError:
+            pass
+        out += re.findall(r"<loc>([^<]+)</loc>", данни.decode("utf-8", "replace"))
+    return [u.split("?")[0].rstrip("/") for u in out]
+
+
+def избери_уреди(адреси: list[str], вече: set[str], target: int) -> list[tuple[str, str, str, str]]:
+    """[(адрес, вид, стая, вид)] — по квоти на вид, видовете на ред; без разновидности
+    (адресът без последната дума — цвят или код: …-355cben и …-355cben-sl)."""
+    мащаб = target / sum(к for *_, к in УРЕДИ)
+    по_вид: dict[str, list] = {}
+    квоти: dict[str, int] = collections.Counter()
+    for начало, вид, стая, квота in УРЕДИ:
+        видени = set()
+        for u in sorted(адреси):
+            име = u.rsplit("/", 1)[-1]
+            if not име.startswith(начало + "-") or u in вече:
+                continue
+            ключ = име.rsplit("-", 1)[0]
+            if ключ in видени:
+                continue
+            видени.add(ключ)
+            по_вид.setdefault(вид, []).append((u, начало, стая, вид))
+        квоти[вид] += max(1, round(квота * мащаб * 1.3))
+    for вид in по_вид:
+        по_вид[вид] = по_вид[вид][:квоти[вид]]
+    избрани, взети = [], collections.Counter()
+    while any(по_вид.values()):
+        вид = min((в for в in по_вид if по_вид[в]), key=lambda в: взети[в] / квоти[в])
+        избрани.append(по_вид[вид].pop(0))
+        взети[вид] += 1
+    return избрани
+
+
+def _размери_на_уреда(rec, вид: str) -> None:
+    """Климатикът: Home Max пише размерите в разбъркан ред (250×777×197) — ширината е
+    най-голямата, височината втората, дълбочината най-малката. Телевизорът без
+    размери: от диагонала (16:9) — оценка, и така пише в каталога."""
+    d = rec.dimensions
+    if вид == "air_conditioner" and d.size:
+        ш, в, дъл = sorted(d.size, reverse=True)
+        d.width_mm, d.height_mm, d.depth_mm = ш, в, дъл
+        rec.warnings.append("размерите на климатика са подредени: ширина, височина, дълбочина")
+    if d.size is None and вид in ("dishwasher", "oven"):
+        # уредите за вграждане са по стандартна ниша: съдомиялната 45 или 60 см широка,
+        # фурната 59,5 × 56,7 × 59,5 — оценка, и така пише в каталога
+        if вид == "dishwasher":
+            m = re.search(r"\b(45|60)\s*см", rec.name)
+            размер = (448.0 if m.group(1) == "45" else 598.0, 550.0, 820.0) if m else None
+        else:
+            размер = (595.0, 567.0, 595.0) if "вграждане" in rec.name.lower() else None
+        if размер:
+            d.width_mm, d.depth_mm, d.height_mm = размер
+            d.source, d.confidence, d.missing = "estimate_standard", 0.6, []
+            rec.warnings.append("размерите са стандартната ниша за вграждане — оценка, не са от магазина")
+    if вид == "tv" and d.size is None:
+        текст = " ".join([rec.name] + [f"{k}: {v}" for k, v in rec.specs.items() if "екран" in k.lower() or "диагонал" in k.lower()])
+        m = re.search(r"(\d{2,3})\s*(?:\"|”|″|инча|inch)", текст)
+        if m:
+            диаг = int(m.group(1)) * 25.4
+            d.width_mm, d.height_mm, d.depth_mm = round(диаг * 0.8716 * 1.03), round(диаг * 0.4903 * 1.05), 90.0
+            d.source, d.confidence, d.missing = "estimate_screen", 0.6, []
+            rec.warnings.append(f"размерите са оценка по диагонала {m.group(1)}\" (16:9, с рамката) — не са от магазина")
 
 
 def _име(u: str) -> str:
@@ -207,6 +302,11 @@ def един(адрес: str, раздел: str, стая: str, вид: str, st:
     st.item(адрес, record=rec.id, name=rec.name)
     if rec.status == "FAILED":
         return не(rec.error or "страницата не се прочете", None)
+    уред = раздел in {н for н, *_ in УРЕДИ}
+    if уред:
+        _размери_на_уреда(rec, вид)
+        rec.category, rec.category_source, rec.category_confidence = вид, "user", 0.9
+        rec.save()
     if rec.price is None and rec.dimensions.size is None:     # страница на раздел — не е продукт
         import shutil
 
@@ -217,7 +317,7 @@ def един(адрес: str, раздел: str, стая: str, вид: str, st:
         return не("няма цена", rec)
     if rec.dimensions.size is None:
         return не("няма трите размера на страницата", rec)
-    if rec.category not in all_categories():
+    if not уред and rec.category not in all_categories():
         rec.category, rec.category_source, rec.category_confidence = вид, "user", 0.7
         rec.save()
     pipeline.confirm_dimensions(rec.id)
@@ -261,10 +361,11 @@ def един(адрес: str, раздел: str, стая: str, вид: str, st:
         return не(c.error or f"TRELLIS: {c.status}", rec)
     candidates.use(rec.id, c.id)
     with st.lock:
-        избран = стил(rec.name, стилове)
+        избран = "всички" if уред else стил(rec.name, стилове)
         стилове[избран] += 1
     try:
-        rec = pipeline.approve(rec.id, [избран], accept_low_confidence=True, category=rec.category)
+        rec = pipeline.approve(rec.id, ВСИЧКИ_СТИЛОВЕ if уред else [избран], accept_low_confidence=True,
+                               category=rec.category)
     except (ValueError, KeyError) as error:
         with st.lock:
             стилове[избран] -= 1
@@ -284,6 +385,7 @@ def main() -> None:
     a.add_argument("--workers", type=int, default=12)
     a.add_argument("--blender", type=int, default=3)
     a.add_argument("--rooms", default="", help="само тези стаи, със запетая: кабинет,детска")
+    a.add_argument("--retry-failed", action="store_true", help="и падналите заради размерите в предишните пакети")
     a.add_argument("--dry", action="store_true")
     args = a.parse_args()
 
@@ -295,11 +397,28 @@ def main() -> None:
     import scipy.ndimage, scipy.sparse.csgraph, trimesh, rembg  # noqa: F401
     from core.ingest import candidates, cutout, pipeline, validate  # noqa: F401
 
-    база = {"jysk": "https://jysk.bg"}[args.shop]
+    база = {"jysk": "https://jysk.bg", "homemax": "https://www.home-max.bg"}[args.shop]
     вече = {i.product.url.split("?")[0].rstrip("/") for i in load().items if i.product}
     вече |= {h["url"].split("?")[0].rstrip("/") for h in history()}
     стаи = {x.strip() for x in args.rooms.split(",") if x.strip()} or None
-    избрани = избери(sitemap(база), вече, args.target, стаи)
+    if args.shop == "homemax":
+        from core.catalogue import add_category, all_categories
+
+        for вид, име in НОВИ_ВИДОВЕ.items():
+            if вид not in all_categories() and not args.dry:
+                add_category(вид, име)
+        пак = []
+        if args.retry_failed and STATE.exists():             # падналите заради размерите — първи
+            стар = json.loads(STATE.read_text(encoding="utf-8"))
+            for u, i in стар.get("items", {}).items():
+                if i.get("status") == "failed" and (i.get("note") or "").startswith("няма трите размера") \
+                        and i.get("section") in {н for н, *_ in УРЕДИ}:
+                    вид = next(в for н, в, *_ in УРЕДИ if н == i["section"])
+                    пак.append((u, i["section"], i.get("room", ""), вид))
+                    вече.discard(u)
+        избрани = пак + [x for x in избери_уреди(sitemap_gz(база), вече, args.target) if x[0] not in {п[0] for п in пак}]
+    else:
+        избрани = избери(sitemap(база), вече, args.target, стаи)
     print(f"избрани {len(избрани)}: " + ", ".join(f"{k} {v}" for k, v in collections.Counter(x[2] for x in избрани).items()), flush=True)
     if args.dry:
         for x in избрани:

@@ -1,0 +1,21 @@
+{
+  "item_id": "dishwasher-sadomiyalna-mashina-daew",
+  "category": "dishwasher",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/sudomiyalna-mashina-daewoo-da123fw0bg",
+  "size_mm": [
+    600.0,
+    600.0,
+    850.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 19871,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.533,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

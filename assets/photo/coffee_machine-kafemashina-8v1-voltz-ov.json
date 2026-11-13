@@ -1,0 +1,21 @@
+{
+  "item_id": "coffee_machine-kafemashina-8v1-voltz-ov",
+  "category": "coffee_machine",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/kafemashina-8v1-voltz-ov51171j8r",
+  "size_mm": [
+    130.0,
+    300.0,
+    250.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 27830,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.548,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "stove-gotvarska-pechka-diploma",
+  "category": "stove",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/gotvarska-pechka-diplomat-dpl-bw20",
+  "size_mm": [
+    630.0,
+    380.0,
+    480.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 50098,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.551,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

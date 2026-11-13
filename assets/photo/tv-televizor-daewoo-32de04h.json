@@ -1,0 +1,21 @@
+{
+  "item_id": "tv-televizor-daewoo-32de04h",
+  "category": "tv",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/televizor-daewoo-32de04hl-2",
+  "size_mm": [
+    730.0,
+    90.0,
+    418.0
+  ],
+  "size_from": "оценка",
+  "parts": 0,
+  "faces": 7313,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.58,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

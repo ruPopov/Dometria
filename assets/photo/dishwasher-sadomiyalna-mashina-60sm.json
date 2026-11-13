@@ -1,0 +1,21 @@
+{
+  "item_id": "dishwasher-sadomiyalna-mashina-60sm",
+  "category": "dishwasher",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/sudomiyalna-mashina-60sm-whirlpool-adp-500-wh",
+  "size_mm": [
+    590.0,
+    590.0,
+    850.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 17838,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.572,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

@@ -1,0 +1,21 @@
+{
+  "item_id": "dryer-sushilnya-arielli-ad-105",
+  "category": "dryer",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/sushilnya-arielli-ad-1053hps",
+  "size_mm": [
+    595.0,
+    670.0,
+    850.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 17392,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.556,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

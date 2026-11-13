@@ -1,0 +1,21 @@
+{
+  "item_id": "stove-gotvarska-pechka-gamalux",
+  "category": "stove",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/gotvarska-pechka-gamalux-i-6011-inox",
+  "size_mm": [
+    270.0,
+    143.0,
+    70.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 37154,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.466,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

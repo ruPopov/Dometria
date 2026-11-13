@@ -1,0 +1,21 @@
+{
+  "item_id": "fridge-hladilnik-elite-bcc-9100",
+  "category": "fridge",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/hladilnik-elite-bcc-9100b-100l-cheren",
+  "size_mm": [
+    510.0,
+    465.0,
+    845.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 21645,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.516,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

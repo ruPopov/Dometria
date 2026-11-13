@@ -1,0 +1,21 @@
+{
+  "item_id": "oven-furna-za-vgrazhdane-elec",
+  "category": "oven",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/furna-za-vgrajdane-electrolux-eob-5450-aox",
+  "size_mm": [
+    594.0,
+    594.0,
+    567.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 59995,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.593,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}

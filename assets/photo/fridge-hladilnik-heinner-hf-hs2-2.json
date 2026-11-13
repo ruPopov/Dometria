@@ -1,0 +1,21 @@
+{
+  "item_id": "fridge-hladilnik-heinner-hf-hs2-2",
+  "category": "fridge",
+  "builder": "trellis",
+  "product_url": "https://www.home-max.bg/hladilnik-heinner-hf-hs243sf",
+  "size_mm": [
+    550.0,
+    542.0,
+    1610.0
+  ],
+  "size_from": "страница",
+  "parts": 0,
+  "faces": 23066,
+  "built_on": "2026-11-12",
+  "faces_minus_z": true,
+  "verdict": "годен",
+  "provider": "fal",
+  "method": "trellis_single",
+  "model_confidence": 0.551,
+  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+}
