@@ -612,6 +612,7 @@ def state(s: dict) -> dict:
             "height_mm": s["h"], "scale": round(s["scale"], 4), "calibrated": abs(s["scale"] - 1) > 1e-6,
             "marks": len(s["marks"]), "plan": s.get("plan"), **g,
             "accuracy": ("±1–2 % (калибрирано с премерена стена)" if abs(s["scale"] - 1) > 1e-6
+                         else "±5–10 % (стените са намерени по тавана; една премерена стена го поправя)" if s.get("room_auto")
                          else "±3–8 % (оценка от снимките, без калибриране)" if s.get("auto")
                          else "±2–4 % (без калибриране)")}
 

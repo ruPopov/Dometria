@@ -280,3 +280,52 @@ def test_зрителното_поле_и_плаването_се_намират
         отместване.append(р["отместване"])
     assert sorted(зрения)[1] == 74.0 and sorted(зрения)[2] == 74.0, зрения
     assert sorted(отместване)[1] == 4.0, отместване
+
+
+def test_стаята_се_очертава_сама_от_тавана(tmp_path, monkeypatch):
+    """Без нито един посочен ъгъл: формата идва от кадрите към тавана, мащабът — от тези към пода.
+    Таванът тук е на 3,00 м (приетото по подразбиране е 2,60) — ако мащабът не се мери, стаята излиза с 25 % по-малка."""
+    import sys
+
+    monkeypatch.setattr(sys.modules[__name__], "ТАВАН", 3000.0)
+    стени, кутии = сцена(СТАЯ, [ДИВАН, МАСА])
+    monkeypatch.setattr(scan, "SCANS", tmp_path)
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии, шум=0.01))
+    s = scan3d.start(7, "Проба", "Дневна", H)
+    снимка = jpeg()
+
+    def кадри(позиции):
+        for посока, наклон in позиции:
+            a = ъгли(посока, наклон)
+            scan3d.add_frame(s["id"], 7, {"jpeg": снимка, "alpha": a[0], "beta": a[1], "gamma": a[2]})
+        scan3d._изчакай(s["id"])
+        scan3d._опашка.join()
+
+    кадри([(п, 42.0) for п in range(0, 360, 30)])                 # обиколка към тавана
+    след_тавана = scan.load(s["id"])
+    assert след_тавана.get("room_auto") and scan3d.стая_на(след_тавана) is not None     # очерта се сама, на живо
+    assert all(к["by"] == "стаята" for к in след_тавана["frames"]) and след_тавана["epoch"] == 1
+    кадри([(п, -24.0) for п in range(0, 360, 20)])                # надолу: мебелите и подът
+    състояние = scan3d.outline(s["id"], 7)
+    assert len(състояние["polygon"]) == 4
+    for има, трябва in zip(sorted(w["length_mm"] for w in състояние["walls"]), [3600, 3600, 4600, 4600]):
+        assert abs(има - трябва) < 0.05 * трябва, състояние["walls"]
+    assert abs(състояние["ceiling_mm"] - 3000) < 150, състояние["ceiling_mm"]
+    assert състояние["auto"]["found"] and состояние_мебели(състояние) >= {"sofa", "coffee_table"}
+    assert all(m.get("auto") for m in scan.load(s["id"])["marks"])            # нищо не е посочено на ръка
+
+
+def состояние_мебели(състояние):
+    return {f["category"] for f in състояние["furniture"]}
+
+
+def test_без_таван_няма_стая(tmp_path, monkeypatch):
+    стени, кутии = сцена(СТАЯ, [])
+    monkeypatch.setattr(scan, "SCANS", tmp_path)
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии))
+    s = scan3d.start(7, "Проба", "Дневна", H)
+    for посока in range(0, 360, 30):
+        a = ъгли(посока, -24.0)
+        scan3d.add_frame(s["id"], 7, {"jpeg": jpeg(), "alpha": a[0], "beta": a[1], "gamma": a[2]})
+    with pytest.raises(scan3d.ScanError, match="таванът"):
+        scan3d.outline(s["id"], 7)

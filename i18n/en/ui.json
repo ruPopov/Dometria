@@ -681,5 +681,13 @@
  "Следващият ъгъл по ред — горе, на същата височина като първия. Накрая посочете пак първия ъгъл или натиснете „Затвори стаята“.": "The next corner in order — up top, at the same height as the first. Finally point at the first corner again or press “Close the room”.",
  "{площ} m², стени: {стени} м.": "{площ} m², walls: {стени} m.",
  "Вярна ли е стаята?": "Is the room right?",
- "Ако размерите не приличат на истинските — „Назад“ и посочете ъглите пак. Ако са добре — „Сканирай в 3D“, без да мърдате от мястото си.": "If the sizes do not look like the real ones — “Back” and point at the corners again. If they are fine — “Scan in 3D”, without moving from your spot."
+ "Ако размерите не приличат на истинските — „Назад“ и посочете ъглите пак. Ако са добре — „Сканирай в 3D“, без да мърдате от мястото си.": "If the sizes do not look like the real ones — “Back” and point at the corners again. If they are fine — “Scan in 3D”, without moving from your spot.",
+ "Първо таванът": "The ceiling first",
+ "Вдигнете телефона, докато се виждат таванът и горният край на стените, и се завъртете бавно на място.": "Raise the phone until the ceiling and the top of the walls are visible, and turn slowly on the spot.",
+ "Малко по-ниско — в кадъра трябва да остава и горният край на стените.": "A little lower — the top of the walls must stay in the frame.",
+ "Така — завъртете се бавно, докато външният кръг се запълни. Стаята ще се очертае сама.": "That's it — turn slowly until the outer ring fills. The room will outline itself.",
+ "Сега надолу": "Now downwards",
+ "Стаята е очертана.": "The room is outlined.",
+ "Наклонете телефона надолу — към мебелите и пода — и се завъртете още веднъж.": "Tilt the phone down — towards the furniture and the floor — and turn around once more.",
+ "Сивото във вътрешния кръг още не е заснето.": "The grey part of the inner ring is not captured yet."
 }

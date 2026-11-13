@@ -82,8 +82,6 @@
  "от заснетото не излезе затворена стая — завъртете се още веднъж, по-бавно": "no closed room came out of the capture — turn around once more, slower",
  "няма такава мебел": "no such furniture",
  "±3–8 % (оценка от снимките, без калибриране)": "±3–8% (estimated from the pictures, not calibrated)",
- "Две стъпки от едно и също място. Първо посочвате с кръстчето ъглите на стаята — така стените са точни. После бавно се завъртате, телефонът сам снима и в стаята се появяват мебелите в 3D. Празното в модела е това, което още не е заснето.": "Two steps from the same spot. First you point the crosshair at the corners of the room — that makes the walls accurate. Then you turn slowly, the phone takes the pictures by itself and the furniture appears in the room in 3D. Whatever is empty in the model has not been captured yet.",
- "<b>Точност</b> Стените идват от ъглите, които посочвате: около 2–4 % от дължината, с една премерена стена — 1–2 %. Мебелите се оценяват от снимките и са по-груби. Това не е лазерно мерене.": "<b>Accuracy</b> The walls come from the corners you point at: about 2–4% of the length, 1–2% with one tape-measured wall. Furniture is estimated from the pictures and is rougher. This is not laser measurement.",
  "кадърът не съвпадна с отбелязаната стая — стойте на мястото, от което посочихте ъглите": "the frame did not match the marked room — stay on the spot you marked the corners from",
  "QR код за телефона": "QR code for the phone",
  "Сканирайте кода с камерата на телефона": "Scan the code with your phone camera",
@@ -94,6 +92,15 @@
  "Сканирай още една стая": "Scan another room",
  "кодът от компютъра е изтекъл — сканирайте го отново": "the code from the computer has expired — scan it again",
  "Сканирайте кода с телефона си и започнете — стаята ще се появи тук, докато я снимате.": "Scan the code with your phone and start — the room will appear here while you capture it.",
- "<b>Преди да започнете</b> Светнете лампите и застанете там, откъдето се виждат всички горни ъгли на стаята и поне един ъгъл на пода. Не мърдайте от това място до края — въртите се, без да ходите.": "<b>Before you start</b> Switch on the lights and stand where every upper corner of the room and at least one floor corner is visible. Do not move from that spot until the end — turn around without walking.",
- "Височина на тавана, см": "Ceiling height, cm"
+ "Височина на тавана, см": "Ceiling height, cm",
+ "Заставате в средата на стаята и бавно се завъртате с телефона — първо вдигнат към тавана, после надолу към мебелите. Телефонът сам снима, стаята се очертава сама и се пълни в 3D. Нищо не се посочва на ръка.": "Stand in the middle of the room and turn slowly with your phone — first raised towards the ceiling, then down towards the furniture. The phone takes the pictures by itself, the room outlines itself and fills in 3D. Nothing is pointed at by hand.",
+ "<b>Точност</b> Стените се намират по тавана, а мащабът идва от височината на телефона: очаквайте 5–10 % в дължините. Една премерена с рулетка стена го поправя. Мебелите са по-груби. Това не е лазерно мерене.": "<b>Accuracy</b> The walls are found from the ceiling and the scale comes from the phone height: expect 5–10% on lengths. One tape-measured wall corrects it. Furniture is rougher. This is not laser measurement.",
+ "<b>Преди да започнете</b> Светнете лампите и премерете на каква височина държите телефона. Стойте на едно място до края — въртите се, без да ходите.": "<b>Before you start</b> Switch on the lights and measure the height you hold the phone at. Stay in one spot until the end — turn around without walking.",
+ "Първо да посоча ъглите на ръка": "Let me point at the corners first",
+ "±5–10 % (стените са намерени по тавана; една премерена стена го поправя)": "±5–10% (walls found from the ceiling; one measured wall corrects it)",
+ "в кадъра не се вижда нито таванът, нито подът — насочете телефона по-нагоре или по-надолу": "neither the ceiling nor the floor is visible in the frame — point the phone higher or lower",
+ "таванът още не е заснет — вдигнете телефона, така че да се виждат таванът и горният край на стените, и се завъртете": "the ceiling has not been captured yet — raise the phone so the ceiling and the top of the walls are visible, and turn around",
+ "подът се вижда твърде малко, за да се измери мащабът — приет е таван 2,60 м; премерете една стена и калибрирайте": "too little floor is visible to measure the scale — a 2.60 m ceiling is assumed; measure one wall and calibrate",
+ "стаята излезе под 3 м² — заснемете тавана пак, по-бавно": "the room came out under 3 m² — capture the ceiling again, slower",
+ "от тавана не излезе затворена стая — завъртете се още веднъж, по-бавно": "no closed room came out of the ceiling — turn around once more, slower"
 }

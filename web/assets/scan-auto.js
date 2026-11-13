@@ -121,7 +121,7 @@ export class CloudView{
     this.pointGeometry.index.needsUpdate = true; this.pointGeometry.setDrawRange(0, p);
     this.triangles = k / 3;
   }
-  reset(){ this.filled.fill(0); this.count = 0; this.tick = 0; this.dirty = true; }
+  reset(){ this.filled.fill(0); this.count = 0; this.tick = 0; this.dirty = true; this.gen = (this.gen || 0) + 1; }
   /* отбелязаната стая — тел по ръбовете ѝ: в него ляга моделът */
   setRoom(room){
     const key = JSON.stringify(room);
@@ -172,9 +172,11 @@ export class CloudView{
 export async function followCloud(view, id, alive){
   while(alive()){
     try{
+      const gen = view.gen;
       const reply = await fetch(`/api/scan/${id}/cloud?since=${view.tick}&wait=12`, {credentials: 'same-origin'});
       if(!reply.ok){ await new Promise(r => setTimeout(r, 3000)); continue; }
-      view.apply(await reply.arrayBuffer());
+      const data = await reply.arrayBuffer();
+      if(gen === view.gen) view.apply(data);             // междувременно моделът е построен наново — старото се хвърля
     }catch{ await new Promise(r => setTimeout(r, 3000)); }
   }
 }
@@ -205,7 +207,7 @@ const angleBetween = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + 
 
 /* ---- телефонът: сам снима, докато човекът се върти ---- */
 export function run({scan, stream, samples, post, toast, done}){
-  let state = scan, running = true, sending = 0, lastShot = 0, finishing = false;
+  let state = scan, running = true, sending = 0, lastShot = 0, finishing = false, epoch = scan.auto.epoch;
   const shots = [];                                      // {d, at, bad}
   const view = new CloudView($('#cloud'));
   view.setEye(scan.height_mm);
@@ -252,6 +254,7 @@ export function run({scan, stream, samples, post, toast, done}){
     doneBtn.classList.toggle('go', auto.ready);
     if(!s){ title.textContent = t('Няма сигнал от сензора'); hint.textContent = t('Разрешете достъпа до движението на телефона.'); return; }
     view.setHeading(s.yaw);
+    if(auto.epoch !== epoch){ epoch = auto.epoch; view.reset(); }   // стаята се очерта — моделът идва наново, вече в нея
     if(auto.room) view.setRoom(auto.room);
     drawRing($('#ring'), auto, s.yaw);
     for(const shot of shots){                            // отхвърленият кадър освобождава мястото си след малко
@@ -266,15 +269,17 @@ export function run({scan, stream, samples, post, toast, done}){
     if(s.speed > 60){ title.textContent = t('По-бавно'); hint.textContent = t('Въртете се бавно — при бързо движение кадрите са размазани.'); }
     else if(!upright){ title.textContent = t('Изправете телефона'); hint.textContent = t('Дръжте го пред гърдите си, леко наклонен надолу.'); }
     else if(auto.queued > 5){ title.textContent = t('Изчакайте малко'); hint.textContent = t('Моделът догонва заснетото.'); }
-    else if(lowDone < 22){
-      title.textContent = t('Завъртете се бавно на място');
-      hint.textContent = s.pitch > -8 ? t('Наклонете телефона леко надолу — към мебелите и пода.')
-        : t('Сивото в кръга още не е заснето. Празното в модела също.');
+    else if(!auto.room){
+      // стаята се очертава от тавана: той не се закрива от мебели
+      title.textContent = t('Първо таванът');
+      hint.textContent = s.pitch < 15 ? t('Вдигнете телефона, докато се виждат таванът и горният край на стените, и се завъртете бавно на място.')
+        : s.pitch > 52 ? t('Малко по-ниско — в кадъра трябва да остава и горният край на стените.')
+        : t('Така — завъртете се бавно, докато външният кръг се запълни. Стаята ще се очертае сама.');
     }
-    else if(highDone < 20){
-      title.textContent = t('Сега нагоре');
-      hint.textContent = s.pitch < 10 ? t('Вдигнете телефона към горната част на стените и се завъртете още веднъж — за високите мебели.')
-        : t('Така — завъртете се още веднъж.');
+    else if(lowDone < 22){
+      title.textContent = t('Сега надолу');
+      hint.textContent = t('Стаята е очертана.') + ' ' + (s.pitch > -8 ? t('Наклонете телефона надолу — към мебелите и пода — и се завъртете още веднъж.')
+        : t('Сивото във вътрешния кръг още не е заснето.'));
     }
     else { title.textContent = t('Стаята е заснета'); hint.textContent = t('Огледайте модела. Ако някъде е празно — насочете натам. После „Готово“.'); }
     if(!taken && steady && upright && sending < 2 && auto.queued <= 5 && now - lastShot > 380 && video.videoWidth

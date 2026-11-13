@@ -179,25 +179,71 @@ def _стая_q(E, лъчи, стая: dict) -> np.ndarray:
     return q.reshape(лъчи.shape[:2])
 
 
-def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = scan.РЪКА_MM, зрение: float = ЗРЕНИЕ,
-                   облак: "Облак | None" = None, rng=None, стая: dict | None = None) -> dict:
-    """Един кадър → точки в света (мм; подът е Z = 0, човекът е над началото).
-
-    Връща P (n, 3), C (n, 3; цвят), w (n; тегло — близо до средата на кадъра е по-сигурно)
-    и какво е държало мащаба. ScanError — когато кадърът няма за какво да се хване."""
+def подготви(rgb: np.ndarray, сведения: dict | None = None):
+    """Кадърът, умален за мрежата, и дълбочината му (относителна обратна, 99-ият процентил = 1)."""
     from PIL import Image
 
-    rng = rng or np.random.default_rng(0)
     H0, W0 = rgb.shape[:2]
     k = ВХОД / max(H0, W0)
     W, H = max(14, round(W0 * k / 14) * 14), max(14, round(H0 * k / 14) * 14)
     малък = np.asarray(Image.fromarray(rgb).resize((W, H), Image.BICUBIC)) if (W, H) != (W0, H0) else rgb
-    d = np.asarray(дълбочина(малък, {"angles": list(angles), "h": h, "arm": arm, "зрение": зрение}), dtype=np.float32)
+    d = np.asarray(дълбочина(малък, сведения or {}), dtype=np.float32)
     if d.shape != (H, W):
         d = np.asarray(Image.fromarray(d).resize((W, H), Image.BILINEAR))
     if not np.isfinite(d).all():
         raise ScanError("мрежата за дълбочина върна невалиден кадър")
-    d = d / max(float(np.percentile(d, 99)), 1e-6)
+    return малък, d / max(float(np.percentile(d, 99)), 1e-6)
+
+
+def _лъчи(форма, angles, зрение: float, h: float, arm: float):
+    """Лъчите на пикселите (дълбочина 1 по оста на камерата) и окото."""
+    H, W = форма
+    R = матрица(*angles)
+    f = (max(W, H) / 2) / math.tan(math.radians(зрение / 2))
+    X, Y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / f, -(np.arange(H) + 0.5 - H / 2) / f)
+    return X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2], око(R, h, arm)
+
+
+ГОРЕ_ДЯЛ, ДОЛУ_ДЯЛ = 0.45, 0.28    # толкова от пикселите нагоре/надолу да лягат на тавана/пода, за да му се вярва
+
+
+def опори(d: np.ndarray, angles, h: float, arm: float, зрение: float = ЗРЕНИЕ) -> dict:
+    """Двете хоризонтални равнини, за които кадърът може да се хване.
+
+    „up“ — таванът: за пиксел нагоре 1/t = D_z, ако разстоянията се мерят в „таван − телефон“
+    (височината на тавана не се знае, но формата на стаята — да). „down“ — подът, в метри.
+    Връща {име: [a, b, дял на пикселите върху равнината]}. Таванът почти не се закрива от
+    мебели, а най-високата равнина няма с какво да се сбърка; подът се бърка с плот на маса."""
+    D, _ = _лъчи(d.shape, angles, зрение, h, arm)
+    наклон = D[..., 2] / np.linalg.norm(D, axis=2)
+    rng = np.random.default_rng(0)
+    празно = np.zeros(0, np.float32)
+    изход = {}
+    праг = math.sin(math.radians(8))
+    for име, маска, цел in (("up", наклон > праг, D[..., 2]), ("down", наклон < -праг, -D[..., 2] / (h / 1000))):
+        n = int(маска.sum())
+        if n < 0.05 * d.size:
+            continue
+        кои = rng.choice(n, min(5000, n), replace=False)
+        г = _напасни(d[маска][кои], цел[маска][кои], празно, празно, rng)
+        if г is not None and г["размах"] > 0.05:
+            изход[име] = [round(г["a"], 5), round(г["b"], 5), round(г["под"] / len(кои), 3)]
+    return изход
+
+
+def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = scan.РЪКА_MM, зрение: float = ЗРЕНИЕ,
+                   облак: "Облак | None" = None, rng=None, стая: dict | None = None,
+                   готова=None, права=None) -> dict:
+    """Един кадър → точки в света (мм; подът е Z = 0, човекът е над началото).
+
+    Връща P (n, 3), C (n, 3; цвят), w (n; тегло — близо до средата на кадъра е по-сигурно)
+    и какво е държало мащаба. ScanError — когато кадърът няма за какво да се хване.
+    `готова` — (умаленият кадър, дълбочината) от по-рано, за да не се пуска мрежата пак;
+    `права` — (a, b, име): мащабът вече е решен другаде (1/Z в 1/m = a·d + b)."""
+    rng = rng or np.random.default_rng(0)
+    H0, W0 = rgb.shape[:2]
+    малък, d = готова if готова is not None else подготви(rgb, {"angles": list(angles), "h": h, "arm": arm, "зрение": зрение})
+    H, W = d.shape
 
     def гледка(отместване=0.0, зр=зрение, през=1):
         R = матрица(angles[0] + отместване, *angles[1:])
@@ -261,6 +307,11 @@ def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = s
         пред = ndimage.binary_dilation(пред, structure=np.ones((3, 3), bool)) & (обратна >= q_стая * 1.04)
         обратна = np.where((q_стая > 0) & ~пред, q_стая, обратна)
         по = "стаята"
+    elif права is not None:
+        R, fx, fy, X, Y, лъчи, E = гледка()
+        г = {"a": float(права[0]), "b": float(права[1]), "под": 0, "съседи": 0}
+        обратна = г["a"] * d + г["b"]
+        по = права[2]
     else:
         R, fx, fy, X, Y, лъчи, E = гледка()
         # пикселите, които гледат поне 8° надолу: колко далеч би бил подът по техния лъч
@@ -433,47 +484,11 @@ def _раздели(стойности, праг=400.0, най_малко=8) -> 
                                                           _раздели(стойности[къде:], праг, най_малко)]
 
 
-def очертание(облак: Облак) -> dict:
-    """Контурът на стаята (в мм, спрямо човека), таванът и мебелите — от панорамата."""
+def _контур(рад, бележки: list) -> tuple[list, np.ndarray]:
+    """От „колко далеч е стената във всяка посока“ (360 стойности, мм) → ъглите на стаята в рамка,
+    завъртяна по стените, и самото завъртане. Стаите са под прав ъгъл; видяното през врата се прибира."""
     from shapely.geometry import Polygon
 
-    h = облак.h
-    with облак.ключ:
-        пълни = np.flatnonzero(облак.Wt > 0)
-        P = облак.P[пълни].astype(np.float64)
-    if len(P) < 3000:
-        raise ScanError("заснето е твърде малко — завъртете се бавно на място, докато моделът се запълни")
-    наклон = (пълни // ПАН_W + 0.5) * ГРАДУСА + НАКЛОН_ОТ
-    бележки = []
-
-    # таванът: най-населената височина сред точките, гледани нагоре
-    таван = None
-    горе = P[(наклон > 22) & (P[:, 2] > 1900), 2]
-    if len(горе) >= 300:
-        брой, ръбове = np.histogram(горе, bins=np.arange(1900, 4540, 40))
-        i = int(np.argmax(брой))
-        около = горе[np.abs(горе - (ръбове[i] + 20)) < 80]
-        if len(около) >= 0.25 * len(горе):
-            таван = float(np.median(около))
-    if таван is None:
-        бележки.append("таванът не е заснет — приета е височина 2,60 м; поправете я, ако е друга")
-
-    # стените: най-далечното във всяка посока, на височина над мебелите
-    лента = (P[:, 2] > 1100) & (P[:, 2] < (min(2100.0, таван - 150) if таван else 2000.0))
-    Q = P[лента]
-    кош = np.floor(np.degrees(np.arctan2(Q[:, 1], Q[:, 0])) + 180).astype(int) % 360
-    разст = np.hypot(Q[:, 0], Q[:, 1])
-    ред = np.argsort(кош, kind="stable")
-    кош, разст = кош[ред], разст[ред]
-    от = np.searchsorted(кош, np.arange(361))
-    рад = np.array([np.median(разст[от[i]:от[i + 1]]) if от[i + 1] - от[i] >= 3 else np.nan for i in range(360)])
-    липсват = int(np.isnan(рад).sum())
-    if липсват > 50:
-        raise ScanError(f"не е заснета цялата стая — липсват около {липсват}° от обиколката; "
-                        "завъртете се към празното в модела")
-    има = np.flatnonzero(~np.isnan(рад))
-    рад = np.interp(np.arange(360), има, рад[има], period=360)
-    рад = np.median(np.stack([np.roll(рад, s) for s in range(-2, 3)]), axis=0)
     посока = np.radians(np.arange(360) - 180 + 0.5)
     точки = np.stack([рад * np.cos(посока), рад * np.sin(посока)], axis=1)
 
@@ -564,6 +579,51 @@ def очертание(облак: Облак) -> dict:
         raise ScanError("стаята излезе под 1,5 м² — заснемете я пак, с телефона наклонен леко надолу")
     if Polygon(ъгли).exterior.is_ccw is False:
         ъгли = ъгли[::-1]
+    return ъгли, завърти
+
+
+def очертание(облак: Облак) -> dict:
+    """Контурът на стаята (в мм, спрямо човека), таванът и мебелите — от панорамата."""
+    from shapely.geometry import Polygon
+
+    h = облак.h
+    with облак.ключ:
+        пълни = np.flatnonzero(облак.Wt > 0)
+        P = облак.P[пълни].astype(np.float64)
+    if len(P) < 3000:
+        raise ScanError("заснето е твърде малко — завъртете се бавно на място, докато моделът се запълни")
+    наклон = (пълни // ПАН_W + 0.5) * ГРАДУСА + НАКЛОН_ОТ
+    бележки = []
+
+    # таванът: най-населената височина сред точките, гледани нагоре
+    таван = None
+    горе = P[(наклон > 22) & (P[:, 2] > 1900), 2]
+    if len(горе) >= 300:
+        брой, ръбове = np.histogram(горе, bins=np.arange(1900, 4540, 40))
+        i = int(np.argmax(брой))
+        около = горе[np.abs(горе - (ръбове[i] + 20)) < 80]
+        if len(около) >= 0.25 * len(горе):
+            таван = float(np.median(около))
+    if таван is None:
+        бележки.append("таванът не е заснет — приета е височина 2,60 м; поправете я, ако е друга")
+
+    # стените: най-далечното във всяка посока, на височина над мебелите
+    лента = (P[:, 2] > 1100) & (P[:, 2] < (min(2100.0, таван - 150) if таван else 2000.0))
+    Q = P[лента]
+    кош = np.floor(np.degrees(np.arctan2(Q[:, 1], Q[:, 0])) + 180).astype(int) % 360
+    разст = np.hypot(Q[:, 0], Q[:, 1])
+    ред = np.argsort(кош, kind="stable")
+    кош, разст = кош[ред], разст[ред]
+    от = np.searchsorted(кош, np.arange(361))
+    рад = np.array([np.median(разст[от[i]:от[i + 1]]) if от[i + 1] - от[i] >= 3 else np.nan for i in range(360)])
+    липсват = int(np.isnan(рад).sum())
+    if липсват > 50:
+        raise ScanError(f"не е заснета цялата стая — липсват около {липсват}° от обиколката; "
+                        "завъртете се към празното в модела")
+    има = np.flatnonzero(~np.isnan(рад))
+    рад = np.interp(np.arange(360), има, рад[има], period=360)
+    рад = np.median(np.stack([np.roll(рад, s) for s in range(-2, 3)]), axis=0)
+    ъгли, завърти = _контур(рад, бележки)
 
     мебели = _мебели(P, ъгли, завърти, h, таван)
     назад = завърти.T                                    # обратно в рамката на човека
@@ -627,6 +687,8 @@ def _мебели(P, ъгли, завърти, h: float, таван: float | Non
         (xa, xb), (ya, yb) = np.percentile(xy[т, 0], [1, 99]), np.percentile(xy[т, 1], [1, 99])
         връх = float(np.percentile(z[т], 97))
         if max(xb - xa, yb - ya) < 350 or връх < 300:
+            continue
+        if max(xb - xa, yb - ya) > 3200 or (xb - xa) * (yb - ya) > 0.4 * стая.area:      # половин стая не е мебел
             continue
         # четирите страни: (среда, двата края, посока навън)
         страни = [(((xa + xb) / 2, ya), ((xa, ya), (xb, ya)), (0, -1)), (((xa + xb) / 2, yb), ((xa, yb), (xb, yb)), (0, 1)),
@@ -757,28 +819,196 @@ def _върти() -> None:
             _опашка.task_done()
 
 
-def _обработи(scan_id: str, номер: int) -> None:
+def _кадър(scan_id: str, номер: int, кадър: dict, s: dict):
+    """Снимката и (умаленият кадър, дълбочината). Дълбочината се пази до кадъра — стаята се
+    преизчислява от всички кадри, без мрежата да се пуска пак."""
     from PIL import Image
 
+    папка = scan.SCANS / scan_id
+    with Image.open(папка / f"k{номер:03d}.jpg") as снимка:
+        rgb = np.asarray(снимка.convert("RGB"))
+    файл = папка / f"k{номер:03d}.npy"
+    if файл.exists():
+        d = np.load(файл).astype(np.float32)
+        H, W = d.shape
+        малък = np.asarray(Image.fromarray(rgb).resize((W, H), Image.BICUBIC)) if rgb.shape[:2] != (H, W) else rgb
+        return rgb, (малък, d)
+    готова = подготви(rgb, {"angles": list(кадър["angles"]), "h": s["h"], "arm": s["arm"], "зрение": s.get("fov", ЗРЕНИЕ)})
+    np.save(файл, готова[1].astype(np.float16))
+    return rgb, готова
+
+
+def _профил(точки, z_от: float, z_до: float, стъпка: float = 2.0, най_малко: int = 20) -> np.ndarray:
+    """Колко далеч е най-далечното (85-ият процентил) във всяка посока, в лента по височина."""
+    n = int(360 / стъпка)
+    if not точки:
+        return np.full(n, np.nan)
+    Pт = np.concatenate(точки)
+    Pт = Pт[(Pт[:, 2] > z_от) & (Pт[:, 2] < z_до)]
+    кош = np.floor((np.degrees(np.arctan2(Pт[:, 1], Pт[:, 0])) + 180) / стъпка).astype(int) % n
+    r = np.hypot(Pт[:, 0], Pт[:, 1])
+    ред = np.argsort(кош, kind="stable")
+    кош, r = кош[ред], r[ред]
+    от = np.searchsorted(кош, np.arange(n + 1))
+    return np.array([np.percentile(r[от[i]:от[i + 1]], 85) if от[i + 1] - от[i] >= най_малко else np.nan for i in range(n)])
+
+
+def стая_от_тавана(s: dict) -> dict:
+    """Стаята без посочване на ъгли: формата — от кадрите към тавана, мащабът — от кадрите към пода.
+
+    В кадър нагоре таванът е равнина на неизвестна височина; мерено в „таван − телефон“, всичко в
+    кадъра си идва на мястото, и там, където таванът свършва, са стените. Таванът не се закрива
+    от мебели, затова контурът излиза и в пълна стая. Колко е „таван − телефон“ в метри казват
+    посоките, в които същата стена се вижда и от кадър, хванат за истинския под (той е в метри,
+    по височината на телефона): отношението на двете разстояния, медианата по всички посоки.
+    Проверено върху истински кадри (iPhone, детска стая, 13.11.2026). ScanError — ако не стига."""
+    from shapely.geometry import Polygon
+
+    h, arm, зр = s["h"], s["arm"], s.get("fov", ЗРЕНИЕ)
+    горе, долу, очи = [], [], []
+    for i, к in enumerate(s["frames"]):
+        оп = к.get("fit") or {}
+        файл = scan.SCANS / s["id"] / f"k{i:03d}.npy"
+        if not оп or not файл.exists():
+            continue
+        d = np.load(файл).astype(np.float32)
+        D, E = _лъчи(d.shape, к["angles"], зр, h, arm)
+        for име, праг, най_близо in (("up", ГОРЕ_ДЯЛ, 0.05), ("down", ДОЛУ_ДЯЛ, 1 / ДАЛЕЧ_M)):
+            if име in оп and оп[име][2] >= праг:
+                обратна = оп[име][0] * d + оп[име][1]
+                става = обратна > най_близо
+                т = ((1.0 / np.maximum(обратна, 1e-6))[..., None] * D)[става][::5]
+                if име == "up":
+                    горе.append(т)
+                    очи.append(E)
+                else:
+                    долу.append(т)
+    if len(горе) < 6:
+        raise ScanError("таванът още не е заснет — вдигнете телефона, така че да се виждат таванът и горният край на стените, и се завъртете")
+    бележки = []
+    # „таван − телефон“ в метри: същата стена, видяна от кадър към тавана (в единици) и към пода (в метри)
+    в_единици, в_метри = _профил(горе, 0.25, 0.9), _профил(долу, -0.2, 0.9)
+    общи = ~np.isnan(в_единици) & ~np.isnan(в_метри)
+    if общи.sum() >= 15:
+        лост = float(np.clip(np.median(в_метри[общи] / в_единици[общи]), 0.5, 2.6))
+    else:
+        лост = (2600.0 - h) / 1000
+        бележки.append("подът се вижда твърде малко, за да се измери мащабът — приет е таван 2,60 м; "
+                       "премерете една стена и калибрирайте")
+    # формата: най-далечното във всяка посока, вече в мм и с мястото на телефона (на една ръка от оста)
+    свят = [т * (лост * 1000) + np.array([E[0], E[1], 0.0]) for т, E in zip(горе, очи)]
+    рад = _профил(свят, 0.25 * лост * 1000, 0.9 * лост * 1000, стъпка=1.0, най_малко=8)
+    липсват = int(np.isnan(рад).sum())
+    if липсват > 50:
+        raise ScanError(f"таванът не е заснет от всички страни — липсват около {липсват}° от обиколката; "
+                        "завъртете се с телефона, вдигнат към тавана")
+    има = np.flatnonzero(~np.isnan(рад))
+    рад = np.interp(np.arange(360), има, рад[има], period=360)
+    рад = np.median(np.stack([np.roll(рад, k) for k in range(-2, 3)]), axis=0)
+    ъгли, завърти = _контур(рад, бележки)
+    if Polygon(ъгли).area < 3e6:
+        raise ScanError("стаята излезе под 3 м² — заснемете тавана пак, по-бавно")
+    return {"corners": [tuple(float(v) for v in np.array(p) @ завърти) for p in ъгли], "ceiling": h + лост * 1000,
+            "lever": лост, "notes": бележки}
+
+
+def _приеми_стаята(scan_id: str, о: dict) -> None:
+    """Намерената стая става отбелязвания за core/scan.py — оттам нататък е като посочена на ръка."""
+    with scan._ключ:
+        s = scan.load(scan_id)
+        h, arm = s["h"], s["arm"]
+        стари = [м for м in s["marks"]]
+        s["ceiling_manual"] = float(о["ceiling"])
+        s["marks"] = ([{"step": "corner", "angles": _ъгли_към(x, y, о["ceiling"], h, arm), "auto": True} for x, y in о["corners"]]
+                      + [{"step": "close", "auto": True}])
+        s["scale"] = 1.0
+        if not scan.compute(s)["polygon"]:
+            s["marks"] = стари
+            raise ScanError("от тавана не излезе затворена стая — завъртете се още веднъж, по-бавно")
+        s["lever"], s["room_auto"], s["auto_notes"] = round(о["lever"], 3), True, о["notes"]
+        scan._save(s)
+
+
+def _построи_наново(scan_id: str) -> None:
+    """Всички кадри — наново в очертаната стая (дълбочината е запазена, мрежата не се пуска)."""
+    s = scan.load(scan_id)
+    стая = стая_на(s)
+    нов = Облак(s["h"])
+    съдби = {}
+    for i, к in enumerate(s["frames"]):
+        if к["state"] == "queued":
+            continue
+        try:
+            rgb, готова = _кадър(scan_id, i, к, s)
+            р = точки_от_кадър(rgb, к["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), стая=стая, готова=готова)
+            нов.слей(р["P"], р["C"], р["w"])
+            съдби[i] = {"state": "ok", "by": р["по"]}
+        except (ScanError, OSError) as error:
+            съдби[i] = {"state": "rejected", "why": str(error)}
+    with _облаци_ключ:
+        _облаци[scan_id] = нов
+    нов.запази(scan.SCANS / scan_id / "cloud.npz")
+    with scan._ключ:
+        s = scan.load(scan_id)
+        for i, съдба in съдби.items():
+            s["frames"][i].pop("why", None)
+            s["frames"][i].update(съдба)
+        s["epoch"] = s.get("epoch", 0) + 1               # гледащите хвърлят стария модел и теглят новия
+        scan._save(s)
+    with _ново:
+        _ново.notify_all()
+
+
+def _опитай_стаята(scan_id: str) -> None:
+    """Щом таванът е заснет наоколо — стаята се очертава сама и моделът се построява в нея."""
+    s = scan.load(scan_id)
+    нагоре = sum(1 for к in s["frames"] if (к.get("fit") or {}).get("up", [0, 0, 0])[2] >= ГОРЕ_ДЯЛ)
+    if стая_на(s) is not None or нагоре < 8 or нагоре == s.get("room_tried"):
+        return
+    try:
+        _приеми_стаята(scan_id, стая_от_тавана(s))
+    except ScanError:
+        with scan._ключ:
+            s = scan.load(scan_id)
+            s["room_tried"] = нагоре                     # пак — когато има нов кадър към тавана
+            scan._save(s)
+        return
+    _построи_наново(scan_id)
+
+
+def _обработи(scan_id: str, номер: int) -> None:
     s = scan.load(scan_id)
     кадър = s["frames"][номер]
     облак = облак_на(s)
+    допълнително = {}
     try:
-        with Image.open(scan.SCANS / scan_id / f"k{номер:03d}.jpg") as снимка:
-            rgb = np.asarray(снимка.convert("RGB"))
         t = time.monotonic()
+        rgb, готова = _кадър(scan_id, номер, кадър, s)
         стая = стая_на(s)
+        # за какво може да се хване кадърът — пази се за всеки: от тавана е формата на стаята, от пода — мащабът
+        оп = опори(готова[1], кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ))
+        допълнително["fit"] = оп
         if стая is not None:
-            стая |= {"отместване": 0.0}
-        р = точки_от_кадър(rgb, кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), облак, стая=стая)
+            р = точки_от_кадър(rgb, кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), стая=стая, готова=готова)
+        else:
+            # стаята още не е очертана: кадърът се хваща за тавана или за пода
+            лост = s.get("lever") or (2600.0 - s["h"]) / 1000          # таван − телефон, m; докато не се измери
+            if оп.get("up", [0, 0, 0])[2] >= ГОРЕ_ДЯЛ:
+                права = (оп["up"][0] / лост, оп["up"][1] / лост, "таван")
+            elif оп.get("down", [0, 0, 0])[2] >= ДОЛУ_ДЯЛ:
+                права = (оп["down"][0], оп["down"][1], "под")
+            else:
+                raise ScanError("в кадъра не се вижда нито таванът, нито подът — насочете телефона по-нагоре или по-надолу")
+            р = точки_от_кадър(rgb, кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), готова=готова, права=права)
         облак.слей(р["P"], р["C"], р["w"])
-        резултат = {"state": "ok", "by": р["по"], "ms": round((time.monotonic() - t) * 1000),
-                    "dyaw": round(р["отместване"], 1), "fov": р["зрение"]}
+        резултат = {"state": "ok", "by": р["по"], "ms": round((time.monotonic() - t) * 1000)}
     except ScanError as error:
         резултат = {"state": "rejected", "why": str(error)}
     if _опашка.unfinished_tasks <= 1 or номер % 4 == 3:
         облак.запази(scan.SCANS / scan_id / "cloud.npz")
-    _отбележи(scan_id, номер, резултат)
+    _отбележи(scan_id, номер, резултат | допълнително)
+    if "fit" in допълнително:
+        _опитай_стаята(scan_id)
 
 
 def _отбележи(scan_id: str, номер: int, резултат: dict) -> None:
@@ -800,7 +1030,7 @@ def cloud(scan_id: str, owner: int, since: int, seconds: float = 0.0) -> bytes:
         raise KeyError(scan_id)
     облак = облак_на(s)
     край = time.monotonic() + seconds
-    while облак.tick <= since and time.monotonic() < край:
+    while облак.tick <= since and time.monotonic() < край and _облаци.get(scan_id) is облак:   # сменен — при построяване наново
         with _ново:
             _ново.wait(min(2.0, max(0.05, край - time.monotonic())))
     return облак.парче(since)
@@ -819,6 +1049,7 @@ def summary(s: dict) -> dict:
     добри = sum(1 for к in кадри if к["state"] == "ok")
     стая = стая_на(s)
     return {"frames": кадри, "tick": облак.tick, "coverage": покритие, "ok": добри,
+            "epoch": s.get("epoch", 0), "found": bool(s.get("room_auto")),
             "room": {"corners": [[round(x), round(y)] for x, y in стая["ъгли"]],
                      "ceiling": round(стая["таван"]) if стая["таван"] else None} if стая else None,
             "queued": sum(1 for к in кадри if к["state"] == "queued"),
@@ -856,11 +1087,20 @@ def outline(scan_id: str, owner: int) -> dict:
             _опашка.put((scan_id, i))
         _пусни()
         s = _изчакай(scan_id)
-    облак = облак_на(s)
     h, arm = s["h"], s["arm"]
+    if стая_на(s) is None or s.get("room_auto"):
+        # стаята се очертава сама (или наново, вече с всички кадри — мащабът идва от тези към пода)
+        try:
+            _приеми_стаята(scan_id, стая_от_тавана(s))
+            _построи_наново(scan_id)
+        except ScanError:
+            if стая_на(s) is None:
+                raise
+        s = scan.load(scan_id)
+    облак = облак_на(s)
     стая = стая_на(s)
-    if стая is not None:
-        # стаята е отбелязана на ръка — от модела идват само мебелите
+    if True:
+        # стените са известни (от тавана или посочени на ръка) — от модела идват само мебелите
         with облак.ключ:
             P = облак.P[облак.Wt > 0].astype(np.float64)
         if len(P) < 3000:
@@ -876,11 +1116,7 @@ def outline(scan_id: str, owner: int) -> dict:
         о = {"corners": None, "ceiling_mm": None, "notes": [],
              "furniture": [{**м, **{k: върни(м[k]) for k in ("A", "B", "C") if м.get(k) is not None}}
                            for м in _мебели(P, прави, завърти, h, стая["таван"])]}
-        отбелязвания = [м for м in s["marks"] if not м.get("auto")]
-    else:
-        о = очертание(облак)
-        отбелязвания = [{"step": "corner", "angles": _ъгли_към(x, y, 0.0, h, arm), "auto": True} for x, y in о["corners"]]
-        отбелязвания.append({"step": "close", "auto": True})
+        отбелязвания = [м for м in s["marks"] if not (м.get("auto") and м["step"].startswith("furniture"))]
     облак.запази(scan.SCANS / scan_id / "cloud.npz")
     for м in о["furniture"]:
         A, B = м["A"], м["B"]
@@ -897,7 +1133,6 @@ def outline(scan_id: str, owner: int) -> dict:
             s["ceiling_manual"] = о["ceiling_mm"] if о["ceiling_mm"] and 2000 <= о["ceiling_mm"] <= 6000 else None
             s["scale"] = 1.0
         s["outlined"] = True
-        s["auto_notes"] = о["notes"]
         g = scan.compute(s)
         if not g["polygon"]:
             raise ScanError("от заснетото не излезе затворена стая — завъртете се още веднъж, по-бавно")
