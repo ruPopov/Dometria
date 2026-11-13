@@ -689,5 +689,10 @@
  "Сега надолу": "Now downwards",
  "Стаята е очертана.": "The room is outlined.",
  "Наклонете телефона надолу — към мебелите и пода — и се завъртете още веднъж.": "Tilt the phone down — towards the furniture and the floor — and turn around once more.",
- "Сивото във вътрешния кръг още не е заснето.": "The grey part of the inner ring is not captured yet."
+ "Сивото във вътрешния кръг още не е заснето.": "The grey part of the inner ring is not captured yet.",
+ "Разходка": "Walk around",
+ "Спри разходката": "Stop walking",
+ "По-бавно — при бързо движение кадрите са размазани.": "Slower — fast movement blurs the frames.",
+ "Не разпознах къде сте. Насочете към нещо вече заснето, с повече детайли — мебел, картина, ъгъл.": "I could not tell where you are. Point at something already captured, with more detail — furniture, a picture, a corner.",
+ "Обикаляйте бавно и снимайте мебелите от другите им страни. Разпознати кадри: {брой} от {общо}.": "Walk slowly and capture the furniture from its other sides. Frames recognised: {брой} of {общо}."
 }

@@ -94,3 +94,8 @@
 .scan-pair b{font-size:1.15rem}
 .scan-pair p{margin:6px 0 0;color:var(--text-2);line-height:1.5;max-width:52ch}
 .scan-paired{margin:0;padding:10px 12px;border-left:3px solid var(--primary);background:var(--surface);font-size:.9rem;line-height:1.45}
+
+/* разходката: бутонът до „Готово“ */
+.scan-auto-row #auto-walk{min-width:0;padding:0 14px;height:52px;font-size:.92rem}
+.scan-auto-row #auto-walk.on{background:#fff;border-color:#fff;color:var(--text)}
+.scan-auto-row span{flex:1;min-width:0}

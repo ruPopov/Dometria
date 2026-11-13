@@ -28,6 +28,7 @@ export class CloudView{
     this.filled = new Uint8Array(КЛЕТКИ);
     this.range = new Float32Array(КЛЕТКИ);               // разстоянието от окото — за да се знае къде да се къса
     this.eye = 1.4; this.count = 0; this.tick = 0; this.dirty = false; this.lastMesh = 0;
+    this.vtick = 0; this.at = new THREE.Vector3();
     const g = this.geometry = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(КЛЕТКИ * 3), 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(КЛЕТКИ * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -98,8 +99,46 @@ export class CloudView{
       this.dirty = true;
     }
     this.tick = tick;
+    this.applyVolume(buffer, 16 + n * 13);
     return n;
   }
+  /* обемът от разходката (след панорамата в същото парче): 'DSV1', tick, n | номер u32 | xyz i16 (мм) | rgb u8 */
+  applyVolume(buffer, at){
+    if(buffer.byteLength < at + 12) return;
+    const view = new DataView(buffer, at);
+    if(view.getUint32(0, true) !== 0x31565344) return;
+    const tick = view.getUint32(4, true), n = view.getUint32(8, true), МЯСТО = 700000;
+    if(buffer.byteLength < at + 12 + n * 13) return;
+    if(n && !this.volume){
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(МЯСТО * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(МЯСТО * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      g.setDrawRange(0, 0);
+      g.boundingSphere = this.geometry.boundingSphere;
+      this.volume = new THREE.Points(g, new THREE.PointsMaterial({size: 0.055, vertexColors: true, sizeAttenuation: true}));
+      this.volume.frustumCulled = false;
+      this.volumeCount = 0;
+      this.scene.add(this.volume);
+    }
+    if(n){
+      const ids = new Uint32Array(buffer.slice(at + 12, at + 12 + 4 * n)), xyz = new Int16Array(buffer.slice(at + 12 + 4 * n, at + 12 + 10 * n)),
+        rgb = new Uint8Array(buffer, at + 12 + 10 * n, 3 * n);
+      const pos = this.volume.geometry.attributes.position.array, col = this.volume.geometry.attributes.color.array;
+      for(let i = 0; i < n; i++){
+        const s = ids[i];
+        if(s >= МЯСТО) continue;
+        pos[3 * s] = xyz[3 * i] / 1000; pos[3 * s + 1] = xyz[3 * i + 2] / 1000; pos[3 * s + 2] = -xyz[3 * i + 1] / 1000;
+        col[3 * s] = LIN[rgb[3 * i]]; col[3 * s + 1] = LIN[rgb[3 * i + 1]]; col[3 * s + 2] = LIN[rgb[3 * i + 2]];
+        if(s >= this.volumeCount) this.volumeCount = s + 1;
+      }
+      this.volume.geometry.attributes.position.needsUpdate = true;
+      this.volume.geometry.attributes.color.needsUpdate = true;
+      this.volume.geometry.setDrawRange(0, this.volumeCount);
+    }
+    this.vtick = tick;
+  }
+  /* къде е човекът при разходката (мм, от сървъра); null — на мястото, от което се завъртя */
+  setPosition(p){ this.at.set(p ? p[0] / 1000 : 0, 0, p ? -p[1] / 1000 : 0); }
   /* триъгълниците между съседните клетки (и през шева на 360°) */
   remesh(){
     const W = 720, H = 320, filled = this.filled, range = this.range, index = this.geometry.index.array,
@@ -121,7 +160,10 @@ export class CloudView{
     this.pointGeometry.index.needsUpdate = true; this.pointGeometry.setDrawRange(0, p);
     this.triangles = k / 3;
   }
-  reset(){ this.filled.fill(0); this.count = 0; this.tick = 0; this.dirty = true; this.gen = (this.gen || 0) + 1; }
+  reset(){
+    this.filled.fill(0); this.count = 0; this.tick = 0; this.dirty = true; this.gen = (this.gen || 0) + 1;
+    this.vtick = 0; this.volumeCount = 0; this.volume?.geometry.setDrawRange(0, 0);
+  }
   /* отбелязаната стая — тел по ръбовете ѝ: в него ляга моделът */
   setRoom(room){
     const key = JSON.stringify(room);
@@ -153,9 +195,10 @@ export class CloudView{
     if(this.heading != null){
       const r = this.heading * Math.PI / 180, fx = Math.cos(r), fz = -Math.sin(r);
       this.me.rotation.y = r;
+      this.me.position.lerp(this.at, 0.2);
       if(this.follow){                                   // камерата на модела стои зад и над човека и гледа напред
-        this.goal.set(-fx * 2.6, 5.6, -fz * 2.6);
-        this.lookGoal.set(fx * 1.1, 0.6, fz * 1.1);
+        this.goal.set(this.at.x - fx * 2.6, 5.6, this.at.z - fz * 2.6);
+        this.lookGoal.set(this.at.x + fx * 1.1, 0.6, this.at.z + fz * 1.1);
         this.camera.position.lerp(this.goal, 0.08);
         this.look.lerp(this.lookGoal, 0.08);
         this.camera.lookAt(this.look);
@@ -173,7 +216,7 @@ export async function followCloud(view, id, alive){
   while(alive()){
     try{
       const gen = view.gen;
-      const reply = await fetch(`/api/scan/${id}/cloud?since=${view.tick}&wait=12`, {credentials: 'same-origin'});
+      const reply = await fetch(`/api/scan/${id}/cloud?since=${view.tick}&vsince=${view.vtick}&wait=12`, {credentials: 'same-origin'});
       if(!reply.ok){ await new Promise(r => setTimeout(r, 3000)); continue; }
       const data = await reply.arrayBuffer();
       if(gen === view.gen) view.apply(data);             // междувременно моделът е построен наново — старото се хвърля
@@ -194,7 +237,7 @@ export function drawRing(canvas, auto, heading){
   band(auto.coverage.low, S * 0.25, S * 0.37);
   band(auto.coverage.high, S * 0.39, S * 0.46);
   for(const f of auto.frames){                           // кадрите: чакащи и отхвърлени
-    if(f.state === 'ok') continue;
+    if(f.state === 'ok' || f.walk) continue;
     const a = -Math.PI / 2 - (f.yaw - heading) * Math.PI / 180, r = S * (f.pitch > 8 ? 0.425 : 0.31);
     c.beginPath(); c.arc(m + Math.cos(a) * r, m + Math.sin(a) * r, S * 0.022, 0, 7);
     c.fillStyle = f.state === 'queued' ? '#fff' : '#e0563f'; c.fill();
@@ -207,7 +250,7 @@ const angleBetween = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + 
 
 /* ---- телефонът: сам снима, докато човекът се върти ---- */
 export function run({scan, stream, samples, post, toast, done}){
-  let state = scan, running = true, sending = 0, lastShot = 0, finishing = false, epoch = scan.auto.epoch;
+  let state = scan, running = true, sending = 0, lastShot = 0, finishing = false, epoch = scan.auto.epoch, walking = false;
   const shots = [];                                      // {d, at, bad}
   const view = new CloudView($('#cloud'));
   view.setEye(scan.height_mm);
@@ -230,15 +273,16 @@ export function run({scan, stream, samples, post, toast, done}){
     const d = last.d, yaw = Math.atan2(d[1], d[0]) * 180 / Math.PI, pitch = Math.asin(Math.max(-1, Math.min(1, d[2]))) * 180 / Math.PI;
     return {...last, yaw, pitch, speed: dt > 0.05 ? angleBetween(d, earlier.d) / dt : 0};
   }
-  async function shoot(s){
-    const k = 512 / Math.max(video.videoWidth, video.videoHeight);
+  async function shoot(s, walk = false){
+    const k = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));   // по-едро — за да има какво да се разпознава
     grab.width = Math.round(video.videoWidth * k); grab.height = Math.round(video.videoHeight * k);
     grab.getContext('2d').drawImage(video, 0, 0, grab.width, grab.height);
     const shot = {d: s.d, at: performance.now(), bad: false};
-    shots.push(shot); lastShot = shot.at; sending++;
+    if(!walk) shots.push(shot);
+    lastShot = shot.at; sending++;
     try{
       state = await post(`/api/scan/${scan.id}/frame`, {jpeg: grab.toDataURL('image/jpeg', 0.78), alpha: s.a, beta: s.b, gamma: s.g,
-        screen: screen.orientation?.angle ?? 0});
+        screen: screen.orientation?.angle ?? 0, ...(walk ? {walk: true} : {})});
       shot.index = state.auto.frames.length - 1;
       navigator.vibrate?.(12);
     }catch(er){ shot.bad = true; toast(er.message); }
@@ -262,6 +306,21 @@ export function run({scan, stream, samples, post, toast, done}){
       if(f && f.state === 'rejected' && !shot.bad){ shot.bad = true; shot.until = performance.now() + 3500; shot.why = f.why; if(f.why) toast(f.why); }
     }
     if(finishing) return;
+    const walkBtn = $('#auto-walk');
+    walkBtn.hidden = !auto.room;
+    walkBtn.textContent = walking ? t('Спри разходката') : t('Разходка');
+    walkBtn.classList.toggle('on', walking);
+    view.setPosition(walking ? auto.walk.pos : null);
+    if(walking){
+      // човекът обикаля: сървърът намира мястото на всеки кадър по вече заснетото
+      title.textContent = t('Разходка');
+      hint.textContent = s.speed > 45 ? t('По-бавно — при бързо движение кадрите са размазани.')
+        : auto.walk.last === false ? t('Не разпознах къде сте. Насочете към нещо вече заснето, с повече детайли — мебел, картина, ъгъл.')
+        : t('Обикаляйте бавно и снимайте мебелите от другите им страни. Разпознати кадри: {брой} от {общо}.', {брой: auto.walk.ok, общо: auto.walk.tried});
+      if(s.speed < 26 && sending < 2 && auto.queued <= 3 && performance.now() - lastShot > 800 && video.videoWidth
+         && auto.frames.length < 250) shoot(s, true);
+      return;
+    }
     const lowDone = auto.coverage.low.filter(v => v >= 0.45).length, highDone = auto.coverage.high.filter(v => v >= 0.45).length;
     const now = performance.now();
     const taken = shots.some(shot => (!shot.bad || now < shot.until) && angleBetween(shot.d, s.d) < 14);
@@ -285,6 +344,7 @@ export function run({scan, stream, samples, post, toast, done}){
     if(!taken && steady && upright && sending < 2 && auto.queued <= 5 && now - lastShot > 380 && video.videoWidth
        && auto.frames.length < 150) shoot(s);
   }
+  $('#auto-walk').onclick = () => { walking = !walking; };
   $('#auto-done').onclick = async () => {
     finishing = true;
     $('#auto-title').textContent = t('Строя стаята…');

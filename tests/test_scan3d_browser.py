@@ -120,6 +120,13 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
             к.wait_for_timeout(1500)
             к.screenshot(path=f"{КАДРИ}/a4-desktop.png")
         assert "go" in t.get_attribute("#auto-done", "class")
+        t.evaluate("() => { window.__spin.rate = 6; }")
+        t.click("#auto-walk")                                       # „Разходка“: кадрите вече са „отдругаде“
+        t.wait_for_function("document.querySelector('#auto-title').textContent.includes('Разходка')")
+        t.wait_for_function("document.querySelector('#auto-hint').textContent.includes('Не разпознах')", timeout=30000)
+        t.click("#auto-walk")                                       # край на разходката
+        t.wait_for_function("!document.querySelector('#auto-title').textContent.includes('Разходка')")
+        t.evaluate("() => { window.__spin.rate = 0; }")
         assert к.evaluate("document.querySelector('#watch-cloud') !== null")
         with t.expect_response(lambda r: r.url.endswith("/outline"), timeout=90000) as отговор:
             t.click("#auto-done")

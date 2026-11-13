@@ -51,7 +51,7 @@ from core.scan import ScanError
 ПАН_W, ПАН_H = 720, 320    # 360° × (−80° … +80°)
 НАКЛОН_ОТ = -80.0
 ДАЛЕЧ_M = 12.0
-КАДРИ_НАЙ_МНОГО = 160
+КАДРИ_НАЙ_МНОГО = 260
 НИШКИ = 6
 
 
@@ -233,13 +233,15 @@ def опори(d: np.ndarray, angles, h: float, arm: float, зрение: float 
 
 def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = scan.РЪКА_MM, зрение: float = ЗРЕНИЕ,
                    облак: "Облак | None" = None, rng=None, стая: dict | None = None,
-                   готова=None, права=None) -> dict:
+                   готова=None, права=None, позиция=None, цели: bool = False) -> dict:
     """Един кадър → точки в света (мм; подът е Z = 0, човекът е над началото).
 
     Връща P (n, 3), C (n, 3; цвят), w (n; тегло — близо до средата на кадъра е по-сигурно)
     и какво е държало мащаба. ScanError — когато кадърът няма за какво да се хване.
     `готова` — (умаленият кадър, дълбочината) от по-рано, за да не се пуска мрежата пак;
-    `права` — (a, b, име): мащабът вече е решен другаде (1/Z в 1/m = a·d + b)."""
+    `права` — (a, b, име): мащабът вече е решен другаде (1/Z в 1/m = a·d + b);
+    `позиция` — къде е камерата (мм), когато човекът не е на оста си (core/scan_walk.py);
+    `цели` — върни и картата на всички пиксели: "карта" (H, W, 3) и "валидни" (H, W)."""
     rng = rng or np.random.default_rng(0)
     H0, W0 = rgb.shape[:2]
     малък, d = готова if готова is not None else подготви(rgb, {"angles": list(angles), "h": h, "arm": arm, "зрение": зрение})
@@ -250,10 +252,12 @@ def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = s
         f0 = (max(W0, H0) / 2) / math.tan(math.radians(зр / 2))
         fx, fy = f0 * W / W0, f0 * H / H0
         X, Y = np.meshgrid((np.arange(0, W, през) + 0.5 - W / 2) / fx, -(np.arange(0, H, през) + 0.5 - H / 2) / fy)
-        return R, fx, fy, X, Y, X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2], око(R, h, arm)   # дълбочина 1 по оста
+        къде = око(R, h, arm) if позиция is None else np.asarray(позиция, dtype=np.float64)
+        return R, fx, fy, X, Y, X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2], къде   # дълбочина 1 по оста
 
     избрано = {"отместване": 0.0, "зрение": зрение}
     празно = np.zeros(0, np.float32)
+    върху_стая = None                                    # кои пиксели лежат на стена, под или таван (точни)
     if стая is not None:
         # Стаята е отбелязана: за всеки пиксел се знае колко далеч са стената, подът или таванът.
         # Те лежат на правата; мебелите са по-близо. Отвъд стените няма нищо.
@@ -305,7 +309,8 @@ def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = s
             големи = np.flatnonzero(np.bincount(парчета.ravel()) >= 0.004 * пред.size)
             пред = np.isin(парчета, големи[големи > 0])
         пред = ndimage.binary_dilation(пред, structure=np.ones((3, 3), bool)) & (обратна >= q_стая * 1.04)
-        обратна = np.where((q_стая > 0) & ~пред, q_стая, обратна)
+        върху_стая = (q_стая > 0) & ~пред
+        обратна = np.where(върху_стая, q_стая, обратна)
         по = "стаята"
     elif права is not None:
         R, fx, fy, X, Y, лъчи, E = гледка()
@@ -346,7 +351,9 @@ def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = s
     радиус = np.hypot(X * fx / (W / 2), Y * fy / (H / 2)) / math.sqrt(2)
     w = np.clip(1 - радиус ** 2, 0.05, 1.0)
     return {"P": P[добри].astype(np.float32), "C": малък[добри], "w": w[добри].astype(np.float32),
-            "под": г["под"], "съседи": г["съседи"], "a": г["a"], "b": г["b"], "по": по, **избрано}
+            "под": г["под"], "съседи": г["съседи"], "a": г["a"], "b": г["b"], "по": по, **избрано,
+            **({"карта": P.astype(np.float32), "валидни": добри, "око": E,
+                "повърхност": върху_стая if върху_стая is not None else np.zeros_like(добри)} if цели else {})}
 
 
 # --- панорамата с дълбочина ---------------------------------------------------------
@@ -728,6 +735,221 @@ _работник: threading.Thread | None = None
 _ново = threading.Condition()
 
 
+class Решетка:
+    """Обемът от разходката: светът на кубчета по 4 см, във всяко — средната точка и цвят на попадналото.
+    За разлика от панорамата (една точка на посока от мястото на човека) тук една мебел може да е
+    видяна от всичките си страни."""
+
+    КЛЕТКА = 40.0
+    НАЙ_МНОГО = 700_000
+
+    def __init__(self):
+        self.K = np.zeros(0, np.int64)
+        self.P = np.zeros((0, 3), np.float32)
+        self.C = np.zeros((0, 3), np.float32)
+        self.N = np.zeros(0, np.float32)
+        self.T = np.zeros(0, np.uint32)
+        self.ред = np.zeros(0, np.int64)                  # номерата, подредени по ключ — за търсене
+        self.tick = 0
+        self.ключ = threading.Lock()
+
+    def добави(self, P, C) -> int:
+        if not len(P):
+            return 0
+        q = np.floor(np.asarray(P, np.float64) / self.КЛЕТКА).astype(np.int64) + 2048
+        става = ((q >= 0) & (q < 4096)).all(axis=1)
+        q, P, C = q[става], np.asarray(P, np.float64)[става], np.asarray(C, np.float64)[става]
+        ключове, обратно, брой = np.unique((q[:, 0] << 24) | (q[:, 1] << 12) | q[:, 2], return_inverse=True, return_counts=True)
+        нP = np.stack([np.bincount(обратно, P[:, i], len(ключове)) / брой for i in range(3)], axis=1)
+        нC = np.stack([np.bincount(обратно, C[:, i], len(ключове)) / брой for i in range(3)], axis=1)
+        with self.ключ:
+            self.tick += 1
+            подредени = self.K[self.ред]
+            къде = np.searchsorted(подредени, ключове)
+            има = (къде < len(подредени)) & (подредени[np.minimum(къде, max(len(подредени) - 1, 0))] == ключове) if len(подредени) else np.zeros(len(ключове), bool)
+            стари = self.ред[къде[има]]
+            тегло = (брой[има] / (self.N[стари] + брой[има]))[:, None]
+            self.P[стари] = (self.P[стари] * (1 - тегло) + нP[има] * тегло).astype(np.float32)
+            self.C[стари] = (self.C[стари] * (1 - тегло) + нC[има] * тегло).astype(np.float32)
+            self.N[стари] = np.minimum(self.N[стари] + брой[има], 40.0)
+            self.T[стари] = self.tick
+            нови = ~има
+            свободни = max(0, self.НАЙ_МНОГО - len(self.K))
+            if нови.sum() > свободни:
+                нови[np.flatnonzero(нови)[свободни:]] = False
+            if нови.any():
+                self.K = np.concatenate([self.K, ключове[нови]])
+                self.P = np.concatenate([self.P, нP[нови].astype(np.float32)])
+                self.C = np.concatenate([self.C, нC[нови].astype(np.float32)])
+                self.N = np.concatenate([self.N, брой[нови].astype(np.float32)])
+                self.T = np.concatenate([self.T, np.full(int(нови.sum()), self.tick, np.uint32)])
+                self.ред = np.argsort(self.K, kind="stable")
+            return int(има.sum() + нови.sum())
+
+    def точки(self, най_малко: float = 3.0) -> np.ndarray:
+        with self.ключ:
+            return self.P[self.N >= най_малко].astype(np.float64)
+
+    def парче(self, since: int) -> bytes:
+        """'DSV1', tick u32, n u32 | номер u32[n] | x,y,z i16[3n] (мм) | r,g,b u8[3n]."""
+        with self.ключ:
+            кои = np.flatnonzero(self.T > since).astype("<u4")
+            xyz = np.clip(np.rint(self.P[кои]), -32000, 32000).astype("<i2")
+            цвят = np.clip(self.C[кои], 0, 255).astype(np.uint8)
+            return b"DSV1" + struct.pack("<II", self.tick, len(кои)) + кои.tobytes() + xyz.tobytes() + цвят.tobytes()
+
+    def запази(self, път) -> None:
+        with self.ключ:
+            np.savez(път, K=self.K, P=self.P, C=self.C, N=self.N, T=self.T, tick=self.tick)
+
+    @classmethod
+    def зареди(cls, път) -> "Решетка":
+        р = cls()
+        with np.load(път) as f:
+            р.K, р.P, р.C, р.N, р.T, р.tick = f["K"], f["P"], f["C"], f["N"], f["T"], int(f["tick"])
+        р.ред = np.argsort(р.K, kind="stable")
+        return р
+
+
+_решетки: dict[str, Решетка] = {}
+_опорни: dict[str, dict] = {}        # сканиране → {номер на кадър: чертите му с точките им в света}
+_черти_кеш: dict[tuple, tuple] = {}
+
+
+def решетка_на(s: dict) -> Решетка:
+    with _облаци_ключ:
+        р = _решетки.get(s["id"])
+        if р is None:
+            файл = scan.SCANS / s["id"] / "voxels.npz"
+            р = Решетка.зареди(файл) if файл.exists() else Решетка()
+            _решетки[s["id"]] = р
+            while len(_решетки) > 6:
+                _решетки.pop(next(iter(_решетки)))
+        return р
+
+
+def _с_поправка(angles, поправка: float) -> list:
+    return [angles[0] + поправка, *angles[1:]]
+
+
+def _черти(scan_id: str, номер: int, rgb):
+    from core import scan_walk
+
+    ключ = (str(scan.SCANS), scan_id, номер)
+    if ключ not in _черти_кеш:
+        if len(_черти_кеш) > 1500:
+            _черти_кеш.clear()
+        _черти_кеш[ключ] = (*scan_walk.черти(rgb), (rgb.shape[1], rgb.shape[0]))
+    return _черти_кеш[ключ]
+
+
+def _опорен(scan_id: str, номер: int, s: dict, стая: dict) -> dict | None:
+    """Чертите на вече построен кадър с точките им в света — по тях се намират кадрите от разходката."""
+    кеш = _опорни.setdefault(scan_id, {})
+    if номер in кеш:
+        return кеш[номер]
+    к = s["frames"][номер]
+    if к["state"] != "ok" or (к.get("walk") and "pos" not in к):
+        return None
+    try:
+        rgb, готова = _кадър(scan_id, номер, к, s)
+        ъгли = _с_поправка(к["angles"], к.get("dyaw", 0.0)) if к.get("walk") else к["angles"]
+        р = точки_от_кадър(rgb, ъгли, s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), стая=стая, готова=готова,
+                           позиция=к.get("pos") if к.get("walk") else None, цели=True)
+    except (ScanError, OSError):
+        return None
+    xy, описания, размер = _черти(scan_id, номер, rgb)
+    H, W = р["валидни"].shape
+    u = np.clip((xy[:, 0] * W / размер[0]).astype(int), 0, W - 1)
+    v = np.clip((xy[:, 1] * H / размер[1]).astype(int), 0, H - 1)
+    има = р["валидни"][v, u]
+    кеш[номер] = {"ос": -матрица(*ъгли)[:, 2], "оп": описания[има], "X": р["карта"][v, u][има].astype(np.float64),
+                  "върху": р["повърхност"][v, u][има], "xy": xy[има], "размер": размер, "R": матрица(*ъгли),
+                  "око": np.asarray(р["око"], np.float64)}
+    return кеш[номер]
+
+
+def _намери_кадъра(scan_id: str, номер: int, s: dict, кадър: dict, rgb, стая: dict):
+    """Къде е камерата на кадър от разходката (мм) и поправката на посоката му (°). Виж core/scan_walk.py."""
+    from shapely.geometry import Point, Polygon
+
+    from core import scan_walk
+
+    xy, описания, размер = _черти(scan_id, номер, rgb)
+    R = матрица(*кадър["angles"])
+    ос = -R[:, 2]
+    л, X, върху = [], [], []
+    for j in range(номер):
+        if float(ос @ -матрица(*s["frames"][j]["angles"])[:, 2]) < math.cos(math.radians(scan_walk.ПОСОКА_ДО + 12)):
+            continue
+        опорен = _опорен(scan_id, j, s, стая)
+        if опорен is None or float(ос @ опорен["ос"]) < math.cos(math.radians(scan_walk.ПОСОКА_ДО)):
+            continue
+        двойки = scan_walk.съвпадения(описания, опорен["оп"])
+        if len(двойки):
+            л.append(scan_walk.лъчи(xy[двойки[:, 0]], размер, R, s.get("fov", ЗРЕНИЕ)))
+            X.append(опорен["X"][двойки[:, 1]])
+            върху.append(опорен["върху"][двойки[:, 1]])
+    отказ = ScanError("не разпознах откъде е сниман кадърът — насочете към нещо вече заснето, с повече детайли")
+    if not л:
+        raise отказ
+    л, X, върху = np.concatenate(л), np.concatenate(X), np.concatenate(върху)
+    C, поправка, свои, _ = scan_walk.намери(л, X, s.get("drift", 0.0))
+    if върху.sum() >= 60:                                 # точките по стените, пода и тавана са точни — с предимство
+        C2, поправка2, свои2, _ = scan_walk.намери(л[върху], X[върху], s.get("drift", 0.0))
+        if C2 is not None and свои2 >= max(40, 0.5 * свои):
+            C, поправка, свои = C2, поправка2, свои2
+    if C is None or свои < scan_walk.СВОИ_НАЙ_МАЛКО or not 300 <= C[2] <= 2300 \
+            or not Polygon(стая["ъгли"]).buffer(250).contains(Point(C[0], C[1])):
+        raise отказ
+    return C, поправка
+
+
+def _калибрирай_зрението(scan_id: str) -> None:
+    """Зрителното поле на тази камера — от детайлите, които се виждат в два кадъра от едно място
+    (при вярно поле лъчите към тях съвпадат). После опорите и стаята се смятат наново с него."""
+    from core import scan_walk
+
+    s = scan.load(scan_id)
+    стая = стая_на(s)
+    if s.get("fov_done") or стая is None:
+        return
+    кадри = [о for о in (_опорен(scan_id, i, s, стая) for i, к in enumerate(s["frames"]) if not к.get("walk")) if о is not None]
+    двойки = []
+    for a in range(len(кадри)):
+        for b in range(len(кадри)):
+            if a == b or float(кадри[a]["ос"] @ кадри[b]["ос"]) < math.cos(math.radians(35)):
+                continue
+            м = scan_walk.съвпадения(кадри[a]["оп"], кадри[b]["оп"])
+            if len(м) >= 20:
+                A, B = кадри[a], кадри[b]
+                двойки.append((A["xy"][м[:, 0]], A["размер"], A["R"], A["око"], np.linalg.norm(A["X"][м[:, 0]] - A["око"], axis=1),
+                               B["xy"][м[:, 1]], B["размер"], B["R"], B["око"]))
+    зрение = None
+    if len(двойки) >= 8:
+        # сменя се само при ясна полза: върху истински кадри кривата е плитка (iPhone: 66° — 3,6°, 68° — 3,7°)
+        ново, грешка = scan_walk.зрение_от_кадрите(двойки)
+        if грешка < 0.92 * scan_walk.грешка_при(двойки, float(s.get("fov", ЗРЕНИЕ))):
+            зрение = ново
+    _опорни.pop(scan_id, None)                           # точките им са смятани със старото поле
+    with scan._ключ:
+        s = scan.load(scan_id)
+        s["fov_done"] = True
+        сменено = зрение is not None and 54 <= зрение <= 78 and abs(зрение - s.get("fov", ЗРЕНИЕ)) >= 2
+        if сменено:
+            s["fov"] = float(зрение)
+            for i, к in enumerate(s["frames"]):               # опорите зависят от полето
+                файл = scan.SCANS / scan_id / f"k{i:03d}.npy"
+                if "fit" in к and файл.exists():
+                    к["fit"] = опори(np.load(файл).astype(np.float32), к["angles"], s["h"], s["arm"], s["fov"])
+        scan._save(s)
+    if сменено:
+        try:
+            _приеми_стаята(scan_id, стая_от_тавана(scan.load(scan_id)))
+        except ScanError:
+            pass
+
+
 def стая_на(s: dict) -> dict | None:
     """Отбелязаната стая (core/scan.py), както се вижда от мястото на човека: ъглите, стените, таванът.
     None — докато контурът не е затворен. Без мащаба от калибрирането (кадрите са в същите единици)."""
@@ -793,7 +1015,8 @@ def add_frame(scan_id: str, owner: int, data: dict) -> dict:
             екран = float(data.get("screen") or 0.0)
         except (TypeError, ValueError):
             екран = 0.0
-        s["frames"].append({"angles": ъгли + ([екран] if екран in (90.0, 180.0, 270.0, -90.0) else []), "state": "queued"})
+        s["frames"].append({"angles": ъгли + ([екран] if екран in (90.0, 180.0, 270.0, -90.0) else []), "state": "queued",
+                            **({"walk": True} if data.get("walk") else {})})
         scan._save(s)
     _опашка.put((scan_id, номер))
     _пусни()
@@ -933,13 +1156,19 @@ def _построи_наново(scan_id: str) -> None:
     """Всички кадри — наново в очертаната стая (дълбочината е запазена, мрежата не се пуска)."""
     s = scan.load(scan_id)
     стая = стая_на(s)
-    нов = Облак(s["h"])
+    нов, нова_решетка = Облак(s["h"]), Решетка()
     съдби = {}
     for i, к in enumerate(s["frames"]):
-        if к["state"] == "queued":
+        if к["state"] == "queued" or (к.get("walk") and "pos" not in к):
             continue
         try:
             rgb, готова = _кадър(scan_id, i, к, s)
+            if к.get("walk"):                            # мястото му вече е намерено — само точките наново
+                р = точки_от_кадър(rgb, _с_поправка(к["angles"], к.get("dyaw", 0.0)), s["h"], s["arm"], s.get("fov", ЗРЕНИЕ),
+                                   стая=стая, готова=готова, позиция=к["pos"])
+                нова_решетка.добави(р["P"], р["C"])
+                съдби[i] = {"state": "ok", "by": "разходка"}
+                continue
             р = точки_от_кадър(rgb, к["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), стая=стая, готова=готова)
             нов.слей(р["P"], р["C"], р["w"])
             съдби[i] = {"state": "ok", "by": р["по"]}
@@ -947,7 +1176,10 @@ def _построи_наново(scan_id: str) -> None:
             съдби[i] = {"state": "rejected", "why": str(error)}
     with _облаци_ключ:
         _облаци[scan_id] = нов
+        _решетки[scan_id] = нова_решетка
+        _опорни.pop(scan_id, None)
     нов.запази(scan.SCANS / scan_id / "cloud.npz")
+    нова_решетка.запази(scan.SCANS / scan_id / "voxels.npz")
     with scan._ключ:
         s = scan.load(scan_id)
         for i, съдба in съдби.items():
@@ -973,6 +1205,7 @@ def _опитай_стаята(scan_id: str) -> None:
             s["room_tried"] = нагоре                     # пак — когато има нов кадър към тавана
             scan._save(s)
         return
+    _калибрирай_зрението(scan_id)
     _построи_наново(scan_id)
 
 
@@ -988,7 +1221,29 @@ def _обработи(scan_id: str, номер: int) -> None:
         # за какво може да се хване кадърът — пази се за всеки: от тавана е формата на стаята, от пода — мащабът
         оп = опори(готова[1], кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ))
         допълнително["fit"] = оп
-        if стая is not None:
+        if стая is not None and кадър.get("walk") and s.get("room_auto") and not s.get("room_final"):
+            # преди разходката стаята се уточнява с всичко заснето от място (мащабът идва от кадрите към пода):
+            # местата при разходката се мерят спрямо нея и после тя не бива да се мести
+            try:
+                _приеми_стаята(scan_id, стая_от_тавана(s))
+            except ScanError:
+                pass
+            with scan._ключ:
+                s = scan.load(scan_id)
+                s["room_final"] = True
+                scan._save(s)
+            _построи_наново(scan_id)
+            s = scan.load(scan_id)
+            кадър, облак, стая = s["frames"][номер], облак_на(s), стая_на(s)
+        if стая is not None and кадър.get("walk"):
+            # човекът се разхожда: първо къде е камерата (по вече заснетото), после точките ѝ в обема
+            място_, поправка = _намери_кадъра(scan_id, номер, s, кадър, rgb, стая)
+            допълнително |= {"pos": [round(float(v), 1) for v in място_], "dyaw": round(поправка, 1)}
+            р = точки_от_кадър(rgb, _с_поправка(кадър["angles"], поправка), s["h"], s["arm"], s.get("fov", ЗРЕНИЕ),
+                               стая=стая, готова=готова, позиция=място_)
+            решетка_на(s).добави(р["P"], р["C"])
+            р = {**р, "P": р["P"][:0], "C": р["C"][:0], "w": р["w"][:0], "по": "разходка"}
+        elif стая is not None:
             р = точки_от_кадър(rgb, кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), стая=стая, готова=готова)
         else:
             # стаята още не е очертана: кадърът се хваща за тавана или за пода
@@ -1006,8 +1261,17 @@ def _обработи(scan_id: str, номер: int) -> None:
         резултат = {"state": "rejected", "why": str(error)}
     if _опашка.unfinished_tasks <= 1 or номер % 4 == 3:
         облак.запази(scan.SCANS / scan_id / "cloud.npz")
+        if кадър.get("walk"):
+            решетка_на(s).запази(scan.SCANS / scan_id / "voxels.npz")
+    if резултат["state"] != "ok":
+        допълнително.pop("pos", None)
     _отбележи(scan_id, номер, резултат | допълнително)
-    if "fit" in допълнително:
+    if "pos" in допълнително:
+        with scan._ключ:                                 # плаването на жироскопа се следи от кадър на кадър
+            s = scan.load(scan_id)
+            s["drift"] = round(0.6 * s.get("drift", 0.0) + 0.4 * допълнително["dyaw"], 2)
+            scan._save(s)
+    if "fit" in допълнително and not кадър.get("walk"):
         _опитай_стаята(scan_id)
 
 
@@ -1023,17 +1287,19 @@ def _отбележи(scan_id: str, номер: int, резултат: dict) -> 
         _ново.notify_all()
 
 
-def cloud(scan_id: str, owner: int, since: int, seconds: float = 0.0) -> bytes:
-    """Парчето от модела след `since`; със `seconds` — чака, докато има ново (преглед на живо)."""
+def cloud(scan_id: str, owner: int, since: int, seconds: float = 0.0, vsince: int = 0) -> bytes:
+    """Парчето от модела след `since` (панорамата от мястото) и след `vsince` (обемът от разходката);
+    със `seconds` — чака, докато има ново (преглед на живо)."""
     s = scan.load(scan_id)
     if s["owner"] != owner or not s.get("auto"):
         raise KeyError(scan_id)
-    облак = облак_на(s)
+    облак, решетка = облак_на(s), решетка_на(s)
     край = time.monotonic() + seconds
-    while облак.tick <= since and time.monotonic() < край and _облаци.get(scan_id) is облак:   # сменен — при построяване наново
+    while (облак.tick <= since and решетка.tick <= vsince and time.monotonic() < край
+           and _облаци.get(scan_id) is облак):           # сменен — при построяване наново
         with _ново:
             _ново.wait(min(2.0, max(0.05, край - time.monotonic())))
-    return облак.парче(since)
+    return облак.парче(since) + решетка.парче(vsince)
 
 
 def summary(s: dict) -> dict:
@@ -1043,13 +1309,18 @@ def summary(s: dict) -> dict:
         d = scan.ray(*к["angles"][:3])
         кадри.append({"yaw": round(math.degrees(math.atan2(d[1], d[0])), 1),
                       "pitch": round(math.degrees(math.asin(max(-1.0, min(1.0, d[2])))), 1),
-                      "state": к["state"], **({"why": к["why"]} if к.get("why") else {})})
+                      "state": к["state"], **({"why": к["why"]} if к.get("why") else {}),
+                      **({"walk": True} if к.get("walk") else {})})
     облак = облак_на(s)
     покритие = облак.покритие()
-    добри = sum(1 for к in кадри if к["state"] == "ok")
+    добри = sum(1 for к in кадри if к["state"] == "ok" and not к.get("walk"))
     стая = стая_на(s)
+    разходка = [к for к in s.get("frames", []) if к.get("walk") and к["state"] != "queued"]
+    намерени = [к for к in разходка if "pos" in к and к["state"] == "ok"]
     return {"frames": кадри, "tick": облак.tick, "coverage": покритие, "ok": добри,
             "epoch": s.get("epoch", 0), "found": bool(s.get("room_auto")),
+            "walk": {"tried": len(разходка), "ok": len(намерени), "pos": намерени[-1]["pos"] if намерени else None,
+                     "last": (разходка[-1]["state"] == "ok") if разходка else None},
             "room": {"corners": [[round(x), round(y)] for x, y in стая["ъгли"]],
                      "ceiling": round(стая["таван"]) if стая["таван"] else None} if стая else None,
             "queued": sum(1 for к in кадри if к["state"] == "queued"),
@@ -1088,7 +1359,7 @@ def outline(scan_id: str, owner: int) -> dict:
         _пусни()
         s = _изчакай(scan_id)
     h, arm = s["h"], s["arm"]
-    if стая_на(s) is None or s.get("room_auto"):
+    if стая_на(s) is None or (s.get("room_auto") and not s.get("room_final")):
         # стаята се очертава сама (или наново, вече с всички кадри — мащабът идва от тези към пода)
         try:
             _приеми_стаята(scan_id, стая_от_тавана(s))
@@ -1105,6 +1376,7 @@ def outline(scan_id: str, owner: int) -> dict:
             P = облак.P[облак.Wt > 0].astype(np.float64)
         if len(P) < 3000:
             raise ScanError("заснето е твърде малко — завъртете се бавно на място, докато моделът се запълни")
+        P = np.concatenate([P, решетка_на(s).точки()])       # и заснетото при разходката — мебелите от другите им страни
         c, sn = math.cos(-стая["ъгъл"]), math.sin(-стая["ъгъл"])
         завърти = np.array([[c, -sn], [sn, c]])
         прави = [tuple(float(v) for v in np.array(p) @ завърти.T) for p in стая["ъгли"]]

@@ -329,3 +329,94 @@ def test_без_таван_няма_стая(tmp_path, monkeypatch):
         scan3d.add_frame(s["id"], 7, {"jpeg": jpeg(), "alpha": a[0], "beta": a[1], "gamma": a[2]})
     with pytest.raises(scan3d.ScanError, match="таванът"):
         scan3d.outline(s["id"], 7)
+
+
+# --- разходка из стаята -----------------------------------------------------------------
+def шарка(точки):
+    """Цвят на точка от света: случайни плочки по 15 и по 5 см — за да има какво да се разпознава."""
+    цвят = np.zeros((*точки.shape[:-1], 3), np.float64)
+    for страна, тежест in ((150.0, 0.65), (50.0, 0.35)):
+        q = np.floor((точки + 37.3) / страна).astype(np.int64)
+        for канал, (a, b, c) in enumerate(((73856093, 19349663, 83492791), (12582917, 4256249, 6291469), (50331653, 24593, 786433))):
+            цвят[..., канал] += тежест * (((q[..., 0] * a) ^ (q[..., 1] * b) ^ (q[..., 2] * c)) % 256)
+    return цвят.astype(np.uint8)
+
+
+def снимка_от(E, angles, стени, кутии, W=480, Hh=640, зрение=66.0):
+    """Какво вижда камера на място E с тези ъгли — JPEG като от телефона."""
+    from PIL import Image
+
+    R = scan3d.матрица(*angles)
+    f = (max(W, Hh) / 2) / math.tan(math.radians(зрение / 2))
+    X, Y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / f, -(np.arange(Hh) + 0.5 - Hh / 2) / f)
+    лъчи = X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2]
+    t = проследи(np.asarray(E, float), лъчи, стени, кутии)
+    b = io.BytesIO()
+    Image.fromarray(шарка(np.asarray(E, float) + t[..., None] * лъчи)).save(b, "JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def test_разходка_мястото_се_намира_по_заснетото(tmp_path, monkeypatch):
+    """Човекът първо снима от място (стаята се очертава), после се разхожда. Сензорът не казва къде
+    е телефонът — намира се от снимката, спрямо вече заснетото; жироскопът междувременно е избягал с 3°."""
+    стени, кутии = сцена(СТАЯ, [ДИВАН, МАСА])
+    места = {}                                               # ъглите от „сензора“ → (истинско място, истински ъгли)
+
+    def мрежа(rgb, кадър):
+        ключ = tuple(round(float(v), 3) for v in кадър["angles"][:3])
+        R0 = scan3d.матрица(*кадър["angles"])
+        E, истински = места.get(ключ, (scan3d.око(R0, кадър["h"], кадър["arm"]), кадър["angles"]))
+        Hh, W = rgb.shape[:2]
+        R = scan3d.матрица(*истински)
+        f = (max(W, Hh) / 2) / math.tan(math.radians(66.0 / 2))
+        X, Y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / f, -(np.arange(Hh) + 0.5 - Hh / 2) / f)
+        Z = проследи(np.asarray(E, float), X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2], стени, кутии)
+        return (1000.0 / Z * 2.3 + 0.4).astype(np.float32)
+
+    monkeypatch.setattr(scan, "SCANS", tmp_path)
+    monkeypatch.setattr(scan3d, "дълбочина", мрежа)
+    s = scan3d.start(7, "Проба", "Дневна", H)
+    for посока, наклон in [(п, 38.0) for п in range(0, 360, 30)] + [(п, -24.0) for п in range(0, 360, 20)]:
+        a = ъгли(посока, наклон)
+        E = scan3d.око(scan3d.матрица(*a), H, scan.РЪКА_MM)
+        scan3d.add_frame(s["id"], 7, {"jpeg": снимка_от(E, a, стени, кутии), "alpha": a[0], "beta": a[1], "gamma": a[2]})
+    scan3d._опашка.join()
+    assert scan3d.стая_на(scan.load(s["id"])) is not None
+
+    диван = np.array([*към_човека(2300, 450), 500.0])        # към него се гледа от различни страни
+    истини = []
+    for x, y, z in [(900, 300, 1350), (-700, 600, 1500), (500, -500, 1250), (-900, 200, 1450), (1100, -200, 1400)]:
+        E = np.array([x, y, z], float)
+        към = диван - E
+        посока, наклон = math.degrees(math.atan2(към[1], към[0])), math.degrees(math.atan2(към[2], math.hypot(към[0], към[1])))
+        истински, от_сензора = ъгли(посока, наклон), ъгли(посока - 3.0, наклон)      # жироскопът изостава с 3°
+        места[tuple(round(float(v), 3) for v in от_сензора)] = (E, истински)
+        scan3d.add_frame(s["id"], 7, {"jpeg": снимка_от(E, истински, стени, кутии), "walk": True,
+                                      "alpha": от_сензора[0], "beta": от_сензора[1], "gamma": от_сензора[2]})
+        истини.append(E)
+    scan3d._опашка.join()
+    кадри = scan.load(s["id"])["frames"][-len(истини):]
+    assert all(к["state"] == "ok" and к["by"] == "разходка" for к in кадри), [(к["state"], к.get("why")) for к in кадри]
+    q = scan.load(s["id"])
+    assert q.get("room_final") and abs(q["lever"] - 1.24) < 0.06              # стаята е уточнена преди разходката
+    assert abs(q.get("fov", 66.0) - 66.0) <= 2.0                              # полето на камерата не е изкривено от ръката
+    грешки = [float(np.linalg.norm(np.array(к["pos"]) - E)) for к, E in zip(кадри, истини)]
+    # опорните точки идват от оценена дълбочина: мястото е вярно до десетина-двайсет сантиметра, не до милиметър
+    assert max(грешки) < 200 and sorted(грешки)[2] < 130, грешки
+    assert all(-1.5 <= к["dyaw"] <= 5.0 for к in кадри), [к["dyaw"] for к in кадри]
+    състояние = scan.state(scan.load(s["id"]))
+    assert състояние["auto"]["walk"] == {"tried": 5, "ok": 5, "pos": кадри[-1]["pos"], "last": True}
+    обем = scan3d.решетка_на(scan.load(s["id"]))
+    assert len(обем.точки()) > 3000
+    парче = scan3d.cloud(s["id"], 7, 0)
+    assert парче[:4] == b"DSC1" and b"DSV1" in парче
+    # кадър към нищо познато (навън през „стената“) не се приема за намерен
+    a = ъгли(10, -89.0)
+    места[tuple(round(float(v), 3) for v in a)] = (np.array([9000.0, 9000.0, 1400.0]), a)
+    scan3d.add_frame(s["id"], 7, {"jpeg": jpeg(), "walk": True, "alpha": a[0], "beta": a[1], "gamma": a[2]})
+    scan3d._опашка.join()
+    последен = scan.load(s["id"])["frames"][-1]
+    assert последен["state"] == "rejected" and "pos" not in последен
+    # „Готово“ ползва и обема; мебелите са намерени
+    готово = scan3d.outline(s["id"], 7)
+    assert "sofa" in {f["category"] for f in готово["furniture"]}

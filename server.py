@@ -1949,7 +1949,8 @@ def направи_обработчик(данни: Данни, опашка: О
                             от, чакане = int(параметри.get("since", "0")), min(25.0, float(параметри.get("wait", "0")))
                         except ValueError:
                             return self._грешка(400, "лоша заявка")
-                        тяло = scan3d.cloud(части[2], номер, max(0, от), max(0.0, чакане))
+                        обем = параметри.get("vsince", "0")
+                        тяло = scan3d.cloud(части[2], номер, max(0, от), max(0.0, чакане), int(обем) if обем.isdigit() else 0)
                         self.send_response(200)
                         self.send_header("Content-Type", "application/octet-stream")
                         self.send_header("Content-Length", str(len(тяло)))

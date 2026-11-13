@@ -359,6 +359,7 @@ async function startWatch(){
     if(cloud && s.auto && s.auto.epoch !== epoch){ epoch = s.auto.epoch; cloud.reset(); }   // моделът е построен наново
     if(cloud && s.auto?.room) cloud.setRoom(s.auto.room);
     cloud?.setEye(s.height_mm);
+    cloud?.setPosition(s.auto?.walk?.pos || null);
     if(s.auto && cloudOf !== s.id){                      // автоматичното сканиране: 3D моделът на живо
       const id = cloudOf = s.id;
       epoch = s.auto.epoch;
