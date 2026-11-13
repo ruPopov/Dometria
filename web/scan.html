@@ -10,6 +10,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/scan.css">
+<script type="importmap">{"imports":{"three":"/demo/lib/three.module.js","three/addons/":"/demo/lib/jsm/"}}</script>
 </head>
 <body class="scan-page">
 
@@ -17,7 +18,8 @@
 <main class="scan-start" id="start">
   <a class="scan-logo" href="/upload"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
   <h1>Сканирай дома</h1>
-  <p class="scan-lead">Заставате в средата на стаята и насочвате кръстчето към ъглите ѝ. Телефонът мери по наклона си — без рулетка и без приложение.</p>
+  <p class="scan-lead" id="lead-auto">Заставате в средата на стаята и бавно се завъртате с телефона. Той сам снима, а 3D моделът на стаята се появява на екрана — с мебелите. Празното в модела е това, което още не е заснето.</p>
+  <p class="scan-lead" id="lead-manual" hidden>Заставате в средата на стаята и насочвате кръстчето към ъглите ѝ. Телефонът мери по наклона си — без рулетка и без приложение.</p>
   <form id="start-form" novalidate>
     <label class="field">Име на жилището
       <input class="input" id="s-name" maxlength="80" value="Моят дом" autocomplete="off"></label>
@@ -29,11 +31,18 @@
     <p class="scan-error" id="start-error" role="alert" hidden></p>
     <button class="btn btn-primary btn-lg" type="submit" id="start-go">Започни сканирането</button>
   </form>
-  <ul class="scan-facts">
+  <ul class="scan-facts" id="facts-auto">
+    <li><b>Точност</b> Дълбочината се оценява от снимките, а мащабът идва от височината на телефона: очаквайте 3–8 % в дължините. Една премерена с рулетка стена го поправя. Това не е лазерно мерене.</li>
+    <li><b>Преди да започнете</b> Затворете вратите, светнете лампите и стойте на едно място — въртите се, без да ходите.</li>
+    <li><b>Камерата</b> Кадрите се изпращат до сървъра на Dometria, за да се построи моделът. Не се показват на никого друг.</li>
+    <li><b>На компютъра</b> Отворете тази страница и там — моделът расте на голям екран, докато сканирате.</li>
+  </ul>
+  <ul class="scan-facts" id="facts-manual" hidden>
     <li><b>Точност</b> Около 2–4 % от дължината на стената; с една премерена стена — 1–2 %. Това е мерене с ъгломер, не с лазер.</li>
     <li><b>Камерата</b> Картината от камерата не напуска телефона. Изпращат се само ъглите и по една снимка на мебел.</li>
     <li><b>На компютъра</b> Отворете тази страница и там — планът се появява, докато сканирате.</li>
   </ul>
+  <p class="scan-switch"><a href="/scan?manual" id="to-manual">Ръчно мерене с кръстче</a><a href="/scan" id="to-auto" hidden>Автоматично сканиране</a></p>
 </main>
 
 <!-- 2. Сканирането: камерата, кръстчето и стъпките -->
@@ -61,12 +70,30 @@
   </div>
 </section>
 
+<!-- 2а. Автоматичното сканиране: 3D моделът на цял екран, камерата в ъгъла -->
+<section class="scan-live scan-auto" id="auto" hidden>
+  <canvas id="cloud" aria-label="3D моделът на стаята"></canvas>
+  <video id="cam2" playsinline muted autoplay></video>
+  <div class="scan-top">
+    <div class="scan-step"><b id="auto-title"></b><span id="auto-hint"></span></div>
+    <canvas id="ring" width="240" height="240" aria-label="Какво е заснето"></canvas>
+  </div>
+  <p class="scan-toast" id="auto-toast" role="status" hidden></p>
+  <div class="scan-bottom">
+    <div class="scan-auto-row">
+      <span id="auto-count"></span>
+      <button class="scan-side" type="button" id="auto-done">Готово</button>
+    </div>
+  </div>
+</section>
+
 <!-- 3. Проверка: дължините, калибриране и завършване -->
 <section class="scan-check" id="check" hidden>
   <h2>Проверете стаята</h2>
   <canvas id="plan" width="720" height="560" aria-label="Планът на стаята"></canvas>
   <p class="scan-acc" id="acc"></p>
   <div class="scan-list" id="walls"></div>
+  <div class="scan-furn" id="furn" hidden></div>
   <form class="scan-cal" id="cal-form" novalidate>
     <label class="field">Премерена с рулетка стена
       <select class="input" id="cal-wall"></select></label>
@@ -88,6 +115,7 @@
   <a class="scan-logo" href="/upload"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
   <h1>Сканиране на живо</h1>
   <p class="scan-lead" id="watch-lead">Отворете тази страница на телефона си и започнете сканирането — планът ще се появи тук.</p>
+  <canvas id="watch-cloud" aria-label="3D моделът на стаята" hidden></canvas>
   <canvas id="watch-plan" width="1100" height="720" aria-label="Планът на стаята"></canvas>
   <div class="scan-watch-info" id="watch-info"></div>
   <p class="scan-url"><span>На телефона:</span> <code id="watch-url"></code></p>

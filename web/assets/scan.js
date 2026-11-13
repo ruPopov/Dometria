@@ -6,6 +6,7 @@
 import {$, $$, api, t} from './site.js';
 
 const params = new URLSearchParams(location.search);
+const AUTO = !params.has('manual');
 const PHONE = params.has('phone') || (!params.has('watch') && matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window);
 const ROOMS = ['Дневна', 'Спалня', 'Кухня', 'Баня', 'Коридор', 'Детска стая', 'Кабинет', 'Трапезария'];
 const CATS = {sofa: 'Диван', armchair: 'Кресло', bed: 'Легло', wardrobe: 'Гардероб', cabinet: 'Шкаф', tv_stand: 'ТВ шкаф',
@@ -17,6 +18,7 @@ const m = mm => (mm / 1000).toLocaleString(document.documentElement.lang === 'bg
 let scan = null;            // състоянието от сървъра
 let mode = 'corners';       // corners | opening | furniture
 let category = null, skippedHeight = false, samples = [], lastEvent = 0;
+let auto = null;            // автоматичното сканиране (scan-auto.js), докато върви
 
 /* --- от ъглите до посоката на камерата: същото като core/scan.py ray() --- */
 function ray(a, b, g){
@@ -40,7 +42,7 @@ function steadySample(){
 }
 
 function toast(text, ok = false){
-  const box = $('#toast');
+  const box = $(auto ? '#auto-toast' : '#toast');
   box.textContent = text;
   box.className = 'scan-toast' + (ok ? ' ok' : '');
   box.hidden = false;
@@ -188,15 +190,22 @@ function live(){
 }
 function showCheck(){
   const s = scan;
-  $('#live').hidden = true; $('#check').hidden = false;
+  $('#live').hidden = true; $('#auto').hidden = true; $('#check').hidden = false;
   drawPlan($('#plan'), s);
+  const furn = $('#furn');                              // автоматично намерените мебели: видът е догадка по размерите
+  furn.hidden = !(s.auto && s.furniture.length);
+  if(!furn.hidden) furn.innerHTML = `<b>${t('Намерени мебели — поправете вида, ако е сгрешен')}</b>` + s.furniture.map((f, i) =>
+    `<label><select class="input" data-i="${i}">${Object.entries(CATS).map(([k, v]) => `<option value="${k}"${k === f.category ? ' selected' : ''}>${t(v)}</option>`).join('')}<option value="">${t('Не е мебел — махни')}</option></select><small>${m(f.w)} × ${m(f.d)} × ${m(f.h)} ${t('м')}</small></label>`).join('');
   $('#acc').textContent = `${t('Точност')}: ${s.accuracy} · ${t('площ')} ${s.area_m2?.toLocaleString() ?? '—'} m² · ${t('таван')} ${s.ceiling_mm ? m(s.ceiling_mm) + ' ' + t('м') : t('не е измерен')}`;
   $('#walls').innerHTML = s.walls.map((w, i) => `<span>${t('Стена {номер}', {номер: i + 1})}: <b>${m(w.length_mm)}</b> ${t('м')}</span>`).join('');
   $('#cal-wall').innerHTML = s.walls.map((w, i) => `<option value="${i}">${t('Стена {номер}', {номер: i + 1})} — ${m(w.length_mm)} ${t('м')}</option>`).join('');
   $('#ceil').value = s.ceiling_mm ? Math.round(s.ceiling_mm / 10) : '';
   $('#check-error').hidden = true;
 }
+let resumeAuto = () => {};
 async function startPhone(){
+  for(const id of ['lead', 'facts']){ $(`#${id}-auto`).hidden = !AUTO; $(`#${id}-manual`).hidden = AUTO; }
+  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO;
   $('#s-room').innerHTML = ROOMS.map(r => `<option value="${r}">${t(r)}</option>`).join('');
   $('#cats').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}">${t(v)}</button>`).join('');
   $('#start-form').addEventListener('submit', async e => {
@@ -217,7 +226,7 @@ async function startPhone(){
         if(ev.alpha == null || ev.beta == null || ev.gamma == null) return;
         lastEvent = performance.now();
         samples.push({a: ev.alpha, b: ev.beta, g: ev.gamma, d: ray(ev.alpha, ev.beta, ev.gamma), at: lastEvent});
-        if(samples.length > 60) samples.shift();
+        if(samples.length > 60) samples = samples.slice(-60);
       });
       if(motion !== 'granted'){
         // отговорът на запитването не е окончателен (различните браузъри го дават различно):
@@ -229,9 +238,16 @@ async function startPhone(){
         }
       }
       scan = await post('/api/scan/start', {name: $('#s-name').value, room: $('#s-room').value,
-        height_cm: parseFloat($('#s-height').value.replace(',', '.'))});
-      $('#start').hidden = true; $('#live').hidden = false;
-      render(); live();
+        height_cm: parseFloat($('#s-height').value.replace(',', '.')), auto: AUTO});
+      $('#start').hidden = true;
+      if(AUTO){
+        $('#auto').hidden = false;
+        const {run} = await import('./scan-auto.js');
+        const begin = () => { auto = run({scan, stream, samples: () => samples, post, toast,
+          done: state => { scan = state; auto.stop(); auto = null; showCheck(); }}); };
+        resumeAuto = () => { $('#check').hidden = true; $('#auto').hidden = false; begin(); };
+        begin();
+      } else { $('#live').hidden = false; render(); live(); }
       navigator.wakeLock?.request('screen').catch(() => {});
     }catch(er){ err.textContent = er.message; err.hidden = false; }
     go.disabled = false;
@@ -261,7 +277,16 @@ async function startPhone(){
     mode = b.dataset.mode; render();
   });
   $('#cats').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ category = b.dataset.cat; render(); } });
-  $('#back-to-scan').addEventListener('click', () => { $('#check').hidden = true; $('#live').hidden = false; render(); });
+  $('#back-to-scan').addEventListener('click', () => {
+    if(scan.auto) return resumeAuto();
+    $('#check').hidden = true; $('#live').hidden = false; render();
+  });
+  $('#furn').addEventListener('change', async e => {
+    const select = e.target.closest('select');
+    if(!select) return;
+    try{ scan = await post(`/api/scan/${scan.id}/mark`, {step: 'category', index: +select.dataset.i, category: select.value}); showCheck(); }
+    catch(er){ fail(er); }
+  });
   const fail = er => { const p = $('#check-error'); p.textContent = er.message; p.hidden = false; };
   $('#cal-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -289,13 +314,23 @@ async function startPhone(){
 async function startWatch(){
   $('#start').hidden = true; $('#watch').hidden = false;
   $('#watch-url').textContent = `${location.host}/scan`;
-  let current = null;
+  let current = null, cloud = null, cloudOf = null;
   const show = s => {
     current = s;
     drawPlan($('#watch-plan'), s);
+    $('#watch-plan').hidden = !!s.auto && !s.polygon;
+    $('#watch-cloud').hidden = !s.auto;
+    if(s.auto && cloudOf !== s.id){                      // автоматичното сканиране: 3D моделът на живо
+      const id = cloudOf = s.id;
+      import('./scan-auto.js').then(({CloudView, followCloud}) => {
+        if(cloud) cloud.reset(); else cloud = new CloudView($('#watch-cloud'), {orbit: true});
+        followCloud(cloud, id, () => cloudOf === id);
+      });
+    }
     $('#watch-lead').textContent = s.plan ? t('Сканирането е завършено — планът се строи в 3D.')
+      : s.auto ? t('Сканира се „{име}“ — {стая}. Моделът расте с всеки кадър; въртете го с мишката.', {име: s.name, стая: t(s.room)})
       : t('Сканира се „{име}“ — {стая}. Планът се обновява с всяко отбелязване.', {име: s.name, стая: t(s.room)});
-    const info = [`${t('ъгли')}: ${s.corners.length}`, s.area_m2 ? `${t('площ')}: ${s.area_m2} m²` : null,
+    const info = [s.auto ? `${t('кадри')}: ${s.auto.ok}` : null, `${t('ъгли')}: ${s.corners.length}`, s.area_m2 ? `${t('площ')}: ${s.area_m2} m²` : null,
       s.ceiling_mm ? `${t('таван')}: ${m(s.ceiling_mm)} ${t('м')}` : null, `${t('отвори')}: ${s.openings.length}`,
       `${t('мебели')}: ${s.furniture.length}`, `${t('Точност')}: ${s.accuracy}`].filter(Boolean);
     $('#watch-info').innerHTML = info.map(x => `<span>${x}</span>`).join('')

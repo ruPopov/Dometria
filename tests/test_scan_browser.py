@@ -72,7 +72,7 @@ def test_от_сканирането_до_3d_плана(сайт):
         к.goto(сайт["url"] + "/scan")                              # компютърът: гледа, не сканира
         к.wait_for_selector("#watch:not([hidden])")
 
-        t.goto(сайт["url"] + "/scan?phone=1")
+        t.goto(сайт["url"] + "/scan?phone=1&manual")
         if КАДРИ:
             t.screenshot(path=f"{КАДРИ}/1-start.png")
         t.click('[data-ck="none"]')                                # лентата за бисквитките — отговорено на началния екран

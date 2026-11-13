@@ -1908,8 +1908,14 @@ def направи_обработчик(данни: Данни, опашка: О
                 POST /api/scan/start             {name, room, height_cm}
                 POST /api/scan/<id>/mark         {step, alpha, beta, gamma, …} — едно отбелязване
                 POST /api/scan/<id>/finish       сканът става план и тръгва строежът
+
+            Автоматичното сканиране (core/scan3d.py) — телефонът сам снима, моделът расте на живо:
+                POST /api/scan/start             {…, auto: true}
+                POST /api/scan/<id>/frame        {jpeg, alpha, beta, gamma, screen} — един кадър
+                GET  /api/scan/<id>/cloud?since=<n>&wait=<s>   новото от 3D модела (двоично)
+                POST /api/scan/<id>/outline      от модела — контурът, таванът и мебелите
             """
-            from core import scan
+            from core import scan, scan3d
 
             номер = self._номер()
             if номер is None:
@@ -1920,6 +1926,20 @@ def направи_обработчик(данни: Данни, опашка: О
                     if части[2:] == ["latest"]:
                         s = scan.latest(номер)
                         return self._json({"scan": scan.state(s) if s else None})
+                    if len(части) == 4 and части[3] == "cloud":
+                        try:
+                            от, чакане = int(параметри.get("since", "0")), min(25.0, float(параметри.get("wait", "0")))
+                        except ValueError:
+                            return self._грешка(400, "лоша заявка")
+                        тяло = scan3d.cloud(части[2], номер, max(0, от), max(0.0, чакане))
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/octet-stream")
+                        self.send_header("Content-Length", str(len(тяло)))
+                        self.send_header("Cache-Control", "no-store")
+                        self.end_headers()
+                        if self.command != "HEAD":
+                            self.wfile.write(тяло)
+                        return None
                     if len(части) != 3:
                         return self._грешка(404, "няма такъв адрес")
                     s = scan.load(части[2])
@@ -1935,9 +1955,16 @@ def направи_обработчик(данни: Данни, опашка: О
                 if not isinstance(данни_, dict):
                     raise ValueError
                 if части[2:] == ["start"]:
+                    if данни_.get("auto"):
+                        return self._json(scan3d.start(номер, str(данни_.get("name", "")), str(данни_.get("room", "")),
+                                                       float(данни_.get("height_cm", 0)) * 10), 201)
                     s = scan.start(номер, str(данни_.get("name", "")), str(данни_.get("room", "")),
                                    float(данни_.get("height_cm", 0)) * 10)
                     return self._json(scan.state(s), 201)
+                if len(части) == 4 and части[3] == "frame":
+                    return self._json(scan3d.add_frame(части[2], номер, данни_))
+                if len(части) == 4 and части[3] == "outline":
+                    return self._json(scan3d.outline(части[2], номер))
                 if len(части) == 4 and части[3] == "mark":
                     if данни_.get("photo_jpeg"):              # кадър от камерата при мебелта — за модела ѝ
                         данни_["photo"] = scan.save_photo(части[2], номер, str(данни_.pop("photo_jpeg")))

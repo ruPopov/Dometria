@@ -1,0 +1,234 @@
+/* Автоматичното сканиране — /scan (core/scan3d.py).
+   Човекът стои на място и бавно се върти с телефона. Телефонът сам снима (кадър + трите
+   ъгъла от DeviceOrientation), сървърът вади дълбочината и връща точки — тук 3D моделът
+   на стаята расте на живо, с мебелите. Празното в модела е незаснетото.
+   Браузърът не дава дълбочина и положение: метрите идват от пода и височината на телефона. */
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {$, api, t} from './site.js';
+
+const КЛЕТКИ = 720 * 320;
+const LIN = new Float32Array(256);                       // sRGB → линейно, за цветовете на точките
+for(let i = 0; i < 256; i++){ const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+
+/* ---- 3D моделът: точки с цвят; клетка от панорамата на сървъра → едно място в буфера ---- */
+export class CloudView{
+  constructor(canvas, {orbit = false} = {}){
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'low-power'});
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x14180f);
+    this.camera = new THREE.PerspectiveCamera(58, 1, 0.05, 80);
+    this.camera.position.set(3.6, 4.6, 3.6);
+    this.camera.lookAt(0, 0.9, 0);
+    this.slot = new Int32Array(КЛЕТКИ).fill(-1);
+    this.count = 0; this.tick = 0;
+    const g = this.geometry = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(КЛЕТКИ * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(КЛЕТКИ * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setDrawRange(0, 0);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 40);
+    this.points = new THREE.Points(g, new THREE.PointsMaterial({size: 0.045, vertexColors: true, sizeAttenuation: true}));
+    this.points.frustumCulled = false;
+    this.scene.add(this.points);
+    const grid = new THREE.GridHelper(12, 24, 0x4a5540, 0x2a3222);
+    grid.position.y = -0.01;
+    this.scene.add(grid);
+    // човекът: стълбче и клин накъде гледа камерата
+    this.me = new THREE.Group();
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 10), new THREE.MeshBasicMaterial({color: 0x3b67fe}));
+    post.position.y = 0.5;
+    const wedge = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 14), new THREE.MeshBasicMaterial({color: 0x3b67fe}));
+    wedge.rotation.z = -Math.PI / 2; wedge.position.set(0.3, 1.0, 0);
+    this.me.add(post, wedge);
+    this.scene.add(this.me);
+    this.heading = null; this.follow = !orbit;
+    // погледнат отгоре, моделът е като макет без капак: таванът не закрива стаята
+    this.lid = new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.05);
+    if(orbit){
+      this.controls = new OrbitControls(this.camera, canvas);
+      this.controls.target.set(0, 0.9, 0);
+      this.controls.enableDamping = true;
+      this.controls.maxPolarAngle = Math.PI * 0.495;
+    }
+    this.goal = new THREE.Vector3(); this.look = new THREE.Vector3(0, 0.8, 0); this.lookGoal = new THREE.Vector3();
+    this.alive = true;
+    const loop = () => { if(!this.alive) return; this.render(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  /* двоичното парче от /api/scan/<id>/cloud: 'DSC1', tick, W, H, n | клетки u32 | xyz i16 (мм) | rgb u8 */
+  apply(buffer){
+    const view = new DataView(buffer);
+    if(buffer.byteLength < 16 || view.getUint32(0, true) !== 0x31435344) return 0;
+    const tick = view.getUint32(4, true), n = view.getUint32(12, true);
+    if(buffer.byteLength < 16 + n * 13) return 0;
+    const cells = new Uint32Array(buffer.slice(16, 16 + 4 * n)), xyz = new Int16Array(buffer.slice(16 + 4 * n, 16 + 10 * n)),
+      rgb = new Uint8Array(buffer, 16 + 10 * n, 3 * n);
+    const pos = this.geometry.attributes.position.array, col = this.geometry.attributes.color.array;
+    for(let i = 0; i < n; i++){
+      const cell = cells[i];
+      if(cell >= КЛЕТКИ) continue;
+      let s = this.slot[cell];
+      if(s < 0){ s = this.slot[cell] = this.count++; }
+      // светът на сървъра е X изток, Y север, Z нагоре (мм) → three.js: x, y нагоре, −z север (м)
+      pos[3 * s] = xyz[3 * i] / 1000; pos[3 * s + 1] = xyz[3 * i + 2] / 1000; pos[3 * s + 2] = -xyz[3 * i + 1] / 1000;
+      col[3 * s] = LIN[rgb[3 * i]]; col[3 * s + 1] = LIN[rgb[3 * i + 1]]; col[3 * s + 2] = LIN[rgb[3 * i + 2]];
+    }
+    this.geometry.attributes.position.needsUpdate = true;
+    this.geometry.attributes.color.needsUpdate = true;
+    this.geometry.setDrawRange(0, this.count);
+    this.tick = tick;
+    return n;
+  }
+  reset(){ this.slot.fill(-1); this.count = 0; this.tick = 0; this.geometry.setDrawRange(0, 0); }
+  setHeading(yaw){ this.heading = yaw; }                 // ° в плана, обратно на часовника от +X
+  render(){
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    if(!w || !h) return;
+    if(this.canvas.width !== Math.round(w * this.renderer.getPixelRatio()) || this.canvas.height !== Math.round(h * this.renderer.getPixelRatio())){
+      this.renderer.setSize(w, h, false);
+      this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    }
+    if(this.heading != null){
+      const r = this.heading * Math.PI / 180, fx = Math.cos(r), fz = -Math.sin(r);
+      this.me.rotation.y = r;
+      if(this.follow){                                   // камерата на модела стои зад и над човека и гледа напред
+        this.goal.set(-fx * 2.6, 5.6, -fz * 2.6);
+        this.lookGoal.set(fx * 1.1, 0.6, fz * 1.1);
+        this.camera.position.lerp(this.goal, 0.08);
+        this.look.lerp(this.lookGoal, 0.08);
+        this.camera.lookAt(this.look);
+      }
+    }
+    this.controls?.update();
+    this.renderer.clippingPlanes = this.camera.position.y > 2.2 ? [this.lid] : [];
+    this.renderer.render(this.scene, this.camera);
+  }
+  dispose(){ this.alive = false; this.controls?.dispose(); this.geometry.dispose(); this.renderer.dispose(); }
+}
+
+/* тегли новото от модела, докато `alive()` е вярно (дълга заявка — както прегледа на живо) */
+export async function followCloud(view, id, alive){
+  while(alive()){
+    try{
+      const reply = await fetch(`/api/scan/${id}/cloud?since=${view.tick}&wait=12`, {credentials: 'same-origin'});
+      if(!reply.ok){ await new Promise(r => setTimeout(r, 3000)); continue; }
+      view.apply(await reply.arrayBuffer());
+    }catch{ await new Promise(r => setTimeout(r, 3000)); }
+  }
+}
+
+/* кръгът на покритието: вътре — подът и стените, вън — към тавана; нагоре е накъдето гледа телефонът */
+export function drawRing(canvas, auto, heading){
+  const c = canvas.getContext('2d'), S = canvas.width, m = S / 2;
+  c.clearRect(0, 0, S, S);
+  const band = (values, r0, r1) => values.forEach((v, i) => {
+    const a0 = -Math.PI / 2 - ((-180 + 15 * (i + 1)) - heading) * Math.PI / 180, a1 = a0 + 15 * Math.PI / 180;
+    c.beginPath(); c.arc(m, m, r1, a0 + 0.02, a1 - 0.02); c.arc(m, m, r0, a1 - 0.02, a0 + 0.02, true); c.closePath();
+    c.fillStyle = v >= 0.45 ? '#7bd88f' : v > 0.05 ? '#e2b45a' : 'rgba(255,255,255,.2)';
+    c.fill();
+  });
+  band(auto.coverage.low, S * 0.25, S * 0.37);
+  band(auto.coverage.high, S * 0.39, S * 0.46);
+  for(const f of auto.frames){                           // кадрите: чакащи и отхвърлени
+    if(f.state === 'ok') continue;
+    const a = -Math.PI / 2 - (f.yaw - heading) * Math.PI / 180, r = S * (f.pitch > 8 ? 0.425 : 0.31);
+    c.beginPath(); c.arc(m + Math.cos(a) * r, m + Math.sin(a) * r, S * 0.022, 0, 7);
+    c.fillStyle = f.state === 'queued' ? '#fff' : '#e0563f'; c.fill();
+  }
+  c.beginPath(); c.moveTo(m, m); c.arc(m, m, S * 0.22, -Math.PI / 2 - 0.45, -Math.PI / 2 + 0.45); c.closePath();
+  c.fillStyle = 'rgba(59,103,254,.85)'; c.fill();
+}
+
+const angleBetween = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180 / Math.PI;
+
+/* ---- телефонът: сам снима, докато човекът се върти ---- */
+export function run({scan, stream, samples, post, toast, done}){
+  let state = scan, running = true, sending = 0, lastShot = 0, finishing = false;
+  const shots = [];                                      // {d, at, bad}
+  const view = new CloudView($('#cloud'));
+  const video = $('#cam2');
+  video.srcObject = stream;
+  const grab = document.createElement('canvas');
+  followCloud(view, scan.id, () => running);
+  (async () => {                                         // съдбата на кадрите и покритието
+    while(running){
+      try{ const next = await api(`/api/scan/${scan.id}?wait=${state.version}`); if(running) state = next; }
+      catch{ await new Promise(r => setTimeout(r, 3000)); }
+    }
+  })();
+
+  function sensor(){
+    const list = samples(), now = performance.now(), last = list.at(-1);
+    if(!last || now - last.at > 800) return null;
+    const earlier = list.find(s => last.at - s.at <= 280) || last;
+    const dt = (last.at - earlier.at) / 1000;
+    const d = last.d, yaw = Math.atan2(d[1], d[0]) * 180 / Math.PI, pitch = Math.asin(Math.max(-1, Math.min(1, d[2]))) * 180 / Math.PI;
+    return {...last, yaw, pitch, speed: dt > 0.05 ? angleBetween(d, earlier.d) / dt : 0};
+  }
+  async function shoot(s){
+    const k = 512 / Math.max(video.videoWidth, video.videoHeight);
+    grab.width = Math.round(video.videoWidth * k); grab.height = Math.round(video.videoHeight * k);
+    grab.getContext('2d').drawImage(video, 0, 0, grab.width, grab.height);
+    const shot = {d: s.d, at: performance.now(), bad: false};
+    shots.push(shot); lastShot = shot.at; sending++;
+    try{
+      state = await post(`/api/scan/${scan.id}/frame`, {jpeg: grab.toDataURL('image/jpeg', 0.78), alpha: s.a, beta: s.b, gamma: s.g,
+        screen: screen.orientation?.angle ?? 0});
+      shot.index = state.auto.frames.length - 1;
+      navigator.vibrate?.(12);
+    }catch(er){ shot.bad = true; toast(er.message); }
+    sending--;
+  }
+  function tick(){
+    if(!running) return;
+    requestAnimationFrame(tick);
+    const s = sensor(), auto = state.auto, title = $('#auto-title'), hint = $('#auto-hint');
+    $('#auto-count').textContent = t('{брой} кадъра', {брой: auto.ok}) + (auto.queued ? ` · ${t('обработват се')} ${auto.queued}` : '');
+    const doneBtn = $('#auto-done');
+    doneBtn.disabled = auto.ok < 8 || finishing;
+    doneBtn.classList.toggle('go', auto.ready);
+    if(!s){ title.textContent = t('Няма сигнал от сензора'); hint.textContent = t('Разрешете достъпа до движението на телефона.'); return; }
+    view.setHeading(s.yaw);
+    drawRing($('#ring'), auto, s.yaw);
+    for(const shot of shots){                            // отхвърленият кадър освобождава мястото си след малко
+      const f = shot.index != null ? auto.frames[shot.index] : null;
+      if(f && f.state === 'rejected' && !shot.bad){ shot.bad = true; shot.until = performance.now() + 3500; shot.why = f.why; if(f.why) toast(f.why); }
+    }
+    if(finishing) return;
+    const lowDone = auto.coverage.low.filter(v => v >= 0.45).length, highDone = auto.coverage.high.filter(v => v >= 0.45).length;
+    const now = performance.now();
+    const taken = shots.some(shot => (!shot.bad || now < shot.until) && angleBetween(shot.d, s.d) < 14);
+    const steady = s.speed < 32, upright = s.pitch > -55 && s.pitch < 60;
+    if(s.speed > 60){ title.textContent = t('По-бавно'); hint.textContent = t('Въртете се бавно — при бързо движение кадрите са размазани.'); }
+    else if(!upright){ title.textContent = t('Изправете телефона'); hint.textContent = t('Дръжте го пред гърдите си, леко наклонен надолу.'); }
+    else if(auto.queued > 5){ title.textContent = t('Изчакайте малко'); hint.textContent = t('Моделът догонва заснетото.'); }
+    else if(lowDone < 22){
+      title.textContent = t('Завъртете се бавно на място');
+      hint.textContent = s.pitch > -8 ? t('Наклонете телефона леко надолу — трябва да се вижда подът.')
+        : t('Сивото в кръга още не е заснето. Празното в модела също.');
+    }
+    else if(highDone < 20){
+      // кадърът нагоре се мащабира по вече построеното: трябва да хваща и горната част на стените
+      title.textContent = t('Сега таванът');
+      hint.textContent = s.pitch > 30 ? t('Малко по-ниско — в кадъра трябва да остава и горната част на стените.')
+        : s.pitch < 10 ? t('Вдигнете телефона малко нагоре и се завъртете още веднъж.') : t('Така — завъртете се още веднъж.');
+    }
+    else { title.textContent = t('Стаята е заснета'); hint.textContent = t('Огледайте модела. Ако някъде е празно — насочете натам. После „Готово“.'); }
+    if(!taken && steady && upright && sending < 2 && auto.queued <= 5 && now - lastShot > 380 && video.videoWidth
+       && auto.frames.length < 150) shoot(s);
+  }
+  $('#auto-done').onclick = async () => {
+    finishing = true;
+    $('#auto-title').textContent = t('Строя стаята…');
+    $('#auto-hint').textContent = t('От модела се вадят стените, таванът и мебелите.');
+    try{
+      state = await post(`/api/scan/${scan.id}/outline`, {});
+      done(state);
+    }catch(er){ toast(er.message); }
+    finishing = false;
+  };
+  requestAnimationFrame(tick);
+  return {stop(){ running = false; view.dispose(); }, state: () => state};
+}

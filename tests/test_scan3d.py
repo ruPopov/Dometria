@@ -1,0 +1,235 @@
+"""Автоматичният скенер (core/scan3d.py): от кадри с дълбочина до стая и мебели.
+
+Стаята е измислена и точно известна. „Мрежата“ тук е лъчево проследяване, което
+връща това, което връща и истинската: относителна ОБРАТНА дълбочина — с непознат
+мащаб и отместване, различни за всеки кадър, и с шум. Проверява се, че метрите
+идват от пода и височината на телефона, и че грешката не се трупа.
+Истинската мрежа се пробва отделно (test_истинската_мрежа — ако моделът е свален)."""
+import base64
+import io
+import math
+
+import numpy as np
+import pytest
+
+from core import scan, scan3d
+
+H = 1400.0
+ТАВАН = 2640.0
+СТАЯ = [(0, 0), (4600, 0), (4600, 3600), (0, 3600)]
+Г_СТАЯ = [(0, 0), (5200, 0), (5200, 3400), (2600, 3400), (2600, 4800), (0, 4800)]
+ЧОВЕК, ЗАВЪРТАНЕ = (2100.0, 1700.0), 28.0
+# мебелите: (x0, y0, x1, y1, височина) — диван, опрян на стената y = 0, и масичка в стаята
+ДИВАН = (1300, 0, 3300, 900, 820)
+МАСА = (3300, 2100, 4200, 2800, 450)
+
+
+def към_човека(x, y):
+    x, y = x - ЧОВЕК[0], y - ЧОВЕК[1]
+    a = math.radians(-ЗАВЪРТАНЕ)
+    return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+
+
+def сцена(стая, кутии):
+    """Стените като отсечки и кутиите като (център, две оси, полуразмери, височина) — в рамката на човека."""
+    стени = [(np.array(към_човека(*стая[i])), np.array(към_човека(*стая[(i + 1) % len(стая)]))) for i in range(len(стая))]
+    к = []
+    for x0, y0, x1, y1, h in кутии:
+        ц = np.array(към_човека((x0 + x1) / 2, (y0 + y1) / 2))
+        a = math.radians(-ЗАВЪРТАНЕ)
+        u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+        к.append((ц, u, v, (x1 - x0) / 2, (y1 - y0) / 2, h))
+    return стени, к
+
+
+def проследи(E, лъчи, стени, кутии):
+    """Разстоянието по всеки лъч (параметър t; лъчите са с дълбочина 1 по оста на камерата)."""
+    D = лъчи.reshape(-1, 3)
+    t = np.full(len(D), np.inf)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for z in (0.0, ТАВАН):
+            ti = (z - E[2]) / D[:, 2]
+            t = np.where((ti > 1e-6) & (ti < t), ti, t)
+        стена_t = np.full(len(D), np.inf)
+        for p, q in стени:
+            e = q - p
+            det = D[:, 0] * -e[1] + D[:, 1] * e[0]
+            ti = ((p[0] - E[0]) * -e[1] + (p[1] - E[1]) * e[0]) / det
+            s = (D[:, 0] * (p[1] - E[1]) - D[:, 1] * (p[0] - E[0])) / det
+            става = (ti > 1e-6) & (s >= 0) & (s <= 1)
+            стена_t = np.where(става & (ti < стена_t), ti, стена_t)
+        t = np.minimum(t, стена_t)
+        for ц, u, v, a, b, h in кутии:
+            o = np.array([(E[:2] - ц) @ u, (E[:2] - ц) @ v, E[2]])
+            d = np.stack([D[:, :2] @ u, D[:, :2] @ v, D[:, 2]], axis=1)
+            t1, t2 = (np.array([-a, -b, 0.0]) - o) / d, (np.array([a, b, h]) - o) / d
+            вход, изход = np.minimum(t1, t2).max(axis=1), np.maximum(t1, t2).min(axis=1)
+            става = (вход < изход) & (вход > 1e-6)
+            t = np.where(става & (вход < t), вход, t)
+    return t.reshape(лъчи.shape[:2])
+
+
+def фалшива_мрежа(стени, кутии, шум=0.0, seed=1):
+    rng = np.random.default_rng(seed)
+
+    def мрежа(rgb, кадър):
+        Hh, W = rgb.shape[:2]
+        R = scan3d.матрица(*кадър["angles"])
+        f = (max(W, Hh) / 2) / math.tan(math.radians(кадър["зрение"] / 2))
+        X, Y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / f, -(np.arange(Hh) + 0.5 - Hh / 2) / f)
+        лъчи = X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2]
+        Z = проследи(scan3d.око(R, кадър["h"], кадър["arm"]), лъчи, стени, кутии)
+        q = 1000.0 / Z                                    # 1/m
+        if шум:
+            q = q * (1 + rng.normal(0, шум, q.shape))
+        # непознатият мащаб и отместване на мрежата — различни за всеки кадър
+        return (q * rng.uniform(1.5, 4.0) + rng.uniform(0.2, 1.0)).astype(np.float32)
+
+    return мрежа
+
+
+def ъгли(посока, наклон):
+    """Телефон, изправен (gamma = 0), гледащ по `посока`° в плана и `наклон`° над хоризонта."""
+    return [(посока - 90) % 360, 90 + наклон, 0.0]
+
+
+def обиколка(облак, с_таван=True):
+    кадър = np.full((392, 294, 3), 128, np.uint8)
+    кадър[::7, :, 0] = 200
+    хванати = {"под": 0, "съседи": 0, "отказ": 0}
+    позиции = [(п, -24.0) for п in range(0, 360, 20)] + ([(п, 32.0) for п in range(0, 360, 30)] if с_таван else [])
+    for посока, наклон in позиции:
+        try:
+            р = scan3d.точки_от_кадър(кадър, ъгли(посока, наклон), H, облак=облак)
+        except scan3d.ScanError:
+            хванати["отказ"] += 1
+            continue
+        хванати[р["по"]] += 1
+        облак.слей(р["P"], р["C"], р["w"])
+    return хванати
+
+
+def дължини(ъгли_):
+    return sorted(round(math.dist(ъгли_[i], ъгли_[(i + 1) % len(ъгли_)])) for i in range(len(ъгли_)))
+
+
+def test_матрицата_съвпада_с_лъча():
+    for a, b, g in [(0, 90, 0), (37, 62, 4), (211, 118, -9), (300, 20, 15)]:
+        assert np.allclose(-scan3d.матрица(a, b, g)[:, 2], scan.ray(a, b, g), atol=1e-9)
+
+
+def test_метрите_идват_от_пода(monkeypatch):
+    стени, кутии = сцена(СТАЯ, [ДИВАН, МАСА])
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии))
+    р = scan3d.точки_от_кадър(np.full((392, 294, 3), 90, np.uint8), ъгли(40, -24), H)
+    assert р["по"] == "под"
+    P = р["P"]
+    под = P[P[:, 2] < 60]
+    assert len(под) > 2000 and abs(float(np.median(под[:, 2]))) < 8      # подът е на нулата
+    assert P[:, 2].max() < ТАВАН + 30
+
+
+def test_стаята_и_мебелите_от_една_обиколка(monkeypatch):
+    стени, кутии = сцена(СТАЯ, [ДИВАН, МАСА])
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии, шум=0.01))
+    облак = scan3d.Облак(H)
+    хванати = обиколка(облак)
+    assert хванати["отказ"] == 0 and хванати["съседи"] >= 8, хванати       # кадрите към тавана — по построеното
+    покритие = облак.покритие()
+    assert min(покритие["low"]) > 0.6, покритие
+    о = scan3d.очертание(облак)
+    assert len(о["corners"]) == 4, о["corners"]
+    for има, трябва in zip(дължини(о["corners"]), [3600, 3600, 4600, 4600]):
+        assert abs(има - трябва) < 0.03 * трябва, (има, трябва)
+    assert abs(о["ceiling_mm"] - ТАВАН) < 60
+    мебели = {m["category"]: m for m in о["furniture"]}
+    assert "sofa" in мебели and "coffee_table" in мебели, [(m["category"], m["top"]) for m in о["furniture"]]
+    диван = мебели["sofa"]
+    assert abs(math.dist(диван["A"], диван["B"]) - 2000) < 160 and abs(диван["top"] - 820) < 80
+    assert abs(math.dist(диван["A"], диван["C"]) - 900) < 150            # дълбочината — до стената зад него
+    маса = мебели["coffee_table"]
+    assert abs(маса["top"] - 450) < 60
+
+
+def test_г_образна_стая(monkeypatch):
+    стени, кутии = сцена(Г_СТАЯ, [])
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии, шум=0.01))
+    облак = scan3d.Облак(H)
+    обиколка(облак)
+    о = scan3d.очертание(облак)
+    assert len(о["corners"]) == 6, о
+    for има, трябва in zip(дължини(о["corners"]), sorted([5200, 3400, 2600, 1400, 2600, 4800])):
+        assert abs(има - трябва) < max(120, 0.035 * трябва), (има, трябва)
+
+
+def test_празното_е_незаснетото(monkeypatch):
+    стени, кутии = сцена(СТАЯ, [])
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии))
+    облак = scan3d.Облак(H)
+    кадър = np.full((392, 294, 3), 128, np.uint8)
+    for посока in range(0, 180, 20):                       # само половин обиколка
+        р = scan3d.точки_от_кадър(кадър, ъгли(посока, -24), H, облак=облак)
+        облак.слей(р["P"], р["C"], р["w"])
+    ниско = облак.покритие()["low"]
+    assert sum(1 for x in ниско if x > 0.5) <= 14 and sum(1 for x in ниско if x < 0.05) >= 8
+    with pytest.raises(scan3d.ScanError, match="липсват"):
+        scan3d.очертание(облак)
+    # парчето за прегледа на живо: само новото след даден момент
+    цяло = облак.парче(0)
+    assert цяло[:4] == b"DSC1" and len(облак.парче(облак.tick)) == 16
+
+
+def test_кадър_само_с_таван_без_построено_се_отказва(monkeypatch):
+    стени, кутии = сцена(СТАЯ, [])
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии))
+    with pytest.raises(scan3d.ScanError, match="под"):
+        scan3d.точки_от_кадър(np.full((392, 294, 3), 128, np.uint8), ъгли(0, 50), H, облак=scan3d.Облак(H))
+
+
+def jpeg():
+    from PIL import Image
+
+    b = io.BytesIO()
+    Image.fromarray(np.full((640, 480, 3), 140, np.uint8)).save(b, "JPEG", quality=70)
+    return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def test_от_кадрите_до_проект_на_dometria(tmp_path, monkeypatch):
+    """Целият път: кадри → опашка → модел → „Готово“ → Project с мебелите."""
+    from core.catalogue import load
+
+    стени, кутии = сцена(СТАЯ, [ДИВАН, МАСА])
+    monkeypatch.setattr(scan, "SCANS", tmp_path)
+    monkeypatch.setattr(scan3d, "дълбочина", фалшива_мрежа(стени, кутии, шум=0.01))
+    s = scan3d.start(7, "Проба", "Дневна", H)
+    assert s["auto"]["frames"] == [] and not s["auto"]["ready"]
+    снимка = jpeg()
+    for посока, наклон in [(п, -24.0) for п in range(0, 360, 20)] + [(п, 32.0) for п in range(0, 360, 30)]:
+        a = ъгли(посока, наклон)
+        scan3d.add_frame(s["id"], 7, {"jpeg": снимка, "alpha": a[0], "beta": a[1], "gamma": a[2]})
+    with pytest.raises(KeyError):
+        scan3d.add_frame(s["id"], 8, {"jpeg": снимка, "alpha": 0, "beta": 60, "gamma": 0})     # чужд профил
+    състояние = scan3d.outline(s["id"], 7)
+    assert състояние["auto"]["ok"] == 30 and състояние["auto"]["ready"], състояние["auto"]
+    assert състояние["polygon"] and abs(състояние["area_m2"] - 16.56) < 0.9
+    assert len(scan3d.cloud(s["id"], 7, 0)) > 100_000
+    assert {f["category"] for f in състояние["furniture"]} >= {"sofa", "coffee_table"}
+    # видът се поправя на проверката, калибрирането работи както при ръчното
+    project, поставени, _ = scan.to_project(scan.load(s["id"]), load())
+    assert len(project.walls) == 4 and abs(project.ceiling_mm - ТАВАН) < 60
+    assert len(поставени) >= 2
+
+
+def test_истинската_мрежа():
+    """Depth Anything V2 върху снимка на стая — ако моделът е свален на тази машина."""
+    from PIL import Image
+
+    снимки = sorted((scan.ROOT / "tests" / "data").glob("room*.jpg"))
+    if not scan3d.МОДЕЛ.exists() or not снимки:
+        pytest.skip("няма модел за дълбочина или пробна снимка")
+    rgb = np.asarray(Image.open(снимки[0]).convert("RGB"))
+    р = scan3d.точки_от_кадър(rgb, ъгли(0, -15), H)
+    P = р["P"]
+    assert р["по"] == "под" and len(P) > 20_000
+    assert float(np.mean(np.abs(P[:, 2]) < 80)) > 0.12       # има истински под на нулата
+    assert 1500 < float(np.percentile(np.hypot(P[:, 0], P[:, 1]), 95)) < 12000

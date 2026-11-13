@@ -71,3 +71,18 @@
 .scan-watch-info span{padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
 .scan-url{margin:0;color:var(--text-2);font-size:.9rem}
 .scan-url code{padding:3px 8px;border-radius:4px;background:var(--surface-2);font-size:.95rem}
+
+/* автоматичното сканиране: 3D моделът на цял екран, камерата — малка, долу вляво */
+.scan-auto #cloud{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scan-auto video{position:absolute;inset:auto auto calc(84px + env(safe-area-inset-bottom)) 12px;width:26vw;max-width:150px;height:auto;aspect-ratio:3/4;
+  object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,.45);z-index:1}
+.scan-auto .scan-top,.scan-auto .scan-bottom,.scan-auto .scan-toast{z-index:2}
+.scan-auto .scan-toast{bottom:calc(84px + env(safe-area-inset-bottom));left:calc(26vw + 24px)}
+.scan-auto-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scan-auto-row span{font:500 .82rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:rgba(255,255,255,.9)}
+.scan-auto-row .scan-side{min-width:132px;height:52px;font-size:1rem;font-weight:600}
+.scan-switch{margin:0;font-size:.9rem}
+.scan-furn{display:grid;gap:8px;padding:14px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:.9rem}
+.scan-furn label{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.scan-furn small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-3);white-space:nowrap}
+.scan-watch #watch-cloud{width:100%;height:min(68vh,720px);border:1px solid var(--border);border-radius:6px;display:block}

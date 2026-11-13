@@ -219,15 +219,17 @@ def _save(s: dict) -> None:
         _промяна.notify_all()
 
 
-def start(owner: int, name: str, room: str, height_mm: float) -> dict:
+def start(owner: int, name: str, room: str, height_mm: float, auto: bool = False) -> dict:
     if not 800 <= height_mm <= 2000:
         raise ScanError("височината на телефона е между 80 и 200 см")
     s = {"id": uuid.uuid4().hex[:12], "owner": owner, "name": (name or "Сканирано жилище").strip()[:80],
          "room": room if room in СТАИ else СТАИ[0], "created": time.time(), "h": float(height_mm),
          "arm": РЪКА_MM, "ceiling_manual": None, "scale": 1.0, "marks": [], "plan": None, "version": 0}
+    if auto:                                           # автоматичното сканиране (core/scan3d.py): кадри вместо отбелязвания
+        s |= {"auto": True, "frames": []}
     with _ключ:
         _save(s)
-    return s
+    return state(s) if auto else s
 
 
 def latest(owner: int) -> dict | None:
@@ -280,6 +282,22 @@ def mark(scan_id: str, owner: int, data: dict) -> dict:
             if not 2000 <= стойност <= 6000:
                 raise ScanError("височината на тавана е между 200 и 600 см")
             s["ceiling_manual"] = стойност
+        elif стъпка == "category":
+            # поправка на вида на намерена мебел (автоматичното сканиране го познава по размерите);
+            # празен вид — „това не е мебел“, отбелязванията ѝ се махат
+            начала = [i for i, m in enumerate(s["marks"]) if m["step"] == "furniture" and m.get("category")]
+            try:
+                i = начала[int(data.get("index"))]
+            except (TypeError, ValueError, IndexError):
+                raise ScanError("няма такава мебел") from None
+            вид = data.get("category") or ""
+            if вид and вид not in МЕБЕЛИ:
+                raise ScanError("непознат вид мебел")
+            if вид:
+                s["marks"][i]["category"] = вид
+            else:
+                край = next((j for j in начала if j > i), len(s["marks"]))
+                del s["marks"][i:край]
         elif стъпка in СТЪПКИ:
             нов = {"step": стъпка}
             if стъпка != "close":
@@ -540,10 +558,16 @@ def save_photo(scan_id: str, owner: int, data_url: str) -> str:
 def state(s: dict) -> dict:
     """Състоянието за телефона и за компютъра."""
     g = compute(s)
+    if s.get("auto"):
+        from core import scan3d
+
+        g["auto"] = scan3d.summary(s)
+        g["notes"] = [*s.get("auto_notes", []), *g["notes"]]
     return {"id": s["id"], "name": s["name"], "room": s["room"], "version": s.get("version", 0),
             "height_mm": s["h"], "scale": round(s["scale"], 4), "calibrated": abs(s["scale"] - 1) > 1e-6,
             "marks": len(s["marks"]), "plan": s.get("plan"), **g,
             "accuracy": ("±1–2 % (калибрирано с премерена стена)" if abs(s["scale"] - 1) > 1e-6
+                         else "±3–8 % (оценка от снимките, без калибриране)" if s.get("auto")
                          else "±2–4 % (без калибриране)")}
 
 
