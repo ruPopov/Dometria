@@ -69,8 +69,13 @@ def main(argv: list[str] | None = None) -> int:
 
 def build_output(project, out_dir: Path, furnish: bool = True,
                  wanted_styles: list[str] | None = None, use_ai: bool = False,
-                 sources: set[str] | None = None, budget: float | None = None) -> dict[str, Path]:
+                 sources: set[str] | None = None, budget: float | None = None,
+                 scanned: list | None = None) -> dict[str, Path]:
     """Целият строеж: обем, обзавеждане, настилки, облицовки, оглед.
+
+    `scanned` — мебелите от сканирането на дома ([(Placement, сведения)], core/scan.py):
+    те стават обзавеждането на първия стил („както е сега“), другите стилове са
+    предложения за преобзавеждане.
 
     Извадено от `main`, за да го ползва и уеб сървърът (`server.py`) за
     качените чертежи — един и същ код, един и същ резултат."""
@@ -90,7 +95,7 @@ def build_output(project, out_dir: Path, furnish: bool = True,
 
     styles = None
     if furnish:
-        styles = build_styles(project, out_dir, wanted_styles, use_ai, sources, budget)
+        styles = build_styles(project, out_dir, wanted_styles, use_ai, sources, budget, scanned)
 
     floors = build_floors(rows)
     walls = build_wall_finishes(project)
@@ -271,7 +276,7 @@ def ai_placements(project, catalogue, style):
 
 def build_styles(project, out_dir: Path, wanted: list[str] | None,
                  use_ai: bool = False, sources: set[str] | None = None,
-                 budget: float | None = None) -> dict:
+                 budget: float | None = None, scanned: list | None = None) -> dict:
     """Обзавежда апартамента във всеки стил и копира нужните модели.
 
     Бюджетът (евро, core/budget.py) избира обзавеждането, което се събира в
@@ -316,7 +321,15 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
 
     for style in chosen:
         placements = use_ai and ai_placements(project, catalogue, style)
-        if placements:
+        if scanned is not None and style == chosen[0]:
+            # сканираният дом: мебелите са тези, които са там — най-близките от каталога,
+            # на измерените места; всеки ред носи измереното и колко близък е предметът
+            placements = [p for p, _ in scanned]
+            редове = furniture_metadata(catalogue, placements, names)
+            for ред, (_, сведения) in zip(редове, scanned):
+                ред["scan"] = сведения
+            styles[style] = {"items": редове, "scanned": True, **за_мебелите(placements, style)}
+        elif placements:
             styles[style] = {"items": furniture_metadata(catalogue, placements, names),
                              **за_мебелите(placements, style)}
         else:

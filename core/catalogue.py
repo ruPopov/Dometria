@@ -53,6 +53,10 @@ Category = Literal[
     "kitchen_sink", "faucet", "hood",
     # вградените уреди: фурната в шкафа за фурна, котлоните в плота над нея
     "oven", "hob",
+    # електроуредите от магазините (Home Max, 12.11.2026) — в каталога и в огледа се
+    # добавят ръчно; обзавеждането още няма рецепта за тях
+    "dishwasher", "microwave", "coffee_machine", "dryer", "water_heater",
+    "air_conditioner", "heater", "vacuum",
     # санитария
     "toilet", "sink", "shower", "bathtub", "washer", "mirror",
     # банята като стая, не като кабина: шкаф с умивалник, колона, walk-in

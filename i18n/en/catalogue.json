@@ -123,5 +123,20 @@
   "оценка по вида — не са от магазина": "estimated from the product type — not from the shop",
   "3D модел, направен от Dometria по размерите на продукта — не е от производителя": "3D model made by Dometria to the product's dimensions — not from the manufacturer",
   "Други": "Other",
-  "въведени ръчно": "entered by hand"
+  "въведени ръчно": "entered by hand",
+  "Микровълнова": "Microwave",
+  "Кафемашина": "Coffee machine",
+  "Сушилня": "Dryer",
+  "Бойлер": "Water heater",
+  "Климатик": "Air conditioner",
+  "Отоплителен уред": "Heater",
+  "Прахосмукачка": "Vacuum cleaner",
+  "Климатици": "Air conditioners",
+  "Отоплителни уреди": "Heaters",
+  "Прахосмукачки": "Vacuum cleaners",
+  "Съдомиялни": "Dishwashers",
+  "Микровълнови": "Microwaves",
+  "Кафемашини": "Coffee machines",
+  "Сушилни": "Dryers",
+  "Бойлери": "Water heaters"
 }

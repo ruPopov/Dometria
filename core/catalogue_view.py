@@ -36,17 +36,20 @@ ROOT = Path(__file__).resolve().parent.parent
     "living": {"name": "Дневна", "kinds": {
         "sofa": "Дивани", "armchair": "Кресла", "ottoman": "Табуретки и пейки", "coffee_table": "Холни маси",
         "side_table": "Масички", "tv_stand": "ТВ шкафове", "tv": "Телевизори", "rug": "Килими",
+        "air_conditioner": "Климатици", "heater": "Отоплителни уреди", "vacuum": "Прахосмукачки",
         "cushion": "Възглавници", "throw": "Одеяла", "curtain": "Завеси", "blind": "Щори"}},
     "bedroom": {"name": "Спалня", "kinds": {
         "bed": "Легла", "nightstand": "Нощни шкафчета", "wardrobe": "Гардероби", "desk": "Бюра и тоалетки"}},
     "kitchen": {"name": "Кухня и трапезария", "kinds": {
         "kitchen_run": "Долни шкафове", "kitchen_upper": "Горни шкафове", "kitchen_sink": "Мивки",
         "faucet": "Смесители", "fridge": "Хладилници", "stove": "Печки", "oven": "Фурни", "hob": "Плотове",
-        "hood": "Абсорбатори", "dining_table": "Трапезни маси", "chair": "Столове", "bar_stool": "Бар столове"}},
+        "hood": "Абсорбатори", "dishwasher": "Съдомиялни", "microwave": "Микровълнови",
+        "coffee_machine": "Кафемашини", "dining_table": "Трапезни маси", "chair": "Столове", "bar_stool": "Бар столове"}},
     "bathroom": {"name": "Баня", "kinds": {
         "shower": "Душ кабини", "shower_screen": "Паравани", "shower_set": "Душ системи", "bathtub": "Вани",
         "vanity": "Шкафове с умивалник", "bath_cabinet": "Шкафове за баня", "sink": "Умивалници",
-        "basin_faucet": "Смесители", "toilet": "Тоалетни", "towel_rail": "Лири", "washer": "Перални"}},
+        "basin_faucet": "Смесители", "toilet": "Тоалетни", "towel_rail": "Лири", "washer": "Перални",
+        "dryer": "Сушилни", "water_heater": "Бойлери"}},
     "hallway": {"name": "Антре", "kinds": {
         "shoe_rack": "Шкафове и пейки за обувки", "coat_rack": "Закачалки", "mirror": "Огледала"}},
     "storage": {"name": "Съхранение", "kinds": {"cabinet": "Шкафове, скринове и етажерки"}},

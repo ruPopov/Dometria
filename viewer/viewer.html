@@ -2529,6 +2529,8 @@ function setDecorLevel(level){
 
 /* ---------- стилове ---------- */
 function buildStyleButtons(){
+  // сканираният дом (core/scan.py): първият стил е обзавеждането, както е в жилището
+  Object.entries(meta.styles || {}).forEach(([name, style]) => { if(style.scanned) STYLE_NAMES[name] = tr('Както е сега'); });
   const host = el('styles');
   Object.keys(meta.styles || {}).forEach(name => {
     const button = document.createElement('button');

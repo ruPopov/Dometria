@@ -341,6 +341,38 @@
     "hob": {
       "q": "плот за вграждане",
       "group": "appliance"
+    },
+    "dishwasher": {
+      "q": "съдомиялна",
+      "group": "appliance"
+    },
+    "microwave": {
+      "q": "микровълнова фурна",
+      "group": "appliance"
+    },
+    "coffee_machine": {
+      "q": "кафемашина",
+      "group": "appliance"
+    },
+    "dryer": {
+      "q": "сушилня",
+      "group": "appliance"
+    },
+    "water_heater": {
+      "q": "бойлер",
+      "group": "appliance"
+    },
+    "air_conditioner": {
+      "q": "климатик",
+      "group": "appliance"
+    },
+    "heater": {
+      "q": "конвектор",
+      "group": "appliance"
+    },
+    "vacuum": {
+      "q": "прахосмукачка",
+      "group": "appliance"
     }
   }
 }

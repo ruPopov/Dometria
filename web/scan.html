@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Сканирай дома — Dometria</title>
+<meta name="description" content="Сканирайте стаята с камерата на телефона и я получете като 3D план в Dometria.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#24301e">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/scan.css">
+</head>
+<body class="scan-page">
+
+<!-- 1. Начало: името, стаята и височината на телефона — единствената известна дължина -->
+<main class="scan-start" id="start">
+  <a class="scan-logo" href="/upload"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+  <h1>Сканирай дома</h1>
+  <p class="scan-lead">Заставате в средата на стаята и насочвате кръстчето към ъглите ѝ. Телефонът мери по наклона си — без рулетка и без приложение.</p>
+  <form id="start-form" novalidate>
+    <label class="field">Име на жилището
+      <input class="input" id="s-name" maxlength="80" value="Моят дом" autocomplete="off"></label>
+    <label class="field">Стая
+      <select class="input" id="s-room"></select></label>
+    <label class="field">Височина на телефона от пода, см
+      <input class="input" id="s-height" inputmode="numeric" value="140" autocomplete="off">
+      <span class="field-hint">Дръжте телефона пред гърдите си през цялото сканиране. Премерете веднъж от пода до камерата — от това зависи точността.</span></label>
+    <p class="scan-error" id="start-error" role="alert" hidden></p>
+    <button class="btn btn-primary btn-lg" type="submit" id="start-go">Започни сканирането</button>
+  </form>
+  <ul class="scan-facts">
+    <li><b>Точност</b> Около 2–4 % от дължината на стената; с една премерена стена — 1–2 %. Това е мерене с ъгломер, не с лазер.</li>
+    <li><b>Камерата</b> Картината от камерата не напуска телефона. Изпращат се само ъглите и по една снимка на мебел.</li>
+    <li><b>На компютъра</b> Отворете тази страница и там — планът се появява, докато сканирате.</li>
+  </ul>
+</main>
+
+<!-- 2. Сканирането: камерата, кръстчето и стъпките -->
+<section class="scan-live" id="live" hidden>
+  <video id="cam" playsinline muted autoplay></video>
+  <div class="scan-cross" aria-hidden="true"><i></i></div>
+  <div class="scan-top">
+    <div class="scan-step"><b id="step-title"></b><span id="step-hint"></span></div>
+    <canvas id="map" width="240" height="240" aria-label="Планът на стаята"></canvas>
+  </div>
+  <div class="scan-read" aria-live="polite"><span id="read-dist">—</span><small id="read-note"></small></div>
+  <p class="scan-toast" id="toast" role="status" hidden></p>
+  <div class="scan-bottom">
+    <div class="scan-modes" id="modes" hidden>
+      <button type="button" data-mode="opening">Врата / прозорец</button>
+      <button type="button" data-mode="furniture">Мебел</button>
+      <button type="button" data-mode="check">Провери</button>
+    </div>
+    <div class="scan-cats" id="cats" hidden></div>
+    <div class="scan-actions">
+      <button class="scan-side" type="button" id="undo">Назад</button>
+      <button class="scan-mark" type="button" id="mark"><span>Отбележи</span></button>
+      <button class="scan-side" type="button" id="next"></button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Проверка: дължините, калибриране и завършване -->
+<section class="scan-check" id="check" hidden>
+  <h2>Проверете стаята</h2>
+  <canvas id="plan" width="720" height="560" aria-label="Планът на стаята"></canvas>
+  <p class="scan-acc" id="acc"></p>
+  <div class="scan-list" id="walls"></div>
+  <form class="scan-cal" id="cal-form" novalidate>
+    <label class="field">Премерена с рулетка стена
+      <select class="input" id="cal-wall"></select></label>
+    <label class="field">Истинската ѝ дължина, см
+      <input class="input" id="cal-length" inputmode="decimal" autocomplete="off"></label>
+    <button class="btn" type="submit">Калибрирай</button>
+  </form>
+  <label class="field scan-ceil">Височина на тавана, см
+    <input class="input" id="ceil" inputmode="numeric" autocomplete="off"></label>
+  <p class="scan-error" id="check-error" role="alert" hidden></p>
+  <div class="scan-check-btns">
+    <button class="btn btn-ghost" type="button" id="back-to-scan">Обратно към сканирането</button>
+    <button class="btn btn-primary btn-lg" type="button" id="finish">Построй в 3D</button>
+  </div>
+</section>
+
+<!-- 4. На компютъра: планът на живо, докато телефонът сканира -->
+<section class="scan-watch" id="watch" hidden>
+  <a class="scan-logo" href="/upload"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
+  <h1>Сканиране на живо</h1>
+  <p class="scan-lead" id="watch-lead">Отворете тази страница на телефона си и започнете сканирането — планът ще се появи тук.</p>
+  <canvas id="watch-plan" width="1100" height="720" aria-label="Планът на стаята"></canvas>
+  <div class="scan-watch-info" id="watch-info"></div>
+  <p class="scan-url"><span>На телефона:</span> <code id="watch-url"></code></p>
+</section>
+
+<script type="module" src="/assets/scan.js"></script>
+</body>
+</html>

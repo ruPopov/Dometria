@@ -94,8 +94,10 @@ mimetypes.add_type("image/webp", ".webp")
             "/reset": "reset.html", "/tochnost": "tochnost.html", "/cookies": "cookies.html",
             # страниците за търсенията (core/seo.py)
             "/3d-ot-chertezh": "3d-ot-chertezh.html", "/obzavezhdane": "obzavezhdane.html",
-            "/za-brokeri": "za-brokeri.html"}
-САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord"}
+            "/za-brokeri": "za-brokeri.html",
+            # скенерът за дома през камерата на телефона (core/scan.py)
+            "/scan": "scan.html"}
+САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord", "/scan"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
     "/styles": "/#stilove",
@@ -106,7 +108,7 @@ mimetypes.add_type("image/webp", ".webp")
 # Таблото може да е на свой поддомейн (ARCHISTUDIO_APP_URL, например
 # app.dometria.app): страниците му са там, а тези на сайта — на
 # ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
-ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord")
+ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord", "/scan")
 САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", "/cookies", "/3d-ot-chertezh", "/obzavezhdane",
           "/za-brokeri", *ПРЕНАСОЧВАНИЯ}
 
@@ -239,7 +241,7 @@ def обработи(работа: Работа) -> None:
     from core.plan_reader import read_plan
     from providers.base import СЪВЕТ, ProviderError, get_provider
 
-    вход = работа.папка / работа.вход_име
+    вход = работа.папка / работа.вход_име if работа.вход_име else None    # сканирането няма чертеж
 
     def провери() -> None:
         if работа.спряна:
@@ -302,7 +304,7 @@ def обработи(работа: Работа) -> None:
         дневник = io.StringIO()
         with contextlib.redirect_stdout(дневник):
             build_output(project, работа.папка, furnish=True, wanted_styles=работа.стилове,
-                         budget=работа.бюджет)
+                         budget=работа.бюджет, scanned=сканирани_мебели(работа.папка))
         (работа.папка / "build.log").write_text(дневник.getvalue(), encoding="utf-8")
         провери()
 
@@ -405,6 +407,19 @@ def обработи(работа: Работа) -> None:
         (работа.папка / "error.log").write_text(repr(error), encoding="utf-8")
         неуспех(f"Неочаквана грешка при обработката: {type(error).__name__}: {error}",
                 "other", "Опитай пак; ако се повтаря, прати чертежа за преглед.")
+
+
+def сканирани_мебели(папка: Path):
+    """Мебелите от сканирането (core/scan.py) — както са в дома; None, ако планът е от чертеж."""
+    from core.furnish import Placement
+
+    try:
+        редове = json.loads((папка / "scan-furniture.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return [(Placement(item_id=р["item_id"], room_id=р["room_id"], style="scan", centre_mm=tuple(р["centre_mm"]),
+                       rotation_deg=р["rotation_deg"], scale_x=р["scale_x"], scale_z=р["scale_z"]), р["info"])
+            for р in редове]
 
 
 class Опашка:
@@ -1792,6 +1807,8 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._json({**за_каталога(данни.каталог(), DEMO_DIR), "categories": видове})
             if път == "/api/my/plans":
                 return self._моите()
+            if път.startswith("/api/scan/"):
+                return self._скан(път, {k: v[0] for k, v in parse_qs(адрес.query).items()})
             if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/rooms", път):   # каталогът: в коя стая да се добави
                 return self._стаите_на_плана(път.split("/")[4])
             if re.fullmatch(r"/api/my/plans/[0-9a-f]{12}/review", път):
@@ -1857,6 +1874,10 @@ def направи_обработчик(данни: Данни, опашка: О
                     return self._грешка(403, "заявката не е от този сайт")
                 return self._доклади(части[4], "create" if len(части) == 6 else "delete",
                                      части[6] if len(части) == 8 else None)
+            if адрес.path.startswith("/api/scan/"):
+                if not self._същият_сайт():
+                    return self._грешка(403, "заявката не е от този сайт")
+                return self._скан(адрес.path.rstrip("/"), параметри)
             if адрес.path == "/api/render/realistic":
                 if not self._същият_сайт():
                     return self._грешка(403, "заявката не е от този сайт")
@@ -1878,6 +1899,90 @@ def направи_обработчик(данни: Данни, опашка: О
             if адрес.path == "/api/dev/render" and self._вътрешен():
                 return self._кадър(параметри)
             return self._грешка(404, "няма такъв адрес")
+
+        def _скан(self, път: str, параметри: dict) -> None:
+            """Скенерът за дома (core/scan.py): телефонът отбелязва, компютърът гледа.
+
+                GET  /api/scan/latest            последното сканиране на профила
+                GET  /api/scan/<id>?wait=<n>     състоянието; с wait — чака промяна (преглед на живо)
+                POST /api/scan/start             {name, room, height_cm}
+                POST /api/scan/<id>/mark         {step, alpha, beta, gamma, …} — едно отбелязване
+                POST /api/scan/<id>/finish       сканът става план и тръгва строежът
+            """
+            from core import scan
+
+            номер = self._номер()
+            if номер is None:
+                return self._грешка(401, "влезте в профила си")
+            части = път.strip("/").split("/")                 # api, scan, …
+            try:
+                if self.command in ("GET", "HEAD"):
+                    if части[2:] == ["latest"]:
+                        s = scan.latest(номер)
+                        return self._json({"scan": scan.state(s) if s else None})
+                    if len(части) != 3:
+                        return self._грешка(404, "няма такъв адрес")
+                    s = scan.load(части[2])
+                    if s["owner"] != номер:
+                        raise KeyError(части[2])
+                    if параметри.get("wait", "").isdigit():
+                        s = scan.wait(части[2], int(параметри["wait"]))
+                    return self._json(scan.state(s))
+                тяло = self._тяло(900_000)
+                if тяло is None:
+                    return None
+                данни_ = json.loads(тяло)
+                if not isinstance(данни_, dict):
+                    raise ValueError
+                if части[2:] == ["start"]:
+                    s = scan.start(номер, str(данни_.get("name", "")), str(данни_.get("room", "")),
+                                   float(данни_.get("height_cm", 0)) * 10)
+                    return self._json(scan.state(s), 201)
+                if len(части) == 4 and части[3] == "mark":
+                    if данни_.get("photo_jpeg"):              # кадър от камерата при мебелта — за модела ѝ
+                        данни_["photo"] = scan.save_photo(части[2], номер, str(данни_.pop("photo_jpeg")))
+                    return self._json(scan.mark(части[2], номер, данни_))
+                if len(части) == 4 and части[3] == "finish":
+                    return self._скан_край(номер, части[2])
+            except KeyError:
+                return self._грешка(404, "няма такова сканиране")
+            except scan.ScanError as error:
+                return self._грешка(400, str(error))
+            except (ValueError, TypeError):
+                return self._грешка(400, "лоша заявка")
+            return self._грешка(404, "няма такъв адрес")
+
+        def _скан_край(self, номер: int, ид: str) -> None:
+            """Сканираната стая → план на Dometria: plan.json, мебелите ѝ и строежът в опашката."""
+            from core import auth, review, scan
+
+            s = scan.load(ид)
+            if s["owner"] != номер:
+                raise KeyError(ид)
+            if s.get("plan"):
+                return self._json({"plan": s["plan"]})
+            project, поставени, бележки = scan.to_project(s, данни.каталог())
+            платен = auth.usage(номер)["plan"] != "free"
+            работа = Работа(id=uuid.uuid4().hex[:12], име=s["name"], собственик=номер, платен=платен,
+                            стилове=None if платен else ["modern"], потвърден=True,
+                            таван_mm=float(project.ceiling_mm))
+            try:
+                auth.record_generation(номер, работа.id)
+            except auth.AuthError as error:
+                return self._грешка(error.code, str(error))
+            състояние = scan.state(s)
+            работа.папка.mkdir(parents=True, exist_ok=True)
+            review.save_reading(работа.папка, project, 1.0, (0.0, 0.0),
+                                [f"Сканирано с телефона — точност {състояние['accuracy']}", *бележки],
+                                {"method": "scan", "mm_per_px": 1.0, "used": len(s["marks"]), "rejected": 0}, "")
+            (работа.папка / "scan.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")   # оригиналът
+            (работа.папка / "scan-furniture.json").write_text(json.dumps([
+                {"item_id": p.item_id, "room_id": p.room_id, "centre_mm": list(p.centre_mm),
+                 "rotation_deg": p.rotation_deg, "scale_x": p.scale_x, "scale_z": p.scale_z, "info": сведения}
+                for p, сведения in поставени], ensure_ascii=False, indent=1), encoding="utf-8")
+            scan.finish(ид, работа.id)
+            опашка.добави(работа)
+            self._json({"plan": работа.id, "furniture": len(поставени), "notes": бележки}, 202)
 
         def _тяло(self, предел: int) -> bytes | None:
             try:
