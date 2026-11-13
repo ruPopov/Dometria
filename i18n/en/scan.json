@@ -67,9 +67,6 @@
  "до стената зад нея": "to the wall behind it",
  "обичайната за вида": "typical for the type",
  "Нямате чертеж? <a href=\"/scan\">Сканирайте стаята с камерата на телефона</a> — без рулетка и без приложение.": "No drawing? <a href=\"/scan\">Scan the room with your phone camera</a> — no tape measure and no app.",
- "Заставате в средата на стаята и бавно се завъртате с телефона. Той сам снима, а 3D моделът на стаята се появява на екрана — с мебелите. Празното в модела е това, което още не е заснето.": "Stand in the middle of the room and turn slowly with your phone. It takes the pictures by itself and the 3D model of the room appears on screen — furniture included. Whatever is empty in the model has not been captured yet.",
- "<b>Точност</b> Дълбочината се оценява от снимките, а мащабът идва от височината на телефона: очаквайте 3–8 % в дължините. Една премерена с рулетка стена го поправя. Това не е лазерно мерене.": "<b>Accuracy</b> Depth is estimated from the pictures and the scale comes from the phone height: expect 3–8% on lengths. One wall measured with a tape corrects it. This is not laser measurement.",
- "<b>Преди да започнете</b> Затворете вратите, светнете лампите и стойте на едно място — въртите се, без да ходите.": "<b>Before you start</b> Close the doors, switch on the lights and stay in one spot — turn around without walking.",
  "<b>Камерата</b> Кадрите се изпращат до сървъра на Dometria, за да се построи моделът. Не се показват на никого друг.": "<b>Camera</b> The frames are sent to the Dometria server to build the model. Nobody else sees them.",
  "<b>На компютъра</b> Отворете тази страница и там — моделът расте на голям екран, докато сканирате.": "<b>On your computer</b> Open this page there too — the model grows on the big screen while you scan.",
  "Ръчно мерене с кръстче": "Manual measuring with a crosshair",
@@ -87,5 +84,10 @@
  "кадрите са достатъчно — натиснете „Готово“": "there are enough frames — press “Done”",
  "от заснетото не излезе затворена стая — завъртете се още веднъж, по-бавно": "no closed room came out of the capture — turn around once more, slower",
  "няма такава мебел": "no such furniture",
- "±3–8 % (оценка от снимките, без калибриране)": "±3–8% (estimated from the pictures, not calibrated)"
+ "±3–8 % (оценка от снимките, без калибриране)": "±3–8% (estimated from the pictures, not calibrated)",
+ "Две стъпки от едно и също място. Първо посочвате с кръстчето ъглите на стаята — така стените са точни. После бавно се завъртате, телефонът сам снима и в стаята се появяват мебелите в 3D. Празното в модела е това, което още не е заснето.": "Two steps from the same spot. First you point the crosshair at the corners of the room — that makes the walls accurate. Then you turn slowly, the phone takes the pictures by itself and the furniture appears in the room in 3D. Whatever is empty in the model has not been captured yet.",
+ "<b>Точност</b> Стените идват от ъглите, които посочвате: около 2–4 % от дължината, с една премерена стена — 1–2 %. Мебелите се оценяват от снимките и са по-груби. Това не е лазерно мерене.": "<b>Accuracy</b> The walls come from the corners you point at: about 2–4% of the length, 1–2% with one tape-measured wall. Furniture is estimated from the pictures and is rougher. This is not laser measurement.",
+ "<b>Преди да започнете</b> Светнете лампите и застанете там, откъдето се виждат всички ъгли при тавана. Не мърдайте от това място до края — въртите се, без да ходите.": "<b>Before you start</b> Switch on the lights and stand where every ceiling corner is visible. Do not move from that spot until the end — turn around without walking.",
+ "Ако я знаете, ъглите се посочват горе, при тавана — там не ги закриват мебели. Ако не я знаете, оставете празно: първият ъгъл се посочва долу и горе.": "If you know it, the corners are pointed at up by the ceiling — no furniture hides them there. If not, leave it empty: the first corner is pointed at both at the floor and at the ceiling.",
+ "кадърът не съвпадна с отбелязаната стая — стойте на мястото, от което посочихте ъглите": "the frame did not match the marked room — stay on the spot you marked the corners from"
 }

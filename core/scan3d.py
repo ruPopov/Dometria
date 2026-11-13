@@ -45,6 +45,7 @@ from core.scan import ScanError
 
 МОДЕЛ = scan.ROOT / "vendor" / "depth" / "da2-small.onnx"
 ЗРЕНИЕ = 66.0              # ° по дългата страна на кадъра — основната камера на телефон при видео
+ЗРЕНИЯ = (58.0, 62.0, 66.0, 70.0, 74.0, 78.0)   # търси се кое пасва на отбелязаната стая
 ВХОД = 392                 # дългата страна, с която кадърът влиза в мрежата (0,5 s на нашия процесор)
 ГРАДУСА = 0.5              # клетка на панорамата
 ПАН_W, ПАН_H = 720, 320    # 360° × (−80° … +80°)
@@ -156,8 +157,30 @@ def _напасни(d_s, q_s, d_b, q_b, rng):
     return {"a": a0, "b": b0, "под": int(под.sum()), "съседи": int(съседи.sum()), "размах": размах}
 
 
+def _стая_q(E, лъчи, стая: dict) -> np.ndarray:
+    """Колко далеч е отбелязаната стая (под, стени, таван) по всеки лъч — като 1/Z в 1/m; 0 = не се знае."""
+    D = лъчи.reshape(-1, 3)
+    таван = стая.get("таван")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = np.where(D[:, 2] < -1e-6, -E[2] / D[:, 2], np.inf)
+        if таван:
+            t = np.where(D[:, 2] > 1e-6, (таван - E[2]) / D[:, 2], t)
+        стена = np.full(len(D), np.inf)
+        for p, q in стая["стени"]:
+            e = q - p
+            det = D[:, 0] * -e[1] + D[:, 1] * e[0]
+            ti = ((p[0] - E[0]) * -e[1] + (p[1] - E[1]) * e[0]) / det
+            по = (D[:, 0] * (p[1] - E[1]) - D[:, 1] * (p[0] - E[0])) / det
+            стена = np.where((ti > 1e-6) & (по >= 0) & (по <= 1) & (ti < стена), ti, стена)
+        if not таван:                                   # без измерен таван горната част на стените не се знае
+            стена = np.where(E[2] + стена * D[:, 2] > 2300, np.inf, стена)
+        t = np.minimum(t, стена)
+        q = np.where(np.isfinite(t) & (t > 50), 1000.0 / t, 0.0)
+    return q.reshape(лъчи.shape[:2])
+
+
 def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = scan.РЪКА_MM, зрение: float = ЗРЕНИЕ,
-                   облак: "Облак | None" = None, rng=None) -> dict:
+                   облак: "Облак | None" = None, rng=None, стая: dict | None = None) -> dict:
     """Един кадър → точки в света (мм; подът е Z = 0, човекът е над началото).
 
     Връща P (n, 3), C (n, 3; цвят), w (n; тегло — близо до средата на кадъра е по-сигурно)
@@ -176,31 +199,75 @@ def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = s
         raise ScanError("мрежата за дълбочина върна невалиден кадър")
     d = d / max(float(np.percentile(d, 99)), 1e-6)
 
-    R = матрица(*angles)
-    f0 = (max(W0, H0) / 2) / math.tan(math.radians(зрение / 2))
-    fx, fy = f0 * W / W0, f0 * H / H0
-    X, Y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / fx, -(np.arange(H) + 0.5 - H / 2) / fy)
-    лъчи = X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2]            # дълбочина 1 по оста на камерата
-    E = око(R, h, arm)
+    def гледка(отместване=0.0, зр=зрение, през=1):
+        R = матрица(angles[0] + отместване, *angles[1:])
+        f0 = (max(W0, H0) / 2) / math.tan(math.radians(зр / 2))
+        fx, fy = f0 * W / W0, f0 * H / H0
+        X, Y = np.meshgrid((np.arange(0, W, през) + 0.5 - W / 2) / fx, -(np.arange(0, H, през) + 0.5 - H / 2) / fy)
+        return R, fx, fy, X, Y, X[..., None] * R[:, 0] + Y[..., None] * R[:, 1] - R[:, 2], око(R, h, arm)   # дълбочина 1 по оста
 
-    # пикселите, които гледат поне 8° надолу: колко далеч би бил подът по техния лъч
-    надолу = лъчи[..., 2] / np.linalg.norm(лъчи, axis=2) < -math.sin(math.radians(8))
-    ds, qs = d[надолу], -лъчи[..., 2][надолу] / (h / 1000)
-    if len(ds) > 5000:
-        избор = rng.choice(len(ds), 5000, replace=False)
-        ds, qs = ds[избор], qs[избор]
-    db, qb = облак.познати(R, E, fx, fy, d) if облак is not None else (np.zeros(0, np.float32),) * 2
-    if len(db) > 3000:
-        избор = rng.choice(len(db), 3000, replace=False)
-        db, qb = db[избор], qb[избор]
-    г = _напасни(ds, qs, db, qb, rng)
-    по_пода = г is not None and г["под"] >= max(150, 0.04 * len(ds)) and г["размах"] > 0.06
-    по_съседи = г is not None and г["съседи"] >= 250 and г["размах"] > 0.04
-    if not (по_пода or по_съседи):
-        raise ScanError("в кадъра не се вижда под — наклонете телефона леко надолу" if len(db) < 250 or not len(ds)
-                        else "кадърът не се хвана за пода — повторете тук по-бавно")
+    избрано = {"отместване": 0.0, "зрение": зрение}
+    празно = np.zeros(0, np.float32)
+    if стая is not None:
+        # Стаята е отбелязана: за всеки пиксел се знае колко далеч са стената, подът или таванът.
+        # Те лежат на правата; мебелите са по-близо. Отвъд стените няма нищо.
+        рядък = d[::4, ::4].ravel()
 
-    обратна = г["a"] * d + г["b"]
+        def проба(отм, зр):
+            *_, л, E_ = гледка(отм, зр, 4)
+            q = _стая_q(E_, л, стая).ravel()
+            има = q > 0
+            if има.sum() < 150:
+                return 0, None, 0
+            г_ = _напасни(рядък[има], q[има], празно, празно, np.random.default_rng(0))
+            if г_ is None:
+                return 0, None, int(има.sum())
+            # колко пиксела лягат плътно (2 %) върху стаята — това различава зрителното поле и посоката;
+            # по-широкото „свои“ (5 %) почти не ги усеща, защото правата поема разликата
+            г_["плътно"] = int((np.abs((г_["a"] * рядък[има] + г_["b"] - q[има]) / q[има]) < 0.02).sum())
+            return г_["плътно"], г_, int(има.sum())
+
+        основа = float(стая.get("отместване", 0.0))
+        най = (*проба(основа, зрение), основа, зрение)
+        праг = 1.05 * най[0]                             # без ясна полза остава приетото
+        for зр in (ЗРЕНИЯ if стая.get("търси_зрение") else (зрение,)):
+            for стъпка in (-4.0, -2.0, 0.0, 2.0, 4.0):   # жироскопът плава по малко около отвеса
+                if (зр, стъпка) == (зрение, 0.0):
+                    continue
+                р_ = проба(основа + стъпка, зр)
+                if р_[0] > max(праг, най[0]):
+                    най = (*р_, основа + стъпка, зр)
+        _, г, брой, отм, зр = най
+        свои = г["под"] if г else 0
+        if г is None or свои < max(150, 0.12 * брой) or г["размах"] < 0.04:
+            raise ScanError("кадърът не съвпадна с отбелязаната стая — стойте на мястото, от което посочихте ъглите")
+        избрано = {"отместване": отм, "зрение": зр}
+        R, fx, fy, X, Y, лъчи, E = гледка(отм, зр)
+        q_стая = _стая_q(E, лъчи, стая)
+        обратна = г["a"] * d + г["b"]
+        # каквото е до стената, пода или тавана — или уж отвъд тях — ляга точно върху тях
+        обратна = np.where((q_стая > 0) & (обратна < q_стая * 1.07), q_стая, обратна)
+        по = "стаята"
+    else:
+        R, fx, fy, X, Y, лъчи, E = гледка()
+        # пикселите, които гледат поне 8° надолу: колко далеч би бил подът по техния лъч
+        надолу = лъчи[..., 2] / np.linalg.norm(лъчи, axis=2) < -math.sin(math.radians(8))
+        ds, qs = d[надолу], -лъчи[..., 2][надолу] / (h / 1000)
+        if len(ds) > 5000:
+            избор = rng.choice(len(ds), 5000, replace=False)
+            ds, qs = ds[избор], qs[избор]
+        db, qb = облак.познати(R, E, fx, fy, d) if облак is not None else (празно, празно)
+        if len(db) > 3000:
+            избор = rng.choice(len(db), 3000, replace=False)
+            db, qb = db[избор], qb[избор]
+        г = _напасни(ds, qs, db, qb, rng)
+        по_пода = г is not None and г["под"] >= max(150, 0.04 * len(ds)) and г["размах"] > 0.06
+        по_съседи = г is not None and г["съседи"] >= 250 and г["размах"] > 0.04
+        if not (по_пода or по_съседи):
+            raise ScanError("в кадъра не се вижда под — наклонете телефона леко надолу" if len(db) < 250 or not len(ds)
+                            else "кадърът не се хвана за пода — повторете тук по-бавно")
+        обратна = г["a"] * d + г["b"]
+        по = "под" if по_пода else "съседи"
     добри = обратна > 1 / ДАЛЕЧ_M
     Z = 1000.0 / np.maximum(обратна, 1e-6)
     лог = np.log(Z)
@@ -215,7 +282,7 @@ def точки_от_кадър(rgb: np.ndarray, angles, h: float, arm: float = s
     радиус = np.hypot(X * fx / (W / 2), Y * fy / (H / 2)) / math.sqrt(2)
     w = np.clip(1 - радиус ** 2, 0.05, 1.0)
     return {"P": P[добри].astype(np.float32), "C": малък[добри], "w": w[добри].astype(np.float32),
-            "под": г["под"], "съседи": г["съседи"], "a": г["a"], "b": г["b"], "по": "под" if по_пода else "съседи"}
+            "под": г["под"], "съседи": г["съседи"], "a": г["a"], "b": г["b"], "по": по, **избрано}
 
 
 # --- панорамата с дълбочина ---------------------------------------------------------
@@ -586,6 +653,20 @@ _работник: threading.Thread | None = None
 _ново = threading.Condition()
 
 
+def стая_на(s: dict) -> dict | None:
+    """Отбелязаната стая (core/scan.py), както се вижда от мястото на човека: ъглите, стените, таванът.
+    None — докато контурът не е затворен. Без мащаба от калибрирането (кадрите са в същите единици)."""
+    g = scan.compute(s)
+    if not g["polygon"]:
+        return None
+    k = s["scale"]
+    ъгъл, (ox, oy) = g["frame"]
+    c, sn = math.cos(ъгъл), math.sin(ъгъл)
+    точки = [((x / k + ox) * c - (y / k + oy) * sn, (x / k + ox) * sn + (y / k + oy) * c) for x, y in g["polygon"]]
+    return {"ъгли": точки, "ъгъл": ъгъл, "таван": g["ceiling_mm"] / k if g["ceiling_mm"] else None,
+            "стени": [(np.array(точки[i]), np.array(точки[(i + 1) % len(точки)])) for i in range(len(точки))]}
+
+
 def облак_на(s: dict) -> Облак:
     with _облаци_ключ:
         о = _облаци.get(s["id"])
@@ -673,9 +754,13 @@ def _обработи(scan_id: str, номер: int) -> None:
         with Image.open(scan.SCANS / scan_id / f"k{номер:03d}.jpg") as снимка:
             rgb = np.asarray(снимка.convert("RGB"))
         t = time.monotonic()
-        р = точки_от_кадър(rgb, кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), облак)
+        стая = стая_на(s)
+        if стая is not None:
+            стая |= {"отместване": s.get("yaw_bias", 0.0), "търси_зрение": "fov" not in s}
+        р = точки_от_кадър(rgb, кадър["angles"], s["h"], s["arm"], s.get("fov", ЗРЕНИЕ), облак, стая=стая)
         облак.слей(р["P"], р["C"], р["w"])
-        резултат = {"state": "ok", "by": р["по"], "ms": round((time.monotonic() - t) * 1000)}
+        резултат = {"state": "ok", "by": р["по"], "ms": round((time.monotonic() - t) * 1000),
+                    "dyaw": round(р["отместване"], 1), "fov": р["зрение"]}
     except ScanError as error:
         резултат = {"state": "rejected", "why": str(error)}
     if _опашка.unfinished_tasks <= 1 or номер % 4 == 3:
@@ -690,6 +775,13 @@ def _отбележи(scan_id: str, номер: int, резултат: dict) -> 
         except KeyError:
             return
         s["frames"][номер].update(резултат)
+        if резултат.get("by") == "стаята":
+            # плаването на жироскопа се следи от кадър на кадър; зрителното поле се решава от първите шест
+            s["yaw_bias"] = round(max(-15.0, min(15.0, 0.6 * s.get("yaw_bias", 0.0) + 0.4 * резултат["dyaw"])), 2)
+            if "fov" not in s:
+                гласове = sorted(к["fov"] for к in s["frames"] if к.get("by") == "стаята")
+                if len(гласове) >= 6:
+                    s["fov"] = float(гласове[len(гласове) // 2])
         scan._save(s)
     with _ново:
         _ново.notify_all()
@@ -719,7 +811,10 @@ def summary(s: dict) -> dict:
     облак = облак_на(s)
     покритие = облак.покритие()
     добри = sum(1 for к in кадри if к["state"] == "ok")
+    стая = стая_на(s)
     return {"frames": кадри, "tick": облак.tick, "coverage": покритие, "ok": добри,
+            "room": {"corners": [[round(x), round(y)] for x, y in стая["ъгли"]],
+                     "ceiling": round(стая["таван"]) if стая["таван"] else None} if стая else None,
             "queued": sum(1 for к in кадри if к["state"] == "queued"),
             "ready": добри >= 8 and sum(1 for x in покритие["low"] if x >= 0.45) >= 21,
             "outlined": bool(s.get("outlined"))}
@@ -756,11 +851,31 @@ def outline(scan_id: str, owner: int) -> dict:
         _пусни()
         s = _изчакай(scan_id)
     облак = облак_на(s)
-    о = очертание(облак)
-    облак.запази(scan.SCANS / scan_id / "cloud.npz")
     h, arm = s["h"], s["arm"]
-    отбелязвания = [{"step": "corner", "angles": _ъгли_към(x, y, 0.0, h, arm), "auto": True} for x, y in о["corners"]]
-    отбелязвания.append({"step": "close", "auto": True})
+    стая = стая_на(s)
+    if стая is not None:
+        # стаята е отбелязана на ръка — от модела идват само мебелите
+        with облак.ключ:
+            P = облак.P[облак.Wt > 0].astype(np.float64)
+        if len(P) < 3000:
+            raise ScanError("заснето е твърде малко — завъртете се бавно на място, докато моделът се запълни")
+        c, sn = math.cos(-стая["ъгъл"]), math.sin(-стая["ъгъл"])
+        завърти = np.array([[c, -sn], [sn, c]])
+        прави = [tuple(float(v) for v in np.array(p) @ завърти.T) for p in стая["ъгли"]]
+
+        def върни(p):
+            v = np.array(p) @ завърти
+            return float(v[0]), float(v[1])
+
+        о = {"corners": None, "ceiling_mm": None, "notes": [],
+             "furniture": [{**м, **{k: върни(м[k]) for k in ("A", "B", "C") if м.get(k) is not None}}
+                           for м in _мебели(P, прави, завърти, h, стая["таван"])]}
+        отбелязвания = [м for м in s["marks"] if not м.get("auto")]
+    else:
+        о = очертание(облак)
+        отбелязвания = [{"step": "corner", "angles": _ъгли_към(x, y, 0.0, h, arm), "auto": True} for x, y in о["corners"]]
+        отбелязвания.append({"step": "close", "auto": True})
+    облак.запази(scan.SCANS / scan_id / "cloud.npz")
     for м in о["furniture"]:
         A, B = м["A"], м["B"]
         отбелязвания += [
@@ -772,8 +887,9 @@ def outline(scan_id: str, owner: int) -> dict:
     with scan._ключ:
         s = scan.load(scan_id)
         s["marks"] = отбелязвания
-        s["ceiling_manual"] = о["ceiling_mm"] if о["ceiling_mm"] and 2000 <= о["ceiling_mm"] <= 6000 else None
-        s["scale"] = 1.0
+        if о["corners"] is not None:
+            s["ceiling_manual"] = о["ceiling_mm"] if о["ceiling_mm"] and 2000 <= о["ceiling_mm"] <= 6000 else None
+            s["scale"] = 1.0
         s["outlined"] = True
         s["auto_notes"] = о["notes"]
         g = scan.compute(s)

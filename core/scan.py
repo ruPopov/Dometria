@@ -466,7 +466,9 @@ def compute(s: dict, strict: bool = False) -> dict:
          "pending": ("opening" if чака_отвор else
                      "furniture-B" if чака_мебел and "B" not in чака_мебел else
                      "furniture-top" if чака_мебел and "top" not in чака_мебел else None),
-         "notes": бележки, "walls": []}
+         "notes": бележки, "walls": [],
+         # как контурът лежи спрямо човека (завъртане, изместване; без мащаба) — за core/scan3d.py
+         "frame": [основа, [отместване[0], отместване[1]]]}
     if g["polygon"]:
         p = g["polygon"]
         g["walls"] = [{"length_mm": round(math.dist(p[i], p[(i + 1) % len(p)]))} for i in range(len(p))]

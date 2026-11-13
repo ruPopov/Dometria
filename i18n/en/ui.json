@@ -660,9 +660,7 @@
  "Изчакайте малко": "Wait a moment",
  "Моделът догонва заснетото.": "The model is catching up with what was captured.",
  "Завъртете се бавно на място": "Turn slowly on the spot",
- "Наклонете телефона леко надолу — трябва да се вижда подът.": "Tilt the phone slightly down — the floor must be visible.",
  "Сивото в кръга още не е заснето. Празното в модела също.": "The grey part of the ring is not captured yet. Neither is what is empty in the model.",
- "Сега таванът": "Now the ceiling",
  "Стаята е заснета": "The room is captured",
  "Огледайте модела. Ако някъде е празно — насочете натам. После „Готово“.": "Look over the model. If something is empty, point there. Then “Done”.",
  "Строя стаята…": "Building the room…",
@@ -671,7 +669,11 @@
  "Не е мебел — махни": "Not furniture — remove",
  "Сканира се „{име}“ — {стая}. Моделът расте с всеки кадър; въртете го с мишката.": "Scanning “{име}” — {стая}. The model grows with every frame; rotate it with the mouse.",
  "кадри": "frames",
- "Малко по-ниско — в кадъра трябва да остава и горната част на стените.": "A little lower — the top of the walls must stay in the frame.",
- "Вдигнете телефона малко нагоре и се завъртете още веднъж.": "Raise the phone a little and turn around once more.",
- "Така — завъртете се още веднъж.": "That's it — turn around once more."
+ "Така — завъртете се още веднъж.": "That's it — turn around once more.",
+ "Насочете кръстчето към ъгъл на стаята — горе, където стените срещат тавана.": "Point the crosshair at a corner of the room — up where the walls meet the ceiling.",
+ "Добавете вратите и прозорците, после „Сканирай в 3D“ — мебелите се заснемат сами. Не мърдайте от мястото си.": "Add the doors and windows, then “Scan in 3D” — the furniture is captured automatically. Do not move from your spot.",
+ "Сканирай в 3D": "Scan in 3D",
+ "Наклонете телефона леко надолу — към мебелите и пода.": "Tilt the phone slightly down — towards the furniture and the floor.",
+ "Сега нагоре": "Now upwards",
+ "Вдигнете телефона към горната част на стените и се завъртете още веднъж — за високите мебели.": "Raise the phone towards the top of the walls and turn around once more — for the tall furniture."
 }

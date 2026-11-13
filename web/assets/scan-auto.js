@@ -82,6 +82,23 @@ export class CloudView{
     return n;
   }
   reset(){ this.slot.fill(-1); this.count = 0; this.tick = 0; this.geometry.setDrawRange(0, 0); }
+  /* отбелязаната стая — тел по ръбовете ѝ: в него ляга моделът */
+  setRoom(room){
+    const key = JSON.stringify(room);
+    if(key === this.roomKey) return;
+    this.roomKey = key;
+    if(this.wire){ this.scene.remove(this.wire); this.wire.geometry.dispose(); }
+    const v = [], c = room.corners.map(p => [p[0] / 1000, -p[1] / 1000]), top = room.ceiling ? room.ceiling / 1000 : 0;
+    c.forEach((a, i) => {
+      const b = c[(i + 1) % c.length];
+      v.push(a[0], 0, a[1], b[0], 0, b[1]);
+      if(top) v.push(a[0], top, a[1], b[0], top, b[1], a[0], 0, a[1], a[0], top, a[1]);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    this.wire = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.75}));
+    this.scene.add(this.wire);
+  }
   setHeading(yaw){ this.heading = yaw; }                 // ° в плана, обратно на часовника от +X
   render(){
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
@@ -191,6 +208,7 @@ export function run({scan, stream, samples, post, toast, done}){
     doneBtn.classList.toggle('go', auto.ready);
     if(!s){ title.textContent = t('Няма сигнал от сензора'); hint.textContent = t('Разрешете достъпа до движението на телефона.'); return; }
     view.setHeading(s.yaw);
+    if(auto.room) view.setRoom(auto.room);
     drawRing($('#ring'), auto, s.yaw);
     for(const shot of shots){                            // отхвърленият кадър освобождава мястото си след малко
       const f = shot.index != null ? auto.frames[shot.index] : null;
@@ -206,14 +224,13 @@ export function run({scan, stream, samples, post, toast, done}){
     else if(auto.queued > 5){ title.textContent = t('Изчакайте малко'); hint.textContent = t('Моделът догонва заснетото.'); }
     else if(lowDone < 22){
       title.textContent = t('Завъртете се бавно на място');
-      hint.textContent = s.pitch > -8 ? t('Наклонете телефона леко надолу — трябва да се вижда подът.')
+      hint.textContent = s.pitch > -8 ? t('Наклонете телефона леко надолу — към мебелите и пода.')
         : t('Сивото в кръга още не е заснето. Празното в модела също.');
     }
     else if(highDone < 20){
-      // кадърът нагоре се мащабира по вече построеното: трябва да хваща и горната част на стените
-      title.textContent = t('Сега таванът');
-      hint.textContent = s.pitch > 30 ? t('Малко по-ниско — в кадъра трябва да остава и горната част на стените.')
-        : s.pitch < 10 ? t('Вдигнете телефона малко нагоре и се завъртете още веднъж.') : t('Така — завъртете се още веднъж.');
+      title.textContent = t('Сега нагоре');
+      hint.textContent = s.pitch < 10 ? t('Вдигнете телефона към горната част на стените и се завъртете още веднъж — за високите мебели.')
+        : t('Така — завъртете се още веднъж.');
     }
     else { title.textContent = t('Стаята е заснета'); hint.textContent = t('Огледайте модела. Ако някъде е празно — насочете натам. После „Готово“.'); }
     if(!taken && steady && upright && sending < 2 && auto.queued <= 5 && now - lastShot > 380 && video.videoWidth

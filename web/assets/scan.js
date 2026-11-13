@@ -114,6 +114,7 @@ function stepText(){
       return [t('Височина на тавана'), t('Вдигнете кръстчето към същия ъгъл горе, при тавана.')];
     return [t('Ъгъл {номер}', {номер: s.corners.length + 1}),
       s.corners.length ? t('Следващият ъгъл по ред. Ако е скрит зад мебел — насочете към същия ъгъл при тавана.')
+        : s.ceiling_mm ? t('Насочете кръстчето към ъгъл на стаята — горе, където стените срещат тавана.')
         : t('Застанете в средата на стаята. Насочете кръстчето към ъгъл, където стената среща пода.')];
   }
   if(mode === 'opening') return [t('Врата или прозорец'), s.pending === 'opening'
@@ -123,7 +124,8 @@ function stepText(){
     if(s.pending === 'furniture-top') return [t('Мебел — височина'), t('Горният преден ръб на мебелта. Тук се прави и снимка.')];
     return [t('Мебел'), category ? t('Преден ъгъл на мебелта, където стъпва на пода.') : t('Изберете вида на мебелта долу.')];
   }
-  return [t('Стаята е затворена'), t('Добавете вратите, прозорците и мебелите, после „Провери“.')];
+  return [t('Стаята е затворена'), AUTO ? t('Добавете вратите и прозорците, после „Сканирай в 3D“ — мебелите се заснемат сами. Не мърдайте от мястото си.')
+    : t('Добавете вратите, прозорците и мебелите, после „Провери“.')];
 }
 function expectedStep(){
   const s = scan;
@@ -147,6 +149,8 @@ function render(){
   } else if(mode === 'furniture' && s.furniture.length && !s.pending && s.furniture.at(-1).depth_from !== 'измерена'
             && s.furniture.at(-1).depth_from !== t('измерена')){
     next.textContent = t('Заден ъгъл'); next.disabled = false; next.dataset.act = 'back';
+  } else if(AUTO && !s.auto?.ok && !s.pending){        // стаята е очертана — следва сканирането на мебелите
+    next.textContent = t('Сканирай в 3D'); next.disabled = false; next.dataset.act = 'auto'; next.classList.add('go');
   } else { next.textContent = t('Провери'); next.disabled = false; next.dataset.act = 'check'; next.classList.add('go'); }
   $('#mark').disabled = expectedStep() === null || (mode === 'furniture' && s.polygon && !s.pending && !category);
   drawPlan($('#map'), s);
@@ -205,7 +209,7 @@ function showCheck(){
 let resumeAuto = () => {};
 async function startPhone(){
   for(const id of ['lead', 'facts']){ $(`#${id}-auto`).hidden = !AUTO; $(`#${id}-manual`).hidden = AUTO; }
-  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO;
+  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO; $('#ceil-field').hidden = !AUTO;
   $('#s-room').innerHTML = ROOMS.map(r => `<option value="${r}">${t(r)}</option>`).join('');
   $('#cats').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}">${t(v)}</button>`).join('');
   $('#start-form').addEventListener('submit', async e => {
@@ -239,15 +243,18 @@ async function startPhone(){
       }
       scan = await post('/api/scan/start', {name: $('#s-name').value, room: $('#s-room').value,
         height_cm: parseFloat($('#s-height').value.replace(',', '.')), auto: AUTO});
-      $('#start').hidden = true;
       if(AUTO){
-        $('#auto').hidden = false;
+        // 1) ъглите с кръстчето (долу), 2) сканирането — моделът ляга в отбелязаната стая
+        const ceil = parseFloat($('#s-ceil').value.replace(',', '.'));
+        if(ceil) scan = await post(`/api/scan/${scan.id}/mark`, {step: 'ceiling', ceiling_mm: ceil * 10});
         const {run} = await import('./scan-auto.js');
-        const begin = () => { auto = run({scan, stream, samples: () => samples, post, toast,
-          done: state => { scan = state; auto.stop(); auto = null; showCheck(); }}); };
-        resumeAuto = () => { $('#check').hidden = true; $('#auto').hidden = false; begin(); };
-        begin();
-      } else { $('#live').hidden = false; render(); live(); }
+        resumeAuto = () => {
+          $('#check').hidden = true; $('#live').hidden = true; $('#auto').hidden = false;
+          auto = run({scan, stream, samples: () => samples, post, toast,
+            done: state => { scan = state; auto.stop(); auto = null; showCheck(); }});
+        };
+      }
+      $('#start').hidden = true; $('#live').hidden = false; render(); live();
       navigator.wakeLock?.request('screen').catch(() => {});
     }catch(er){ err.textContent = er.message; err.hidden = false; }
     go.disabled = false;
@@ -268,6 +275,7 @@ async function startPhone(){
     if(act === 'skip-height'){ skippedHeight = true; render(); }
     else if(act === 'close') send('close');
     else if(act === 'back') send('furniture-back');
+    else if(act === 'auto') resumeAuto();
     else showCheck();
   });
   $('#modes').addEventListener('click', e => {
@@ -320,10 +328,12 @@ async function startWatch(){
     drawPlan($('#watch-plan'), s);
     $('#watch-plan').hidden = !!s.auto && !s.polygon;
     $('#watch-cloud').hidden = !s.auto;
+    if(cloud && s.auto?.room) cloud.setRoom(s.auto.room);
     if(s.auto && cloudOf !== s.id){                      // автоматичното сканиране: 3D моделът на живо
       const id = cloudOf = s.id;
       import('./scan-auto.js').then(({CloudView, followCloud}) => {
         if(cloud) cloud.reset(); else cloud = new CloudView($('#watch-cloud'), {orbit: true});
+        if(current?.auto?.room) cloud.setRoom(current.auto.room);
         followCloud(cloud, id, () => cloudOf === id);
       });
     }

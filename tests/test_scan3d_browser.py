@@ -63,18 +63,38 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
 
         t.goto(сайт["url"] + "/scan?phone=1")
         assert "сам снима" in t.inner_text("#lead-auto") and t.is_hidden("#lead-manual")
+        t.fill("#s-ceil", "264")
         if КАДРИ:
             t.screenshot(path=f"{КАДРИ}/a1-start.png", full_page=True)
         t.click('[data-ck="none"]')
         t.fill("#s-name", "Пробен дом")
         t.fill("#s-height", "140")
-        # „сензорът“: телефонът се върти равномерно — 20°/s, наклонът се сменя за втората обиколка
-        t.evaluate("""() => { window.__spin = {yaw: 0, pitch: -24, rate: 20, last: performance.now()};
+        # „сензорът“: или сочи към точка (aim), или се върти равномерно — 20°/s
+        t.evaluate("""() => { window.__spin = {yaw: 0, pitch: -24, rate: 20, last: performance.now(), aim: {alpha: 0, beta: 60, gamma: 0}};
             setInterval(() => { const s = window.__spin, now = performance.now();
               s.yaw = (s.yaw + s.rate * (now - s.last) / 1000) % 360; s.last = now;
-              window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',
+              window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', s.aim ||
                 {alpha: (s.yaw - 90 + 360) % 360, beta: 90 + s.pitch, gamma: 0})); }, 30); }""")
         t.click("#start-go")
+        # 1) ъглите на стаята — горе, при тавана (височината му е въведена)
+        t.wait_for_selector("#live:not([hidden])")
+        assert "тавана" in t.inner_text("#step-hint")
+        for x, y in сцена_.СТАЯ:
+            a = scan3d._ъгли_към(*сцена_.към_човека(x, y), 2640.0, 1400.0, scan.РЪКА_MM)
+            t.evaluate("a => { window.__spin.aim = {alpha: a[0], beta: a[1], gamma: a[2]}; }", a)
+            t.wait_for_timeout(450)
+            t.wait_for_function("document.querySelector('.scan-cross').classList.contains('steady')")
+            with t.expect_response(lambda r: "/mark" in r.url) as отговор:
+                t.click("#mark")
+            assert отговор.value.status == 200, отговор.value.text()
+        with t.expect_response(lambda r: "/mark" in r.url):
+            t.click("#next")                                        # „Затвори стаята“
+        t.wait_for_function("document.querySelector('#next').dataset.act === 'auto'")
+        if КАДРИ:
+            t.screenshot(path=f"{КАДРИ}/a1b-corners.png")
+        # 2) сканирането
+        t.evaluate("() => { window.__spin.aim = null; }")
+        t.click("#next")                                            # „Сканирай в 3D“
         t.wait_for_selector("#auto:not([hidden])")
         t.wait_for_function("document.querySelector('#cam2').srcObject !== null")   # камерата е тръгнала
         assert t.is_hidden("#live")
@@ -95,7 +115,7 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
                 raise AssertionError((t.inner_text("#auto-title"), t.inner_text("#auto-hint"), t.inner_text("#auto-count"),
                                       scan3d.summary(s_))) from None
 
-        чакай("таванът")
+        чакай("нагоре")
         t.evaluate("() => { window.__spin.pitch = 20; }")
         чакай("заснета")
         t.evaluate("() => { window.__spin.rate = 0; }")
@@ -110,7 +130,7 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
         assert отговор.value.status == 200, отговор.value.text()
         t.wait_for_selector("#check:not([hidden])")
         стени = t.inner_text("#walls")
-        assert стени.count("4,") >= 2 and стени.count("3,") >= 2, стени             # 4,6 × 3,6 м ± няколко процента
+        assert стени.count("4,60") == 2 and стени.count("3,60") == 2, стени         # стените са от ъглите — точни
         assert t.locator("#furn select").count() >= 2                              # диванът и масичката
         if КАДРИ:
             t.screenshot(path=f"{КАДРИ}/a5-check.png", full_page=True)
@@ -131,7 +151,7 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
             break
         time.sleep(1)
     assert състояние["етап"] == "готово", състояние.get("грешка")
-    assert състояние["резултат"]["area_m2"] == pytest.approx(16.56, abs=1.2)
+    assert състояние["резултат"]["area_m2"] == pytest.approx(16.56, abs=0.3)
     модел = json.loads((сайт["plans"] / ид / "model.json").read_text(encoding="utf-8"))
     assert модел["styles"]["modern"]["scanned"] is True
     assert any(i.get("scan") for i in модел["styles"]["modern"]["items"])
