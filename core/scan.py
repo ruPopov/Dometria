@@ -195,6 +195,43 @@ def wall_hit(polygon, angles, h: float, arm: float, transform=None):
 
 
 # --- сесията ---------------------------------------------------------------------
+# --- свързване на телефона с компютъра (QR код) ---------------------------------------
+КЛЮЧ = re.compile(r"^[0-9a-f]{32}$")
+КЛЮЧЪТ_ТРАЕ = 2 * 3600.0     # s — колкото едно сканиране на жилище с почивките
+
+
+def _двойки() -> dict:
+    try:
+        return json.loads((SCANS / "pairs.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def pair(owner: int) -> str:
+    """Ключ за телефона: с него заявките към /api/scan/… са от името на този профил —
+    само към скенера и само докато ключът е жив. Показва се като QR код на компютъра."""
+    import secrets
+
+    with _ключ:
+        сега = time.time()
+        двойки = {k: v for k, v in _двойки().items() if v["until"] > сега}
+        ключ = secrets.token_hex(16)
+        двойки[ключ] = {"owner": owner, "until": сега + КЛЮЧЪТ_ТРАЕ}
+        SCANS.mkdir(parents=True, exist_ok=True)
+        tmp = SCANS / "pairs.tmp"
+        tmp.write_text(json.dumps(двойки), encoding="utf-8")
+        tmp.replace(SCANS / "pairs.json")
+    return ключ
+
+
+def paired(key: str | None) -> int | None:
+    """Профилът, за който работи телефон с този ключ; None — няма такъв или е изтекъл."""
+    if not key or not КЛЮЧ.match(key):
+        return None
+    запис = _двойки().get(key)
+    return int(запис["owner"]) if запис and запис["until"] > time.time() else None
+
+
 def _път(scan_id: str) -> Path:
     if not ID.match(scan_id or ""):
         raise KeyError(scan_id)

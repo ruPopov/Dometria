@@ -1708,6 +1708,12 @@ def направи_обработчик(данни: Данни, опашка: О
                 return self._пренасочи("/demo/viewer.html" + заявка, код=301)
             if адрес.path != път and (път in СТРАНИЦИ or път in ПРЕНАСОЧВАНИЯ):
                 return self._пренасочи(път + заявка, код=301)
+            if път == "/scan" and not self._профил():
+                # телефон, сканирал QR кода от компютъра: работи с ключа, без вход (core/scan.py pair)
+                from core import scan as скенер
+
+                if скенер.paired(parse_qs(адрес.query).get("k", [""])[0]) is not None:
+                    return self._файл(WEB / СТРАНИЦИ[път])
             if път in САМО_С_ПРОФИЛ and not self._профил():
                 from urllib.parse import quote
 
@@ -1918,6 +1924,18 @@ def направи_обработчик(данни: Данни, опашка: О
             from core import scan, scan3d
 
             номер = self._номер()
+            ключ = self.headers.get("X-Scan-Key")
+            if ключ:                                           # телефонът работи за профила, показал QR кода
+                номер = scan.paired(ключ)
+                if номер is None:
+                    return self._грешка(401, "кодът от компютъра е изтекъл — сканирайте го отново")
+            elif път.rstrip("/") == "/api/scan/pair" and self.command == "POST" and номер is not None:
+                from core import auth, qr
+
+                if self._тяло(2000) is None:
+                    return None
+                адрес_ = (auth.app_url() or f"http://{self.headers.get('Host', '')}") + "/scan?k=" + scan.pair(номер)
+                return self._json({"url": адрес_, "qr": qr.svg(адрес_)}, 201, сурово=("url", "qr"))
             if номер is None:
                 return self._грешка(401, "влезте в профила си")
             части = път.strip("/").split("/")                 # api, scan, …

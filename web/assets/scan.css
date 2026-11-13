@@ -86,3 +86,11 @@
 .scan-furn label{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .scan-furn small{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text-3);white-space:nowrap}
 .scan-watch #watch-cloud{width:100%;height:min(68vh,720px);border:1px solid var(--border);border-radius:6px;display:block}
+
+/* QR кодът на компютъра и бележката на свързания телефон */
+.scan-pair{display:flex;gap:20px;align-items:center;padding:18px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.scan-pair img{flex:none;width:220px;height:220px;border-radius:4px;background:#fff}
+.scan-pair.small img{width:120px;height:120px}
+.scan-pair b{font-size:1.15rem}
+.scan-pair p{margin:6px 0 0;color:var(--text-2);line-height:1.5;max-width:52ch}
+.scan-paired{margin:0;padding:10px 12px;border-left:3px solid var(--primary);background:var(--surface);font-size:.9rem;line-height:1.45}

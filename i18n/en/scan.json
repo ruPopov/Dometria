@@ -22,8 +22,6 @@
  "Обратно към сканирането": "Back to scanning",
  "Построй в 3D": "Build in 3D",
  "Сканиране на живо": "Live scan",
- "Отворете тази страница на телефона си и започнете сканирането — планът ще се появи тук.": "Open this page on your phone and start scanning — the plan will appear here.",
- "На телефона:": "On the phone:",
  "няма такова сканиране": "no such scan",
  "височината на телефона е между 80 и 200 см": "the phone height is between 80 and 200 cm",
  "телефонът гледа право надолу или нагоре — насочи го към точката": "the phone points straight down or up — aim it at the point",
@@ -89,5 +87,14 @@
  "<b>Точност</b> Стените идват от ъглите, които посочвате: около 2–4 % от дължината, с една премерена стена — 1–2 %. Мебелите се оценяват от снимките и са по-груби. Това не е лазерно мерене.": "<b>Accuracy</b> The walls come from the corners you point at: about 2–4% of the length, 1–2% with one tape-measured wall. Furniture is estimated from the pictures and is rougher. This is not laser measurement.",
  "<b>Преди да започнете</b> Светнете лампите и застанете там, откъдето се виждат всички ъгли при тавана. Не мърдайте от това място до края — въртите се, без да ходите.": "<b>Before you start</b> Switch on the lights and stand where every ceiling corner is visible. Do not move from that spot until the end — turn around without walking.",
  "Ако я знаете, ъглите се посочват горе, при тавана — там не ги закриват мебели. Ако не я знаете, оставете празно: първият ъгъл се посочва долу и горе.": "If you know it, the corners are pointed at up by the ceiling — no furniture hides them there. If not, leave it empty: the first corner is pointed at both at the floor and at the ceiling.",
- "кадърът не съвпадна с отбелязаната стая — стойте на мястото, от което посочихте ъглите": "the frame did not match the marked room — stay on the spot you marked the corners from"
+ "кадърът не съвпадна с отбелязаната стая — стойте на мястото, от което посочихте ъглите": "the frame did not match the marked room — stay on the spot you marked the corners from",
+ "QR код за телефона": "QR code for the phone",
+ "Сканирайте кода с камерата на телефона": "Scan the code with your phone camera",
+ "Телефонът се свързва с този компютър — не е нужно да влизате в профила си на него. Сканираното се появява тук и остава в този профил.": "The phone links to this computer — no need to sign in on it. What you scan appears here and stays in this account.",
+ "Или отворете на телефона:": "Or open on the phone:",
+ "Свързан с компютъра. Сканираното отива в профила, от който е кодът, и се вижда там на живо.": "Linked to the computer. What you scan goes to the account the code came from and shows there live.",
+ "Стаята се строи в 3D. Планът се отваря на компютъра, от който сканирахте кода.": "The room is being built in 3D. The plan opens on the computer you scanned the code from.",
+ "Сканирай още една стая": "Scan another room",
+ "кодът от компютъра е изтекъл — сканирайте го отново": "the code from the computer has expired — scan it again",
+ "Сканирайте кода с телефона си и започнете — стаята ще се появи тук, докато я снимате.": "Scan the code with your phone and start — the room will appear here while you capture it."
 }

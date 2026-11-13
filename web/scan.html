@@ -20,6 +20,7 @@
   <h1>Сканирай дома</h1>
   <p class="scan-lead" id="lead-auto">Две стъпки от едно и също място. Първо посочвате с кръстчето ъглите на стаята — така стените са точни. После бавно се завъртате, телефонът сам снима и в стаята се появяват мебелите в 3D. Празното в модела е това, което още не е заснето.</p>
   <p class="scan-lead" id="lead-manual" hidden>Заставате в средата на стаята и насочвате кръстчето към ъглите ѝ. Телефонът мери по наклона си — без рулетка и без приложение.</p>
+  <p class="scan-paired" id="paired" hidden>Свързан с компютъра. Сканираното отива в профила, от който е кодът, и се вижда там на живо.</p>
   <form id="start-form" novalidate>
     <label class="field">Име на жилището
       <input class="input" id="s-name" maxlength="80" value="Моят дом" autocomplete="off"></label>
@@ -113,15 +114,29 @@
   </div>
 </section>
 
+<!-- 3а. Телефон, свързан с QR код: планът се отваря на компютъра -->
+<main class="scan-start" id="handed" hidden>
+  <h1>Готово</h1>
+  <p class="scan-lead">Стаята се строи в 3D. Планът се отваря на компютъра, от който сканирахте кода.</p>
+  <a class="btn btn-primary btn-lg" id="again" href="/scan">Сканирай още една стая</a>
+</main>
+
 <!-- 4. На компютъра: планът на живо, докато телефонът сканира -->
 <section class="scan-watch" id="watch" hidden>
   <a class="scan-logo" href="/upload"><svg aria-hidden="true"><use href="/assets/icons.svg#logo"/></svg><span>dometria</span></a>
   <h1>Сканиране на живо</h1>
-  <p class="scan-lead" id="watch-lead">Отворете тази страница на телефона си и започнете сканирането — планът ще се появи тук.</p>
+  <p class="scan-lead" id="watch-lead">Сканирайте кода с телефона си и започнете — стаята ще се появи тук, докато я снимате.</p>
+  <div class="scan-pair" id="pair" hidden>
+    <img id="pair-qr" alt="QR код за телефона" width="220" height="220">
+    <div>
+      <b>Сканирайте кода с камерата на телефона</b>
+      <p>Телефонът се свързва с този компютър — не е нужно да влизате в профила си на него. Сканираното се появява тук и остава в този профил.</p>
+    </div>
+  </div>
   <canvas id="watch-cloud" aria-label="3D моделът на стаята" hidden></canvas>
-  <canvas id="watch-plan" width="1100" height="720" aria-label="Планът на стаята"></canvas>
+  <canvas id="watch-plan" width="1100" height="720" aria-label="Планът на стаята" hidden></canvas>
   <div class="scan-watch-info" id="watch-info"></div>
-  <p class="scan-url"><span>На телефона:</span> <code id="watch-url"></code></p>
+  <p class="scan-url"><span>Или отворете на телефона:</span> <code id="watch-url"></code></p>
 </section>
 
 <script type="module" src="/assets/scan.js"></script>

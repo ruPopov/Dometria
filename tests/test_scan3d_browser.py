@@ -29,16 +29,19 @@ _spec.loader.exec_module(сцена_)
 def сайт(tmp_path_factory):
     папка = tmp_path_factory.mktemp("scan3d-browser")
     стари = (auth.DB_PATH, server.PLANS_DIR, scan.SCANS, scan3d.дълбочина)
+    истински_адрес, auth.app_url = auth.app_url, lambda: ""     # QR кодът сочи към пробния сървър
     auth.DB_PATH, server.PLANS_DIR, scan.SCANS = папка / "accounts.sqlite", папка / "plans", папка / "scans"
     scan3d.дълбочина = сцена_.фалшива_мрежа(*сцена_.сцена(сцена_.СТАЯ, [сцена_.ДИВАН, сцена_.МАСА]), шум=0.01)
     _, знак = auth.register("skaner3d@primer.bg", "parola-za-proba")
     auth.update_profile(auth.user_id_for(знак), prefs={"guide_dashboard": "done"})
+    _, друг = auth.register("drug@primer.bg", "parola-za-proba")           # телефонът е влязъл в друг профил
     httpd = server.http.server.ThreadingHTTPServer(("127.0.0.1", 0),
                                                    server.направи_обработчик(server.Данни(брой_тестове=False), server.Опашка()))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield {"url": f"http://127.0.0.1:{httpd.server_port}", "token": знак, "plans": папка / "plans"}
+    yield {"url": f"http://127.0.0.1:{httpd.server_port}", "token": знак, "other": друг, "plans": папка / "plans"}
     httpd.shutdown()
     auth.DB_PATH, server.PLANS_DIR, scan.SCANS, scan3d.дълбочина = стари
+    auth.app_url = истински_адрес
 
 
 def test_телефонът_сам_снима_и_моделът_расте(сайт):
@@ -49,7 +52,7 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
                      {"name": auth.COOKIE, "value": сайт["token"], "url": сайт["url"]}]
         телефон = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, bypass_csp=True,
                                 permissions=["camera", "accelerometer", "gyroscope", "magnetometer"])
-        телефон.add_cookies(бисквитки)
+        телефон.add_cookies([бисквитки[0], {"name": auth.COOKIE, "value": сайт["other"], "url": сайт["url"]}])
         компютър = b.new_context(viewport={"width": 1366, "height": 860}, bypass_csp=True)
         компютър.add_cookies(бисквитки)
         грешки = []
@@ -60,8 +63,19 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
         к.on("pageerror", lambda e: грешки.append(str(e)))
         к.goto(сайт["url"] + "/scan")
         к.wait_for_selector("#watch:not([hidden])")
+        # компютърът показва QR код; телефонът отваря адреса от него — работи за профила на компютъра
+        к.wait_for_selector("#pair:not([hidden])")
+        адрес = к.get_attribute("#pair-qr", "data-url")
+        assert адрес.startswith(сайт["url"] + "/scan?k=") and к.get_attribute("#pair-qr", "src").startswith("data:image/svg+xml")
+        if КАДРИ:
+            к.screenshot(path=f"{КАДРИ}/a0-qr.png")
+        непознат = b.new_context(viewport={"width": 390, "height": 844}).new_page()   # без вход и без ключ → към входа
+        непознат.goto(сайт["url"] + "/scan?k=" + "0" * 32)
+        assert "/login" in непознат.url
+        непознат.goto(адрес)                                        # без вход, но с ключа → страницата на скенера
+        assert "/scan?k=" in непознат.url and непознат.is_visible("#paired")
 
-        t.goto(сайт["url"] + "/scan?phone=1")
+        t.goto(адрес)
         assert "сам снима" in t.inner_text("#lead-auto") and t.is_hidden("#lead-manual")
         t.fill("#s-ceil", "264")
         if КАДРИ:
@@ -138,10 +152,13 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
         with t.expect_response(lambda r: "/mark" in r.url):
             t.locator("#furn select").last.select_option("")                        # „не е мебел“ — маха се
         t.wait_for_function(f"document.querySelectorAll('#furn select').length === {брой - 1}")
-        with t.expect_navigation():
-            t.click("#finish")
-        ид = t.url.rsplit("/", 1)[-1]
+        t.click("#finish")
+        t.wait_for_selector("#handed:not([hidden])")                # телефонът: „планът се отваря на компютъра“
+        к.wait_for_url("**/upload#plan/*", timeout=20000)           # компютърът сам отваря плана
+        ид = к.url.rsplit("/", 1)[-1]
         b.close()
+    свой, чужд = auth.user_id_for(сайт["token"]), auth.user_id_for(сайт["other"])
+    assert scan.latest(свой)["plan"] == ид and scan.latest(чужд) is None      # в профила на компютъра, не на телефона
     assert not грешки, грешки
 
     край = time.time() + 300

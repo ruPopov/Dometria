@@ -205,3 +205,13 @@ def test_проектът_е_истинска_стая_на_dometria(сесия)
     assert load().get(място.item_id).category == "sofa"
     x, y = място.centre_mm                                                              # до лявата стена, по средата
     assert x == pytest.approx(450 + scan.СТЕНА_MM / 2, abs=6) and 0.8 <= място.scale_x <= 1.25
+
+
+def test_ключът_от_qr_кода(tmp_path, monkeypatch):
+    monkeypatch.setattr(scan, "SCANS", tmp_path)
+    ключ = scan.pair(7)
+    assert scan.КЛЮЧ.match(ключ) and scan.paired(ключ) == 7
+    assert scan.paired("0" * 32) is None and scan.paired("../x") is None and scan.paired(None) is None
+    assert scan.pair(8) != ключ and scan.paired(ключ) == 7                 # новият ключ не гаси стария
+    monkeypatch.setattr(scan.time, "time", lambda: 4e9)                    # след време ключът изтича
+    assert scan.paired(ключ) is None

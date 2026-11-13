@@ -7,7 +7,14 @@ import {$, $$, api, t} from './site.js';
 
 const params = new URLSearchParams(location.search);
 const AUTO = !params.has('manual');
-const PHONE = params.has('phone') || (!params.has('watch') && matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window);
+// телефон, сканирал QR кода от компютъра: работи за онзи профил с ключа, без вход (core/scan.py pair)
+const KEY = /^[0-9a-f]{32}$/.test(params.get('k') || '') ? params.get('k') : null;
+if(KEY){
+  const plain = window.fetch.bind(window);
+  window.fetch = (url, options = {}) => String(url).startsWith('/api/scan/')
+    ? plain(url, {...options, headers: {...(options.headers || {}), 'X-Scan-Key': KEY}}) : plain(url, options);
+}
+const PHONE = !!KEY || params.has('phone') || (!params.has('watch') && matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window);
 const ROOMS = ['Дневна', 'Спалня', 'Кухня', 'Баня', 'Коридор', 'Детска стая', 'Кабинет', 'Трапезария'];
 const CATS = {sofa: 'Диван', armchair: 'Кресло', bed: 'Легло', wardrobe: 'Гардероб', cabinet: 'Шкаф', tv_stand: 'ТВ шкаф',
   coffee_table: 'Масичка', dining_table: 'Маса', desk: 'Бюро', chair: 'Стол', nightstand: 'Нощно шкафче',
@@ -210,6 +217,11 @@ let resumeAuto = () => {};
 async function startPhone(){
   for(const id of ['lead', 'facts']){ $(`#${id}-auto`).hidden = !AUTO; $(`#${id}-manual`).hidden = AUTO; }
   $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO; $('#ceil-field').hidden = !AUTO;
+  if(KEY){
+    $('#paired').hidden = false;
+    $('#to-manual').href = `/scan?k=${KEY}&manual`; $('#to-auto').href = `/scan?k=${KEY}`;
+    $$('.scan-logo').forEach(a => a.removeAttribute('href'));
+  }
   $('#s-room').innerHTML = ROOMS.map(r => `<option value="${r}">${t(r)}</option>`).join('');
   $('#cats').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}">${t(v)}</button>`).join('');
   $('#start-form').addEventListener('submit', async e => {
@@ -313,7 +325,10 @@ async function startPhone(){
     try{
       const done = await post(`/api/scan/${scan.id}/finish`, {});
       $('#cam').srcObject?.getTracks().forEach(tr => tr.stop());
-      location.href = `/upload#plan/${done.plan}`;
+      if(KEY){                                           // планът е в профила на компютъра — отваря се там
+        $('#check').hidden = true; $('#handed').hidden = false;
+        $('#again').href = `/scan?k=${KEY}${AUTO ? '' : '&manual'}`;
+      } else location.href = `/upload#plan/${done.plan}`;
     }catch(er){ fail(er); e.currentTarget.disabled = false; }
   });
 }
@@ -322,9 +337,17 @@ async function startPhone(){
 async function startWatch(){
   $('#start').hidden = true; $('#watch').hidden = false;
   $('#watch-url').textContent = `${location.host}/scan`;
+  post('/api/scan/pair', {}).then(pair => {             // QR кодът: телефонът работи за този профил, без вход
+    $('#pair-qr').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(pair.qr);
+    $('#pair-qr').dataset.url = pair.url;
+    $('#pair').hidden = false;
+  }).catch(() => {});
   let current = null, cloud = null, cloudOf = null;
   const show = s => {
+    // сканирането току-що завърши на телефона → планът се отваря тук
+    if(s.plan && current && current.id === s.id && !current.plan){ location.href = `/upload#plan/${s.plan}`; return; }
     current = s;
+    $('#pair').classList.toggle('small', !s.plan);
     drawPlan($('#watch-plan'), s);
     $('#watch-plan').hidden = !!s.auto && !s.polygon;
     $('#watch-cloud').hidden = !s.auto;
