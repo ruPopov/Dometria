@@ -114,6 +114,9 @@ class Сцена:
         self.версия = 0
         self.точки = np.zeros((0, 3), np.float32)
         self.камери = np.zeros((0, 3))          # местата на камерата в света (мм), по реда на кадрите
+        self.места: dict[int, np.ndarray] = {}  # кадър → къде е била камерата (мм) — котвата за следващия пас
+        self.дълбочини: dict[int, float] = {}   # кадър → средната му дълбочина в мм — за пренасяне на мащаба
+        self.pos = None                         # къде е човекът сега (мм)
         self.бележки: list[str] = []
         self.ключ = threading.RLock()
 
@@ -171,7 +174,28 @@ class Сцена:
         if self.начало is None:
             self.начало = np.median(np.array([к["c2w"][:3, 3] for к in кадри]), axis=0)
         н = Q @ self.начало
+        self._н, self._под = н, под
         self.изместване = -np.array([н[0], н[1], под]) * self.мащаб
+
+    def _дълб(self, номер: int) -> float:
+        к = self.кадри[номер]
+        return float(np.median(к["D"][~к["лоши"]]))
+
+    def закотви(self, стара: "Сцена") -> None:
+        """Всеки пас мрежата решава сцената наново — в свои единици и със свое начало. Без котва моделът
+        и мястото на човека скачат на всеки десетина секунди, макар той да стои (видяно на истински телефон).
+        Кадрите, общи с предишния пас, държат новия на място: мащабът се пренася по дълбочината им
+        (и се смесва с новоизмерения по пода), а изместването — по местата на камерата им."""
+        общи = [i for i in self.кадри if i in стара.места]
+        if len(общи) < 3:
+            return
+        пренесен = float(np.median([стара.дълбочини[i] / max(self._дълб(i), 1e-9) for i in общи]))
+        if 0.6 < пренесен / self.мащаб < 1.6:
+            self.мащаб = 0.7 * пренесен + 0.3 * self.мащаб
+            self.изместване = -np.array([self._н[0], self._н[1], self._под]) * self.мащаб
+        нови = np.array([self.камера(i) for i in общи])
+        стари = np.array([стара.места[i] for i in общи])
+        self.изместване[:2] += np.median(стари[:, :2] - нови[:, :2], axis=0)
 
     # --- обемът ---
     def _нов_обем(self) -> None:
@@ -361,16 +385,21 @@ def сцена_на(s: dict) -> Сцена:
                 with np.load(файл) as f:
                     сцена.мрежа, сцена.версия = f["mesh"].tobytes(), int(f["version"])
                     сцена.точки, сцена.камери, сцена.под_приет = f["points"], f["cameras"], bool(f["floor"])
+                    сцена.pos = сцена.камери[-1] if len(сцена.камери) else None
             _сцени[s["id"]] = сцена
             while len(_сцени) > 6:
                 _сцени.pop(next(iter(_сцени)))
         return сцена
 
 
-def избери(frames: list, брой: int) -> list[int]:
+def избери(frames: list, брой: int, окончателен: bool = False) -> list[int]:
     """Кои кадри влизат в паса: разпръснати по посока и по време (при ходене една и съща посока
     от друго място е нов изглед). Първият кадър е винаги вътре — той държи началото на света."""
-    кои = [i for i, к in enumerate(frames) if к["state"] != "rejected" and not к.get("bad")]
+    # На живо пасът е с малко кадри и понякога отхвърля добър кадър (върху истинска обиколка: 14 от 81 на
+    # живо, 0 от същите в окончателния пас). Затова на живо кадър отпада чак след две отхвърляния, а
+    # окончателният пас не гледа тези бележки — преценява сам.
+    кои = [i for i, к in enumerate(frames) if к["state"] != "rejected"
+           and not (к.get("bad") if окончателен else к.get("strikes", 0) >= 2)]
     if len(кои) <= брой:
         return кои
     оси = np.array([-scan3d.матрица(*frames[i]["angles"])[:, 2] for i in кои])
@@ -528,8 +557,9 @@ def _пас(scan_id: str, брой: int, задължително: bool = False)
         t = time.monotonic()
         # Окончателният пас се повтаря до три пъти: зле наместените кадри отпадат, на тяхно място влизат
         # други и всичко се гледа заедно наново. На живо — веднъж; отпадналите не влизат в следващия пас.
-        for опит in range(3 if брой >= НАКРАЯ else 1):
-            кои = избери(s["frames"], брой)
+        окончателен = брой >= НАКРАЯ
+        for опит in range(3 if окончателен else 1):
+            кои = избери(s["frames"], брой, окончателен)
             if len(кои) < 4:
                 break
             първи = _подготви_кадър(scan_id, кои[0])
@@ -541,7 +571,8 @@ def _пас(scan_id: str, брой: int, задължително: bool = False)
                 c2w[k, :, :3], c2w[k, :, 3] = R.T, -R.T @ tt
             лоши_тук = зле_наместени([s["frames"][i] for i in кои], D, K, c2w)
             for k in лоши_тук:
-                s["frames"][кои[k]]["bad"] = True
+                if окончателен:
+                    s["frames"][кои[k]]["bad"] = True
                 отпаднали.add(кои[k])
             if len(лоши_тук) < 2 or len(кои) - len(лоши_тук) < 5:
                 break
@@ -558,11 +589,22 @@ def _пас(scan_id: str, брой: int, задължително: bool = False)
         в_модела = [кои[k] for k in добри]
         if len(в_модела) >= 3:
             сцена.начало = сцена.кадри[в_модела[0]]["c2w"][:3, 3].copy()   # първият кадър е над (0, 0) — светът не скача между пасовете
+            стара = сцена_на(s)
             сцена._отвес()
+            сцена.закотви(стара)
             сцена.построй([], True)
             if сцена.мрежа:
                 сцена.текстурирай(в_модела)
             сцена.камери = np.array([сцена.камера(i) for i in в_модела])
+            сцена.места = {**стара.места, **{i: сцена.камера(i) for i in в_модела}}
+            сцена.дълбочини = {**стара.дълбочини, **{i: сцена._дълб(i) * сцена.мащаб for i in в_модела}}
+            # мястото на човека: средното на последните му кадри (един кадър трепти с 10–30 см);
+            # ако скорошните кадри не са влезли в модела — остава последното известно
+            скорошни = [i for i in в_модела if i >= n - 5][-3:]
+            сцена.pos = np.mean([сцена.камера(i) for i in скорошни], axis=0) if скорошни else стара.pos
+            # мястото от снимки е вярно до 20–30 см; по-малко преместване е трептене, не ходене — стои се
+            if сцена.pos is not None and стара.pos is not None and np.linalg.norm((сцена.pos - стара.pos)[:2]) < 300:
+                сцена.pos = стара.pos
         стара = сцена_на(s)
         сцена.версия = стара.версия + 1 if сцена.мрежа else стара.версия
         if сцена.мрежа:
@@ -581,7 +623,10 @@ def _пас(scan_id: str, брой: int, задължително: bool = False)
                 к["state"] = "ok"
             к["used"] = i in в_модела
             if i in отпаднали:
-                к["bad"] = True
+                if окончателен:
+                    к["bad"] = True
+                else:
+                    к["strikes"] = к.get("strikes", 0) + 1
         s["video_built"], s["video_notes"], s["video_ms"] = n, сцена.бележки, round((time.monotonic() - t) * 1000)
         s.pop("video_error", None)
         scan._save(s)
@@ -617,10 +662,10 @@ def summary(s: dict) -> dict:
     стая = scan3d.стая_на(s) if s.get("outlined") else None
     начало = s.get("video_origin") or [0.0, 0.0]
     return {"video": True, "frames": кадри, "ok": len(добри), "queued": sum(1 for к in кадри if к["state"] == "queued"),
-            "mesh": сцена.версия, "pos": [round(float(v)) for v in сцена.камери[-1]] if len(сцена.камери) else None,
+            "mesh": сцена.версия, "pos": [round(float(v)) for v in сцена.pos] if сцена.pos is not None else None,
             "floor": сцена.под_приет, "ready": len(добри) >= 12 and bool(сцена.мрежа), "outlined": bool(s.get("outlined")),
             "notes": list(s.get("video_notes", [])), **({"error": s["video_error"]} if s.get("video_error") else {}),
-            "dropped": sum(1 for к in s.get("frames", []) if к.get("bad")),
+            "dropped": sum(1 for к in s.get("frames", []) if к.get("bad") or к.get("strikes", 0) >= 2),
             "room": {"corners": [[round(x + начало[0]), round(y + начало[1])] for x, y in стая["ъгли"]],
                      "ceiling": round(стая["таван"]) if стая["таван"] else None} if стая else None,
             "epoch": 0, "tick": 0, "found": bool(s.get("outlined")), "coverage": {"low": [], "high": []},

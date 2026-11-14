@@ -266,7 +266,7 @@ export function run({scan, stream, samples, post, toast, done}){
     if(auto.error && auto.error !== told){ told = auto.error; toast(auto.error); }
     if(!s){ title.textContent = t('Няма сигнал от сензора'); hint.textContent = t('Разрешете достъпа до движението на телефона.'); return; }
     view.setHeading(s.yaw);
-    view.setPosition(auto.pos);
+    if(auto.pos) view.setPosition(auto.pos);
     if(auto.room) view.setRoom(auto.room);
     if(finishing) return;
     const now = performance.now();
