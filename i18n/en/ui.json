@@ -694,5 +694,19 @@
  "Спри разходката": "Stop walking",
  "По-бавно — при бързо движение кадрите са размазани.": "Slower — fast movement blurs the frames.",
  "Не разпознах къде сте. Насочете към нещо вече заснето, с повече детайли — мебел, картина, ъгъл.": "I could not tell where you are. Point at something already captured, with more detail — furniture, a picture, a corner.",
- "Обикаляйте бавно и снимайте мебелите от другите им страни. Разпознати кадри: {брой} от {общо}.": "Walk slowly and capture the furniture from its other sides. Frames recognised: {брой} of {общо}."
+ "Обикаляйте бавно и снимайте мебелите от другите им страни. Разпознати кадри: {брой} от {общо}.": "Walk slowly and capture the furniture from its other sides. Frames recognised: {брой} of {общо}.",
+ "строи се": "building",
+ "При бързо движение кадрите са размазани.": "Fast movement blurs the frames.",
+ "Кадрите са достатъчно": "Enough frames",
+ "Натиснете „Готово“.": "Press “Done”.",
+ "Снимам…": "Capturing…",
+ "Обикаляйте бавно из стаята и насочвайте телефона навсякъде — стени, под, таван, мебели от различни страни.": "Walk slowly around the room and point the phone everywhere — walls, floor, ceiling, furniture from different sides.",
+ "Строя модела…": "Building the model…",
+ "Продължавайте да обикаляте — първият модел идва след няколко секунди.": "Keep walking around — the first model arrives in a few seconds.",
+ "Моделът расте": "The model is growing",
+ "Насочете телефона и към пода — по него се мери мащабът.": "Point the phone at the floor too — the scale is measured from it.",
+ "Дупките в модела още не са заснети — насочете натам. Може да ходите. Когато сте доволни — „Готово“.": "The holes in the model are not captured yet — point there. You may walk. When you are happy — “Done”.",
+ "Строя окончателния модел…": "Building the final model…",
+ "Всички кадри се гледат заедно още веднъж — около половин минута.": "All frames are looked at together once more — about half a minute.",
+ "Сканира се „{име}“ — {стая}. Моделът се обновява на всеки десетина секунди; въртете го с мишката.": "Scanning “{име}” — {стая}. The model refreshes every ten seconds or so; rotate it with the mouse."
 }

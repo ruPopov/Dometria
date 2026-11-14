@@ -8,6 +8,7 @@ import {$, $$, api, t} from './site.js';
 const params = new URLSearchParams(location.search);
 const AUTO = !params.has('manual');
 const CORNERS = AUTO && params.has('corners');           // ъглите на ръка, после сканирането в тях
+const VIDEO = AUTO && !CORNERS && !params.has('turn');   // „като видео“: много кадри заедно (scan-video.js) — основният начин
 // телефон, сканирал QR кода от компютъра: работи за онзи профил с ключа, без вход (core/scan.py pair)
 const KEY = /^[0-9a-f]{32}$/.test(params.get('k') || '') ? params.get('k') : null;
 if(KEY){
@@ -221,10 +222,10 @@ function showCheck(){
 let resumeAuto = () => {};
 async function startPhone(){
   for(const id of ['lead', 'facts']){ $(`#${id}-auto`).hidden = !AUTO; $(`#${id}-manual`).hidden = AUTO; }
-  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = AUTO && !CORNERS; $('#to-corners').hidden = !AUTO || CORNERS;
+  $('#to-manual').hidden = !AUTO; $('#to-auto').hidden = VIDEO; $('#to-corners').hidden = !AUTO || CORNERS; $('#to-turn').hidden = !VIDEO;
   if(KEY){
     $('#paired').hidden = false;
-    $('#to-manual').href = `/scan?k=${KEY}&manual`; $('#to-auto').href = `/scan?k=${KEY}`; $('#to-corners').href = `/scan?k=${KEY}&corners`;
+    $('#to-manual').href = `/scan?k=${KEY}&manual`; $('#to-auto').href = `/scan?k=${KEY}`; $('#to-corners').href = `/scan?k=${KEY}&corners`; $('#to-turn').href = `/scan?k=${KEY}&turn`;
     $$('.scan-logo').forEach(a => a.removeAttribute('href'));
   }
   $('#s-room').innerHTML = ROOMS.map(r => `<option value="${r}">${t(r)}</option>`).join('');
@@ -259,10 +260,10 @@ async function startPhone(){
         }
       }
       scan = await post('/api/scan/start', {name: $('#s-name').value, room: $('#s-room').value,
-        height_cm: parseFloat($('#s-height').value.replace(',', '.')), auto: AUTO});
+        height_cm: parseFloat($('#s-height').value.replace(',', '.')), auto: AUTO, video: VIDEO});
       if(AUTO){
         // 1) ъглите с кръстчето (долу), 2) сканирането — моделът ляга в отбелязаната стая
-        const {run} = await import('./scan-auto.js');
+        const {run} = await import(VIDEO ? './scan-video.js' : './scan-auto.js');
         resumeAuto = () => {
           $('#check').hidden = true; $('#live').hidden = true; $('#auto').hidden = false;
           auto = run({scan, stream, samples: () => samples, post, toast,
@@ -332,7 +333,7 @@ async function startPhone(){
       $('#cam').srcObject?.getTracks().forEach(tr => tr.stop());
       if(KEY){                                           // планът е в профила на компютъра — отваря се там
         $('#check').hidden = true; $('#handed').hidden = false;
-        $('#again').href = `/scan?k=${KEY}${AUTO ? (CORNERS ? '&corners' : '') : '&manual'}`;
+        $('#again').href = `/scan?k=${KEY}${AUTO ? (CORNERS ? '&corners' : VIDEO ? '' : '&turn') : '&manual'}`;
       } else location.href = `/upload#plan/${done.plan}`;
     }catch(er){ fail(er); e.currentTarget.disabled = false; }
   });
@@ -359,21 +360,24 @@ async function startWatch(){
     if(cloud && s.auto && s.auto.epoch !== epoch){ epoch = s.auto.epoch; cloud.reset(); }   // моделът е построен наново
     if(cloud && s.auto?.room) cloud.setRoom(s.auto.room);
     cloud?.setEye(s.height_mm);
-    cloud?.setPosition(s.auto?.walk?.pos || null);
+    cloud?.setPosition(s.auto?.pos || s.auto?.walk?.pos || null);
     if(s.auto && cloudOf !== s.id){                      // автоматичното сканиране: 3D моделът на живо
       const id = cloudOf = s.id;
       epoch = s.auto.epoch;
-      import('./scan-auto.js').then(({CloudView, followCloud}) => {
-        if(cloud) cloud.reset(); else cloud = new CloudView($('#watch-cloud'), {orbit: true});
+      import(s.auto.video ? './scan-video.js' : './scan-auto.js').then(m => {
+        const View = m.MeshView || m.CloudView, followCloud = m.followMesh || m.followCloud;
+        if(cloud && !(cloud instanceof View)){ cloud.dispose(); cloud = null; }
+        if(cloud) cloud.reset(); else cloud = new View($('#watch-cloud'), {orbit: true});
         if(current?.auto?.room) cloud.setRoom(current.auto.room);
         cloud.setEye(current?.height_mm);
         followCloud(cloud, id, () => cloudOf === id);
       });
     }
     $('#watch-lead').textContent = s.plan ? t('Сканирането е завършено — планът се строи в 3D.')
+      : s.auto?.video ? t('Сканира се „{име}“ — {стая}. Моделът се обновява на всеки десетина секунди; въртете го с мишката.', {име: s.name, стая: t(s.room)})
       : s.auto ? t('Сканира се „{име}“ — {стая}. Моделът расте с всеки кадър; въртете го с мишката.', {име: s.name, стая: t(s.room)})
       : t('Сканира се „{име}“ — {стая}. Планът се обновява с всяко отбелязване.', {име: s.name, стая: t(s.room)});
-    const info = [s.auto ? `${t('кадри')}: ${s.auto.ok}` : null, `${t('ъгли')}: ${s.corners.length}`, s.area_m2 ? `${t('площ')}: ${s.area_m2} m²` : null,
+    const info = [s.auto ? `${t('кадри')}: ${s.auto.video ? s.auto.frames.length : s.auto.ok}` : null, `${t('ъгли')}: ${s.corners.length}`, s.area_m2 ? `${t('площ')}: ${s.area_m2} m²` : null,
       s.ceiling_mm ? `${t('таван')}: ${m(s.ceiling_mm)} ${t('м')}` : null, `${t('отвори')}: ${s.openings.length}`,
       `${t('мебели')}: ${s.furniture.length}`, `${t('Точност')}: ${s.accuracy}`].filter(Boolean);
     $('#watch-info').innerHTML = info.map(x => `<span>${x}</span>`).join('')

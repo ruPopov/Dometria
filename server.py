@@ -1944,6 +1944,22 @@ def направи_обработчик(данни: Данни, опашка: О
                     if части[2:] == ["latest"]:
                         s = scan.latest(номер)
                         return self._json({"scan": scan.state(s) if s else None})
+                    if len(части) == 4 and части[3] == "mesh":       # моделът от сканирането „като видео“
+                        from core import scan_video
+
+                        try:
+                            от, чакане = int(параметри.get("since", "0")), min(25.0, float(параметри.get("wait", "0")))
+                        except ValueError:
+                            return self._грешка(400, "лоша заявка")
+                        тяло = scan_video.mesh(части[2], номер, max(0, от), max(0.0, чакане))
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/octet-stream")
+                        self.send_header("Content-Length", str(len(тяло)))
+                        self.send_header("Cache-Control", "no-store")
+                        self.end_headers()
+                        if self.command != "HEAD":
+                            self.wfile.write(тяло)
+                        return None
                     if len(части) == 4 and части[3] == "cloud":
                         try:
                             от, чакане = int(параметри.get("since", "0")), min(25.0, float(параметри.get("wait", "0")))
@@ -1974,6 +1990,11 @@ def направи_обработчик(данни: Данни, опашка: О
                 if not isinstance(данни_, dict):
                     raise ValueError
                 if части[2:] == ["start"]:
+                    if данни_.get("video"):               # „като видео“: много кадри заедно (core/scan_video.py)
+                        from core import scan_video
+
+                        return self._json(scan_video.start(номер, str(данни_.get("name", "")), str(данни_.get("room", "")),
+                                                           float(данни_.get("height_cm", 0)) * 10), 201)
                     if данни_.get("auto"):
                         return self._json(scan3d.start(номер, str(данни_.get("name", "")), str(данни_.get("room", "")),
                                                        float(данни_.get("height_cm", 0)) * 10), 201)

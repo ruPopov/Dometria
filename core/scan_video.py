@@ -1,0 +1,534 @@
+"""Скенерът „като видео“: човекът обикаля стаята свободно, а от кадрите излиза един 3D модел.
+
+Предишните варианти (core/scan3d.py) оценяваха дълбочината на всеки кадър поотделно и после
+ги наместваха един спрямо друг — с допускането, че човекът стои на място. На истински телефон
+това не издържа: камерата се мести и парчетата се разминават. Тук кадрите се гледат ЗАЕДНО:
+
+1. **Depth Anything 3** (small, Apache-2.0, ONNX на процесора — vendor/depth/da3-small, сваля
+   се с tools/get_depth_model.py) приема десетки кадри наведнъж и връща за всички съгласувана
+   дълбочина, мястото и посоката на камерата и зрителното ѝ поле. Нищо не се посочва и не се
+   предполага за движението.
+2. **Един общ пас, не слепени части.** Пробвано върху истински кадри (iPhone, 14.11.2026):
+   когато кадрите се обработват на партиди и партидите се наместват една спрямо друга по общи
+   кадри, същият кадър излиза с 10–15 % различна геометрия в двете партиди — мрежата „вижда“
+   сцената според това кои кадри са заедно. Затова моделът винаги е от ЕДИН пас върху
+   подбрани кадри (`избери`: разпръснати по посока и по време). Паметта расте с квадрата на
+   броя: 14 кадъра 280×378 — 8 s и 3,5 GB; 24 — 27 s и 6,5 GB; 32 — 10 GB (таванът на този
+   сървър). На живо: 14 кадъра, при „Готово“: 24.
+3. **Отвесът и метрите.** Мрежата не знае кое е „надолу“ и колко е метър. Отвесът идва от
+   сензора на телефона (посоката на всеки кадър срещу тази от мрежата — `_отвес`). Метрите:
+   подът е най-ниската плътна хоризонтална равнина, а телефонът е на въведената височина над
+   нея — ЕДНО число за цялата сцена (преди беше по едно на кадър и всяко можеше да сбърка).
+4. **Моделът.** Всички кадри се сливат в обем (TSDF, кубчета 4 см): всяка точка от
+   дълбочината казва „тук има повърхност“, много кадри се усредняват, шумът се изглажда. От
+   обема се вади мрежа от триъгълници (marching cubes) с цвят — това вижда човекът, на живо.
+
+Точност: формата идва от много кадри и е добра; мащабът зависи от въведената височина на
+телефона (±3–6 %) — една премерена стена го поправя (calibrate в core/scan.py). Не е лазер.
+"""
+from __future__ import annotations
+
+import math
+import struct
+import threading
+import time
+
+import numpy as np
+
+from core import scan, scan3d
+from core.scan import ScanError
+
+МОДЕЛ = scan.ROOT / "vendor" / "depth" / "da3-small" / "model.onnx"
+ДЪЛГА = 378                 # дългата страна на кадъра за мрежата (кратна на 14)
+НА_ЖИВО, НАКРАЯ = 14, 24    # колко кадъра влизат в един пас (паметта расте с квадрата — виж горе)
+ПЪРВИ_ПАС_ОТ = 6            # под толкова кадъра още няма какво да се строи
+НОВ_ПАС_ПРИ = 3             # нов пас на живо — щом има поне толкова нови кадъра
+КЛЕТКА = 40.0               # мм — кубчето на обема
+ОТРЯЗ = 3                   # на толкова кубчета пред и зад повърхността се пише в обема
+НИШКИ = 7
+КАДРИ_НАЙ_МНОГО = 120
+
+_мрежа = None
+_мрежа_ключ = threading.Lock()
+
+
+def _да3(снимки: np.ndarray, сведения: list | None = None):
+    """Depth Anything 3 за няколко кадъра наведнъж. снимки: (N, H, W, 3) uint8, страните кратни на 14.
+    → дълбочина (N, H, W), увереност (N, H, W), свят→камера (N, 3, 4), вътрешни (N, 3, 3).
+    Осите на камерата: x надясно, y надолу, z напред; първият кадър е началото."""
+    global _мрежа
+    with _мрежа_ключ:
+        if _мрежа is None:
+            if not МОДЕЛ.exists():
+                raise ScanError("моделът за 3D от много кадри не е инсталиран на сървъра (tools/get_depth_model.py)")
+            import onnxruntime as ort
+
+            so = ort.SessionOptions()
+            so.intra_op_num_threads = НИШКИ
+            _мрежа = ort.InferenceSession(str(МОДЕЛ), so, providers=["CPUExecutionProvider"])
+        x = ((снимки.astype(np.float32) / 255 - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]).astype(np.float32)
+        дълбочина, увереност, външни, вътрешни = _мрежа.run(None, {"pixel_values": x.transpose(0, 3, 1, 2)[None]})
+    return дълбочина[0], увереност[0], външни[0], вътрешни[0]
+
+
+много_кадри = _да3            # тестовете слагат тук лъчево проследяване на известна стая
+
+
+# --- геометрия ---------------------------------------------------------------------
+def точки_на(D: np.ndarray, K: np.ndarray, c2w: np.ndarray, през: int = 1):
+    """Точките на кадъра във вътрешните координати: (h, w, 3) и лъчите им (единични)."""
+    H, W = D.shape
+    u, v = np.meshgrid(np.arange(0, W, през) + 0.5, np.arange(0, H, през) + 0.5)
+    лъч = np.stack([(u - K[0, 2]) / K[0, 0], (v - K[1, 2]) / K[1, 1], np.ones_like(u)], axis=-1)
+    return (лъч * D[::през, ::през, None]) @ c2w[:3, :3].T + c2w[:3, 3]
+
+
+def _ръбове(D: np.ndarray) -> np.ndarray:
+    """Пикселите до скок в дълбочината — „висящи“ точки между предмет и фон."""
+    лог = np.log(np.maximum(D, 1e-6))
+    ръб = np.zeros(D.shape, bool)
+    sx, sy = np.abs(np.diff(лог, axis=1)) > 0.06, np.abs(np.diff(лог, axis=0)) > 0.06
+    ръб[:, 1:] |= sx
+    ръб[:, :-1] |= sx
+    ръб[1:, :] |= sy
+    ръб[:-1, :] |= sy
+    return ръб
+
+
+# --- сцената на едно сканиране -----------------------------------------------------------
+class Сцена:
+    def __init__(self, h: float):
+        self.h = float(h)
+        self.кадри: dict[int, dict] = {}       # номер → D, conf, K, c2w (вътрешни координати), rgb, R_сензор
+        self.Q = np.eye(3)                      # вътрешни → свят (отвесът)
+        self.мащаб = 1000.0                     # мм на вътрешна единица
+        self.изместване = np.zeros(3)
+        self.начало = None                      # точката (вътрешни координати), която е над (0, 0) в света
+        self.под_приет = False
+        self.обем = None
+        self.мрежа = b""
+        self.версия = 0
+        self.точки = np.zeros((0, 3), np.float32)
+        self.камери = np.zeros((0, 3))          # местата на камерата в света (мм), по реда на кадрите
+        self.бележки: list[str] = []
+        self.ключ = threading.RLock()
+
+    # вътрешни координати → свят в мм (Z нагоре, подът е 0)
+    def в_света(self, P):
+        return (np.asarray(P) @ self.Q.T) * self.мащаб + self.изместване
+
+    def камера(self, номер: int) -> np.ndarray:
+        return self.в_света(self.кадри[номер]["c2w"][:3, 3])
+
+    def _отвес(self) -> None:
+        """Q и мащабът от всички кадри: отвесът от сензора, метрите от пода и височината на телефона."""
+        кадри = list(self.кадри.values())
+        обърни = np.diag([1.0, -1.0, -1.0])          # осите на мрежата (y надолу, z напред) → тези на телефона
+        двойки = [(к["c2w"][:3, :3] @ обърни, к["R"]) for к in кадри]
+        кои = list(range(len(двойки)))
+        Q = np.eye(3)
+        for _ in range(3):
+            A = sum(двойки[i][1] @ двойки[i][0].T for i in кои)
+            U, _, Vt = np.linalg.svd(A)
+            Q = U @ np.diag([1, 1, np.linalg.det(U @ Vt)]) @ Vt
+            ъгли = [math.degrees(math.acos(np.clip((np.trace((Q @ a).T @ b) - 1) / 2, -1, 1))) for a, b in двойки]
+            нови = [i for i, ъ in enumerate(ъгли) if ъ < max(12.0, 2.0 * float(np.median(ъгли)))]
+            if len(нови) < 3 or нови == кои:
+                break
+            кои = нови
+        self.Q = Q
+        # подът: най-ниският ясен връх в хистограмата на височините под камерите
+        z = np.concatenate([(точки_на(к["D"], к["K"], к["c2w"], 6)[~к["лоши"][::6, ::6]] @ Q.T)[:, 2] for к in кадри])
+        камери = np.array([(Q @ к["c2w"][:3, 3])[2] for к in кадри])
+        цк = float(np.median(камери))
+        обхват = float(np.percentile(z, 99.5) - np.percentile(z, 0.5)) or 1.0
+        ръбове = np.arange(np.percentile(z, 0.5) - 0.02 * обхват, цк, 0.012 * обхват)
+        self.бележки = []
+        под = None
+        if len(ръбове) > 8:
+            брой, _ = np.histogram(z, bins=ръбове)
+            гладки = np.convolve(брой, np.ones(3), mode="same")
+            if гладки.max() > 0.004 * len(z):
+                върхове = [i for i in range(len(гладки)) if гладки[i] >= 0.3 * гладки.max() and гладки[i] == гладки[max(0, i - 3):i + 4].max()]
+                if върхове:
+                    i = върхове[0]                                    # най-ниският: под него е само шум
+                    около = z[(z > ръбове[i] - 0.012 * обхват) & (z < ръбове[i + 1] + 0.012 * обхват)]
+                    под = float(np.median(около))
+        if под is not None and цк - под > 0.08 * обхват:
+            self.мащаб = self.h / (цк - под)
+            self.под_приет = True
+        else:
+            # подът не се вижда: приема се таван на 2,60 м над пода
+            горе = float(np.percentile(z, 98))
+            self.мащаб = (2600.0 - self.h) / max(горе - цк, 1e-6)
+            под = цк - self.h / self.мащаб
+            self.под_приет = False
+            self.бележки.append("подът почти не се вижда — мащабът е приет по таван 2,60 м; снимайте и пода или калибрирайте с премерена стена")
+        if self.начало is None:
+            self.начало = np.median(np.array([к["c2w"][:3, 3] for к in кадри]), axis=0)
+        н = Q @ self.начало
+        self.изместване = -np.array([н[0], н[1], под]) * self.мащаб
+
+    # --- обемът ---
+    def _нов_обем(self) -> None:
+        P = np.concatenate([self.в_света(точки_на(к["D"], к["K"], к["c2w"], 8)[~к["лоши"][::8, ::8]]) for к in self.кадри.values()])
+        долу = np.percentile(P, 0.5, axis=0) - 300
+        горе = np.percentile(P, 99.5, axis=0) + 300
+        долу[2], горе[2] = max(долу[2], -300.0), min(горе[2], 4200.0)
+        среда = (долу + горе) / 2
+        половина = np.minimum((горе - долу) / 2, [6000.0, 6000.0, 2300.0])
+        долу, горе = среда - половина, среда + половина
+        размер = np.maximum(np.ceil((горе - долу) / КЛЕТКА).astype(int), 4)
+        n = int(размер.prod())
+        self.обем = {"долу": долу, "размер": размер, "S": np.zeros(n, np.float32), "W": np.zeros(n, np.float32),
+                     "C": np.zeros((n, 3), np.float32), "Wc": np.zeros(n, np.float32), "извън": 0, "общо": 0}
+
+    def _слей(self, к: dict) -> None:
+        """Един кадър в обема: по лъча на всеки пиксел, малко пред и зад повърхността, се пише колко остава до нея."""
+        о = self.обем
+        добри = ~к["лоши"]
+        P = self.в_света(точки_на(к["D"], к["K"], к["c2w"]))[добри]
+        око = self.в_света(к["c2w"][:3, 3])
+        лъч = P - око
+        дължина = np.linalg.norm(лъч, axis=1, keepdims=True)
+        лъч /= np.maximum(дължина, 1e-6)
+        цвят = к["rgb"][добри].astype(np.float32)
+        тегло = к["тегло"][добри]
+        n = int(о["размер"].prod())
+        о["общо"] += len(P)
+        for стъпка in range(-ОТРЯЗ, ОТРЯЗ + 1):
+            точка = P + лъч * (стъпка * КЛЕТКА)
+            q = np.floor((точка - о["долу"]) / КЛЕТКА).astype(np.int64)
+            вътре = ((q >= 0) & (q < о["размер"])).all(axis=1)
+            if стъпка == 0:
+                о["извън"] += int((~вътре).sum())
+            i = (q[вътре, 0] * о["размер"][1] + q[вътре, 1]) * о["размер"][2] + q[вътре, 2]
+            w = тегло[вътре]
+            о["S"] += np.bincount(i, w * (-стъпка / ОТРЯЗ), n).astype(np.float32)      # пред повърхността е +, зад нея −
+            о["W"] += np.bincount(i, w, n).astype(np.float32)
+            if abs(стъпка) <= 1:
+                for канал in range(3):
+                    о["C"][:, канал] += np.bincount(i, w * цвят[вътре, канал], n).astype(np.float32)
+                о["Wc"] += np.bincount(i, w, n).astype(np.float32)
+
+    def построй(self, нови: list[int], наново: bool) -> None:
+        with self.ключ:
+            if наново or self.обем is None:
+                self._нов_обем()
+                нови = sorted(self.кадри)
+            for i in нови:
+                self._слей(self.кадри[i])
+            if not наново and self.обем["извън"] > 0.06 * max(self.обем["общо"], 1):    # сцената е надраснала обема
+                return self.построй([], True)
+            self._извади_мрежата()
+
+    def _извади_мрежата(self) -> None:
+        from skimage.measure import marching_cubes
+
+        о = self.обем
+        форма = tuple(int(v) for v in о["размер"])
+        W = о["W"].reshape(форма)
+        има = W > 1.5
+        if има.sum() < 50:
+            return
+        поле = np.where(W > 0, о["S"].reshape(форма) / np.maximum(W, 1e-6), 1.0)
+        try:
+            върхове, стени, _, _ = marching_cubes(поле, 0.0, mask=има)
+        except (ValueError, RuntimeError):
+            return
+        # Връх на повърхността лежи между две съседни кубчета; и двете трябва да са видени. Маската на
+        # marching_cubes не пази от това: зад всяка стена, където видяното свършва (стойност −1 до
+        # „празно“ = +1), излиза лъжлив втори слой на десетина сантиметра.
+        долни = np.clip(np.floor(върхове).astype(np.int64), 0, np.array(форма) - 1)
+        горни = np.clip(np.ceil(върхове).astype(np.int64), 0, np.array(форма) - 1)
+        истински = има[долни[:, 0], долни[:, 1], долни[:, 2]] & има[горни[:, 0], горни[:, 1], горни[:, 2]]
+        стени = стени[истински[стени].all(axis=1)]
+        if len(стени) < 20:
+            return
+        # дребните откъснати парченца са шум
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        n = len(върхове)
+        ребра = coo_matrix((np.ones(len(стени) * 2), (np.concatenate([стени[:, 0], стени[:, 1]]), np.concatenate([стени[:, 1], стени[:, 2]]))), shape=(n, n))
+        _, етикет = connected_components(ребра, directed=False)
+        големина = np.bincount(етикет[стени[:, 0]], minlength=етикет.max() + 1)
+        стени = стени[големина[етикет[стени[:, 0]]] >= 60]
+        ползвани = np.unique(стени)
+        ново = np.full(n, -1, np.int64)
+        ново[ползвани] = np.arange(len(ползвани))
+        върхове, стени = върхове[ползвани], ново[стени]
+        q = np.clip(np.rint(върхове).astype(np.int64), 0, np.array(форма) - 1)
+        i = (q[:, 0] * форма[1] + q[:, 1]) * форма[2] + q[:, 2]
+        цвят = о["C"][i] / np.maximum(о["Wc"][i], 1e-6)[:, None]
+        цвят[о["Wc"][i] <= 0] = 150
+        свят = (върхове + 0.5) * КЛЕТКА + о["долу"]
+        self.точки = свят.astype(np.float32)
+        self.версия += 1
+        self.мрежа = (b"DSM1" + struct.pack("<III", self.версия, len(свят), len(стени))
+                      + np.clip(np.rint(свят), -32000, 32000).astype("<i2").tobytes()
+                      + np.clip(цвят, 0, 255).astype(np.uint8).tobytes() + стени.astype("<u4").tobytes())
+
+
+_сцени: dict[str, Сцена] = {}
+_сцени_ключ = threading.Lock()
+_има_работа = threading.Condition()
+_ново = threading.Condition()
+_работник: threading.Thread | None = None
+_заети: set[str] = set()
+_пас_ключ = threading.Lock()         # един пас в даден момент — паметта е за един
+
+
+def _подготви_кадър(scan_id: str, номер: int, размер=None) -> np.ndarray:
+    from PIL import Image
+
+    with Image.open(scan.SCANS / scan_id / f"k{номер:03d}.jpg") as снимка:
+        снимка = снимка.convert("RGB")
+        if размер is None:
+            k = ДЪЛГА / max(снимка.size)
+            размер = (max(14, round(снимка.size[0] * k / 14) * 14), max(14, round(снимка.size[1] * k / 14) * 14))
+        return np.asarray(снимка.resize(размер, Image.BICUBIC))
+
+
+def сцена_на(s: dict) -> Сцена:
+    """Последният построен модел; след рестарт на сървъра се зарежда от диска (само мрежата и камерите)."""
+    with _сцени_ключ:
+        сцена = _сцени.get(s["id"])
+        if сцена is None:
+            сцена = Сцена(s["h"])
+            файл = scan.SCANS / s["id"] / "model.npz"
+            if файл.exists():
+                with np.load(файл) as f:
+                    сцена.мрежа, сцена.версия = f["mesh"].tobytes(), int(f["version"])
+                    сцена.точки, сцена.камери, сцена.под_приет = f["points"], f["cameras"], bool(f["floor"])
+            _сцени[s["id"]] = сцена
+            while len(_сцени) > 6:
+                _сцени.pop(next(iter(_сцени)))
+        return сцена
+
+
+def избери(frames: list, брой: int) -> list[int]:
+    """Кои кадри влизат в паса: разпръснати по посока и по време (при ходене една и съща посока
+    от друго място е нов изглед). Първият кадър е винаги вътре — той държи началото на света."""
+    кои = [i for i, к in enumerate(frames) if к["state"] != "rejected"]
+    if len(кои) <= брой:
+        return кои
+    оси = np.array([-scan3d.матрица(*frames[i]["angles"])[:, 2] for i in кои])
+    време = np.arange(len(кои)) / max(len(кои) - 1, 1)
+    разст = np.degrees(np.arccos(np.clip(оси @ оси.T, -1, 1))) / 60.0 + 1.5 * np.abs(време[:, None] - време[None, :])
+    избрани = [0, len(кои) - 1]                           # и най-новият — човекът да види какво е снимал току-що
+    най_близо = np.minimum(разст[0], разст[-1])
+    while len(избрани) < брой:
+        j = int(np.argmax(най_близо))
+        избрани.append(j)
+        най_близо = np.minimum(най_близо, разст[j])
+    return sorted(кои[j] for j in избрани)
+
+
+# --- пасовете --------------------------------------------------------------------------
+def start(owner: int, name: str, room: str, height_mm: float) -> dict:
+    return scan.start(owner, name, room, height_mm, auto=True, video=True)
+
+
+def нов_кадър(scan_id: str) -> None:
+    global _работник
+    with _има_работа:
+        _заети.add(scan_id)
+        _има_работа.notify_all()
+    with _сцени_ключ:
+        if _работник is None or not _работник.is_alive():
+            _работник = threading.Thread(target=_върти, name="scan-video", daemon=True)
+            _работник.start()
+
+
+def _върти() -> None:
+    while True:
+        with _има_работа:
+            while not _заети:
+                _има_работа.wait()
+            scan_id = next(iter(_заети))
+        try:
+            още = _пас(scan_id, НА_ЖИВО)
+        except Exception as error:                      # работникът не бива да умира
+            още = False
+            _бележка(scan_id, f"грешка при обработката: {error}")
+        if not още:
+            with _има_работа:
+                _заети.discard(scan_id)
+        with _ново:
+            _ново.notify_all()
+
+
+def _бележка(scan_id: str, текст: str) -> None:
+    with scan._ключ:
+        try:
+            s = scan.load(scan_id)
+        except KeyError:
+            return
+        s["video_error"] = текст
+        scan._save(s)
+
+
+def _пас(scan_id: str, брой: int, задължително: bool = False) -> bool:
+    """Един общ пас върху подбраните кадри → нов модел. Връща дали междувременно са дошли още кадри."""
+    s = scan.load(scan_id)
+    n = len(s["frames"])
+    if n < ПЪРВИ_ПАС_ОТ or (not задължително and n - s.get("video_built", 0) < НОВ_ПАС_ПРИ) or s.get("plan"):
+        return False
+    кои = избери(s["frames"], брой)
+    with _пас_ключ:
+        t = time.monotonic()
+        първи = _подготви_кадър(scan_id, кои[0])
+        снимки = np.stack([първи] + [_подготви_кадър(scan_id, i, (първи.shape[1], първи.shape[0])) for i in кои[1:]])
+        D, conf, външни, K = много_кадри(снимки, [{"номер": i, **s["frames"][i], "h": s["h"]} for i in кои])
+        сцена = Сцена(s["h"])
+        for k, i in enumerate(кои):
+            R, tt = външни[k][:, :3], външни[k][:, 3]
+            c2w = np.zeros((3, 4))
+            c2w[:, :3], c2w[:, 3] = R.T, -R.T @ tt
+            лоши = _ръбове(D[k]) | (conf[k] < np.percentile(conf[k], 12)) | ~np.isfinite(D[k]) | (D[k] <= 0)
+            u, v = np.meshgrid(np.linspace(-1, 1, D[k].shape[1]), np.linspace(-1, 1, D[k].shape[0]))
+            сцена.кадри[i] = {"D": D[k].astype(np.float32), "K": K[k].astype(np.float64), "c2w": c2w, "rgb": снимки[k], "лоши": лоши,
+                              "R": scan3d.матрица(*s["frames"][i]["angles"]),
+                              "тегло": (np.clip(1 - (u * u + v * v) / 2, 0.15, 1.0)
+                                        * np.clip(conf[k] / max(float(np.median(conf[k])), 1e-6), 0.3, 1.5)).astype(np.float32)}
+        сцена.начало = сцена.кадри[кои[0]]["c2w"][:3, 3].copy()       # първият кадър е над (0, 0) — светът не скача между пасовете
+        сцена._отвес()
+        сцена.построй([], True)
+        сцена.камери = np.array([сцена.камера(i) for i in кои])
+        стара = сцена_на(s)
+        сцена.версия = стара.версия + 1 if сцена.мрежа else стара.версия
+        if сцена.мрежа:
+            сцена.мрежа = сцена.мрежа[:4] + struct.pack("<I", сцена.версия) + сцена.мрежа[8:]
+            for к in сцена.кадри.values():                # тежкото не се пази — следващият пас го смята наново
+                к.clear()
+            сцена.обем = None
+            with _сцени_ключ:
+                _сцени[scan_id] = сцена
+            np.savez(scan.SCANS / scan_id / "model.npz", mesh=np.frombuffer(сцена.мрежа, np.uint8), version=сцена.версия,
+                     points=сцена.точки, cameras=сцена.камери, floor=сцена.под_приет)
+    with scan._ключ:
+        s = scan.load(scan_id)
+        for i, к in enumerate(s["frames"][:n]):
+            if к["state"] == "queued":
+                к["state"] = "ok"
+            к["used"] = i in кои
+        s["video_built"], s["video_notes"], s["video_ms"] = n, сцена.бележки, round((time.monotonic() - t) * 1000)
+        s.pop("video_error", None)
+        scan._save(s)
+        return len(s["frames"]) - n >= НОВ_ПАС_ПРИ
+
+
+def mesh(scan_id: str, owner: int, since: int, seconds: float = 0.0) -> bytes:
+    """Моделът (мрежа от триъгълници), ако е по-нов от `since`; със `seconds` — чака да стане.
+    'DSM1', версия u32, върхове u32, триъгълници u32 | x,y,z i16 (мм) | r,g,b u8 | номера u32."""
+    s = scan.load(scan_id)
+    if s["owner"] != owner or not s.get("video"):
+        raise KeyError(scan_id)
+    сцена = сцена_на(s)
+    край = time.monotonic() + seconds
+    while сцена.версия <= since and time.monotonic() < край:
+        with _ново:
+            _ново.wait(min(2.0, max(0.05, край - time.monotonic())))
+    return сцена.мрежа if сцена.версия > since else b"DSM1" + struct.pack("<III", сцена.версия, 0, 0)
+
+
+def summary(s: dict) -> dict:
+    кадри = [{"state": к["state"], **({"why": к["why"]} if к.get("why") else {})} for к in s.get("frames", [])]
+    сцена = сцена_на(s)
+    добри = [i for i, к in enumerate(кадри) if к["state"] == "ok"]
+    стая = scan3d.стая_на(s) if s.get("outlined") else None
+    начало = s.get("video_origin") or [0.0, 0.0]
+    return {"video": True, "frames": кадри, "ok": len(добри), "queued": sum(1 for к in кадри if к["state"] == "queued"),
+            "mesh": сцена.версия, "pos": [round(float(v)) for v in сцена.камери[-1]] if len(сцена.камери) else None,
+            "floor": сцена.под_приет, "ready": len(добри) >= 12 and bool(сцена.мрежа), "outlined": bool(s.get("outlined")),
+            "notes": list(s.get("video_notes", [])), **({"error": s["video_error"]} if s.get("video_error") else {}),
+            "room": {"corners": [[round(x + начало[0]), round(y + начало[1])] for x, y in стая["ъгли"]],
+                     "ceiling": round(стая["таван"]) if стая["таван"] else None} if стая else None,
+            "epoch": 0, "tick": 0, "found": bool(s.get("outlined")), "coverage": {"low": [], "high": []},
+            "walk": {"tried": 0, "ok": 0, "pos": None, "last": None}}
+
+
+def outline(scan_id: str, owner: int) -> dict:
+    """„Готово“: остатъкът от кадрите се обработва и от модела се вадят стените, таванът и мебелите —
+    като отбелязвания за core/scan.py, оттам е обикновен план на Dometria."""
+    from shapely.geometry import Polygon
+
+    s = scan.load(scan_id)
+    if s["owner"] != owner or not s.get("video"):
+        raise KeyError(scan_id)
+    if s.get("plan"):
+        raise ScanError("сканирането е завършено")
+    if len(s.get("frames", [])) < 8:
+        raise ScanError("заснето е твърде малко — обиколете стаята бавно, докато моделът се запълни")
+    with _има_работа:                                     # пасовете на живо спират; следва окончателният, с повече кадри
+        _заети.discard(scan_id)
+    _пас(scan_id, НАКРАЯ, задължително=True)
+    s = scan.load(scan_id)
+    сцена = сцена_на(s)
+    if not сцена.мрежа:
+        raise ScanError("от заснетото не излезе модел — обиколете стаята пак, по-бавно и на по-светло")
+    P = сцена.точки.astype(np.float64)
+    камери = сцена.камери
+    бележки = list(s.get("video_notes", []))
+    # таванът: най-високият ясен слой
+    горни = P[P[:, 2] > 1800, 2]
+    таван = None
+    if len(горни) > 200:
+        брой, ръбове = np.histogram(горни, bins=np.arange(1800, 4240, 40))
+        i = int(np.argmax(брой))
+        if брой[i] > 0.1 * len(горни):
+            таван = float(np.median(горни[np.abs(горни - (ръбове[i] + 20)) < 80]))
+    if таван is None:
+        таван = 2600.0
+        бележки.append("таванът не е заснет — приета е височина 2,60 м; поправете я, ако е друга")
+    # стените: най-далечното във всяка посока от средата на обиколката, в лента над мебелите
+    начало = np.median(камери[:, :2], axis=0)
+    def профил(от, до):
+        лента = P[(P[:, 2] > от) & (P[:, 2] < до)]
+        v = лента[:, :2] - начало
+        кош = np.floor(np.degrees(np.arctan2(v[:, 1], v[:, 0])) + 180).astype(int) % 360
+        r = np.hypot(v[:, 0], v[:, 1])
+        ред = np.argsort(кош, kind="stable")
+        кош, r = кош[ред], r[ред]
+        край_ = np.searchsorted(кош, np.arange(361))
+        return np.array([np.percentile(r[край_[k]:край_[k + 1]], 85) if край_[k + 1] - край_[k] >= 5 else np.nan for k in range(360)])
+
+    рад = профил(max(1300.0, таван - 1100), таван - 150)          # над мебелите стената се вижда чисто
+    ниско = профил(300.0, таван - 150)                            # където горната част не е заснета — каквото има
+    рад = np.where(np.isnan(рад), ниско, рад)
+    липсват = int(np.isnan(рад).sum())
+    if липсват > 70:
+        raise ScanError(f"стените не са заснети от всички страни — липсват около {липсват}° от обиколката; снимайте и горната част на стените")
+    има = np.flatnonzero(~np.isnan(рад))
+    рад = np.interp(np.arange(360), има, рад[има], period=360)
+    рад = np.median(np.stack([np.roll(рад, k) for k in range(-2, 3)]), axis=0)
+    ъгли, завърти = scan3d._контур(рад, бележки)
+    if Polygon(ъгли).area < 3e6:
+        raise ScanError("стаята излезе под 3 м² — обиколете я пак, по-бавно")
+    мебели = scan3d._мебели(np.column_stack([P[:, :2] - начало, P[:, 2]]), ъгли, завърти, s["h"], таван)
+
+    def върни(p):
+        q = np.array(p) @ завърти
+        return float(q[0]), float(q[1])
+
+    h, arm = s["h"], s["arm"]
+    отбелязвания = [{"step": "corner", "angles": scan3d._ъгли_към(*върни(p), таван, h, arm), "auto": True} for p in ъгли]
+    отбелязвания.append({"step": "close", "auto": True})
+    for м in мебели:
+        A, B = върни(м["A"]), върни(м["B"])
+        отбелязвания += [
+            {"step": "furniture", "category": м["category"], "angles": scan3d._ъгли_към(*A, 0.0, h, arm), "auto": True},
+            {"step": "furniture", "angles": scan3d._ъгли_към(*B, 0.0, h, arm), "auto": True},
+            {"step": "furniture", "angles": scan3d._ъгли_към((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, м["top"], h, arm), "auto": True}]
+        if м.get("C") is not None:
+            отбелязвания.append({"step": "furniture-back", "angles": scan3d._ъгли_към(*върни(м["C"]), 0.0, h, arm), "auto": True})
+    with scan._ключ:
+        s = scan.load(scan_id)
+        s["marks"], s["ceiling_manual"], s["scale"] = отбелязвания, float(таван), 1.0
+        s["outlined"], s["room_auto"], s["auto_notes"] = True, True, бележки
+        s["video_origin"] = [float(начало[0]), float(начало[1])]
+        if not scan.compute(s)["polygon"]:
+            raise ScanError("от заснетото не излезе затворена стая — обиколете я още веднъж, по-бавно")
+        scan._save(s)
+    return scan.state(s)

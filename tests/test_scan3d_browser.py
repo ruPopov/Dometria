@@ -75,7 +75,7 @@ def test_телефонът_сам_снима_и_моделът_расте(са�
         непознат.goto(адрес)                                        # без вход, но с ключа → страницата на скенера
         assert "/scan?k=" in непознат.url and непознат.is_visible("#paired")
 
-        t.goto(адрес)
+        t.goto(адрес + "&turn")                                      # завъртането на място; „като видео“ е в test_scan_video.py
         assert "сам снима" in t.inner_text("#lead-auto") and t.is_hidden("#lead-manual")
         if КАДРИ:
             t.screenshot(path=f"{КАДРИ}/a1-start.png", full_page=True)

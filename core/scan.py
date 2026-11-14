@@ -256,7 +256,7 @@ def _save(s: dict) -> None:
         _промяна.notify_all()
 
 
-def start(owner: int, name: str, room: str, height_mm: float, auto: bool = False) -> dict:
+def start(owner: int, name: str, room: str, height_mm: float, auto: bool = False, video: bool = False) -> dict:
     if not 800 <= height_mm <= 2000:
         raise ScanError("височината на телефона е между 80 и 200 см")
     s = {"id": uuid.uuid4().hex[:12], "owner": owner, "name": (name or "Сканирано жилище").strip()[:80],
@@ -264,6 +264,8 @@ def start(owner: int, name: str, room: str, height_mm: float, auto: bool = False
          "arm": РЪКА_MM, "ceiling_manual": None, "scale": 1.0, "marks": [], "plan": None, "version": 0}
     if auto:                                           # автоматичното сканиране (core/scan3d.py): кадри вместо отбелязвания
         s |= {"auto": True, "frames": []}
+    if video:                                          # „като видео“ (core/scan_video.py): много кадри заедно
+        s["video"] = True
     with _ключ:
         _save(s)
     return state(s) if auto else s
@@ -612,6 +614,7 @@ def state(s: dict) -> dict:
             "height_mm": s["h"], "scale": round(s["scale"], 4), "calibrated": abs(s["scale"] - 1) > 1e-6,
             "marks": len(s["marks"]), "plan": s.get("plan"), **g,
             "accuracy": ("±1–2 % (калибрирано с премерена стена)" if abs(s["scale"] - 1) > 1e-6
+                         else "±3–6 % (от много кадри заедно; една премерена стена го поправя)" if s.get("video")
                          else "±5–10 % (стените са намерени по тавана; една премерена стена го поправя)" if s.get("room_auto")
                          else "±3–8 % (оценка от снимките, без калибриране)" if s.get("auto")
                          else "±2–4 % (без калибриране)")}

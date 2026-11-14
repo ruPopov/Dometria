@@ -93,7 +93,6 @@
  "кодът от компютъра е изтекъл — сканирайте го отново": "the code from the computer has expired — scan it again",
  "Сканирайте кода с телефона си и започнете — стаята ще се появи тук, докато я снимате.": "Scan the code with your phone and start — the room will appear here while you capture it.",
  "Височина на тавана, см": "Ceiling height, cm",
- "<b>Точност</b> Стените се намират по тавана, а мащабът идва от височината на телефона: очаквайте 5–10 % в дължините. Една премерена с рулетка стена го поправя. Мебелите са по-груби. Това не е лазерно мерене.": "<b>Accuracy</b> The walls are found from the ceiling and the scale comes from the phone height: expect 5–10% on lengths. One tape-measured wall corrects it. Furniture is rougher. This is not laser measurement.",
  "Първо да посоча ъглите на ръка": "Let me point at the corners first",
  "±5–10 % (стените са намерени по тавана; една премерена стена го поправя)": "±5–10% (walls found from the ceiling; one measured wall corrects it)",
  "в кадъра не се вижда нито таванът, нито подът — насочете телефона по-нагоре или по-надолу": "neither the ceiling nor the floor is visible in the frame — point the phone higher or lower",
@@ -101,8 +100,17 @@
  "подът се вижда твърде малко, за да се измери мащабът — приет е таван 2,60 м; премерете една стена и калибрирайте": "too little floor is visible to measure the scale — a 2.60 m ceiling is assumed; measure one wall and calibrate",
  "стаята излезе под 3 м² — заснемете тавана пак, по-бавно": "the room came out under 3 m² — capture the ceiling again, slower",
  "от тавана не излезе затворена стая — завъртете се още веднъж, по-бавно": "no closed room came out of the ceiling — turn around once more, slower",
- "Заставате в средата на стаята и бавно се завъртате с телефона — първо вдигнат към тавана, после надолу към мебелите. Телефонът сам снима, стаята се очертава сама и се пълни в 3D. После можете да се разходите и да снимате мебелите от другите им страни. Нищо не се посочва на ръка.": "Stand in the middle of the room and turn slowly with your phone — first raised towards the ceiling, then down towards the furniture. The phone takes the pictures by itself, the room outlines itself and fills in 3D. Then you can walk around and capture the furniture from its other sides. Nothing is pointed at by hand.",
- "<b>Преди да започнете</b> Светнете лампите и премерете на каква височина държите телефона. Двете обиколки (таванът и надолу) са от едно място, без да ходите — разходката е след тях.": "<b>Before you start</b> Switch on the lights and measure the height you hold the phone at. The two turns (ceiling and downwards) are from one spot, without walking — the walk comes after them.",
  "Разходка": "Walk around",
- "не разпознах откъде е сниман кадърът — насочете към нещо вече заснето, с повече детайли": "could not tell where the frame was taken from — point at something already captured, with more detail"
+ "не разпознах откъде е сниман кадърът — насочете към нещо вече заснето, с повече детайли": "could not tell where the frame was taken from — point at something already captured, with more detail",
+ "Обикаляте стаята с телефона, както когато снимате видео — бавно, във всички посоки, може и да ходите. Телефонът сам снима, а на екрана расте 3D модел на стаята с мебелите. Нищо не се посочва на ръка.": "Walk around the room with your phone as if filming a video — slowly, in every direction, moving about is fine. The phone takes the pictures by itself and a 3D model of the room with its furniture grows on screen. Nothing is pointed at by hand.",
+ "<b>Точност</b> Формата идва от много кадри, гледани заедно. Мащабът идва от пода и височината на телефона: очаквайте 3–6 % в дължините. Една премерена с рулетка стена го поправя. Това не е лазерно мерене.": "<b>Accuracy</b> The shape comes from many frames looked at together. The scale comes from the floor and the phone height: expect 3–6% on lengths. One tape-measured wall corrects it. This is not laser measurement.",
+ "<b>Преди да започнете</b> Светнете лампите и премерете на каква височина държите телефона. Дръжте го горе-долу на тази височина и снимайте и пода — по него се мери мащабът.": "<b>Before you start</b> Switch on the lights and measure the height you hold the phone at. Keep it at roughly that height and film the floor too — the scale is measured from it.",
+ "Завъртане на място": "Turning on the spot",
+ "±3–6 % (от много кадри заедно; една премерена стена го поправя)": "±3–6% (from many frames together; one measured wall corrects it)",
+ "моделът за 3D от много кадри не е инсталиран на сървъра (tools/get_depth_model.py)": "the multi-frame 3D model is not installed on the server (tools/get_depth_model.py)",
+ "подът почти не се вижда — мащабът е приет по таван 2,60 м; снимайте и пода или калибрирайте с премерена стена": "the floor is barely visible — the scale assumes a 2.60 m ceiling; film the floor too or calibrate with a measured wall",
+ "заснето е твърде малко — обиколете стаята бавно, докато моделът се запълни": "too little was captured — walk around the room slowly until the model fills in",
+ "от заснетото не излезе модел — обиколете стаята пак, по-бавно и на по-светло": "no model came out of the capture — walk around the room again, slower and with more light",
+ "стаята излезе под 3 м² — обиколете я пак, по-бавно": "the room came out under 3 m² — walk around it again, slower",
+ "от заснетото не излезе затворена стая — обиколете я още веднъж, по-бавно": "no closed room came out of the capture — walk around it once more, slower"
 }

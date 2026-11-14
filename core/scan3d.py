@@ -1005,7 +1005,7 @@ def add_frame(scan_id: str, owner: int, data: dict) -> dict:
             raise KeyError(scan_id)
         if s.get("plan"):
             raise ScanError("сканирането е завършено")
-        if len(s["frames"]) >= КАДРИ_НАЙ_МНОГО:
+        if len(s["frames"]) >= (120 if s.get("video") else КАДРИ_НАЙ_МНОГО):
             raise ScanError("кадрите са достатъчно — натиснете „Готово“")
         папка = scan.SCANS / scan_id
         папка.mkdir(parents=True, exist_ok=True)
@@ -1018,6 +1018,11 @@ def add_frame(scan_id: str, owner: int, data: dict) -> dict:
         s["frames"].append({"angles": ъгли + ([екран] if екран in (90.0, 180.0, 270.0, -90.0) else []), "state": "queued",
                             **({"walk": True} if data.get("walk") else {})})
         scan._save(s)
+    if s.get("video"):                                   # „като видео“: кадрите се обработват заедно, на партиди
+        from core import scan_video
+
+        scan_video.нов_кадър(scan_id)
+        return scan.state(s)
     _опашка.put((scan_id, номер))
     _пусни()
     return scan.state(s)
@@ -1304,6 +1309,10 @@ def cloud(scan_id: str, owner: int, since: int, seconds: float = 0.0, vsince: in
 
 def summary(s: dict) -> dict:
     """За телефона и компютъра: кадрите (посока и съдба), покритието и готово ли е."""
+    if s.get("video"):
+        from core import scan_video
+
+        return scan_video.summary(s)
     кадри = []
     for к in s.get("frames", []):
         d = scan.ray(*к["angles"][:3])
@@ -1341,6 +1350,10 @@ def _изчакай(scan_id: str, seconds: float = 45.0) -> dict:
 def outline(scan_id: str, owner: int) -> dict:
     """„Готово“: от модела — контурът, таванът и мебелите, като отбелязвания за core/scan.py."""
     s = scan.load(scan_id)
+    if s.get("video") and s["owner"] == owner:
+        from core import scan_video
+
+        return scan_video.outline(scan_id, owner)
     if s["owner"] != owner or not s.get("auto"):
         raise KeyError(scan_id)
     if s.get("plan"):
