@@ -27,6 +27,7 @@ export class MeshView{
     this.camera.lookAt(0, 0.9, 0);
     this.material = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
     this.mesh = null; this.version = 0; this.triangles = 0;
+    this.photos = new Map(); this.materials = new Map();
     const grid = new THREE.GridHelper(12, 24, 0x4a5540, 0x2a3222);
     grid.position.y = -0.02;
     this.scene.add(grid);
@@ -50,33 +51,86 @@ export class MeshView{
     const loop = () => { if(!this.alive) return; this.render(); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
-  /* моделът от /api/scan/<id>/mesh: 'DSM1', версия, върхове, триъгълници | xyz i16 (мм) | rgb u8 | номера u32 */
-  apply(buffer){
+  /* Моделът от /api/scan/<id>/mesh: 'DSM2', версия, върхове, триъгълници, кадри | номера на кадрите u16 |
+     xyz i16 (мм) | rgb u8 | номера на върховете u32 | за всеки триъгълник: от кой кадър е (u8, 255 — от никой) |
+     u,v u16 за трите му върха. Триъгълниците се групират по кадър: всяка група се облича със СВОЯТА
+     снимка, без смесване — така картината е остра и кадрите не се наслагват. Докато снимката се
+     сваля (и за парчетата без кадър) се вижда усредненият цвят на върховете. */
+  apply(buffer, id){
     const view = new DataView(buffer);
-    if(buffer.byteLength < 16 || view.getUint32(0, true) !== 0x314d5344) return false;
-    const version = view.getUint32(4, true), nv = view.getUint32(8, true), nt = view.getUint32(12, true);
-    if(!nv || buffer.byteLength < 16 + nv * 9 + nt * 12){ this.version = Math.max(this.version, version); return false; }
-    const xyz = new Int16Array(buffer.slice(16, 16 + nv * 6)), rgb = new Uint8Array(buffer, 16 + nv * 6, nv * 3),
-      index = new Uint32Array(buffer.slice(16 + nv * 9, 16 + nv * 9 + nt * 12));
-    const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3);
-    for(let i = 0; i < nv; i++){
-      // светът на сървъра е X изток, Y север, Z нагоре (мм) → three.js: x, y нагоре, −z север (м)
-      pos[3 * i] = xyz[3 * i] / 1000; pos[3 * i + 1] = xyz[3 * i + 2] / 1000; pos[3 * i + 2] = -xyz[3 * i + 1] / 1000;
-      col[3 * i] = LIN[rgb[3 * i]]; col[3 * i + 1] = LIN[rgb[3 * i + 1]]; col[3 * i + 2] = LIN[rgb[3 * i + 2]];
+    if(buffer.byteLength < 20 || view.getUint32(0, true) !== 0x324d5344) return false;
+    const version = view.getUint32(4, true), nv = view.getUint32(8, true), nt = view.getUint32(12, true), nk = view.getUint32(16, true);
+    let at = 20;
+    if(!nv || buffer.byteLength < at + nk * 2 + nv * 9 + nt * 25){ this.version = Math.max(this.version, version); return false; }
+    const frames = new Uint16Array(buffer.slice(at, at + nk * 2)); at += nk * 2;
+    const xyz = new Int16Array(buffer.slice(at, at + nv * 6)); at += nv * 6;
+    const rgb = new Uint8Array(buffer, at, nv * 3); at += nv * 3;
+    const index = new Uint32Array(buffer.slice(at, at + nt * 12)); at += nt * 12;
+    const label = new Uint8Array(buffer, at, nt); at += nt;
+    const uv = new Uint16Array(buffer.slice(at, at + nt * 12));
+    const count = new Uint32Array(nk + 1);
+    for(let f = 0; f < nt; f++) count[label[f] < nk ? label[f] : nk]++;
+    const groups = [];
+    for(let k = 0; k <= nk; k++) groups.push({pos: new Float32Array(count[k] * 9), col: new Float32Array(count[k] * 9), uv: new Float32Array(count[k] * 6), n: 0});
+    for(let f = 0; f < nt; f++){
+      const g = groups[label[f] < nk ? label[f] : nk];
+      for(let c = 0; c < 3; c++){
+        const i = index[3 * f + c], o = g.n * 9 + c * 3;
+        // светът на сървъра е X изток, Y север, Z нагоре (мм) → three.js: x, y нагоре, −z север (м)
+        g.pos[o] = xyz[3 * i] / 1000; g.pos[o + 1] = xyz[3 * i + 2] / 1000; g.pos[o + 2] = -xyz[3 * i + 1] / 1000;
+        g.col[o] = LIN[rgb[3 * i]]; g.col[o + 1] = LIN[rgb[3 * i + 1]]; g.col[o + 2] = LIN[rgb[3 * i + 2]];
+        g.uv[g.n * 6 + c * 2] = uv[6 * f + c * 2] / 65535; g.uv[g.n * 6 + c * 2 + 1] = uv[6 * f + c * 2 + 1] / 65535;
+      }
+      g.n++;
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setIndex(new THREE.BufferAttribute(index, 1));
-    g.computeVertexNormals();
-    if(this.mesh){ this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
-    this.mesh = new THREE.Mesh(g, this.material);
-    this.mesh.frustumCulled = false;
+    this.clear();
+    this.mesh = new THREE.Group();
+    groups.forEach((g, k) => {
+      if(!g.n) return;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(g.col, 3));
+      geometry.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
+      geometry.computeVertexNormals();
+      const part = new THREE.Mesh(geometry, this.material);
+      part.frustumCulled = false;
+      this.mesh.add(part);
+      if(k < nk && id) this.photo(id, frames[k]).then(texture => {
+        if(texture && part.parent === this.mesh) part.material = this.photoMaterial(texture);
+      });
+    });
     this.scene.add(this.mesh);
     this.version = version; this.triangles = nt;
     return true;
   }
-  reset(){ if(this.mesh){ this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } this.version = 0; this.triangles = 0; }
+  /* снимката на един кадър като текстура (пази се — следващият модел най-често ползва същите кадри) */
+  photo(id, frame){
+    const key = `${id}/${frame}`;
+    if(!this.photos.has(key)) this.photos.set(key, (async () => {
+      try{
+        const reply = await fetch(`/api/scan/${id}/image/${frame}`, {credentials: 'same-origin'});
+        if(!reply.ok) return null;
+        const texture = new THREE.Texture(await createImageBitmap(await reply.blob()));
+        texture.flipY = false;                           // (0, 0) е горният ляв ъгъл на снимката — както го смята сървърът
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
+        texture.needsUpdate = true;
+        return texture;
+      }catch{ return null; }
+    })());
+    return this.photos.get(key);
+  }
+  photoMaterial(texture){
+    if(!this.materials.has(texture)) this.materials.set(texture, new THREE.MeshBasicMaterial({map: texture, side: THREE.DoubleSide}));
+    return this.materials.get(texture);
+  }
+  clear(){
+    if(!this.mesh) return;
+    this.scene.remove(this.mesh);
+    this.mesh.children.forEach(part => part.geometry.dispose());
+    this.mesh = null;
+  }
+  reset(){ this.clear(); this.version = 0; this.triangles = 0; }
   setEye(){}
   /* стаята след „Готово“ — тел по ръбовете ѝ */
   setRoom(room){
@@ -121,7 +175,11 @@ export class MeshView{
     this.renderer.clippingPlanes = this.camera.position.y > 2.1 ? [this.lid] : [];
     this.renderer.render(this.scene, this.camera);
   }
-  dispose(){ this.alive = false; this.controls?.dispose(); this.mesh?.geometry.dispose(); this.material.dispose(); this.renderer.dispose(); }
+  dispose(){
+    this.alive = false; this.controls?.dispose(); this.clear(); this.material.dispose();
+    this.materials.forEach((material, texture) => { material.dispose(); texture.dispose(); });
+    this.renderer.dispose();
+  }
 }
 
 /* тегли новия модел, щом сървърът го построи (дълга заявка), докато `alive()` е вярно */
@@ -131,7 +189,7 @@ export async function followMesh(view, id, alive){
       const reply = await fetch(`/api/scan/${id}/mesh?since=${view.version}&wait=12`, {credentials: 'same-origin'});
       if(!reply.ok){ await new Promise(r => setTimeout(r, 3000)); continue; }
       const data = await reply.arrayBuffer();
-      if(alive()) view.apply(data);
+      if(alive()) view.apply(data, id);
     }catch{ await new Promise(r => setTimeout(r, 3000)); }
   }
 }
@@ -140,12 +198,33 @@ const angleBetween = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + 
 
 /* ---- телефонът: снима сам, докато човекът обикаля ---- */
 export function run({scan, stream, samples, post, toast, done}){
-  let state = scan, running = true, sending = 0, lastShot = 0, lastDir = null, finishing = false, told = null;
+  let state = scan, running = true, sending = 0, lastShot = 0, lastDir = null, finishing = false, told = null, wanted = 0;
   const view = new MeshView($('#cloud'));
   const video = $('#cam2');
   video.srcObject = stream;
-  const grab = document.createElement('canvas');
+  const grab = document.createElement('canvas'), small = document.createElement('canvas');
+  small.width = 120; small.height = 160;
+  const sharp = [];                                      // остротата на последните мигове — за да се хване най-острият
   $('#ring').hidden = true; $('#auto-walk').hidden = true;
+  // на екрана е това, което вижда камерата; моделът е в прозорче — с докосване двете се разменят
+  const stage = $('#auto');
+  stage.classList.add('scan-video');
+  const swap = e => { if(e.target === video || e.target === $('#cloud')) stage.classList.toggle('swap'); };
+  stage.addEventListener('click', swap);
+  /* колко е остра картината сега: средният модул на лапласиана върху умалено сиво копие (размазаното от движение е ниско) */
+  function sharpness(){
+    const c = small.getContext('2d', {willReadFrequently: true});
+    c.drawImage(video, 0, 0, small.width, small.height);
+    const p = c.getImageData(0, 0, small.width, small.height).data, W = small.width, H = small.height;
+    const g = new Float32Array(W * H);
+    for(let i = 0; i < W * H; i++) g[i] = 0.299 * p[4 * i] + 0.587 * p[4 * i + 1] + 0.114 * p[4 * i + 2];
+    let sum = 0;
+    for(let y = 1; y < H - 1; y += 2) for(let x = 1; x < W - 1; x += 2){
+      const i = y * W + x;
+      sum += Math.abs(4 * g[i] - g[i - 1] - g[i + 1] - g[i - W] - g[i + W]);
+    }
+    return sum / ((W - 2) * (H - 2) / 4);
+  }
   followMesh(view, scan.id, () => running);
   (async () => {                                         // състоянието от сървъра: колко кадъра, има ли модел
     while(running){
@@ -163,12 +242,14 @@ export function run({scan, stream, samples, post, toast, done}){
     return {...last, yaw, speed: dt > 0.05 ? angleBetween(d, earlier.d) / dt : 0};
   }
   async function shoot(s){
-    const k = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+    const k = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));   // едро — тази снимка ще облече модела
     grab.width = Math.round(video.videoWidth * k); grab.height = Math.round(video.videoHeight * k);
     grab.getContext('2d').drawImage(video, 0, 0, grab.width, grab.height);
-    lastShot = performance.now(); lastDir = s.d; sending++;
+    lastShot = performance.now(); lastDir = s.d; wanted = 0; sending++;
+    stage.classList.add('shot');                         // кратко примигване: „снимах“
+    setTimeout(() => stage.classList.remove('shot'), 160);
     try{
-      state = await post(`/api/scan/${scan.id}/frame`, {jpeg: grab.toDataURL('image/jpeg', 0.8), alpha: s.a, beta: s.b, gamma: s.g,
+      state = await post(`/api/scan/${scan.id}/frame`, {jpeg: grab.toDataURL('image/jpeg', 0.82), alpha: s.a, beta: s.b, gamma: s.g,
         screen: screen.orientation?.angle ?? 0});
       navigator.vibrate?.(10);
     }catch(er){ toast(er.message); }
@@ -189,18 +270,30 @@ export function run({scan, stream, samples, post, toast, done}){
     if(auto.room) view.setRoom(auto.room);
     if(finishing) return;
     const now = performance.now();
-    if(s.speed > 70){ title.textContent = t('По-бавно'); hint.textContent = t('При бързо движение кадрите са размазани.'); }
+    if(s.speed > 55){ title.textContent = t('По-бавно'); hint.textContent = t('При бързо движение кадрите са размазани.'); }
     else if(n >= 110){ title.textContent = t('Кадрите са достатъчно'); hint.textContent = t('Натиснете „Готово“.'); }
-    else if(n < 6){ title.textContent = t('Снимам…'); hint.textContent = t('Обикаляйте бавно из стаята и насочвайте телефона навсякъде — стени, под, таван, мебели от различни страни.'); }
-    else if(!auto.mesh){ title.textContent = t('Строя модела…'); hint.textContent = t('Продължавайте да обикаляте — първият модел идва след няколко секунди.'); }
+    else if(n < 6){ title.textContent = t('Снимам…'); hint.textContent = t('Движете телефона бавно и го задържайте за миг — снима само когато картината е остра. Обиколете стени, под, таван и мебелите от различни страни.'); }
+    else if(!auto.mesh){ title.textContent = t('Строя модела…'); hint.textContent = t('Продължавайте — първият модел идва след няколко секунди в прозорчето.'); }
     else {
       title.textContent = t('Моделът расте');
       hint.textContent = !auto.floor ? t('Насочете телефона и към пода — по него се мери мащабът.')
-        : t('Дупките в модела още не са заснети — насочете натам. Може да ходите. Когато сте доволни — „Готово“.');
+        : t('Вижте модела в прозорчето (докоснете го, за да го уголемите). Дупките още не са заснети. Когато сте доволни — „Готово“.');
     }
-    // нов кадър: при ново гледане (≥ 10°) или след време (човекът може да се е преместил)
+    // Нов кадър: при ново гледане (≥ 14°) или след време (човекът може да се е преместил) — и само остър.
+    // Щом дойде време за кадър, се чака най-острият миг: картината да е близо до най-острото от последните
+    // секунда-две. Ако не дойде до 1,2 s — снима се каквото има.
     const turned = lastDir ? angleBetween(lastDir, s.d) : 180;
-    if(s.speed < 40 && sending < 2 && n < 110 && video.videoWidth && now - lastShot > 700 && (turned >= 10 || now - lastShot > 2200)) shoot(s);
+    if(video.videoWidth){
+      sharp.push({at: now, v: sharpness()});
+      while(sharp.length && now - sharp[0].at > 1800) sharp.shift();
+    }
+    const due = sending < 2 && n < 110 && video.videoWidth && now - lastShot > 900 && (turned >= 14 || now - lastShot > 3200);
+    if(!due) wanted = 0;
+    else {
+      if(!wanted) wanted = now;
+      const best = Math.max(...sharp.map(x => x.v)), current = sharp.at(-1).v;
+      if(s.speed < 30 && (current >= 0.85 * best || now - wanted > 1200)) shoot(s);
+    }
   }
   $('#auto-done').onclick = async () => {
     finishing = true;
@@ -213,5 +306,6 @@ export function run({scan, stream, samples, post, toast, done}){
     finishing = false;
   };
   requestAnimationFrame(tick);
-  return {stop(){ running = false; view.dispose(); }, state: () => state};
+  return {stop(){ running = false; stage.removeEventListener('click', swap); stage.classList.remove('scan-video', 'swap', 'shot'); view.dispose(); },
+    state: () => state};
 }

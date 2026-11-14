@@ -99,3 +99,11 @@
 .scan-auto-row #auto-walk{min-width:0;padding:0 14px;height:52px;font-size:.92rem}
 .scan-auto-row #auto-walk.on{background:#fff;border-color:#fff;color:var(--text)}
 .scan-auto-row span{flex:1;min-width:0}
+
+/* „като видео“: на екрана е това, което вижда камерата; моделът е в прозорче (докосване ги разменя) */
+.scan-auto.scan-video:not(.swap) video{inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:0}
+.scan-auto.scan-video:not(.swap) #cloud{inset:auto 12px calc(84px + env(safe-area-inset-bottom)) auto;width:46vw;height:34vh;border-radius:8px;
+  border:1px solid rgba(255,255,255,.55);z-index:1}
+.scan-auto.scan-video .scan-toast{left:12px;right:calc(46vw + 24px)}
+.scan-auto.scan-video.swap .scan-toast{left:calc(26vw + 24px);right:12px}
+.scan-auto.scan-video.shot::after{content:"";position:absolute;inset:0;border:5px solid #fff;pointer-events:none;z-index:3}

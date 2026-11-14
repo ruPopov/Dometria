@@ -1944,6 +1944,18 @@ def направи_обработчик(данни: Данни, опашка: О
                     if части[2:] == ["latest"]:
                         s = scan.latest(номер)
                         return self._json({"scan": scan.state(s) if s else None})
+                    if len(части) == 5 and части[3] == "image" and части[4].isdigit():   # кадър — за картината върху модела
+                        from core import scan_video
+
+                        тяло = scan_video.image(части[2], номер, int(части[4]))
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/jpeg")
+                        self.send_header("Content-Length", str(len(тяло)))
+                        self.send_header("Cache-Control", "private, max-age=3600")
+                        self.end_headers()
+                        if self.command != "HEAD":
+                            self.wfile.write(тяло)
+                        return None
                     if len(части) == 4 and части[3] == "mesh":       # моделът от сканирането „като видео“
                         from core import scan_video
 

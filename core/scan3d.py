@@ -1017,6 +1017,10 @@ def add_frame(scan_id: str, owner: int, data: dict) -> dict:
             екран = 0.0
         s["frames"].append({"angles": ъгли + ([екран] if екран in (90.0, 180.0, 270.0, -90.0) else []), "state": "queued",
                             **({"walk": True} if data.get("walk") else {})})
+        if s.get("video"):                               # размазаните кадри не влизат в модела (scan_video.избери)
+            from core import scan_video
+
+            s["frames"][-1]["sharp"] = scan_video.острота(байтове)
         scan._save(s)
     if s.get("video"):                                   # „като видео“: кадрите се обработват заедно, на партиди
         from core import scan_video

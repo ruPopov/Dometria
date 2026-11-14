@@ -109,13 +109,27 @@ def test_моделът_на_живо_е_в_метри_и_по_отвеса(ст
     assert състояние["video"] and състояние["mesh"] == 1 and състояние["ready"] and състояние["floor"]
     assert all(к["state"] == "ok" for к in s["frames"]) and sum(1 for к in s["frames"] if к["used"]) == 14
     парче = scan_video.mesh(стая["id"], 7, 0)
-    assert парче[:4] == b"DSM1"
-    версия, nv, nt = struct.unpack("<III", парче[4:16])
-    assert версия == 1 and nv > 5000 and nt > 8000 and len(парче) == 16 + nv * 9 + nt * 12
-    V = np.frombuffer(парче, "<i2", nv * 3, 16).reshape(-1, 3).astype(float)
+    assert парче[:4] == b"DSM2"
+    м = scan_video.разчети(парче)
+    nv, nt = len(м["V"]), len(м["F"])
+    assert м["version"] == 1 and nv > 5000 and nt > 8000 and len(парче) == м["size"]
+    V = м["V"].astype(float)
+    # картината върху модела: всяко триъгълниче е от ЕДИН кадър (не смес), почти всички имат такъв
+    assert len(м["frames"]) == 14 and set(м["frames"]) <= set(range(26))
+    с_кадър = м["label"] < 255
+    assert с_кадър.mean() > 0.85 and м["label"][с_кадър].max() < 14
+    assert 0 <= м["uv"][с_кадър].min() and м["uv"][с_кадър].max() <= 1
+    # съседните триъгълничета най-често са от един и същ кадър — няма шарена мозайка
+    гласове = np.zeros((nv, 14))
+    np.add.at(гласове, (м["F"][с_кадър].ravel(), np.repeat(м["label"][с_кадър], 3)), 1)
+    най_чест = np.argmax(гласове, axis=1)[м["F"][с_кадър]]
+    съгласни = (най_чест == м["label"][с_кадър][:, None]).all(axis=1).mean()
+    assert съгласни > 0.8, съгласни
+    # и кадърът, от който е, наистина се сваля
+    assert scan_video.image(стая["id"], 7, int(м["frames"][0]))[:2] == b"\xff\xd8"
     # подът е на нулата, таванът — на своите 2,64 м: мащабът и отвесът са намерени
     assert abs(float(np.percentile(V[:, 2], 2))) < 60 and abs(float(np.percentile(V[:, 2], 98)) - Т.ТАВАН) < 90
-    assert scan_video.mesh(стая["id"], 7, 1)[8:16] == struct.pack("<II", 0, 0)   # няма по-нов
+    assert scan_video.mesh(стая["id"], 7, 1)[8:20] == struct.pack("<III", 0, 0, 0)   # няма по-нов
     with pytest.raises(KeyError):
         scan_video.mesh(стая["id"], 8, 0)                                  # чужд профил
     # мястото на човека — последният кадър от обиколката (спрямо първия, който е над началото)
@@ -138,6 +152,16 @@ def test_от_обиколката_до_план_на_dometria(стая):
     assert len(project.walls) == 4 and len(поставени) >= 1
 
 
+def test_размазаните_кадри_отстъпват_на_остри(стая):
+    кадри = scan.load(стая["id"])["frames"]
+    assert all(к["sharp"] > 0 for к in кадри)                              # остротата се мери при получаването
+    # бавно завъртане, кадър на всеки 6°; всеки втори е размазан от движението
+    кадри = [{"state": "ok", "angles": Т.ъгли(6.0 * i, -10.0), "sharp": 2.0 if i % 2 else 10.0} for i in range(60)]
+    избрани = scan_video.избери(кадри, 14)
+    assert len(избрани) == 14 and 0 in избрани
+    assert sum(1 for i in избрани if i % 2 == 0) >= 12, избрани           # почти всички избрани са острите
+
+
 def test_малко_кадри_не_стигат(tmp_path, monkeypatch):
     monkeypatch.setattr(scan, "SCANS", tmp_path)
     monkeypatch.setattr(scan_video, "нов_кадър", lambda scan_id: None)
@@ -146,3 +170,29 @@ def test_малко_кадри_не_стигат(tmp_path, monkeypatch):
     assert scan_video._пас(s["id"], scan_video.НА_ЖИВО) is False and scan.state(scan.load(s["id"]))["auto"]["mesh"] == 0
     with pytest.raises(scan_video.ScanError, match="твърде малко"):
         scan3d.outline(s["id"], 7)
+
+
+def test_зле_наместен_кадър_отпада(стая, monkeypatch):
+    """Мрежата понякога слага кадър на грешно място (гола стена, размазано): посоката му не съвпада със
+    сензора. Такъв кадър не влиза в модела и на негово място се взима друг."""
+    истинска = scan_video.много_кадри
+
+    def с_грешка(снимки, сведения):
+        D, conf, външни, K = истинска(снимки, сведения)
+        for k, к in enumerate(сведения):
+            if к["номер"] in (7, 15):                        # завъртян на ~80° и преместен
+                a = math.radians(80)
+                R = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]], np.float32)
+                външни[k, :, :3] = R @ външни[k, :, :3]
+                външни[k, :, 3] += [0.4, 0.0, 0.3]
+        return D, conf, външни, K
+
+    monkeypatch.setattr(scan_video, "много_кадри", с_грешка)
+    състояние = scan3d.outline(стая["id"], 7)
+    кадри = scan.load(стая["id"])["frames"]
+    отпаднали = {i for i, к in enumerate(кадри) if к.get("bad")}
+    assert отпаднали and отпаднали <= {7, 15}                              # само развалените, и то които са били пробвани
+    assert not кадри[7]["used"] and not кадри[15]["used"]                  # никой развален не е в модела
+    assert състояние["auto"]["dropped"] == len(отпаднали)
+    for има, трябва in zip(sorted(w["length_mm"] for w in състояние["walls"]), [3600, 3600, 4600, 4600]):
+        assert abs(има - трябва) < 0.05 * трябва, състояние["walls"]      # стаята пак е вярна

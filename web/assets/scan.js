@@ -241,7 +241,7 @@ async function startPhone(){
         try{ motion = await DeviceOrientationEvent.requestPermission(); }catch{ motion = 'unknown'; }
       }
       let stream;
-      try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}, audio: false}); }
+      try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 960}}, audio: false}); }
       catch{ throw new Error(t('Няма достъп до камерата. Разрешете я за този сайт и опитайте пак.')); }
       $('#cam').srcObject = stream;
       addEventListener('deviceorientation', ev => {

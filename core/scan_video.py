@@ -19,6 +19,10 @@
    сензора на телефона (посоката на всеки кадър срещу тази от мрежата — `_отвес`). Метрите:
    подът е най-ниската плътна хоризонтална равнина, а телефонът е на въведената височина над
    нея — ЕДНО число за цялата сцена (преди беше по едно на кадър и всяко можеше да сбърка).
+   Картината върху модела не е усреднен цвят: всяко триъгълниче взема снимката си от ЕДИН
+   кадър — този, който го гледа най-отпред, най-отблизо и е най-остър (`текстурирай`; идеята е
+   на mvs-texturing / OpenMVS TextureMesh). Усредняването по кубчета размазва и наслагва
+   кадрите един върху друг — това видя човекът при първата проба.
 4. **Моделът.** Всички кадри се сливат в обем (TSDF, кубчета 4 см): всяка точка от
    дълбочината казва „тук има повърхност“, много кадри се усредняват, шумът се изглажда. От
    обема се вади мрежа от триъгълници (marching cubes) с цвят — това вижда човекът, на живо.
@@ -264,10 +268,66 @@ class Сцена:
         цвят[о["Wc"][i] <= 0] = 150
         свят = (върхове + 0.5) * КЛЕТКА + о["долу"]
         self.точки = свят.astype(np.float32)
+        self.стени_, self.цветове = стени.astype(np.int64), np.clip(цвят, 0, 255).astype(np.uint8)
         self.версия += 1
-        self.мрежа = (b"DSM1" + struct.pack("<III", self.версия, len(свят), len(стени))
-                      + np.clip(np.rint(свят), -32000, 32000).astype("<i2").tobytes()
-                      + np.clip(цвят, 0, 255).astype(np.uint8).tobytes() + стени.astype("<u4").tobytes())
+        self._опаковай([], np.full(len(стени), 255, np.uint8), np.zeros((len(стени), 3, 2), np.float32))
+
+    def _опаковай(self, кадри: list[int], етикет: np.ndarray, uv: np.ndarray) -> None:
+        """'DSM2', версия, върхове, триъгълници, кадри (u32) | номерата на кадрите u16 | x,y,z i16 (мм) | r,g,b u8 |
+        номера на върховете u32 | за всеки триъгълник: от кой кадър е (u8; 255 — от никой) | u,v u16 за трите му върха."""
+        self.мрежа = (b"DSM2" + struct.pack("<IIII", self.версия, len(self.точки), len(self.стени_), len(кадри))
+                      + np.asarray(кадри, "<u2").tobytes()
+                      + np.clip(np.rint(self.точки), -32000, 32000).astype("<i2").tobytes() + self.цветове.tobytes()
+                      + self.стени_.astype("<u4").tobytes() + етикет.astype(np.uint8).tobytes()
+                      + np.clip(np.rint(uv * 65535), 0, 65535).astype("<u2").tobytes())
+
+    def текстурирай(self, ред: list[int]) -> None:
+        """За всяко триъгълниче — от кой кадър да вземе картината си, и къде в него.
+
+        Кадърът трябва да вижда и трите върха (вътре в снимката и на дълбочината, която самият кадър
+        е измерил там — иначе нещо го закрива). Измежду такива печели този, който гледа най-отпред,
+        най-отблизо, с триъгълника по-близо до средата на снимката, и е по-остър. Накрая съседите се
+        изглаждат, за да няма шарена мозайка от кадри с различна светлина."""
+        V, F = self.точки.astype(np.float64), self.стени_
+        nk, nv, nt = len(ред), len(V), len(F)
+        if not nk or not nt:
+            return
+        UV = np.zeros((nk, nv, 2), np.float32)
+        точки = np.zeros((nk, nt), np.float32)
+        център = V[F].mean(axis=1)
+        нормала = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+        нормала /= np.maximum(np.linalg.norm(нормала, axis=1, keepdims=True), 1e-9)
+        острота = np.array([self.кадри[i].get("острота", 1.0) for i in ред])
+        острота = np.clip(острота / max(float(np.median(острота)), 1e-6), 0.4, 1.6)
+        for k, i in enumerate(ред):
+            к = self.кадри[i]
+            око = self.в_света(к["c2w"][:3, 3])
+            Xc = (V - око) @ (self.Q @ к["c2w"][:3, :3])           # в осите на камерата (мм)
+            z = np.where(Xc[:, 2] > 80, Xc[:, 2], np.inf)
+            H, W = к["D"].shape
+            u, v = к["K"][0, 0] * Xc[:, 0] / z + к["K"][0, 2], к["K"][1, 1] * Xc[:, 1] / z + к["K"][1, 2]
+            вътре = np.isfinite(z) & (u > 3) & (u < W - 3) & (v > 3) & (v < H - 3)
+            мерено = к["D"][np.clip(v, 0, H - 1).astype(int), np.clip(u, 0, W - 1).astype(int)] * self.мащаб
+            видим = вътре & (np.abs(мерено - Xc[:, 2]) < np.maximum(90.0, 0.05 * Xc[:, 2]))
+            UV[k] = np.stack([u / W, v / H], axis=1)
+            към = око - център
+            далеч = np.linalg.norm(към, axis=1)
+            отпред = np.abs(np.einsum("ij,ij->i", нормала, към)) / np.maximum(далеч, 1e-6)
+            среда = ((UV[k][F].mean(axis=1) - 0.5) ** 2).sum(axis=1) * 2
+            точки[k] = np.where(видим[F].all(axis=1), (0.15 + отпред) * (1 - 0.6 * np.clip(среда, 0, 1)) * острота[k] / (1 + далеч / 4000), -1)
+        етикет = np.argmax(точки, axis=0)
+        има = точки[етикет, np.arange(nt)] > 0
+        for _ in range(3):                                         # съседите се разбират: връх → най-честият кадър около него
+            гласове = np.zeros((nv, nk), np.float32)
+            np.add.at(гласове, (F[има].ravel(), np.repeat(етикет[има], 3)), 1.0)
+            на_връх = np.argmax(гласове, axis=1)[F]                # (nt, 3)
+            предложен = np.where(на_връх[:, 1] == на_връх[:, 2], на_връх[:, 1], на_връх[:, 0])
+            става = точки[предложен, np.arange(nt)] > 0.6 * np.maximum(точки[етикет, np.arange(nt)], 1e-6)
+            етикет = np.where(става, предложен, етикет)
+            има = точки[етикет, np.arange(nt)] > 0
+        uv = UV[етикет[:, None], F]                                # (nt, 3, 2)
+        uv[~има] = 0
+        self._опаковай(ред, np.where(има, етикет, 255), uv)
 
 
 _сцени: dict[str, Сцена] = {}
@@ -310,7 +370,7 @@ def сцена_на(s: dict) -> Сцена:
 def избери(frames: list, брой: int) -> list[int]:
     """Кои кадри влизат в паса: разпръснати по посока и по време (при ходене една и съща посока
     от друго място е нов изглед). Първият кадър е винаги вътре — той държи началото на света."""
-    кои = [i for i, к in enumerate(frames) if к["state"] != "rejected"]
+    кои = [i for i, к in enumerate(frames) if к["state"] != "rejected" and not к.get("bad")]
     if len(кои) <= брой:
         return кои
     оси = np.array([-scan3d.матрица(*frames[i]["angles"])[:, 2] for i in кои])
@@ -322,7 +382,47 @@ def избери(frames: list, брой: int) -> list[int]:
         j = int(np.argmax(най_близо))
         избрани.append(j)
         най_близо = np.minimum(най_близо, разст[j])
-    return sorted(кои[j] for j in избрани)
+    # размазан кадър се сменя с по-остър съсед, гледащ почти същото (до два кадъра встрани, до 16°)
+    остри = np.array([frames[i].get("sharp", 1.0) for i in кои])
+    заети = set(избрани)
+    for място, j in enumerate(избрани[1:], 1):
+        съседи = [q for q in range(max(0, j - 2), min(len(кои), j + 3)) if q not in заети and float(оси[q] @ оси[j]) > math.cos(math.radians(16))]
+        if съседи:
+            най = max(съседи, key=lambda q: остри[q])
+            if остри[най] > 1.25 * остри[j]:
+                заети.discard(j)
+                заети.add(най)
+                избрани[място] = най
+    return sorted(кои[j] for j in set(избрани))
+
+
+def острота(jpeg: bytes) -> float:
+    """Колко е остър кадърът (средният модул на лапласиана върху умалено сиво копие) — размазаните от движение са ниско."""
+    import io
+
+    from PIL import Image
+
+    with Image.open(io.BytesIO(jpeg)) as снимка:
+        g = np.asarray(снимка.convert("L").resize((240, 320) if снимка.size[1] >= снимка.size[0] else (320, 240)), np.float32)
+    return round(float(np.abs(g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]).mean()), 2)
+
+
+def разчети(парче: bytes) -> dict:
+    """Моделът от `mesh()` обратно в масиви — за тестовете и пробите."""
+    версия, nv, nt, nk = struct.unpack("<IIII", парче[4:20])
+    от = 20
+    кадри = np.frombuffer(парче, "<u2", nk, от)
+    от += nk * 2
+    V = np.frombuffer(парче, "<i2", nv * 3, от).reshape(-1, 3)
+    от += nv * 6
+    C = np.frombuffer(парче, np.uint8, nv * 3, от).reshape(-1, 3)
+    от += nv * 3
+    F = np.frombuffer(парче, "<u4", nt * 3, от).reshape(-1, 3)
+    от += nt * 12
+    етикет = np.frombuffer(парче, np.uint8, nt, от)
+    от += nt
+    uv = np.frombuffer(парче, "<u2", nt * 6, от).reshape(-1, 3, 2) / 65535
+    return {"version": версия, "V": V, "C": C, "F": F, "frames": кадри, "label": етикет, "uv": uv, "size": от + nt * 12}
 
 
 # --- пасовете --------------------------------------------------------------------------
@@ -369,33 +469,100 @@ def _бележка(scan_id: str, текст: str) -> None:
         scan._save(s)
 
 
+def зле_наместени(кадри: list, D, K, c2w) -> set[int]:
+    """Кои кадри мрежата е сложила на грешно място. Върху истинска обиколка (iPhone, 14.11.2026) 9 от 24
+    кадъра излязоха завъртени на 55–176° спрямо това, което телефонът казва, че е гледал — оттам
+    предметите в модела се удвояваха. Две независими проверки:
+
+    1. посоката на кадъра от мрежата срещу тази от сензора (след общото подравняване по отвеса):
+       над 15° и над 2,5 пъти обичайното за тази обиколка — грешен;
+    2. точките на кадъра, погледнати от другите кадри: ако стоят „във въздуха“ пред това, което
+       другите са измерили там, кадърът не се съгласува с тях (под 35 % съгласие при достатъчно общо)."""
+    n = len(кадри)
+    if n < 5:
+        return set()
+    обърни = np.diag([1.0, -1.0, -1.0])
+    двойки = [(c2w[k][:, :3] @ обърни, scan3d.матрица(*кадри[k]["angles"])) for k in range(n)]
+    ъгли = np.zeros(n)
+    кои = np.ones(n, bool)
+    for _ in range(3):                                    # подравняването се смята само от съгласните
+        A = sum(двойки[k][1] @ двойки[k][0].T for k in range(n) if кои[k])
+        U, _, Vt = np.linalg.svd(A)
+        Q = U @ np.diag([1, 1, np.linalg.det(U @ Vt)]) @ Vt
+        ъгли = np.array([math.degrees(math.acos(np.clip((np.trace((Q @ a).T @ b) - 1) / 2, -1, 1))) for a, b in двойки])
+        кои = ъгли <= max(float(np.median(ъгли)), 6.0)
+    лоши = {k for k in range(n) if ъгли[k] > max(15.0, 2.5 * float(np.median(ъгли)))}
+    H, W = D.shape[1:]
+    for a in range(n):
+        if a in лоши:
+            continue
+        Pa = точки_на(D[a], K[a], c2w[a], 6).reshape(-1, 3)
+        общо = съвпадат = 0
+        for b in range(n):
+            if a == b or b in лоши:
+                continue
+            Xc = (Pa - c2w[b][:, 3]) @ c2w[b][:, :3]
+            z = Xc[:, 2]
+            with np.errstate(divide="ignore", invalid="ignore"):
+                u, v = K[b][0, 0] * Xc[:, 0] / z + K[b][0, 2], K[b][1, 1] * Xc[:, 1] / z + K[b][1, 2]
+            вътре = (z > 1e-6) & (u > 2) & (u < W - 2) & (v > 2) & (v < H - 2)
+            if вътре.sum() < 60:
+                continue
+            мерено = D[b][v[вътре].astype(int), u[вътре].astype(int)]
+            на_място = np.abs(z[вътре] - мерено) < 0.06 * мерено
+            общо += int((z[вътре] < мерено * 0.90).sum() + на_място.sum())     # зад измереното е закрито — не се брои
+            съвпадат += int(на_място.sum())
+        if общо > 800 and съвпадат < 0.35 * общо:
+            лоши.add(a)
+    return лоши
+
+
 def _пас(scan_id: str, брой: int, задължително: bool = False) -> bool:
     """Един общ пас върху подбраните кадри → нов модел. Връща дали междувременно са дошли още кадри."""
     s = scan.load(scan_id)
     n = len(s["frames"])
     if n < ПЪРВИ_ПАС_ОТ or (not задължително and n - s.get("video_built", 0) < НОВ_ПАС_ПРИ) or s.get("plan"):
         return False
-    кои = избери(s["frames"], брой)
+    отпаднали: set[int] = set()
     with _пас_ключ:
         t = time.monotonic()
-        първи = _подготви_кадър(scan_id, кои[0])
-        снимки = np.stack([първи] + [_подготви_кадър(scan_id, i, (първи.shape[1], първи.shape[0])) for i in кои[1:]])
-        D, conf, външни, K = много_кадри(снимки, [{"номер": i, **s["frames"][i], "h": s["h"]} for i in кои])
+        # Окончателният пас се повтаря до три пъти: зле наместените кадри отпадат, на тяхно място влизат
+        # други и всичко се гледа заедно наново. На живо — веднъж; отпадналите не влизат в следващия пас.
+        for опит in range(3 if брой >= НАКРАЯ else 1):
+            кои = избери(s["frames"], брой)
+            if len(кои) < 4:
+                break
+            първи = _подготви_кадър(scan_id, кои[0])
+            снимки = np.stack([първи] + [_подготви_кадър(scan_id, i, (първи.shape[1], първи.shape[0])) for i in кои[1:]])
+            D, conf, външни, K = много_кадри(снимки, [{"номер": i, **s["frames"][i], "h": s["h"]} for i in кои])
+            c2w = np.zeros((len(кои), 3, 4))
+            for k in range(len(кои)):
+                R, tt = външни[k][:, :3], външни[k][:, 3]
+                c2w[k, :, :3], c2w[k, :, 3] = R.T, -R.T @ tt
+            лоши_тук = зле_наместени([s["frames"][i] for i in кои], D, K, c2w)
+            for k in лоши_тук:
+                s["frames"][кои[k]]["bad"] = True
+                отпаднали.add(кои[k])
+            if len(лоши_тук) < 2 or len(кои) - len(лоши_тук) < 5:
+                break
+        добри = [k for k in range(len(кои)) if k not in лоши_тук]
         сцена = Сцена(s["h"])
-        for k, i in enumerate(кои):
-            R, tt = външни[k][:, :3], външни[k][:, 3]
-            c2w = np.zeros((3, 4))
-            c2w[:, :3], c2w[:, 3] = R.T, -R.T @ tt
+        for k in добри:
+            i = кои[k]
             лоши = _ръбове(D[k]) | (conf[k] < np.percentile(conf[k], 12)) | ~np.isfinite(D[k]) | (D[k] <= 0)
             u, v = np.meshgrid(np.linspace(-1, 1, D[k].shape[1]), np.linspace(-1, 1, D[k].shape[0]))
-            сцена.кадри[i] = {"D": D[k].astype(np.float32), "K": K[k].astype(np.float64), "c2w": c2w, "rgb": снимки[k], "лоши": лоши,
-                              "R": scan3d.матрица(*s["frames"][i]["angles"]),
+            сцена.кадри[i] = {"D": D[k].astype(np.float32), "K": K[k].astype(np.float64), "c2w": c2w[k], "rgb": снимки[k], "лоши": лоши,
+                              "R": scan3d.матрица(*s["frames"][i]["angles"]), "острота": s["frames"][i].get("sharp", 1.0),
                               "тегло": (np.clip(1 - (u * u + v * v) / 2, 0.15, 1.0)
                                         * np.clip(conf[k] / max(float(np.median(conf[k])), 1e-6), 0.3, 1.5)).astype(np.float32)}
-        сцена.начало = сцена.кадри[кои[0]]["c2w"][:3, 3].copy()       # първият кадър е над (0, 0) — светът не скача между пасовете
-        сцена._отвес()
-        сцена.построй([], True)
-        сцена.камери = np.array([сцена.камера(i) for i in кои])
+        в_модела = [кои[k] for k in добри]
+        if len(в_модела) >= 3:
+            сцена.начало = сцена.кадри[в_модела[0]]["c2w"][:3, 3].copy()   # първият кадър е над (0, 0) — светът не скача между пасовете
+            сцена._отвес()
+            сцена.построй([], True)
+            if сцена.мрежа:
+                сцена.текстурирай(в_модела)
+            сцена.камери = np.array([сцена.камера(i) for i in в_модела])
         стара = сцена_на(s)
         сцена.версия = стара.версия + 1 if сцена.мрежа else стара.версия
         if сцена.мрежа:
@@ -412,7 +579,9 @@ def _пас(scan_id: str, брой: int, задължително: bool = False)
         for i, к in enumerate(s["frames"][:n]):
             if к["state"] == "queued":
                 к["state"] = "ok"
-            к["used"] = i in кои
+            к["used"] = i in в_модела
+            if i in отпаднали:
+                к["bad"] = True
         s["video_built"], s["video_notes"], s["video_ms"] = n, сцена.бележки, round((time.monotonic() - t) * 1000)
         s.pop("video_error", None)
         scan._save(s)
@@ -421,7 +590,7 @@ def _пас(scan_id: str, брой: int, задължително: bool = False)
 
 def mesh(scan_id: str, owner: int, since: int, seconds: float = 0.0) -> bytes:
     """Моделът (мрежа от триъгълници), ако е по-нов от `since`; със `seconds` — чака да стане.
-    'DSM1', версия u32, върхове u32, триъгълници u32 | x,y,z i16 (мм) | r,g,b u8 | номера u32."""
+    Форматът 'DSM2' е описан в Сцена._опаковай."""
     s = scan.load(scan_id)
     if s["owner"] != owner or not s.get("video"):
         raise KeyError(scan_id)
@@ -430,7 +599,15 @@ def mesh(scan_id: str, owner: int, since: int, seconds: float = 0.0) -> bytes:
     while сцена.версия <= since and time.monotonic() < край:
         with _ново:
             _ново.wait(min(2.0, max(0.05, край - time.monotonic())))
-    return сцена.мрежа if сцена.версия > since else b"DSM1" + struct.pack("<III", сцена.версия, 0, 0)
+    return сцена.мрежа if сцена.версия > since else b"DSM2" + struct.pack("<IIII", сцена.версия, 0, 0, 0)
+
+
+def image(scan_id: str, owner: int, номер: int) -> bytes:
+    """Кадърът, както е дошъл от телефона — картината върху модела се взима от него."""
+    s = scan.load(scan_id)
+    if s["owner"] != owner or not s.get("video") or not 0 <= номер < len(s["frames"]):
+        raise KeyError(scan_id)
+    return (scan.SCANS / scan_id / f"k{номер:03d}.jpg").read_bytes()
 
 
 def summary(s: dict) -> dict:
@@ -443,6 +620,7 @@ def summary(s: dict) -> dict:
             "mesh": сцена.версия, "pos": [round(float(v)) for v in сцена.камери[-1]] if len(сцена.камери) else None,
             "floor": сцена.под_приет, "ready": len(добри) >= 12 and bool(сцена.мрежа), "outlined": bool(s.get("outlined")),
             "notes": list(s.get("video_notes", [])), **({"error": s["video_error"]} if s.get("video_error") else {}),
+            "dropped": sum(1 for к in s.get("frames", []) if к.get("bad")),
             "room": {"corners": [[round(x + начало[0]), round(y + начало[1])] for x, y in стая["ъгли"]],
                      "ceiling": round(стая["таван"]) if стая["таван"] else None} if стая else None,
             "epoch": 0, "tick": 0, "found": bool(s.get("outlined")), "coverage": {"low": [], "high": []},
