@@ -707,9 +707,17 @@
  "Насочете телефона и към пода — по него се мери мащабът.": "Point the phone at the floor too — the scale is measured from it.",
  "Дупките в модела още не са заснети — насочете натам. Може да ходите. Когато сте доволни — „Готово“.": "The holes in the model are not captured yet — point there. You may walk. When you are happy — “Done”.",
  "Строя окончателния модел…": "Building the final model…",
- "Всички кадри се гледат заедно още веднъж — около половин минута.": "All frames are looked at together once more — about half a minute.",
  "Сканира се „{име}“ — {стая}. Моделът се обновява на всеки десетина секунди; въртете го с мишката.": "Scanning “{име}” — {стая}. The model refreshes every ten seconds or so; rotate it with the mouse.",
  "Движете телефона бавно и го задържайте за миг — снима само когато картината е остра. Обиколете стени, под, таван и мебелите от различни страни.": "Move the phone slowly and hold it still for a moment — it only shoots when the picture is sharp. Cover the walls, floor, ceiling and the furniture from different sides.",
  "Продължавайте — първият модел идва след няколко секунди в прозорчето.": "Keep going — the first model arrives in the small window in a few seconds.",
- "Вижте модела в прозорчето (докоснете го, за да го уголемите). Дупките още не са заснети. Когато сте доволни — „Готово“.": "Check the model in the small window (tap it to enlarge). The holes are not captured yet. When you are happy — “Done”."
+ "Празно е пред вас": "It is empty in front of you",
+ "Завъртете се наляво": "Turn left",
+ "Завъртете се надясно": "Turn right",
+ "Насочете телефона надолу, към пода — там още е празно (червеното в кръга).": "Point the phone down at the floor — it is still empty there (red in the ring).",
+ "Насочете телефона нагоре, към тавана — там още е празно (червеното в кръга).": "Point the phone up at the ceiling — it is still empty there (red in the ring).",
+ "Дръжте телефона изправен — там още е празно (червеното в кръга).": "Hold the phone upright — it is still empty there (red in the ring).",
+ "Ако има мебел с празна страна, заобиколете я.": "If a piece of furniture has an empty side, walk around it.",
+ "Всичко наоколо е заснето": "Everything around is captured",
+ "Вижте модела в прозорчето. Ако някоя мебел има празна страна, заобиколете я и я снимайте. После „Готово“.": "Check the model in the small window. If a piece of furniture has an empty side, walk around it and capture it. Then “Done”.",
+ "Всички кадри се гледат заедно още веднъж и към модела се добавят останалите — една-две минути.": "All frames are looked at together once more and the rest are added to the model — a minute or two."
 }

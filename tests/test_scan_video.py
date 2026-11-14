@@ -146,6 +146,10 @@ def test_от_обиколката_до_план_на_dometria(стая):
         assert abs(има - трябва) < 0.05 * трябва, състояние["walls"]
     assert abs(състояние["ceiling_mm"] - Т.ТАВАН) < 90
     assert "sofa" in {f["category"] for f in състояние["furniture"]}
+    кадри = scan.load(стая["id"])["frames"]
+    assert sum(1 for к in кадри if к["used"]) == 26                       # 24 в общия пас + останалите два, добавени към модела
+    покритие = състояние["auto"]["cover"]
+    assert set(покритие) == {"low", "mid", "high"} and all(len(v) == 16 for v in покритие.values()) and sum(покритие["mid"]) >= 14
     assert състояние["auto"]["outlined"] and len(състояние["auto"]["room"]["corners"]) == 4
     assert "много кадри" in състояние["accuracy"]
     project, поставени, _ = scan.to_project(scan.load(стая["id"]), load())

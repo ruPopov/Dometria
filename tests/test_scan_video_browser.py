@@ -83,8 +83,8 @@ def test_обикаляш_и_моделът_расте(сайт):
         t.click("#start-go")
         t.wait_for_selector("#auto:not([hidden])")                  # направо снимане — нищо не се посочва
         t.wait_for_function("document.querySelector('#cam2').srcObject !== null")
-        assert t.is_hidden("#ring") and t.is_hidden("#auto-walk")
-        t.wait_for_function("document.querySelector('#auto-title').textContent.includes('расте')", timeout=60000)   # първият модел
+        assert t.is_visible("#ring") and t.is_hidden("#auto-walk")
+        t.wait_for_function("/расте|Завъртете|Празно|заснето/.test(document.querySelector('#auto-title').textContent)", timeout=60000)   # първият модел
         к.wait_for_selector("#watch-cloud:not([hidden])", timeout=15000)
         t.wait_for_function("parseInt(document.querySelector('#auto-count').textContent) >= 36", timeout=90000)
         t.wait_for_function("document.querySelector('#auto-done').classList.contains('go')", timeout=30000)

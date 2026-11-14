@@ -205,7 +205,30 @@ export function run({scan, stream, samples, post, toast, done}){
   const grab = document.createElement('canvas'), small = document.createElement('canvas');
   small.width = 120; small.height = 160;
   const sharp = [];                                      // остротата на последните мигове — за да се хване най-острият
-  $('#ring').hidden = true; $('#auto-walk').hidden = true;
+  $('#ring').hidden = false; $('#auto-walk').hidden = true;
+  /* Кръгът „какво е заснето“ около човека: вътре — към пода, в средата — на височината на очите, вън — към тавана.
+     Зеленото е в модела, червеното е празно; нагоре е накъдето гледа телефонът. */
+  function ring(cover, yaw){
+    const canvas = $('#ring'), c = canvas.getContext('2d'), S = canvas.width, m = S / 2;
+    c.clearRect(0, 0, S, S);
+    [['low', 0.16, 0.26], ['mid', 0.28, 0.37], ['high', 0.39, 0.47]].forEach(([band, r0, r1]) => cover[band].forEach((ok, i) => {
+      const a0 = -Math.PI / 2 - ((-180 + 22.5 * (i + 1)) - yaw) * Math.PI / 180, a1 = a0 + 22.5 * Math.PI / 180;
+      c.beginPath(); c.arc(m, m, S * r1, a0 + 0.03, a1 - 0.03); c.arc(m, m, S * r0, a1 - 0.03, a0 + 0.03, true); c.closePath();
+      c.fillStyle = ok ? '#7bd88f' : '#e0563f'; c.fill();
+    }));
+    c.beginPath(); c.moveTo(m, m); c.arc(m, m, S * 0.14, -Math.PI / 2 - 0.4, -Math.PI / 2 + 0.4); c.closePath();
+    c.fillStyle = '#3b67fe'; c.fill();
+  }
+  /* най-близкото празно спрямо това, накъдето гледа телефонът: първо на височината на очите, после подът, после таванът */
+  function emptiest(cover, yaw){
+    let best = null;
+    for(const [band, extra] of [['mid', 0], ['low', 15], ['high', 25]]) cover[band].forEach((ok, i) => {
+      if(ok) return;
+      const d = ((-180 + 22.5 * (i + 0.5) - yaw + 540) % 360) - 180, cost = Math.abs(d) + extra;
+      if(!best || cost < best.cost) best = {band, d, cost};
+    });
+    return best;
+  }
   // на екрана е това, което вижда камерата; моделът е в прозорче — с докосване двете се разменят
   const stage = $('#auto');
   stage.classList.add('scan-video');
@@ -275,9 +298,17 @@ export function run({scan, stream, samples, post, toast, done}){
     else if(n < 6){ title.textContent = t('Снимам…'); hint.textContent = t('Движете телефона бавно и го задържайте за миг — снима само когато картината е остра. Обиколете стени, под, таван и мебелите от различни страни.'); }
     else if(!auto.mesh){ title.textContent = t('Строя модела…'); hint.textContent = t('Продължавайте — първият модел идва след няколко секунди в прозорчето.'); }
     else {
-      title.textContent = t('Моделът расте');
-      hint.textContent = !auto.floor ? t('Насочете телефона и към пода — по него се мери мащабът.')
-        : t('Вижте модела в прозорчето (докоснете го, за да го уголемите). Дупките още не са заснети. Когато сте доволни — „Готово“.');
+      // системата казва къде е празно: кръгът горе вдясно и указанието тук
+      const gap = auto.cover ? emptiest(auto.cover, s.yaw) : null;
+      if(auto.cover) ring(auto.cover, s.yaw);
+      if(!auto.floor){ title.textContent = t('Моделът расте'); hint.textContent = t('Насочете телефона и към пода — по него се мери мащабът.'); }
+      else if(gap){
+        title.textContent = Math.abs(gap.d) < 20 ? t('Празно е пред вас') : gap.d > 0 ? t('Завъртете се наляво') : t('Завъртете се надясно');
+        hint.textContent = (gap.band === 'low' ? t('Насочете телефона надолу, към пода — там още е празно (червеното в кръга).')
+          : gap.band === 'high' ? t('Насочете телефона нагоре, към тавана — там още е празно (червеното в кръга).')
+          : t('Дръжте телефона изправен — там още е празно (червеното в кръга).')) + ' ' + t('Ако има мебел с празна страна, заобиколете я.');
+      }
+      else { title.textContent = t('Всичко наоколо е заснето'); hint.textContent = t('Вижте модела в прозорчето. Ако някоя мебел има празна страна, заобиколете я и я снимайте. После „Готово“.'); }
     }
     // Нов кадър: при ново гледане (≥ 14°) или след време (човекът може да се е преместил) — и само остър.
     // Щом дойде време за кадър, се чака най-острият миг: картината да е близо до най-острото от последните
@@ -298,7 +329,7 @@ export function run({scan, stream, samples, post, toast, done}){
   $('#auto-done').onclick = async () => {
     finishing = true;
     $('#auto-title').textContent = t('Строя окончателния модел…');
-    $('#auto-hint').textContent = t('Всички кадри се гледат заедно още веднъж — около половин минута.');
+    $('#auto-hint').textContent = t('Всички кадри се гледат заедно още веднъж и към модела се добавят останалите — една-две минути.');
     try{
       state = await post(`/api/scan/${scan.id}/outline`, {});
       done(state);
