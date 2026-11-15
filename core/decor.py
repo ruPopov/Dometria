@@ -265,19 +265,28 @@ def _избери(роля: str, стил: str, assets: dict) -> str | None:
 # Композиция: (роля, ниво, предпочитано място (−1..1, −1..1), завъртане, върху)
 # „върху" е номерът на по-ранен елемент — свещта стъпва на книгите.
 НА_МАСАТА = {
+    # Следите от живот (списания, чаша, лаптоп, моливник) са подредени: успоредно на ръба или с
+    # няколко градуса, на групи, никога разпилени — обитавано, но като за снимка.
     "coffee_table": [("books-stack", 1, (0.0, -0.55), 8.0, None),
                      ("candle", 3, (0.0, 0.0), -4.0, 0),
-                     ("sculpture", 4, (0.3, -0.2), 0.0, None)],
+                     ("sculpture", 4, (0.3, -0.2), 0.0, None),
+                     ("magazines", 2, (0.0, 0.62), 0.0, None),
+                     ("cup", 3, (0.0, 0.92), 20.0, None)],
     "dining_table": [("runner", 3, (0.0, 0.0), 0.0, None),
                      ("vase_tall", 1, (0.0, 0.0), 0.0, 0),
                      ("candle-holder", 4, (0.0, -0.5), 0.0, 0),
-                     ("candle-holder", 4, (0.0, 0.5), 0.0, 0)],
+                     ("candle-holder", 4, (0.0, 0.5), 0.0, 0),
+                     ("carafe", 3, (0.0, 0.72), 90.0, None)],
     "side_table": [("lamp", 3, (0.0, 0.1), 0.0, None),
-                   ("books-small", 4, (0.3, -0.4), 12.0, None)],
+                   ("books-small", 4, (0.3, -0.4), 12.0, None),
+                   ("cup", 2, (-0.45, -0.45), 30.0, None)],
     "nightstand": [("table-lamp-small", 1, (-0.25, 0.0), 0.0, None),
                    ("books-small", 3, (0.4, 0.2), -9.0, None),
                    ("vase-bud", 4, (0.4, -0.3), 0.0, None)],
-    "desk": [("books-stack", 3, (-0.6, 0.0), 0.0, None),
+    "desk": [("laptop", 2, (0.0, 0.1), 0.0, None),
+             ("pen-cup", 2, (0.8, -0.55), 0.0, None),
+             ("cup", 3, (0.5, 0.45), -25.0, None),
+             ("books-stack", 3, (-0.6, 0.0), 0.0, None),
              ("vase_small", 3, (0.55, -0.2), 0.0, None),
              ("candle-glass", 4, (-0.6, 0.0), 0.0, 0)],
     "tv_stand": [("books-stack", 3, (-0.55, 0.0), 6.0, None),
@@ -751,12 +760,15 @@ class Декоратор:
                 ред = [("storage-box-lid", 2), ("storage-box", 2), ("storage-basket", 3), ("storage-box", 3)]
             elif вид == "bath":
                 ред = [("towels-small", 2), ("storage-basket", 3), ("towels-small", 3), ("storage-basket", 4)]
+            elif вид in ("living", "bedroom", "hall"):
+                # отворените рафтове в стаите: редове книги, между тях — кутия; подравнени ту вляво, ту вдясно
+                ред = [("books-row", 2), ("books-row-small", 2), ("books-row", 3), ("storage-box-lid", 3)]
             else:
                 continue
             нива = рафтове(item)
             n = поредна.get(p.room_id, 0)
             поредна[p.room_id] = n + 1
-            празен = (n * 2 + 1) % max(1, len(нива)) if len(нива) > 2 else -1
+            празен = (n * 2 + 1) % max(1, len(нива)) if len(нива) > 2 and вид in ("storage", "bath") else -1
             for номер, височина in enumerate(нива):
                 if номер == празен:
                     continue
@@ -767,8 +779,19 @@ class Декоратор:
                 над = (нива[номер + 1] if номер + 1 < len(нива) else item.target_mm[2]) - височина
                 if h > над - 25 or w > item.width_mm - 50 or d > item.depth_mm - 30:
                     continue
-                centre = _в_план(p.centre_mm, p.rotation_deg, 0.0, (item.depth_mm - d) / 2 - 15.0)
+                встрани = 0.0
+                if ид.startswith("books-row"):               # книгите се опират в едната страна на рафта
+                    встрани = (1 if (номер + n) % 2 else -1) * max(0.0, (item.width_mm - w) / 2 - 40.0)
+                centre = _в_план(p.centre_mm, p.rotation_deg, встрани, (item.depth_mm - d) / 2 - 15.0)
                 self._сложи(ид, p.room_id, centre, p.rotation_deg, височина + 10.0, ниво, p.item_id)
+                # до късия ред книги, в другия край на рафта — една малка ваза: рафтът е подреден, не натъпкан
+                малко = _избери("vase_small", self.style, self.assets)
+                if ид == "books-row-small" and малко:
+                    vw, vd, vh = self.размер(малко)
+                    if vh <= над - 25 and vw + w + 80 <= item.width_mm and vd <= item.depth_mm - 30:
+                        до_вазата = -(1 if встрани >= 0 else -1) * ((item.width_mm - vw) / 2 - 50.0)
+                        centre = _в_план(p.centre_mm, p.rotation_deg, до_вазата, (item.depth_mm - vd) / 2 - 20.0)
+                        self._сложи(малко, p.room_id, centre, p.rotation_deg, височина + 10.0, 3, p.item_id)
 
     def _вход(self, room_id: str):
         from core.furnish import _openings_of
@@ -842,6 +865,28 @@ class Декоратор:
                and self.catalogue.get(p.item_id).category not in FLAT):
             return None
         return self._сложи(ид, room_id, centre, ъгъл, 0.0, ниво, "floor")
+
+    def до(self, ид: str, room_id: str, категория: str, ниво: int, отстояние: float = 60.0) -> Decor | None:
+        """На пода плътно до мебел, подравнено по нея (чехлите до леглото, кошът до дивана, обувките до
+        шкафа): отляво или отдясно, към предния ѝ край — където има място и не пречи на минаването."""
+        if ид not in self.assets or self.style not in self.assets[ид]["styles"]:
+            return None
+        w, d, h = self.размер(ид)
+        room = self.rooms[room_id].polygon.buffer(-20)
+        пречки = [p.footprint for p in self.placements if p.room_id == room_id and p.footprint is not None
+                  and p.elevation_mm < 700 and self.catalogue.get(p.item_id).category not in FLAT]
+        пречки += [x.footprint for x in self.out if x.room_id == room_id and x.host == "floor"]
+        врати = _blocked_zones(self.project, self.rooms[room_id])
+        for опора in self._мебели(room_id, категория):
+            item = self.catalogue.get(опора.item_id)
+            for страна in (1, -1):
+                centre = _в_план(опора.centre_mm, опора.rotation_deg, страна * (item.width_mm / 2 + отстояние + w / 2),
+                                 item.depth_mm / 2 - d / 2 - 40.0)
+                отпечатък = _правоъгълник(w, d, *centre, опора.rotation_deg)
+                if room.contains(отпечатък) and not any(отпечатък.intersects(x) for x in пречки) \
+                        and not any(отпечатък.intersects(z) for z in врати):
+                    return self._сложи(ид, room_id, centre, опора.rotation_deg, 0.0, ниво, "floor")
+        return None
 
     # --- банята ----------------------------------------------------------------------
     def _на_стена_до(self, ид: str, room_id: str, точка, долу: float, ниво: int,
@@ -990,15 +1035,19 @@ class Декоратор:
                 self.на_стената(room_id, 2, ["art-large"], над=("tv_stand", "sideboard"))
                 self.на_пода(ИЗБОР["plant_big"][self.style], room_id, 2, до_прозорец=True)
                 self.на_пода(ИЗБОР["plant_second"][self.style], room_id, 4, до_прозорец=True)
+                self.до("throw-basket", room_id, "sofa", 3)
             elif вид == "bedroom":
                 self.на_стената(room_id, 3, ["art-medium", "art-medium"], над=("desk", "drawers"))
                 self.на_пода("plant-snake", room_id, 3, до_прозорец=True)
+                self.до("slippers", room_id, "bed", 2)
             elif вид == "hall":
                 # палтата — до входа; после картините и растението
                 self.до_входа("coat-hooks", room_id, 1)
                 self.на_стената(room_id, 3, ["art-small", "art-small", "art-small"], над=("shoe_rack",),
                                 отстояние=50.0)
                 self.на_пода("plant-snake", room_id, 4)
+                if self.до("shoes", room_id, "shoe_rack", 2, отстояние=40.0) is None:
+                    self.на_пода("shoes", room_id, 2)        # няма място до шкафа — до стената
             elif вид in ("bath", "toilet"):
                 self.баня(room_id)
             elif вид == "storage":
@@ -1008,6 +1057,7 @@ class Декоратор:
             elif вид == "balcony":
                 self.балкона(room_id)
             elif вид == "kitchen":
+                self.на_стената(room_id, 2, ["wall-clock"], над=())
                 self.на_стената(room_id, 4, ["art-small"], над=())
         return self.out
 

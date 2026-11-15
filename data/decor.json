@@ -1,1949 +1,2234 @@
 {
- "about": "Декорът на визуализацията: дребните неща, по които стаята се чете като обитавана. Това не са продукти от магазин — редовете са „декор Dometria“, без цена и без адрес. Мебелите и продуктите с цени са в catalogue.json и не се пипат. Цветовете са роли, които всеки стил попълва от палитрата си.",
- "levels": {
-  "minimal": 1,
-  "standard": 2,
-  "premium": 3,
-  "luxury": 4
- },
- "palettes": {
-  "modern": {
-   "textile_light": [
-    0.86,
-    0.84,
-    0.8
-   ],
-   "textile_mid": [
-    0.62,
-    0.57,
-    0.5
-   ],
-   "textile_dark": [
-    0.25,
-    0.24,
-    0.23
-   ],
-   "accent": [
-    0.55,
-    0.4,
-    0.28
-   ],
-   "ceramic_light": [
-    0.88,
-    0.86,
-    0.82
-   ],
-   "ceramic_dark": [
-    0.17,
-    0.16,
-    0.15
-   ],
-   "metal": [
-    0.12,
-    0.12,
-    0.12
-   ],
-   "metal_warm": [
-    0.72,
-    0.58,
-    0.36
-   ],
-   "wood": [
-    0.58,
-    0.43,
-    0.29
-   ],
-   "stone": [
-    0.84,
-    0.78,
-    0.69
-   ],
-   "book_1": [
-    0.22,
-    0.21,
-    0.2
-   ],
-   "book_2": [
-    0.78,
-    0.73,
-    0.64
-   ],
-   "candle": [
-    0.93,
-    0.91,
-    0.86
-   ],
-   "towel": [
-    0.9,
-    0.88,
-    0.84
-   ],
-   "shade": [
-    0.92,
-    0.89,
-    0.83
-   ],
-   "frame": [
-    0.13,
-    0.13,
-    0.13
-   ],
-   "outdoor": [
-    0.13,
-    0.13,
-    0.13
-   ],
-   "rug": [
-    0.62,
-    0.58,
-    0.52
-   ]
-  },
-  "nordic": {
-   "textile_light": [
-    0.93,
-    0.92,
-    0.88
-   ],
-   "textile_mid": [
-    0.78,
-    0.73,
-    0.64
-   ],
-   "textile_dark": [
-    0.56,
-    0.62,
-    0.54
-   ],
-   "accent": [
-    0.66,
-    0.72,
-    0.62
-   ],
-   "ceramic_light": [
-    0.95,
-    0.94,
-    0.91
-   ],
-   "ceramic_dark": [
-    0.7,
-    0.66,
-    0.6
-   ],
-   "metal": [
-    0.8,
-    0.8,
-    0.78
-   ],
-   "metal_warm": [
-    0.75,
-    0.64,
-    0.46
-   ],
-   "wood": [
-    0.8,
-    0.68,
-    0.52
-   ],
-   "stone": [
-    0.9,
-    0.88,
-    0.84
-   ],
-   "book_1": [
-    0.9,
-    0.88,
-    0.82
-   ],
-   "book_2": [
-    0.62,
-    0.68,
-    0.6
-   ],
-   "candle": [
-    0.95,
-    0.93,
-    0.88
-   ],
-   "towel": [
-    0.95,
-    0.94,
-    0.91
-   ],
-   "shade": [
-    0.95,
-    0.93,
-    0.88
-   ],
-   "frame": [
-    0.8,
-    0.68,
-    0.52
-   ],
-   "outdoor": [
-    0.93,
-    0.92,
-    0.89
-   ],
-   "rug": [
-    0.86,
-    0.83,
-    0.77
-   ]
-  },
-  "classic": {
-   "textile_light": [
-    0.9,
-    0.86,
-    0.78
-   ],
-   "textile_mid": [
-    0.74,
-    0.64,
-    0.5
-   ],
-   "textile_dark": [
-    0.17,
-    0.29,
-    0.23
-   ],
-   "accent": [
-    0.7,
-    0.57,
-    0.36
-   ],
-   "ceramic_light": [
-    0.93,
-    0.9,
-    0.84
-   ],
-   "ceramic_dark": [
-    0.18,
-    0.3,
-    0.24
-   ],
-   "metal": [
-    0.46,
-    0.33,
-    0.2
-   ],
-   "metal_warm": [
-    0.76,
-    0.62,
-    0.38
-   ],
-   "wood": [
-    0.4,
-    0.26,
-    0.16
-   ],
-   "stone": [
-    0.93,
-    0.92,
-    0.9
-   ],
-   "book_1": [
-    0.17,
-    0.29,
-    0.23
-   ],
-   "book_2": [
-    0.46,
-    0.22,
-    0.18
-   ],
-   "candle": [
-    0.94,
-    0.91,
-    0.84
-   ],
-   "towel": [
-    0.93,
-    0.9,
-    0.84
-   ],
-   "shade": [
-    0.93,
-    0.88,
-    0.78
-   ],
-   "frame": [
-    0.7,
-    0.57,
-    0.36
-   ],
-   "outdoor": [
-    0.17,
-    0.29,
-    0.23
-   ],
-   "rug": [
-    0.74,
-    0.64,
-    0.5
-   ]
-  }
- },
- "assets": [
-  {
-   "id": "pillow-lumbar",
-   "name": "Лумбална възглавница, лен",
-   "category": "pillow",
-   "placement": "sofa",
-   "builder": "cushion",
-   "size_mm": [
-    550,
-    130,
-    330
-   ],
-   "colour": "textile_mid",
-   "material": "лен",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "lumbar:5",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "pillow-velvet",
-   "name": "Декоративна възглавница, кадифе",
-   "category": "pillow",
-   "placement": "sofa",
-   "builder": "cushion",
-   "size_mm": [
-    420,
-    130,
-    420
-   ],
-   "colour": "accent",
-   "material": "кадифе",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "velvet:12",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "pillow-boucle",
-   "name": "Възглавница от букле",
-   "category": "pillow",
-   "placement": "sofa",
-   "builder": "cushion",
-   "size_mm": [
-    450,
-    140,
-    450
-   ],
-   "colour": "textile_light",
-   "material": "букле",
-   "styles": [
-    "modern",
-    "nordic"
-   ],
-   "parts": 0,
-   "variant": "boucle:21",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "pillow-knit",
-   "name": "Плетена възглавница",
-   "category": "pillow",
-   "placement": "sofa",
-   "builder": "cushion",
-   "size_mm": [
-    450,
-    140,
-    450
-   ],
-   "colour": "textile_light",
-   "material": "плетиво",
-   "styles": [
-    "nordic"
-   ],
-   "parts": 0,
-   "variant": "knit:8",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "pillow-pattern",
-   "name": "Възглавница с тъкана шарка",
-   "category": "pillow",
-   "placement": "sofa",
-   "builder": "cushion",
-   "size_mm": [
-    450,
-    140,
-    450
-   ],
-   "colour": "textile_dark",
-   "material": "плат",
-   "styles": [
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "pattern:30",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "pillow-accent",
-   "name": "Малка акцентна възглавница",
-   "category": "pillow",
-   "placement": "bed",
-   "builder": "cushion",
-   "size_mm": [
-    400,
-    120,
-    400
-   ],
-   "colour": "textile_dark",
-   "material": "кадифе",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "accent:17",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "throw-knit",
-   "name": "Плетено одеяло, сгънато",
-   "category": "throw",
-   "placement": "sofa",
-   "builder": "throw",
-   "size_mm": [
-    460,
-    360,
-    70
-   ],
-   "colour": "textile_mid",
-   "material": "плетиво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "knit,exact",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "throw-bed-runner",
-   "name": "Одеяло в края на леглото",
-   "category": "throw",
-   "placement": "bed",
-   "builder": "throw",
-   "size_mm": [
-    1300,
-    440,
-    50
-   ],
-   "colour": "textile_mid",
-   "material": "лен",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "linen,exact",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "books-stack",
-   "name": "Книги за масичка",
-   "category": "books",
-   "placement": "table",
-   "builder": "books",
-   "size_mm": [
-    250,
-    190,
-    95
-   ],
-   "colour": "book_1",
-   "material": "хартия",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 3,
-   "variant": "stack:3",
-   "accent": "book_2",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "books-small",
-   "name": "Две книги",
-   "category": "books",
-   "placement": "table",
-   "builder": "books",
-   "size_mm": [
-    180,
-    130,
-    55
-   ],
-   "colour": "book_2",
-   "material": "хартия",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 2,
-   "variant": "stack:9",
-   "accent": "book_1",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "candle-trio",
-   "name": "Три свещи на месингова табла",
-   "category": "candle",
-   "placement": "table",
-   "builder": "candle",
-   "size_mm": [
-    200,
-    140,
-    180
-   ],
-   "colour": "candle",
-   "material": "восък",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "trio",
-   "accent": "metal_warm",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "candle-glass",
-   "name": "Свещ в стъклен съд",
-   "category": "candle",
-   "placement": "table",
-   "builder": "candle",
-   "size_mm": [
-    85,
-    85,
-    100
-   ],
-   "colour": "candle",
-   "material": "восък",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "glass",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "candle-holder",
-   "name": "Свещ на свещник",
-   "category": "candle",
-   "placement": "table",
-   "builder": "candle",
-   "size_mm": [
-    80,
-    80,
-    290
-   ],
-   "colour": "candle",
-   "material": "восък",
-   "styles": [
-    "classic",
-    "modern"
-   ],
-   "parts": 0,
-   "variant": "holder",
-   "accent": "metal_warm",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "vase-branches",
-   "name": "Ваза със сухи клонки",
-   "category": "vase",
-   "placement": "table",
-   "builder": "vase_deco",
-   "size_mm": [
-    220,
-    220,
-    620
-   ],
-   "colour": "ceramic_dark",
-   "material": "керамика",
-   "styles": [
-    "modern"
-   ],
-   "parts": 0,
-   "variant": "cylinder,+branches,matte:4",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "vase-eucalyptus",
-   "name": "Ваза с евкалипт",
-   "category": "vase",
-   "placement": "table",
-   "builder": "vase_deco",
-   "size_mm": [
-    280,
-    280,
-    520
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "styles": [
-    "nordic",
-    "modern"
-   ],
-   "parts": 0,
-   "variant": "bulb,+eucalyptus,matte:6",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "vase-flowers",
-   "name": "Ваза с бели цветя",
-   "category": "vase",
-   "placement": "table",
-   "builder": "vase_deco",
-   "size_mm": [
-    280,
-    280,
-    520
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "styles": [
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "amphora,+flowers:2",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "vase-sculpt",
-   "name": "Скулптурна ваза",
-   "category": "vase",
-   "placement": "table",
-   "builder": "vase_deco",
-   "size_mm": [
-    150,
-    150,
-    260
-   ],
-   "colour": "ceramic_dark",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "sculpt,matte:3",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "vase-bud",
-   "name": "Малка ваза",
-   "category": "vase",
-   "placement": "table",
-   "builder": "vase_deco",
-   "size_mm": [
-    100,
-    100,
-    170
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "bud,matte:1",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "sculpture-stones",
-   "name": "Наредени камъни",
-   "category": "sculpture",
-   "placement": "table",
-   "builder": "sculpture",
-   "size_mm": [
-    140,
-    100,
-    200
-   ],
-   "colour": "stone",
-   "material": "травертин",
-   "styles": [
-    "modern",
-    "nordic"
-   ],
-   "parts": 0,
-   "variant": "stones:7",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "sculpture-ring",
-   "name": "Пръстен на мраморно стъпало",
-   "category": "sculpture",
-   "placement": "table",
-   "builder": "sculpture",
-   "size_mm": [
-    160,
-    70,
-    210
-   ],
-   "colour": "metal_warm",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "ring",
-   "accent": "stone",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "sculpture-orb",
-   "name": "Мраморна топка на цокъл",
-   "category": "sculpture",
-   "placement": "table",
-   "builder": "sculpture",
-   "size_mm": [
-    120,
-    120,
-    160
-   ],
-   "colour": "stone",
-   "material": "мрамор",
-   "styles": [
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "orb",
-   "accent": "metal",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "bowl-stone",
-   "name": "Каменна купа",
-   "category": "bowl",
-   "placement": "table",
-   "builder": "bowl",
-   "size_mm": [
-    220,
-    220,
-    70
-   ],
-   "colour": "stone",
-   "material": "травертин",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "tray-marble",
-   "name": "Мраморен поднос",
-   "category": "tray",
-   "placement": "table",
-   "builder": "tray",
-   "size_mm": [
-    320,
-    200,
-    18
-   ],
-   "colour": "stone",
-   "material": "мрамор",
-   "styles": [
-    "classic",
-    "modern"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "table-lamp",
-   "name": "Настолна лампа, керамика",
-   "category": "table_lamp",
-   "placement": "table",
-   "builder": "table_lamp",
-   "size_mm": [
-    300,
-    300,
-    500
-   ],
-   "colour": "shade",
-   "material": "абажур",
-   "styles": [
-    "nordic",
-    "modern"
-   ],
-   "parts": 0,
-   "variant": "ceramic",
-   "accent": "ceramic_light",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "table-lamp-brass",
-   "name": "Настолна лампа, месинг",
-   "category": "table_lamp",
-   "placement": "table",
-   "builder": "table_lamp",
-   "size_mm": [
-    300,
-    300,
-    500
-   ],
-   "colour": "shade",
-   "material": "абажур",
-   "styles": [
-    "classic",
-    "modern"
-   ],
-   "parts": 0,
-   "variant": "brass",
-   "accent": "metal_warm",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "table-lamp-small",
-   "name": "Нощна лампа",
-   "category": "table_lamp",
-   "placement": "table",
-   "builder": "table_lamp",
-   "size_mm": [
-    230,
-    230,
-    420
-   ],
-   "colour": "shade",
-   "material": "абажур",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "ceramic",
-   "accent": "ceramic_light",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "runner",
-   "name": "Пътека за маса, лен",
-   "category": "runner",
-   "placement": "table",
-   "builder": "runner",
-   "size_mm": [
-    380,
-    900,
-    5
-   ],
-   "colour": "textile_mid",
-   "material": "лен",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "coffee-machine",
-   "name": "Еспресо машина",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "coffee_machine",
-   "size_mm": [
-    260,
-    300,
-    340
-   ],
-   "colour": "textile_dark",
-   "material": "лак",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "accent": "metal",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "mugs",
-   "name": "Две керамични чаши",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "mugs",
-   "size_mm": [
-    220,
-    110,
-    100
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 2,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "canisters",
-   "name": "Керамични буркани",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "canisters",
-   "size_mm": [
-    330,
-    125,
-    220
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 3,
-   "accent": "wood",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "boards",
-   "name": "Дъски за рязане",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "board",
-   "size_mm": [
-    320,
-    60,
-    440
-   ],
-   "colour": "wood",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "pair",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "oil-bottles",
-   "name": "Бутилки зехтин",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "bottle",
-   "size_mm": [
-    150,
-    70,
-    280
-   ],
-   "colour": "accent",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "pair",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "fruit-bowl",
-   "name": "Купа с плодове",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "fruit_bowl",
-   "size_mm": [
-    300,
-    300,
-    150
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 6,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "herbs",
-   "name": "Подправки в саксия",
-   "category": "plant",
-   "placement": "countertop",
-   "builder": "plant_species",
-   "size_mm": [
-    200,
-    200,
-    300
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "fern:5",
-   "accent": "ceramic_light",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "towels-stack",
-   "name": "Сгънати хавлии",
-   "category": "towels",
-   "placement": "table",
-   "builder": "towels",
-   "size_mm": [
-    400,
-    280,
-    150
-   ],
-   "colour": "towel",
-   "material": "плюш",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 3,
-   "variant": "stack",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "towel-basket",
-   "name": "Кош с навити хавлии",
-   "category": "towels",
-   "placement": "floor",
-   "builder": "basket",
-   "size_mm": [
-    340,
-    340,
-    380
-   ],
-   "colour": "wood",
-   "material": "бамбук",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "+towels",
-   "accent": "towel",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "dispenser",
-   "name": "Дозатор за сапун",
-   "category": "bath",
-   "placement": "table",
-   "builder": "dispenser",
-   "size_mm": [
-    75,
-    75,
-    190
-   ],
-   "colour": "ceramic_dark",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "accent": "metal_warm",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "bath-stool",
-   "name": "Дървено столче",
-   "category": "stool",
-   "placement": "floor",
-   "builder": "stool",
-   "size_mm": [
-    420,
-    300,
-    420
-   ],
-   "colour": "wood",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "plant-monstera",
-   "name": "Монстера в саксия",
-   "category": "plant",
-   "placement": "floor",
-   "builder": "plant_species",
-   "size_mm": [
-    800,
-    800,
-    1300
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "monstera:3",
-   "accent": "ceramic_light",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "plant-ficus",
-   "name": "Фикус лировиден",
-   "category": "plant",
-   "placement": "floor",
-   "builder": "plant_species",
-   "size_mm": [
-    650,
-    650,
-    1700
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "classic",
-    "modern"
-   ],
-   "parts": 0,
-   "variant": "ficus:11",
-   "accent": "stone",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "plant-olive",
-   "name": "Маслиново дърво",
-   "category": "plant",
-   "placement": "floor",
-   "builder": "plant_species",
-   "size_mm": [
-    650,
-    650,
-    1550
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "olive:5",
-   "accent": "stone",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "plant-snake",
-   "name": "Сансевиерия",
-   "category": "plant",
-   "placement": "floor",
-   "builder": "plant_species",
-   "size_mm": [
-    360,
-    360,
-    850
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "snake:2",
-   "accent": "ceramic_dark",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "plant-pothos",
-   "name": "Потос",
-   "category": "plant",
-   "placement": "table",
-   "builder": "plant_species",
-   "size_mm": [
-    300,
-    300,
-    380
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "pothos:4",
-   "accent": "ceramic_light",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "bistro-chair",
-   "name": "Бистро стол с възглавничка",
-   "category": "outdoor",
-   "placement": "balcony_floor",
-   "builder": "bistro_chair",
-   "size_mm": [
-    440,
-    500,
-    820
-   ],
-   "colour": "outdoor",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "+cushion",
-   "accent": "wood",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "bistro-table",
-   "name": "Кръгла бистро маса",
-   "category": "outdoor",
-   "placement": "balcony_floor",
-   "builder": "bistro_table",
-   "size_mm": [
-    600,
-    600,
-    720
-   ],
-   "colour": "outdoor",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "accent": "stone",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "lantern",
-   "name": "Фенер със свещ",
-   "category": "lantern",
-   "placement": "table",
-   "builder": "lantern",
-   "size_mm": [
-    200,
-    200,
-    380
-   ],
-   "colour": "metal",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "outdoor-rug",
-   "name": "Килимче за балкон",
-   "category": "rug",
-   "placement": "balcony_floor",
-   "builder": "rug",
-   "size_mm": [
-    900,
-    1500,
-    10
-   ],
-   "colour": "rug",
-   "material": "килим",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "art-large",
-   "name": "Голяма картина",
-   "category": "wall_art",
-   "placement": "wall",
-   "builder": "wall_art",
-   "size_mm": [
-    900,
-    35,
-    1200
-   ],
-   "colour": "frame",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "art-medium",
-   "name": "Картина, среден размер",
-   "category": "wall_art",
-   "placement": "wall",
-   "builder": "wall_art",
-   "size_mm": [
-    500,
-    30,
-    700
-   ],
-   "colour": "frame",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "art-small",
-   "name": "Малка картина",
-   "category": "wall_art",
-   "placement": "wall",
-   "builder": "wall_art",
-   "size_mm": [
-    400,
-    25,
-    500
-   ],
-   "colour": "frame",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "mirror-round",
-   "name": "Кръгло огледало",
-   "category": "mirror",
-   "placement": "wall",
-   "builder": "mirror_round",
-   "size_mm": [
-    700,
-    30,
-    700
-   ],
-   "colour": "metal_warm",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "classic",
-    "nordic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "storage-box",
-   "name": "Платнена кутия",
-   "category": "storage",
-   "placement": "shelf",
-   "builder": "storage_box",
-   "size_mm": [
-    330,
-    200,
-    180
-   ],
-   "colour": "textile_mid",
-   "material": "плат",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "fabric",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "storage-box-lid",
-   "name": "Кутия с капак",
-   "category": "storage",
-   "placement": "shelf",
-   "builder": "storage_box",
-   "size_mm": [
-    330,
-    210,
-    190
-   ],
-   "colour": "stone",
-   "material": "хартия",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "lid",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "storage-basket",
-   "name": "Плетена кошница",
-   "category": "storage",
-   "placement": "shelf",
-   "builder": "basket",
-   "size_mm": [
-    300,
-    200,
-    190
-   ],
-   "colour": "wood",
-   "material": "бамбук",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "vacuum",
-   "name": "Безжична прахосмукачка",
-   "category": "storage",
-   "placement": "floor",
-   "builder": "vacuum",
-   "size_mm": [
-    260,
-    220,
-    1150
-   ],
-   "colour": "textile_dark",
-   "material": "лак",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "accent": "metal",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "bucket-mop",
-   "name": "Кофа с моп",
-   "category": "storage",
-   "placement": "floor",
-   "builder": "bucket",
-   "size_mm": [
-    320,
-    320,
-    1250
-   ],
-   "colour": "ceramic_light",
-   "material": "лак",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "coat-hooks",
-   "name": "Закачалка на стената с палта",
-   "category": "hall",
-   "placement": "wall",
-   "builder": "coat_hooks",
-   "size_mm": [
-    800,
-    280,
-    1150
-   ],
-   "colour": "wood",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "accent": "metal",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "bath-mat",
-   "name": "Постелка за баня",
-   "category": "rug",
-   "placement": "floor",
-   "builder": "rug",
-   "size_mm": [
-    500,
-    800,
-    12
-   ],
-   "colour": "towel",
-   "material": "плюш",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "towel-ladder",
-   "name": "Стълба за хавлии",
-   "category": "towels",
-   "placement": "floor",
-   "builder": "towel_ladder",
-   "size_mm": [
-    450,
-    350,
-    1600
-   ],
-   "colour": "wood",
-   "material": "дърво",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "accent": "towel",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "laundry-basket",
-   "name": "Кош за пране",
-   "category": "towels",
-   "placement": "floor",
-   "builder": "basket",
-   "size_mm": [
-    400,
-    400,
-    550
-   ],
-   "colour": "wood",
-   "material": "бамбук",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "towels-small",
-   "name": "Сгънати хавлии за рафт",
-   "category": "towels",
-   "placement": "shelf",
-   "builder": "towels",
-   "size_mm": [
-    300,
-    190,
-    120
-   ],
-   "colour": "towel",
-   "material": "плюш",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 3,
-   "variant": "stack",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "dish-soap",
-   "name": "Препарат за съдове",
-   "category": "kitchen",
-   "placement": "countertop",
-   "builder": "dispenser",
-   "size_mm": [
-    70,
-    70,
-    200
-   ],
-   "colour": "ceramic_light",
-   "material": "керамика",
-   "accent": "metal",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "linear-drain",
-   "name": "Линеен сифон",
-   "category": "shower",
-   "placement": "floor",
-   "builder": "drain",
-   "size_mm": [
-    800,
-    70,
-    6
-   ],
-   "colour": "metal",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "shower-shelf",
-   "name": "Рафт в душа с шишета",
-   "category": "shower",
-   "placement": "wall",
-   "builder": "shower_shelf",
-   "size_mm": [
-    300,
-    130,
-    260
-   ],
-   "colour": "metal",
-   "accent": "ceramic_light",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "paper-holder",
-   "name": "Държач за тоалетна хартия",
-   "category": "bath",
-   "placement": "wall",
-   "builder": "paper_holder",
-   "size_mm": [
-    160,
-    110,
-    130
-   ],
-   "colour": "metal",
-   "material": "метал",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "towel-hooks",
-   "name": "Куки с хавлия",
-   "category": "towels",
-   "placement": "wall",
-   "builder": "towel_hooks",
-   "size_mm": [
-    360,
-    90,
-    620
-   ],
-   "colour": "towel",
-   "accent": "metal",
-   "material": "плюш",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 2,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "hand-towel",
-   "name": "Кърпа за ръце на кука",
-   "category": "towels",
-   "placement": "wall",
-   "builder": "towel_hooks",
-   "size_mm": [
-    260,
-    80,
-    440
-   ],
-   "colour": "towel",
-   "accent": "metal",
-   "material": "плюш",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 1,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "towel-draped",
-   "name": "Хавлия на лирата",
-   "category": "towels",
-   "placement": "wall",
-   "builder": "towel_draped",
-   "size_mm": [
-    440,
-    70,
-    480
-   ],
-   "colour": "textile_mid",
-   "material": "плюш",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "toothbrush-cup",
-   "name": "Чаша с четки за зъби",
-   "category": "bath",
-   "placement": "table",
-   "builder": "toothbrush_cup",
-   "size_mm": [
-    70,
-    70,
-    190
-   ],
-   "colour": "ceramic_light",
-   "accent": "textile_mid",
-   "material": "керамика",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  },
-  {
-   "id": "plant-trailing",
-   "name": "Висящо растение в малка саксия",
-   "category": "plant",
-   "placement": "table",
-   "builder": "plant_species",
-   "size_mm": [
-    240,
-    240,
-    330
-   ],
-   "colour": "",
-   "material": "листо",
-   "styles": [
-    "modern",
-    "nordic",
-    "classic"
-   ],
-   "parts": 0,
-   "variant": "pothos:4",
-   "accent": "ceramic_light",
-   "source": "archistudio",
-   "price": null,
-   "url": null
-  }
- ]
+  "about": "Декорът на визуализацията: дребните неща, по които стаята се чете като обитавана. Това не са продукти от магазин — редовете са „декор Dometria“, без цена и без адрес. Мебелите и продуктите с цени са в catalogue.json и не се пипат. Цветовете са роли, които всеки стил попълва от палитрата си.",
+  "levels": {
+    "minimal": 1,
+    "standard": 2,
+    "premium": 3,
+    "luxury": 4
+  },
+  "palettes": {
+    "modern": {
+      "textile_light": [
+        0.86,
+        0.84,
+        0.8
+      ],
+      "textile_mid": [
+        0.62,
+        0.57,
+        0.5
+      ],
+      "textile_dark": [
+        0.25,
+        0.24,
+        0.23
+      ],
+      "accent": [
+        0.55,
+        0.4,
+        0.28
+      ],
+      "ceramic_light": [
+        0.88,
+        0.86,
+        0.82
+      ],
+      "ceramic_dark": [
+        0.17,
+        0.16,
+        0.15
+      ],
+      "metal": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "metal_warm": [
+        0.72,
+        0.58,
+        0.36
+      ],
+      "wood": [
+        0.58,
+        0.43,
+        0.29
+      ],
+      "stone": [
+        0.84,
+        0.78,
+        0.69
+      ],
+      "book_1": [
+        0.22,
+        0.21,
+        0.2
+      ],
+      "book_2": [
+        0.78,
+        0.73,
+        0.64
+      ],
+      "candle": [
+        0.93,
+        0.91,
+        0.86
+      ],
+      "towel": [
+        0.9,
+        0.88,
+        0.84
+      ],
+      "shade": [
+        0.92,
+        0.89,
+        0.83
+      ],
+      "frame": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "outdoor": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "rug": [
+        0.62,
+        0.58,
+        0.52
+      ]
+    },
+    "nordic": {
+      "textile_light": [
+        0.93,
+        0.92,
+        0.88
+      ],
+      "textile_mid": [
+        0.78,
+        0.73,
+        0.64
+      ],
+      "textile_dark": [
+        0.56,
+        0.62,
+        0.54
+      ],
+      "accent": [
+        0.66,
+        0.72,
+        0.62
+      ],
+      "ceramic_light": [
+        0.95,
+        0.94,
+        0.91
+      ],
+      "ceramic_dark": [
+        0.7,
+        0.66,
+        0.6
+      ],
+      "metal": [
+        0.8,
+        0.8,
+        0.78
+      ],
+      "metal_warm": [
+        0.75,
+        0.64,
+        0.46
+      ],
+      "wood": [
+        0.8,
+        0.68,
+        0.52
+      ],
+      "stone": [
+        0.9,
+        0.88,
+        0.84
+      ],
+      "book_1": [
+        0.9,
+        0.88,
+        0.82
+      ],
+      "book_2": [
+        0.62,
+        0.68,
+        0.6
+      ],
+      "candle": [
+        0.95,
+        0.93,
+        0.88
+      ],
+      "towel": [
+        0.95,
+        0.94,
+        0.91
+      ],
+      "shade": [
+        0.95,
+        0.93,
+        0.88
+      ],
+      "frame": [
+        0.8,
+        0.68,
+        0.52
+      ],
+      "outdoor": [
+        0.93,
+        0.92,
+        0.89
+      ],
+      "rug": [
+        0.86,
+        0.83,
+        0.77
+      ]
+    },
+    "classic": {
+      "textile_light": [
+        0.9,
+        0.86,
+        0.78
+      ],
+      "textile_mid": [
+        0.74,
+        0.64,
+        0.5
+      ],
+      "textile_dark": [
+        0.17,
+        0.29,
+        0.23
+      ],
+      "accent": [
+        0.7,
+        0.57,
+        0.36
+      ],
+      "ceramic_light": [
+        0.93,
+        0.9,
+        0.84
+      ],
+      "ceramic_dark": [
+        0.18,
+        0.3,
+        0.24
+      ],
+      "metal": [
+        0.46,
+        0.33,
+        0.2
+      ],
+      "metal_warm": [
+        0.76,
+        0.62,
+        0.38
+      ],
+      "wood": [
+        0.4,
+        0.26,
+        0.16
+      ],
+      "stone": [
+        0.93,
+        0.92,
+        0.9
+      ],
+      "book_1": [
+        0.17,
+        0.29,
+        0.23
+      ],
+      "book_2": [
+        0.46,
+        0.22,
+        0.18
+      ],
+      "candle": [
+        0.94,
+        0.91,
+        0.84
+      ],
+      "towel": [
+        0.93,
+        0.9,
+        0.84
+      ],
+      "shade": [
+        0.93,
+        0.88,
+        0.78
+      ],
+      "frame": [
+        0.7,
+        0.57,
+        0.36
+      ],
+      "outdoor": [
+        0.17,
+        0.29,
+        0.23
+      ],
+      "rug": [
+        0.74,
+        0.64,
+        0.5
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "pillow-lumbar",
+      "name": "Лумбална възглавница, лен",
+      "category": "pillow",
+      "placement": "sofa",
+      "builder": "cushion",
+      "size_mm": [
+        550,
+        130,
+        330
+      ],
+      "colour": "textile_mid",
+      "material": "лен",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "lumbar:5",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "pillow-velvet",
+      "name": "Декоративна възглавница, кадифе",
+      "category": "pillow",
+      "placement": "sofa",
+      "builder": "cushion",
+      "size_mm": [
+        420,
+        130,
+        420
+      ],
+      "colour": "accent",
+      "material": "кадифе",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "velvet:12",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "pillow-boucle",
+      "name": "Възглавница от букле",
+      "category": "pillow",
+      "placement": "sofa",
+      "builder": "cushion",
+      "size_mm": [
+        450,
+        140,
+        450
+      ],
+      "colour": "textile_light",
+      "material": "букле",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "parts": 0,
+      "variant": "boucle:21",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "pillow-knit",
+      "name": "Плетена възглавница",
+      "category": "pillow",
+      "placement": "sofa",
+      "builder": "cushion",
+      "size_mm": [
+        450,
+        140,
+        450
+      ],
+      "colour": "textile_light",
+      "material": "плетиво",
+      "styles": [
+        "nordic"
+      ],
+      "parts": 0,
+      "variant": "knit:8",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "pillow-pattern",
+      "name": "Възглавница с тъкана шарка",
+      "category": "pillow",
+      "placement": "sofa",
+      "builder": "cushion",
+      "size_mm": [
+        450,
+        140,
+        450
+      ],
+      "colour": "textile_dark",
+      "material": "плат",
+      "styles": [
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "pattern:30",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "pillow-accent",
+      "name": "Малка акцентна възглавница",
+      "category": "pillow",
+      "placement": "bed",
+      "builder": "cushion",
+      "size_mm": [
+        400,
+        120,
+        400
+      ],
+      "colour": "textile_dark",
+      "material": "кадифе",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "accent:17",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "throw-knit",
+      "name": "Плетено одеяло, сгънато",
+      "category": "throw",
+      "placement": "sofa",
+      "builder": "throw",
+      "size_mm": [
+        460,
+        360,
+        70
+      ],
+      "colour": "textile_mid",
+      "material": "плетиво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "knit,exact",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "throw-bed-runner",
+      "name": "Одеяло в края на леглото",
+      "category": "throw",
+      "placement": "bed",
+      "builder": "throw",
+      "size_mm": [
+        1300,
+        440,
+        50
+      ],
+      "colour": "textile_mid",
+      "material": "лен",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "linen,exact",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "books-stack",
+      "name": "Книги за масичка",
+      "category": "books",
+      "placement": "table",
+      "builder": "books",
+      "size_mm": [
+        250,
+        190,
+        95
+      ],
+      "colour": "book_1",
+      "material": "хартия",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 3,
+      "variant": "stack:3",
+      "accent": "book_2",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "books-small",
+      "name": "Две книги",
+      "category": "books",
+      "placement": "table",
+      "builder": "books",
+      "size_mm": [
+        180,
+        130,
+        55
+      ],
+      "colour": "book_2",
+      "material": "хартия",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 2,
+      "variant": "stack:9",
+      "accent": "book_1",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "candle-trio",
+      "name": "Три свещи на месингова табла",
+      "category": "candle",
+      "placement": "table",
+      "builder": "candle",
+      "size_mm": [
+        200,
+        140,
+        180
+      ],
+      "colour": "candle",
+      "material": "восък",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "trio",
+      "accent": "metal_warm",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "candle-glass",
+      "name": "Свещ в стъклен съд",
+      "category": "candle",
+      "placement": "table",
+      "builder": "candle",
+      "size_mm": [
+        85,
+        85,
+        100
+      ],
+      "colour": "candle",
+      "material": "восък",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "glass",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "candle-holder",
+      "name": "Свещ на свещник",
+      "category": "candle",
+      "placement": "table",
+      "builder": "candle",
+      "size_mm": [
+        80,
+        80,
+        290
+      ],
+      "colour": "candle",
+      "material": "восък",
+      "styles": [
+        "classic",
+        "modern"
+      ],
+      "parts": 0,
+      "variant": "holder",
+      "accent": "metal_warm",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "vase-branches",
+      "name": "Ваза със сухи клонки",
+      "category": "vase",
+      "placement": "table",
+      "builder": "vase_deco",
+      "size_mm": [
+        220,
+        220,
+        620
+      ],
+      "colour": "ceramic_dark",
+      "material": "керамика",
+      "styles": [
+        "modern"
+      ],
+      "parts": 0,
+      "variant": "cylinder,+branches,matte:4",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "vase-eucalyptus",
+      "name": "Ваза с евкалипт",
+      "category": "vase",
+      "placement": "table",
+      "builder": "vase_deco",
+      "size_mm": [
+        280,
+        280,
+        520
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "styles": [
+        "nordic",
+        "modern"
+      ],
+      "parts": 0,
+      "variant": "bulb,+eucalyptus,matte:6",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "vase-flowers",
+      "name": "Ваза с бели цветя",
+      "category": "vase",
+      "placement": "table",
+      "builder": "vase_deco",
+      "size_mm": [
+        280,
+        280,
+        520
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "styles": [
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "amphora,+flowers:2",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "vase-sculpt",
+      "name": "Скулптурна ваза",
+      "category": "vase",
+      "placement": "table",
+      "builder": "vase_deco",
+      "size_mm": [
+        150,
+        150,
+        260
+      ],
+      "colour": "ceramic_dark",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "sculpt,matte:3",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "vase-bud",
+      "name": "Малка ваза",
+      "category": "vase",
+      "placement": "table",
+      "builder": "vase_deco",
+      "size_mm": [
+        100,
+        100,
+        170
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "bud,matte:1",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "sculpture-stones",
+      "name": "Наредени камъни",
+      "category": "sculpture",
+      "placement": "table",
+      "builder": "sculpture",
+      "size_mm": [
+        140,
+        100,
+        200
+      ],
+      "colour": "stone",
+      "material": "травертин",
+      "styles": [
+        "modern",
+        "nordic"
+      ],
+      "parts": 0,
+      "variant": "stones:7",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "sculpture-ring",
+      "name": "Пръстен на мраморно стъпало",
+      "category": "sculpture",
+      "placement": "table",
+      "builder": "sculpture",
+      "size_mm": [
+        160,
+        70,
+        210
+      ],
+      "colour": "metal_warm",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "ring",
+      "accent": "stone",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "sculpture-orb",
+      "name": "Мраморна топка на цокъл",
+      "category": "sculpture",
+      "placement": "table",
+      "builder": "sculpture",
+      "size_mm": [
+        120,
+        120,
+        160
+      ],
+      "colour": "stone",
+      "material": "мрамор",
+      "styles": [
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "orb",
+      "accent": "metal",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "bowl-stone",
+      "name": "Каменна купа",
+      "category": "bowl",
+      "placement": "table",
+      "builder": "bowl",
+      "size_mm": [
+        220,
+        220,
+        70
+      ],
+      "colour": "stone",
+      "material": "травертин",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "tray-marble",
+      "name": "Мраморен поднос",
+      "category": "tray",
+      "placement": "table",
+      "builder": "tray",
+      "size_mm": [
+        320,
+        200,
+        18
+      ],
+      "colour": "stone",
+      "material": "мрамор",
+      "styles": [
+        "classic",
+        "modern"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "table-lamp",
+      "name": "Настолна лампа, керамика",
+      "category": "table_lamp",
+      "placement": "table",
+      "builder": "table_lamp",
+      "size_mm": [
+        300,
+        300,
+        500
+      ],
+      "colour": "shade",
+      "material": "абажур",
+      "styles": [
+        "nordic",
+        "modern"
+      ],
+      "parts": 0,
+      "variant": "ceramic",
+      "accent": "ceramic_light",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "table-lamp-brass",
+      "name": "Настолна лампа, месинг",
+      "category": "table_lamp",
+      "placement": "table",
+      "builder": "table_lamp",
+      "size_mm": [
+        300,
+        300,
+        500
+      ],
+      "colour": "shade",
+      "material": "абажур",
+      "styles": [
+        "classic",
+        "modern"
+      ],
+      "parts": 0,
+      "variant": "brass",
+      "accent": "metal_warm",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "table-lamp-small",
+      "name": "Нощна лампа",
+      "category": "table_lamp",
+      "placement": "table",
+      "builder": "table_lamp",
+      "size_mm": [
+        230,
+        230,
+        420
+      ],
+      "colour": "shade",
+      "material": "абажур",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "ceramic",
+      "accent": "ceramic_light",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "runner",
+      "name": "Пътека за маса, лен",
+      "category": "runner",
+      "placement": "table",
+      "builder": "runner",
+      "size_mm": [
+        380,
+        900,
+        5
+      ],
+      "colour": "textile_mid",
+      "material": "лен",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "coffee-machine",
+      "name": "Еспресо машина",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "coffee_machine",
+      "size_mm": [
+        260,
+        300,
+        340
+      ],
+      "colour": "textile_dark",
+      "material": "лак",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "accent": "metal",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "mugs",
+      "name": "Две керамични чаши",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "mugs",
+      "size_mm": [
+        220,
+        110,
+        100
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 2,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "canisters",
+      "name": "Керамични буркани",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "canisters",
+      "size_mm": [
+        330,
+        125,
+        220
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 3,
+      "accent": "wood",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "boards",
+      "name": "Дъски за рязане",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "board",
+      "size_mm": [
+        320,
+        60,
+        440
+      ],
+      "colour": "wood",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "pair",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "oil-bottles",
+      "name": "Бутилки зехтин",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "bottle",
+      "size_mm": [
+        150,
+        70,
+        280
+      ],
+      "colour": "accent",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "pair",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "fruit-bowl",
+      "name": "Купа с плодове",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "fruit_bowl",
+      "size_mm": [
+        300,
+        300,
+        150
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 6,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "herbs",
+      "name": "Подправки в саксия",
+      "category": "plant",
+      "placement": "countertop",
+      "builder": "plant_species",
+      "size_mm": [
+        200,
+        200,
+        300
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "fern:5",
+      "accent": "ceramic_light",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "towels-stack",
+      "name": "Сгънати хавлии",
+      "category": "towels",
+      "placement": "table",
+      "builder": "towels",
+      "size_mm": [
+        400,
+        280,
+        150
+      ],
+      "colour": "towel",
+      "material": "плюш",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 3,
+      "variant": "stack",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "towel-basket",
+      "name": "Кош с навити хавлии",
+      "category": "towels",
+      "placement": "floor",
+      "builder": "basket",
+      "size_mm": [
+        340,
+        340,
+        380
+      ],
+      "colour": "wood",
+      "material": "бамбук",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "+towels",
+      "accent": "towel",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "dispenser",
+      "name": "Дозатор за сапун",
+      "category": "bath",
+      "placement": "table",
+      "builder": "dispenser",
+      "size_mm": [
+        75,
+        75,
+        190
+      ],
+      "colour": "ceramic_dark",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "accent": "metal_warm",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "bath-stool",
+      "name": "Дървено столче",
+      "category": "stool",
+      "placement": "floor",
+      "builder": "stool",
+      "size_mm": [
+        420,
+        300,
+        420
+      ],
+      "colour": "wood",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "plant-monstera",
+      "name": "Монстера в саксия",
+      "category": "plant",
+      "placement": "floor",
+      "builder": "plant_species",
+      "size_mm": [
+        800,
+        800,
+        1300
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "monstera:3",
+      "accent": "ceramic_light",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "plant-ficus",
+      "name": "Фикус лировиден",
+      "category": "plant",
+      "placement": "floor",
+      "builder": "plant_species",
+      "size_mm": [
+        650,
+        650,
+        1700
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "classic",
+        "modern"
+      ],
+      "parts": 0,
+      "variant": "ficus:11",
+      "accent": "stone",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "plant-olive",
+      "name": "Маслиново дърво",
+      "category": "plant",
+      "placement": "floor",
+      "builder": "plant_species",
+      "size_mm": [
+        650,
+        650,
+        1550
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "olive:5",
+      "accent": "stone",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "plant-snake",
+      "name": "Сансевиерия",
+      "category": "plant",
+      "placement": "floor",
+      "builder": "plant_species",
+      "size_mm": [
+        360,
+        360,
+        850
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "snake:2",
+      "accent": "ceramic_dark",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "plant-pothos",
+      "name": "Потос",
+      "category": "plant",
+      "placement": "table",
+      "builder": "plant_species",
+      "size_mm": [
+        300,
+        300,
+        380
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "pothos:4",
+      "accent": "ceramic_light",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "bistro-chair",
+      "name": "Бистро стол с възглавничка",
+      "category": "outdoor",
+      "placement": "balcony_floor",
+      "builder": "bistro_chair",
+      "size_mm": [
+        440,
+        500,
+        820
+      ],
+      "colour": "outdoor",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "+cushion",
+      "accent": "wood",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "bistro-table",
+      "name": "Кръгла бистро маса",
+      "category": "outdoor",
+      "placement": "balcony_floor",
+      "builder": "bistro_table",
+      "size_mm": [
+        600,
+        600,
+        720
+      ],
+      "colour": "outdoor",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "accent": "stone",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "lantern",
+      "name": "Фенер със свещ",
+      "category": "lantern",
+      "placement": "table",
+      "builder": "lantern",
+      "size_mm": [
+        200,
+        200,
+        380
+      ],
+      "colour": "metal",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "outdoor-rug",
+      "name": "Килимче за балкон",
+      "category": "rug",
+      "placement": "balcony_floor",
+      "builder": "rug",
+      "size_mm": [
+        900,
+        1500,
+        10
+      ],
+      "colour": "rug",
+      "material": "килим",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "art-large",
+      "name": "Голяма картина",
+      "category": "wall_art",
+      "placement": "wall",
+      "builder": "wall_art",
+      "size_mm": [
+        900,
+        35,
+        1200
+      ],
+      "colour": "frame",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "art-medium",
+      "name": "Картина, среден размер",
+      "category": "wall_art",
+      "placement": "wall",
+      "builder": "wall_art",
+      "size_mm": [
+        500,
+        30,
+        700
+      ],
+      "colour": "frame",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "art-small",
+      "name": "Малка картина",
+      "category": "wall_art",
+      "placement": "wall",
+      "builder": "wall_art",
+      "size_mm": [
+        400,
+        25,
+        500
+      ],
+      "colour": "frame",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "mirror-round",
+      "name": "Кръгло огледало",
+      "category": "mirror",
+      "placement": "wall",
+      "builder": "mirror_round",
+      "size_mm": [
+        700,
+        30,
+        700
+      ],
+      "colour": "metal_warm",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "classic",
+        "nordic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "storage-box",
+      "name": "Платнена кутия",
+      "category": "storage",
+      "placement": "shelf",
+      "builder": "storage_box",
+      "size_mm": [
+        330,
+        200,
+        180
+      ],
+      "colour": "textile_mid",
+      "material": "плат",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "fabric",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "storage-box-lid",
+      "name": "Кутия с капак",
+      "category": "storage",
+      "placement": "shelf",
+      "builder": "storage_box",
+      "size_mm": [
+        330,
+        210,
+        190
+      ],
+      "colour": "stone",
+      "material": "хартия",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "lid",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "storage-basket",
+      "name": "Плетена кошница",
+      "category": "storage",
+      "placement": "shelf",
+      "builder": "basket",
+      "size_mm": [
+        300,
+        200,
+        190
+      ],
+      "colour": "wood",
+      "material": "бамбук",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "vacuum",
+      "name": "Безжична прахосмукачка",
+      "category": "storage",
+      "placement": "floor",
+      "builder": "vacuum",
+      "size_mm": [
+        260,
+        220,
+        1150
+      ],
+      "colour": "textile_dark",
+      "material": "лак",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "accent": "metal",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "bucket-mop",
+      "name": "Кофа с моп",
+      "category": "storage",
+      "placement": "floor",
+      "builder": "bucket",
+      "size_mm": [
+        320,
+        320,
+        1250
+      ],
+      "colour": "ceramic_light",
+      "material": "лак",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "coat-hooks",
+      "name": "Закачалка на стената с палта",
+      "category": "hall",
+      "placement": "wall",
+      "builder": "coat_hooks",
+      "size_mm": [
+        800,
+        280,
+        1150
+      ],
+      "colour": "wood",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "accent": "metal",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "bath-mat",
+      "name": "Постелка за баня",
+      "category": "rug",
+      "placement": "floor",
+      "builder": "rug",
+      "size_mm": [
+        500,
+        800,
+        12
+      ],
+      "colour": "towel",
+      "material": "плюш",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "towel-ladder",
+      "name": "Стълба за хавлии",
+      "category": "towels",
+      "placement": "floor",
+      "builder": "towel_ladder",
+      "size_mm": [
+        450,
+        350,
+        1600
+      ],
+      "colour": "wood",
+      "material": "дърво",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "accent": "towel",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "laundry-basket",
+      "name": "Кош за пране",
+      "category": "towels",
+      "placement": "floor",
+      "builder": "basket",
+      "size_mm": [
+        400,
+        400,
+        550
+      ],
+      "colour": "wood",
+      "material": "бамбук",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "towels-small",
+      "name": "Сгънати хавлии за рафт",
+      "category": "towels",
+      "placement": "shelf",
+      "builder": "towels",
+      "size_mm": [
+        300,
+        190,
+        120
+      ],
+      "colour": "towel",
+      "material": "плюш",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 3,
+      "variant": "stack",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "dish-soap",
+      "name": "Препарат за съдове",
+      "category": "kitchen",
+      "placement": "countertop",
+      "builder": "dispenser",
+      "size_mm": [
+        70,
+        70,
+        200
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика",
+      "accent": "metal",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "linear-drain",
+      "name": "Линеен сифон",
+      "category": "shower",
+      "placement": "floor",
+      "builder": "drain",
+      "size_mm": [
+        800,
+        70,
+        6
+      ],
+      "colour": "metal",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "shower-shelf",
+      "name": "Рафт в душа с шишета",
+      "category": "shower",
+      "placement": "wall",
+      "builder": "shower_shelf",
+      "size_mm": [
+        300,
+        130,
+        260
+      ],
+      "colour": "metal",
+      "accent": "ceramic_light",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "paper-holder",
+      "name": "Държач за тоалетна хартия",
+      "category": "bath",
+      "placement": "wall",
+      "builder": "paper_holder",
+      "size_mm": [
+        160,
+        110,
+        130
+      ],
+      "colour": "metal",
+      "material": "метал",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "towel-hooks",
+      "name": "Куки с хавлия",
+      "category": "towels",
+      "placement": "wall",
+      "builder": "towel_hooks",
+      "size_mm": [
+        360,
+        90,
+        620
+      ],
+      "colour": "towel",
+      "accent": "metal",
+      "material": "плюш",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 2,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "hand-towel",
+      "name": "Кърпа за ръце на кука",
+      "category": "towels",
+      "placement": "wall",
+      "builder": "towel_hooks",
+      "size_mm": [
+        260,
+        80,
+        440
+      ],
+      "colour": "towel",
+      "accent": "metal",
+      "material": "плюш",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 1,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "towel-draped",
+      "name": "Хавлия на лирата",
+      "category": "towels",
+      "placement": "wall",
+      "builder": "towel_draped",
+      "size_mm": [
+        440,
+        70,
+        480
+      ],
+      "colour": "textile_mid",
+      "material": "плюш",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "toothbrush-cup",
+      "name": "Чаша с четки за зъби",
+      "category": "bath",
+      "placement": "table",
+      "builder": "toothbrush_cup",
+      "size_mm": [
+        70,
+        70,
+        190
+      ],
+      "colour": "ceramic_light",
+      "accent": "textile_mid",
+      "material": "керамика",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "id": "plant-trailing",
+      "name": "Висящо растение в малка саксия",
+      "category": "plant",
+      "placement": "table",
+      "builder": "plant_species",
+      "size_mm": [
+        240,
+        240,
+        330
+      ],
+      "colour": "",
+      "material": "листо",
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "variant": "pothos:4",
+      "accent": "ceramic_light",
+      "source": "archistudio",
+      "price": null,
+      "url": null
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "laptop",
+      "name": "Лаптоп",
+      "category": "desk",
+      "placement": "table",
+      "builder": "laptop",
+      "size_mm": [
+        330,
+        250,
+        215
+      ],
+      "colour": null,
+      "material": "метал"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 1,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "cup",
+      "name": "Чаша за кафе",
+      "category": "kitchen",
+      "placement": "table",
+      "builder": "mugs",
+      "size_mm": [
+        120,
+        85,
+        90
+      ],
+      "colour": "ceramic_light",
+      "material": "керамика"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 3,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "magazines",
+      "name": "Списания",
+      "category": "books",
+      "placement": "table",
+      "builder": "books",
+      "size_mm": [
+        290,
+        215,
+        24
+      ],
+      "colour": "book_2",
+      "accent": "book_1",
+      "material": "хартия",
+      "variant": "stack:5"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 9,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "books-row",
+      "name": "Ред книги",
+      "category": "books",
+      "placement": "shelf",
+      "builder": "books",
+      "size_mm": [
+        320,
+        150,
+        235
+      ],
+      "colour": "book_1",
+      "accent": "book_2",
+      "material": "хартия",
+      "variant": "row:4"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 5,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "books-row-small",
+      "name": "Няколко книги",
+      "category": "books",
+      "placement": "shelf",
+      "builder": "books",
+      "size_mm": [
+        190,
+        140,
+        215
+      ],
+      "colour": "book_2",
+      "accent": "book_1",
+      "material": "хартия",
+      "variant": "row:7"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "open-book",
+      "name": "Отворена книга",
+      "category": "books",
+      "placement": "table",
+      "builder": "open_book",
+      "size_mm": [
+        290,
+        205,
+        30
+      ],
+      "colour": "book_1",
+      "material": "хартия"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "slippers",
+      "name": "Чехли",
+      "category": "hall",
+      "placement": "floor",
+      "builder": "slippers",
+      "size_mm": [
+        230,
+        270,
+        70
+      ],
+      "colour": "textile_mid",
+      "material": "плюш"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "shoes",
+      "name": "Обувки",
+      "category": "hall",
+      "placement": "floor",
+      "builder": "slippers",
+      "size_mm": [
+        230,
+        290,
+        105
+      ],
+      "colour": "textile_dark",
+      "material": "лак",
+      "variant": "shoes"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "wall-clock",
+      "name": "Стенен часовник",
+      "category": "wall_art",
+      "placement": "wall",
+      "builder": "wall_clock",
+      "size_mm": [
+        300,
+        40,
+        300
+      ],
+      "colour": "frame",
+      "material": "метал"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "pen-cup",
+      "name": "Моливник",
+      "category": "desk",
+      "placement": "table",
+      "builder": "pen_cup",
+      "size_mm": [
+        80,
+        80,
+        150
+      ],
+      "colour": "ceramic_dark",
+      "material": "керамика"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "carafe",
+      "name": "Кана с вода и чаша",
+      "category": "kitchen",
+      "placement": "table",
+      "builder": "carafe",
+      "size_mm": [
+        190,
+        95,
+        240
+      ],
+      "colour": null,
+      "material": "стъкло"
+    },
+    {
+      "styles": [
+        "modern",
+        "nordic",
+        "classic"
+      ],
+      "parts": 0,
+      "source": "archistudio",
+      "price": null,
+      "url": null,
+      "id": "throw-basket",
+      "name": "Кош с одеяло",
+      "category": "storage",
+      "placement": "floor",
+      "builder": "basket",
+      "size_mm": [
+        400,
+        400,
+        420
+      ],
+      "colour": "wood",
+      "accent": "textile_mid",
+      "material": "бамбук",
+      "variant": "+towels"
+    }
+  ]
 }

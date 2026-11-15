@@ -97,7 +97,7 @@ def test_всеки_модел_е_построен_в_габарита_си(data
     "storage": (50, 1300), "hall": (250, 1200),
     "stool": (300, 500), "plant": (250, 1800), "outdoor": (500, 900), "lantern": (150, 450),
     "rug": (5, 2000), "wall_art": (25, 1300), "mirror": (25, 900), "runner": (4, 1000),
-    "shower": (5, 900),
+    "shower": (5, 900), "desk": (60, 350),
 }
 
 
@@ -122,7 +122,7 @@ def test_нивата_са_с_мярка(подредено):
     for стил, (_, декор) in подредено.items():
         брой = {k: sum(1 for d in декор if d.level <= k) for k in LEVELS.values()}
         assert 5 <= брой[1] <= 14, (стил, брой)
-        assert брой[1] < брой[2] < брой[3] <= брой[4] <= 80, (стил, брой)
+        assert брой[1] < брой[2] < брой[3] <= брой[4] <= 110, (стил, брой)
 
 
 def test_всичко_е_в_стаята_си(project, подредено):
@@ -246,3 +246,19 @@ def test_огледът_има_нивата_на_декора():
     assert "...(style.decor || [])" in текст
     assert "Декор Dometria" in текст
     assert "'table_lamp'" in текст              # настолната лампа свети нощем
+
+
+def test_следите_от_живот_са_подредени(catalogue, подредено):
+    """Лаптоп на бюрото, списания на масичката, чехли до леглото, книги по рафтовете — обитавано, но
+    подредено: предметите са завъртени най-много с 30° спрямо мебелта си, а тези на пода са успоредни на нея."""
+    живи = {"laptop", "cup", "magazines", "pen-cup", "slippers", "shoes", "wall-clock", "books-row", "books-row-small",
+            "throw-basket", "carafe"}
+    for стил, (поставени, декор) in подредено.items():
+        има = {d.asset_id for d in декор}
+        assert len(има & живи) >= 6, (стил, sorted(има & живи))
+        мебели = {p.item_id: p for p in поставени}
+        for d in декор:
+            if d.asset_id not in живи or d.host not in мебели:
+                continue
+            отклонение = abs((d.rotation_deg - мебели[d.host].rotation_deg + 180) % 360 - 180)
+            assert min(отклонение, abs(отклонение - 90), abs(отклонение - 180)) <= 30, (стил, d.asset_id, отклонение)
