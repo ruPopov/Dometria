@@ -1,7 +1,7 @@
 {
   "item_id": "tv-televizor-arielli-led-22",
   "category": "tv",
-  "builder": "trellis",
+  "builder": "television",
   "product_url": "https://www.home-max.bg/televizor-arielli-led-2288-fhd",
   "size_mm": [
     502.0,
@@ -14,8 +14,8 @@
   "built_on": "2026-11-12",
   "faces_minus_z": true,
   "verdict": "годен",
-  "provider": "fal",
-  "method": "trellis_single",
+  "provider": null,
+  "method": "blender",
   "model_confidence": 0.573,
-  "why": "внесен от home-max.bg: trellis_single, одобрен от човек"
+  "why": "построен в Blender по размерите от страницата — снимката на екран не става за TRELLIS"
 }
