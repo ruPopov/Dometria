@@ -387,6 +387,17 @@
   #product .swap b{display:block;font-size:12.5px;font-weight:600}
   #product .swap span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
   #product .swap.busy{opacity:.55;pointer-events:none}
+  /* завъртане на избрания предмет: стъпка наляво, плъзгач за свободен ъгъл, стъпка надясно */
+  #product .rotate{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin-top:10px;padding:6px;
+                   border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+  #product .rotate[hidden]{display:none}
+  #product .rotate button{width:36px;height:36px;border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);
+                          font-size:19px;line-height:1;cursor:pointer}
+  #product .rotate button:hover{opacity:.9}
+  #product .rotate div{display:grid;gap:3px;text-align:center;line-height:1.2;min-width:0}
+  #product .rotate b{font-size:12.5px;font-weight:600}
+  #product .rotate span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  #product .rotate input[type=range]{width:100%;margin:0;accent-color:var(--accent);cursor:pointer}
   #product a.buy{display:block;margin-top:12px;padding:10px 12px;border-radius:12px;
                  background:var(--accent);color:var(--accent-ink);text-decoration:none;
                  text-align:center;font-size:13px;font-weight:500}
@@ -844,6 +855,11 @@
       <button type="button" id="swapPrev" aria-label="Предишен вариант">‹</button>
       <div><b>Друг вариант</b><span id="swapInfo"></span></div>
       <button type="button" id="swapNext" aria-label="Следващ вариант">›</button>
+    </div>
+    <div class="rotate" id="productRotate" hidden>
+      <button type="button" id="rotLeft" aria-label="Завърти наляво" title="Завърти наляво (Q)">⟲</button>
+      <div><b>Завъртане</b><input type="range" id="rotRange" min="-180" max="180" step="1" aria-label="Завъртане"><span id="rotValue"></span></div>
+      <button type="button" id="rotRight" aria-label="Завърти надясно" title="Завърти надясно (E)">⟳</button>
     </div>
     <button class="remove" id="productRemove" type="button">Махни от апартамента</button>
     <div class="found" id="productFound"></div>
@@ -3379,6 +3395,7 @@ function select(piece){
   showProduct(piece.userData.entry);
   markCatalogueRow(piece.name);
   updateSwap(piece.userData.entry);
+  syncRotation();
 }
 
 function deselect(){
@@ -3607,13 +3624,36 @@ canvas.addEventListener('pointerup', event => {
 /* Завъртане на избрания предмет: по-лесно от влачене за ъгъл. */
 addEventListener('keydown', event => {
   if(!picked || mode !== 'orbit' || event.target.closest?.('input, select, textarea')) return;
-  const step = THREE.MathUtils.degToRad(15);
-  if(event.code === 'KeyQ') picked.rotation.y -= step;
-  else if(event.code === 'KeyE') picked.rotation.y += step;
-  else return;
-  selection.setFromObject(picked);
-  updateResetButton();
+  if(event.code === 'KeyQ') rotatePicked(-15);
+  else if(event.code === 'KeyE') rotatePicked(15);
 });
+
+/* Завъртане на избрания предмет — от картата му (плъзгач и стъпки) и от Q/E. Ъгълът е на 3D предмета:
+   при „Върни по местата“ се връща към този от плана, а ръчното завъртане се пази с останалите промени. */
+const degOf = piece => {
+  const d = THREE.MathUtils.radToDeg(piece.rotation.y) % 360;
+  return Math.round(d > 180 ? d - 360 : d < -180 ? d + 360 : d);
+};
+function syncRotation(){
+  const box = el('productRotate');
+  box.hidden = !picked || mode !== 'orbit';
+  if(box.hidden) return;
+  const d = degOf(picked);
+  el('rotRange').value = d;
+  el('rotValue').textContent = d + '°';
+}
+function rotatePicked(deg, absolute = false){
+  if(!picked || mode !== 'orbit') return;
+  picked.rotation.y = absolute ? THREE.MathUtils.degToRad(deg) : picked.rotation.y + THREE.MathUtils.degToRad(deg);
+  selection.setFromObject(picked);
+  renderer.shadowMap.needsUpdate = true;          // сянката върви с предмета
+  followLamps();
+  syncRotation();
+  updateResetButton();
+}
+el('rotLeft').addEventListener('click', () => rotatePicked(-15));
+el('rotRight').addEventListener('click', () => rotatePicked(15));
+el('rotRange').addEventListener('input', event => rotatePicked(+event.target.value, true));
 
 function updateResetButton(){
   const moved = movedCount(furnitureGroup);
@@ -3630,12 +3670,13 @@ el('resetAll').addEventListener('click', () => {
   followLamps();
   if(picked) selection.setFromObject(picked);
   updateResetButton();
+  syncRotation();
 });
 
 el('t-move').addEventListener('change', event => {
   document.body.classList.toggle('moving', event.target.checked);
   el('hint').innerHTML = event.target.checked
-    ? tr('Влачи предмет, за да го местиш · <kbd>Q</kbd><kbd>E</kbd> завъртане')
+    ? tr('Влачи предмет, за да го местиш · завъртане — плъзгачът в картата му или <kbd>Q</kbd><kbd>E</kbd>')
     : tr('Плъзни — въртене · колело — мащаб · десен бутон — преместване');
 });
 

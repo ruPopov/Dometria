@@ -69,7 +69,6 @@
  "Търси „{какво}“ в": "Search for “{какво}” at",
  "Върни по местата ({брой})": "Put everything back ({брой})",
  "Върни по местата": "Put everything back",
- "Влачи предмет, за да го местиш · <kbd>Q</kbd><kbd>E</kbd> завъртане": "Drag an item to move it · <kbd>Q</kbd><kbd>E</kbd> rotate",
  "Плъзни — въртене · колело — мащаб · десен бутон — преместване": "Drag — rotate · wheel — zoom · right button — pan",
  "<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение · влачи с мишката · <kbd>Shift</kbd> бързо": "<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · drag with the mouse · <kbd>Shift</kbd> fast",
  "{площ} м² + 10 % резерв": "{площ} m² + 10% spare",
@@ -486,5 +485,11 @@
  "Стенен часовник": "Wall clock",
  "Моливник": "Pen cup",
  "Кана с вода и чаша": "Water carafe and glass",
- "Кош с одеяло": "Basket with a throw"
+ "Кош с одеяло": "Basket with a throw",
+ "Завъртане": "Rotation",
+ "Завърти наляво": "Rotate left",
+ "Завърти надясно": "Rotate right",
+ "Завърти наляво (Q)": "Rotate left (Q)",
+ "Завърти надясно (E)": "Rotate right (E)",
+ "Влачи предмет, за да го местиш · завъртане — плъзгачът в картата му или <kbd>Q</kbd><kbd>E</kbd>": "Drag an item to move it · rotate with the slider on its card or <kbd>Q</kbd><kbd>E</kbd>"
 }
