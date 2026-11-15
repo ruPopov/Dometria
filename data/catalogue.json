@@ -15181,40 +15181,6 @@
       "note": "внесен от адрес (trellis_single, увереност 0.578)"
     },
     {
-      "id": "fridge-hladilnik-cheren-elite-r",
-      "name": "Хладилник черен ELITE RF-1504B 100л",
-      "category": "fridge",
-      "model": "photo:fridge-hladilnik-cheren-elite-r",
-      "natural_mm": [
-        510.0,
-        465.0,
-        845.0
-      ],
-      "size_mm": [
-        510.0,
-        465.0,
-        845.0
-      ],
-      "size_from": "страница",
-      "fit": "stretch",
-      "styles": [
-        "modern",
-        "nordic",
-        "classic"
-      ],
-      "product": {
-        "shop": "home-max.bg",
-        "url": "https://www.home-max.bg/hladilnik-cheren-elite-rf-1504b-100l",
-        "price": 127.31,
-        "currency": "EUR",
-        "checked_on": "2026-11-12",
-        "match": "exact",
-        "image": "https://www.home-max.bg/static/media/ups/cached/16d95e4ab9cbf27b13a7e37f77d8ad30b57bd939.jpg",
-        "name": "Хладилник черен ELITE RF-1504B 100л"
-      },
-      "note": "внесен от адрес (trellis_single, увереност 0.519)"
-    },
-    {
       "id": "dishwasher-sadomiyalna-mashina-45sm-3",
       "name": "Съдомиялна машина 45см WHIRLPOOL WSFC3M17X",
       "category": "dishwasher",
