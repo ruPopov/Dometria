@@ -261,7 +261,8 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
     ("dining_table", "wall_table", None),
     ("ceiling_lamp", "over", "dining_table"),
 ]
-КЪТ_ОТ_M2 = 12.0       # кът за закуска само в по-голяма кухня: в 9–10 м² масата с два стола е претрупване
+КЪТ_ОТ_M2 = 8.0        # кът за закуска от 8 м²; под 12 м² е с един стол (с два в 9–10 м² е претрупване)
+КЪТ_С_ДВА_СТОЛА_ОТ_M2 = 12.0
 
 
 # --- геометрични помощници ------------------------------------------------
@@ -2295,6 +2296,8 @@ class RoomFurnisher:
                     continue
                 столове = []
                 for знак in (-1, 1):
+                    if столове and self.room.polygon.area / 1e6 < КЪТ_С_ДВА_СТОЛА_ОТ_M2:
+                        break                      # в малка кухня — един стол
                     # на оста на масата, в края ѝ
                     място = segment.at(d + знак * до_стола, къса / 2 + WALL_GAP_MM + segment.extra)
                     # лицето на стола — към масата: по стената, обратно на знака
@@ -2302,9 +2305,11 @@ class RoomFurnisher:
                     ъгъл_стол = math.degrees(math.atan2(-към[0], към[1]))
                     отпечатък = _footprint(стол, място, ъгъл_стол)
                     if not self._на_пода(стол, отпечатък, False):
+                        if self.room.polygon.area / 1e6 < КЪТ_С_ДВА_СТОЛА_ОТ_M2:
+                            continue               # един стол стига — пробва се другият край
                         break
                     столове.append((място, ъгъл_стол))
-                if len(столове) < 2:
+                if len(столове) < (2 if self.room.polygon.area / 1e6 >= КЪТ_С_ДВА_СТОЛА_ОТ_M2 else 1):
                     continue
                 далеч = min((footprint.distance(в) for в in врати), default=0.0)
                 if най is None or -далеч < най[0]:
