@@ -4836,6 +4836,36 @@ def бистро_маса(width: float, depth: float, height: float, parts: int 
     return цяло
 
 
+def кръгла_масичка(width: float, depth: float, height: float, parts: int = 0,
+                   photo: str | None = None, цвят=None, детайл=None,
+                   legs: str = "none", вариант: str | None = None):
+    """Кръгла масичка: тънък дървен плот и четири тънки метални крака, разкрачени навън (NYBO).
+
+    ``width`` е мястото, което заема на пода (краката са по-широко от плота), а плотът е с 30 мм по-малък."""
+    ПЛОТ = 24.0
+    d = width - 30.0
+    дърво_ = цвят or (0.66, 0.5, 0.32)
+    метал_ = детайл or (0.06, 0.06, 0.065)
+    плот = цилиндър("плот", d, ПЛОТ, (0, 0, height - ПЛОТ / 2), страни=64)
+    ф = плот.modifiers.new("фаска", "BEVEL")
+    ф.width = 3.0 * М
+    ф.segments = 3
+    материал(плот, дърво_, roughness=0.42, вид="дърво")
+    части = [плот]
+    for n in range(4):
+        ъ = math.radians(45 + 90 * n)
+        горе = d * 0.30
+        долу = width / 2 - 10.0
+        крак = тръба_по_път(f"крак-{n}", [(math.cos(ъ) * долу, math.sin(ъ) * долу, 0.0),
+                                          (math.cos(ъ) * горе, math.sin(ъ) * горе, height - ПЛОТ)],
+                            радиус=7.0, страни=10)
+        материал(крак, метал_, roughness=0.4, metallic=1.0, вид="метал")
+        части.append(крак)
+    цяло = слей(части, "масичка")
+    в_габарит(цяло, (width, depth, height))
+    return цяло
+
+
 def настолна_лампа(width: float, depth: float, height: float, parts: int = 0,
                    photo: str | None = None, цвят=None, детайл=None,
                    legs: str = "none", вариант: str | None = None):
@@ -6468,7 +6498,7 @@ def разгъни(обект) -> None:
 
 ВИДОВЕ = {"drawers": шкаф_с_чекмеджета, "wardrobe": гардероб, "sofa": диван,
           "table": маса, "chair": стол, "bed": легло, "shelf": етажерка,
-          "pouffe": табуретка, "tv": тв_шкаф, "rack": стелаж,
+          "round_side_table": кръгла_масичка, "pouffe": табуретка, "tv": тв_шкаф, "rack": стелаж,
           "armchair": фотьойл,
           # Отворените конструкции. Дяловете за рафтовете са премерени по
           # снимките на JYSK, не подбрани на око.

@@ -2509,13 +2509,13 @@
       "model": "photo:side_table-masichka-nybo-40-cvyat-t",
       "natural_mm": [
         430.0,
-        530.0,
-        400.0
+        430.0,
+        530.0
       ],
       "size_mm": [
         430.0,
-        530.0,
-        400.0
+        430.0,
+        530.0
       ],
       "fit": "stretch",
       "styles": [
@@ -2531,7 +2531,7 @@
         "image": "https://cdn3.jysk.com/getimage/wd3.large/256521",
         "name": "Масичка NYBO Ø40 цвят топъл дъб/черно"
       },
-      "note": "цвят „дъб“ от името",
+      "note": "Ø40 см, височина 53 см (във формата на страницата „43 × 53 × 40“ са диаметърът с краката, височината и диаметърът на плота). Моделът е построен в Blender: кръгъл дървен плот на четири тънки черни крака.",
       "size_from": "страница"
     },
     {
@@ -14044,7 +14044,8 @@
         "image": "https://cdn2.jysk.com/getimage/wd3.large/243690",
         "name": "Настолна лампа PATRIK Ø14xВ45 см черна"
       },
-      "note": "внесен от адрес (trellis_single, увереност 0.438)"
+      "note": "внесен от адрес (trellis_single, увереност 0.438)",
+      "hidden": true
     },
     {
       "id": "floor_lamp-nastolna-lampa-hannibal",

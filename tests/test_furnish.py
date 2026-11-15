@@ -709,3 +709,23 @@ def test_детските_продукти_са_само_в_детската_с�
         if детски & {i.id for i in стая}:
             assert стая[0].id in детски
     assert детска("Детска стая") and детска("ДЕТСКА 2") and not детска("Спалня")
+
+
+def test_масичката_е_до_масата_пред_дивана_и_няма_лампа_на_пода():
+    """Дневната: страничната масичка е точно до масата за кафе (до 80 см между центровете), няма кресло в
+    ъгъла, а подова лампа е само висока — настолна лампа на пода е грешка."""
+    import json as _json
+    import math as _math
+    from pathlib import Path as _Path
+
+    from core.catalogue import load as _load
+    from core.schema import Project as _Project
+
+    проект = _Project.model_validate(_json.loads((_Path(__file__).parent.parent / "samples" / "demo_apartment" / "plan.json").read_text(encoding="utf-8")))
+    каталог = _load()
+    for стил in ("modern", "nordic", "classic"):
+        в_дневната = [p for p in furnish(проект, каталог, стил) if p.room_id == "R2"]
+        по = {каталог.get(p.item_id).category: p for p in в_дневната}
+        assert "armchair" not in по, стил
+        assert _math.dist(по["side_table"].centre_mm, по["coffee_table"].centre_mm) <= 800, стил
+        assert all(каталог.get(p.item_id).height_mm >= 900 for p in в_дневната if каталог.get(p.item_id).category == "floor_lamp"), стил

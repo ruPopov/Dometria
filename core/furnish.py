@@ -123,8 +123,8 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("bowl", "on_top_of", "coffee_table"),
         ("tv_stand", "opposite_unless_placed", "sofa"),
         ("tv", "on_top_of", "tv_stand"),
-        ("armchair", "angled_to", "sofa"),
-        ("side_table", "next_to", ("armchair", "sofa")),
+        # масичката — точно до масата пред дивана (по-рано до креслото: в ъгъла, сама с лампа)
+        ("side_table", "next_to", ("coffee_table", "sofa")),
         ("cabinet", "against_wall", None),
         ("vase", "on_top_of", "cabinet"),
         ("plant", "corner", None),
@@ -2300,6 +2300,9 @@ def _кандидати(catalogue: Catalogue, category: str, style: str, sources
     Продукт само за детската стая (`rooms: ["kids"]`) не влиза другаде; в
     детската стая той е пръв — после останалите, ако за него няма място."""
     кандидати = pick_all(catalogue, category, style, sources, цени)
+    if category == "floor_lamp":
+        # подова лампа е над метър; настолна от 45 см на пода е грешка (PATRIK се водеше „floor_lamp“)
+        кандидати = [i for i in кандидати if i.height_mm >= 900]
     if за_деца:
         кандидати.sort(key=lambda i: "kids" not in i.rooms)
     else:
