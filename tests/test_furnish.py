@@ -726,6 +726,13 @@ def test_масичката_е_до_масата_пред_дивана_и_ням
     for стил in ("modern", "nordic", "classic"):
         в_дневната = [p for p in furnish(проект, каталог, стил) if p.room_id == "R2"]
         по = {каталог.get(p.item_id).category: p for p in в_дневната}
-        assert "armchair" not in по, стил
         assert _math.dist(по["side_table"].centre_mm, по["coffee_table"].centre_mm) <= 800, стил
+        # масичката е колкото масата за кафе; креслото е при нея, обърнато на 45° (не право към масата)
+        маса, масичка = по["coffee_table"], по["side_table"]
+        assert abs(каталог.get(масичка.item_id).height_mm * масичка.scale_z - каталог.get(маса.item_id).height_mm) <= 15, стил
+        assert _math.dist(по["armchair"].centre_mm, масичка.centre_mm) <= 1000, стил
+        към_масата = _math.degrees(_math.atan2(-(маса.centre_mm[0] - по["armchair"].centre_mm[0]),
+                                               маса.centre_mm[1] - по["armchair"].centre_mm[1]))
+        отклонение = abs((по["armchair"].rotation_deg - към_масата + 180) % 360 - 180)
+        assert 30 <= отклонение <= 60, (стил, отклонение)
         assert all(каталог.get(p.item_id).height_mm >= 900 for p in в_дневната if каталог.get(p.item_id).category == "floor_lamp"), стил

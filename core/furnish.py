@@ -125,6 +125,8 @@ RECIPES: dict[str, list[tuple[str, str, object]]] = {
         ("tv", "on_top_of", "tv_stand"),
         # масичката — точно до масата пред дивана (по-рано до креслото: в ъгъла, сама с лампа)
         ("side_table", "next_to", ("coffee_table", "sofa")),
+        # креслото — от другата страна на масичката, малко напред и обърнато на 45° към масата
+        ("armchair", "by_table", "side_table"),
         ("cabinet", "against_wall", None),
         ("vase", "on_top_of", "cabinet"),
         ("plant", "corner", None),
@@ -1385,6 +1387,47 @@ class RoomFurnisher:
                     return self.commit(item, centre, въртене)
         return self.corner(item)
 
+    def by_table(self, item: Item, category: str) -> Placement | None:
+        """Кресло при масичката: от външната ѝ страна (противоположна на масата за кафе), малко напред —
+        към телевизора, — и обърнато на 45° към масата, не право.
+
+        «Напред» е посоката от дивана към масата за кафе (към телевизора). Разстоянието до масичката
+        се пробва от по-близко към по-далечно; ако нищо не става, креслото е при дивана (`angled_to`)."""
+        опора = self.by_category.get(category)
+        кафе = self.by_category.get("coffee_table")
+        диван = self.by_category.get("sofa")
+        if опора is None or кафе is None:
+            return self.angled_to(item, "sofa")
+
+        def единичен(v):
+            дължина = math.hypot(*v) or 1.0
+            return (v[0] / дължина, v[1] / дължина)
+
+        база = self.catalogue.get(опора.item_id)
+        навън = единичен((опора.centre_mm[0] - кафе.centre_mm[0], опора.centre_mm[1] - кафе.centre_mm[1]))
+        напред = единичен((кафе.centre_mm[0] - диван.centre_mm[0], кафе.centre_mm[1] - диван.centre_mm[1])) \
+            if диван is not None else (0.0, 0.0)
+        радиус = max(item.width_mm, item.depth_mm) / 2
+        радиус_на_масичката = max(база.width_mm, база.depth_mm) / 2
+        for изтеглено in (350.0, 250.0, 150.0, 0.0):
+            for разстояние in (60.0, 160.0, 280.0):
+                centre = (опора.centre_mm[0] + навън[0] * (радиус_на_масичката + радиус + разстояние) + напред[0] * изтеглено,
+                          опора.centre_mm[1] + навън[1] * (радиус_на_масичката + радиус + разстояние) + напред[1] * изтеглено)
+                # лицето — към масата за кафе, после още 45° към телевизора (по-близо до `напред`)
+                към = единичен((кафе.centre_mm[0] - centre[0], кафе.centre_mm[1] - centre[1]))
+                най = None
+                for знак in (1, -1):
+                    a = math.radians(45 * знак)
+                    лице = (към[0] * math.cos(a) - към[1] * math.sin(a), към[0] * math.sin(a) + към[1] * math.cos(a))
+                    оценка = лице[0] * напред[0] + лице[1] * напред[1]
+                    if най is None or оценка > най[0]:
+                        най = (оценка, лице)
+                лице = най[1]
+                въртене = math.degrees(math.atan2(-лице[0], лице[1]))
+                if self._на_пода(item, _footprint(item, centre, въртене)):
+                    return self.commit(item, centre, въртене)
+        return self.angled_to(item, "sofa")
+
     def centre(self, item: Item) -> Placement | None:
         """По средата на свободното: масата в кухнята — извън работната пътека
         пред плота и уредите, с място за столовете наоколо."""
@@ -2300,6 +2343,9 @@ def _кандидати(catalogue: Catalogue, category: str, style: str, sources
     Продукт само за детската стая (`rooms: ["kids"]`) не влиза другаде; в
     детската стая той е пръв — после останалите, ако за него няма място."""
     кандидати = pick_all(catalogue, category, style, sources, цени)
+    if category == "armchair":
+        # собственикът избра светлокремавото BULLERUP — то е пръв избор, ако е от стила (ONSEVIG излизаше бледо и безформено)
+        кандидати.sort(key=lambda i: i.id != "armchair-kreslo-bullerup-svetlokr")
     if category == "floor_lamp":
         # подова лампа е над метър; настолна от 45 см на пода е грешка (PATRIK се водеше „floor_lamp“)
         кандидати = [i for i in кандидати if i.height_mm >= 900]
@@ -2433,8 +2479,16 @@ def _приложи(furnisher: RoomFurnisher, item: Item, rule: str, argument,
         for опора in (argument if isinstance(argument, tuple) else (argument,)):
             поставено = furnisher.beside(item, str(опора), sides=1)
             if поставено:
+                if str(опора) == "coffee_table" and item.category == "side_table":
+                    # до масата за кафе масичката е на нейната височина: две маси на различни нива до дивана
+                    # изглеждат неподредени. Продуктът си остава с истинските размери; моделът е по-нисък.
+                    маса = furnisher.catalogue.get(furnisher.by_category["coffee_table"].item_id)
+                    for p in поставено:
+                        p.scale_z = min(1.0, max(0.6, маса.height_mm / item.height_mm))
                 return поставено
         return None
+    if rule == "by_table":
+        return furnisher.by_table(item, str(argument))
     if rule == "above":
         if isinstance(argument, tuple):              # („stove“, 650) — на 65 см над котлоните
             над = str(argument[0])

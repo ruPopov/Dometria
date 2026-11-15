@@ -162,7 +162,7 @@ def _повърхност(placement: Placement, item, всички: list[Placeme
     w, d, h = item.width_mm, item.depth_mm, item.height_mm
     cat = item.category
     зона = (-w / 2, -d / 2, w / 2, d / 2)
-    горе = placement.elevation_mm + h
+    горе = placement.elevation_mm + h * getattr(placement, "scale_z", 1.0)
     if cat == "toilet":
         # само капакът на казанчето отзад
         зона = (-w / 2 + 20, -d / 2, w / 2 - 20, -d / 2 + 170)
@@ -277,9 +277,9 @@ def _избери(роля: str, стил: str, assets: dict) -> str | None:
                      ("candle-holder", 4, (0.0, -0.5), 0.0, 0),
                      ("candle-holder", 4, (0.0, 0.5), 0.0, 0),
                      ("carafe", 3, (0.0, 0.72), 90.0, None)],
-    "side_table": [("lamp", 3, (0.0, 0.1), 0.0, None),
-                   ("books-small", 4, (0.3, -0.4), 12.0, None),
-                   ("cup", 2, (-0.45, -0.45), 30.0, None)],
+    # без лампа: до дивана масичката е ниска и тясна, лампата с абажур я претоварваше
+    "side_table": [("books-small", 3, (0.0, 0.0), 12.0, None),
+                   ("cup", 2, (0.0, 0.0), 30.0, 0)],
     "nightstand": [("table-lamp-small", 1, (-0.25, 0.0), 0.0, None),
                    ("books-small", 3, (0.4, 0.2), -9.0, None),
                    ("vase-bud", 4, (0.4, -0.3), 0.0, None)],

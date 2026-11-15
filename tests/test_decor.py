@@ -148,7 +148,7 @@ def test_на_масата_стои_върху_нея(catalogue, подреде�
                 continue
             домакин = min(по_id[d.host], key=lambda p: Point(p.centre_mm).distance(d.footprint.centroid))
             assert домакин.footprint.buffer(6).contains(d.footprint), (стил, d.asset_id, d.host)
-            горе = домакин.elevation_mm + item.height_mm
+            горе = домакин.elevation_mm + item.height_mm * домакин.scale_z
             рафт = any(abs(d.elevation_mm - (домакин.elevation_mm + h + 10.0)) < 1 for h in рафтове(item))
             assert abs(d.elevation_mm - горе) < 1 or round(d.elevation_mm, 1) in върхове or рафт, \
                 (стил, d.asset_id, d.elevation_mm, горе)
