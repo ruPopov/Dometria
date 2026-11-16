@@ -6,12 +6,13 @@
 
 import re
 from pathlib import Path
+from tests.viewer_code import viewer_code
 
 VIEWER = Path(__file__).parent.parent / "viewer" / "viewer.html"
 
 
 def source() -> str:
-    return VIEWER.read_text(encoding="utf-8")
+    return viewer_code()
 
 
 def test_скриването_през_hidden_наистина_скрива():

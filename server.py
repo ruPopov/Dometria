@@ -596,8 +596,11 @@ def печат_на_огледа() -> str:
 
 def с_печат(тяло: bytes, печат: str) -> bytes:
     """Картата на модулите в страницата сочи към адресите с печат: всеки
-    модул под папката на страницата (и вложените му) — `./_v/<печат>/…`."""
+    модул под папката на страницата (и вложените му) — `./_v/<печат>/…`;
+    стиловете (viewer.css) и главният модул (app.js) — също."""
     v = f"./_v/{печат}/".encode()
+    тяло = тяло.replace(b'href="./viewer.css"', b'href="' + v + b'viewer.css"', 1)
+    тяло = тяло.replace(b'src="./app.js"', b'src="' + v + b'app.js"', 1)
     return тяло.replace(b'{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}',
                         b'{"imports":{"three":"' + v + b'lib/three.module.js","three/addons/":"' + v
                         + b'lib/jsm/","./":"' + v + b'","' + v + b'":"' + v + b'"}}', 1)

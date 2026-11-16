@@ -16,6 +16,7 @@ from core.decor import LEVELS, _към_мебелта, decorate, for_viewer, loa
 from core.furnish import FLAT, _blocked_zones, furnish
 from core.geometry import detect_rooms
 from core.schema import Project
+from tests.viewer_code import viewer_code
 
 ROOT = Path(__file__).parent.parent
 PLAN = ROOT / "samples" / "demo_apartment" / "plan.json"
@@ -240,7 +241,7 @@ def test_огледът_получава_декора_без_цена(project, �
 
 
 def test_огледът_има_нивата_на_декора():
-    текст = (ROOT / "viewer" / "viewer.html").read_text(encoding="utf-8")
+    текст = viewer_code()
     for ниво in ("Минимален", "Стандартен", "Премиум", "Лукс"):
         assert ниво in текст
     assert "...(style.decor || [])" in текст

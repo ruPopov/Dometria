@@ -17,6 +17,7 @@ from core.catalogue import load
 from core.furnish import FLAT, furnish, room_kind
 from core.geometry import detect_rooms
 from core.schema import Project
+from tests.viewer_code import viewer_code
 
 ROOT = Path(__file__).parent.parent
 PLAN = ROOT / "samples" / "demo_apartment" / "plan.json"
@@ -126,7 +127,7 @@ def test_без_обзавеждане_камерите_пак_ги_има(proje
 # --- огледът ------------------------------------------------------------------
 
 def _огледът() -> str:
-    return (VIEWER / "viewer.html").read_text(encoding="utf-8")
+    return viewer_code()
 
 
 def test_режимите_редактиране_и_визуализация():

@@ -5,6 +5,7 @@ Render. Достъпът (Про/Макс, брой за месеца) оста�
 from pathlib import Path
 
 from PIL import Image
+from tests.viewer_code import viewer_code
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
@@ -35,7 +36,7 @@ def test_пътят_до_ai_render_е_истинският():
     assert "get('ai') === '1'" in табло
     assert "['add', 'room', 'ai'].forEach" in табло                     # предава се на огледа
     assert "p.stage === 'готово' && p.result" in табло                   # само готов план
-    оглед = (ROOT / "viewer" / "viewer.html").read_text(encoding="utf-8")
+    оглед = viewer_code()
     assert "const AI_ASKED = PARAMS.get('ai') === '1';" in оглед
     assert "aiPanel.open();" in оглед
-    assert "!AI_ASKED && (guideUser" in оглед                            # разходката не застава отгоре
+    assert "!live.AI_ASKED && (guideUser" in оглед                            # разходката не застава отгоре

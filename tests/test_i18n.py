@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from core import i18n
+from tests.viewer_code import МОДУЛИ
 
 ROOT = Path(__file__).resolve().parent.parent
 СТРАНИЦИ = ["web/index.html", "web/catalog.html", "web/login.html", "web/upload.html", "web/privacy.html", "web/terms.html", "web/tochnost.html", "web/3d-ot-chertezh.html", "web/obzavezhdane.html", "web/za-brokeri.html", "web/report.html",
@@ -34,7 +35,7 @@ def test_българският_изглед_е_изходният_текст(с
 
 
 def _js():
-    files = sorted((ROOT / "web" / "assets").glob("*.js")) + [ROOT / "viewer" / "viewer.html", ROOT / "viewer" / "ai-render.js"]
+    files = sorted((ROOT / "web" / "assets").glob("*.js")) + [ROOT / "viewer" / "viewer.html", *МОДУЛИ, ROOT / "viewer" / "ai-render.js"]
     for f in files:
         for m in ЛИТЕРАЛ.finditer(f.read_text(encoding="utf-8")):
             text = m.group(2)
@@ -89,7 +90,7 @@ def test_речниците_са_валидни():
 
 def test_полетата_в_js_се_попълват_и_на_кирилица():
     """`{брой}` — в JS `\\w` е само латиница, а полетата са на български."""
-    редове = [ред for f in (ROOT / "web" / "assets" / "i18n.js", ROOT / "viewer" / "viewer.html")
+    редове = [ред for f in (ROOT / "web" / "assets" / "i18n.js", *МОДУЛИ)
               for ред in f.read_text(encoding="utf-8").splitlines() if r".replace(/\{(" in ред]
     assert len(редове) == 2
     assert not [ред for ред in редове if r"\w" in ред]

@@ -15,6 +15,7 @@ from core.furnish import furnish
 from core.lighting import (Източник, данни, доклад, крушка_за, мощност_на, мощност_на_стаята, обобщение,
                            осветеност, тела)
 from core.schema import Project
+from tests.viewer_code import viewer_code
 
 ДЕМО = Path(__file__).parent.parent / "samples" / "demo" / "plan.json"
 СТИЛОВЕ = ["modern", "nordic", "classic"]
@@ -205,7 +206,7 @@ def test_началните_цена_и_часове_са_описани():
 
 
 def test_огледът_показва_разбивката_и_сметката():
-    огледа = (Path(__file__).parent.parent / "viewer" / "viewer.html").read_text(encoding="utf-8")
+    огледа = viewer_code()
     assert 'id="lightSum"' in огледа and "function fixtureList(room)" in огледа
     assert "power * h / 1000" in огледа                        # kWh = W × h ÷ 1000
     assert "prefs.set(ESTIMATE_KEY" in огледа and "dometria-light-estimate" in огледа

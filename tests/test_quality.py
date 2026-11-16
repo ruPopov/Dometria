@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.viewer_code import viewer_code
+
 ROOT = Path(__file__).resolve().parent.parent
 VIEWER = ROOT / "viewer"
 NODE = shutil.which("node")
@@ -149,7 +151,7 @@ def test_замръзванията_не_се_броят(симулация):
 
 
 def _огледът():
-    return (VIEWER / "viewer.html").read_text(encoding="utf-8")
+    return viewer_code()
 
 
 def test_огледът_ползва_профила():

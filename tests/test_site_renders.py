@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
+from tests.viewer_code import viewer_code
 
 ROOT = Path(__file__).resolve().parent.parent
 RENDERS = ROOT / "web" / "assets" / "renders"
@@ -30,7 +31,7 @@ def test_страниците_обявяват_истинския_размер()
 
 
 def test_плочките_на_банята_се_срязват_със_стените():
-    текст = (ROOT / "viewer" / "viewer.html").read_text(encoding="utf-8")
+    текст = viewer_code()
     тяло = текст[текст.index("function setCut(height){"):]
     тяло = тяло[:тяло.index("\n}\n")]
     assert "parts.bathTiles" in тяло

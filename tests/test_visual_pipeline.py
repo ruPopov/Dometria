@@ -17,6 +17,7 @@ from core.furnish import RoomFurnisher
 from core.catalogue import load
 from core.colours import МАТЕРИАЛИ, материали_от_името, тяло_и_детайл
 from core.schema import Project
+from tests.viewer_code import viewer_code
 
 ROOT = Path(__file__).parent.parent
 ДЕМО = ROOT / "samples" / "demo_apartment" / "plan.json"
@@ -280,7 +281,7 @@ def test_ключовете_са_по_стените_на_стаите(project):
 # --- огледът ---------------------------------------------------------------------
 
 def test_огледът_ползва_материалите_засенчването_и_lod():
-    текст = (ОГЛЕД / "viewer.html").read_text(encoding="utf-8")
+    текст = viewer_code()
     assert "from './materials.js'" in текст and "from './ao.js'" in текст
     assert "dressPiece" in (ОГЛЕД / "furniture.js").read_text(encoding="utf-8")
     assert "new THREE.LOD()" in (ОГЛЕД / "furniture.js").read_text(encoding="utf-8")
@@ -289,7 +290,7 @@ def test_огледът_ползва_материалите_засенчване
 def test_заснемането_не_чака_таймери():
     """Регресия: в скрит раздел таймерите идват веднъж в минута и
     заснемането на седем кадъра отнемаше четири минути (или спираше)."""
-    текст = (ОГЛЕД / "viewer.html").read_text(encoding="utf-8")
+    текст = viewer_code()
     начало = текст.index("const nextFrames")
     тяло = текст[начало:текст.index("};", начало)]
     assert "setTimeout" not in тяло and "requestAnimationFrame" not in тяло

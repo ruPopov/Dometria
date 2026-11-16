@@ -2,12 +2,13 @@
 в сайта — на страницата, от която е дошъл човекът, иначе на началната. Esc
 води в огледа; наново пуснатата оттам презентация излиза пак в огледа."""
 from pathlib import Path
+from tests.viewer_code import viewer_code
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_изходът_от_демото_връща_в_сайта():
-    текст = (ROOT / "viewer" / "viewer.html").read_text(encoding="utf-8")
+    текст = viewer_code()
     assert "let presentFromSite = PARAMS.get('present') === '1' && /^\\/demo\\//.test(location.pathname)" in текст
     assert "window.top === window" in текст[текст.index("let presentFromSite"):текст.index("function leaveToSite")]
     assert "el('pvExit').addEventListener('click', () => (presentFromSite ? leaveToSite() : setPresent(false)));" in текст
