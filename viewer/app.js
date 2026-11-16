@@ -21,6 +21,12 @@ import {QualityManager, PerfPanel, gpuName} from './quality.js';
 import {setupCapture} from './capture.js';
 import {setupReport} from './report.js';
 import {setupHelp} from './help.js';
+import {setupCeiling} from './ceiling.js';
+import {setupDecor} from './decor.js';
+import {setupStyles} from './styles.js';
+import {setupSwapPanel} from './swap-panel.js';
+import {setupCatalogueList} from './catalogue-list.js';
+import {setupSelection} from './selection.js';
 
 /* Езикът — `/assets/i18n.js` на сайта (английски по подразбиране). Пуснат
    без сървъра на сайта (python -m http.server) огледът е на български. */
@@ -968,99 +974,17 @@ function stepProbes(delta){
   probes.step(delta);
 }
 
-/* ---------- таван ---------- */
-function updateCeilingParts(){
-  const cove = ceilingId === 'cove';
-  const walking = typeof mode !== 'undefined' && mode === 'walk';
-  if(parts.ceiling) parts.ceiling.visible = walking;
-  // Отгоре луните в тавана се виждат откъм гърба — черни квадратчета над
-  // стаите. Както в разрез, таванните тела се показват само при разходка;
-  // светлината им остава.
-  furnitureGroup.children.forEach(piece => {
-    if(['downlight', 'track', 'track_spot'].includes(piece.userData.entry?.category)) piece.visible = walking;
-  });
-  // нишата е част от тавана: отгоре, без тавана, тя висеше като рамка над стаите
-  if(parts.cove) parts.cove.visible = cove && walking;
-  if(parts.strip) parts.strip.visible = cove && walking;
-  const ceiling = (meta?.ceilings || []).find(c => c.id === ceilingId);
-  const floating = ceiling?.kind === 'floating', wood = ceilingId === 'floating_wood';
-  if(parts.island) parts.island.visible = floating && walking;
-  if(parts.islandStrip) parts.islandStrip.visible = floating && walking;
-  if(parts.islandSlats) parts.islandSlats.visible = wood && walking;
-  if(parts.islandFelt) parts.islandFelt.visible = wood && walking;
-  if(parts.ledLines) parts.ledLines.visible = ceilingId === 'lines' && walking;
-  if(parts.islandHalo) parts.islandHalo.visible = floating && night && walking;
-  // луните под острова са в самия остров — по-ниско с колкото е спуснат
-  furnitureGroup.children.forEach(piece => {
-    if(!['downlight', 'track', 'track_spot'].includes(piece.userData.entry?.category)) return;
-    piece.userData.baseY ??= piece.position.y;
-    const inside = floating && Object.values(ceiling.islands || {}).some(ring => insideRing(ring, piece.position.x, piece.position.z));
-    piece.position.y = piece.userData.baseY - (inside ? ceiling.drop_m : 0);
-  });
-  // ореолът е по тавана — има смисъл само когато таванът се вижда
-  if(parts.halo) parts.halo.visible = cove && night && walking;
-  renderer.shadowMap.needsUpdate = true;
-}
-
-/* Точка в многоъгълник (x, z в glTF) — лъч надясно, броят пресичания. */
-function insideRing(ring, x, z){
-  let inside = false;
-  for(let i = 0, j = ring.length - 1; i < ring.length; j = i++){
-    const [xi, zi] = ring[i], [xj, zj] = ring[j];
-    if((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
-function setCeiling(id){
-  ceilingId = id;
-  el('ceilingSelect').value = id;
-  el('ceilingCards').querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
-  const ceiling = (meta.ceilings || []).find(c => c.id === id);
-  const info = el('ceilingInfo');
-  info.innerHTML = '';
-  if(ceiling){
-    const note = document.createElement('div');
-    note.className = 'ci-note';
-    note.textContent = tr(ceiling.note || '');
-    info.appendChild(note);
-    const list = document.createElement('div');
-    list.className = 'ci-list';
-    if((ceiling.lines || []).length){
-      const head = document.createElement('p');
-      head.textContent = tr('Какво включва');
-      list.appendChild(head);
-      info.appendChild(list);
-    }
-    (ceiling.lines || []).forEach(line => {
-      const row = document.createElement('div');
-      row.className = 'line';
-      const name = document.createElement('span');
-      if(line.url){
-        const a = document.createElement('a');
-        a.href = line.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = tr(line.name);
-        name.appendChild(a);
-      }else name.textContent = tr(line.name);
-      const sum = document.createElement('span');
-      sum.textContent = `${money(line.qty)} ${tr(line.unit)} · ${money(line.total)} €`;
-      row.append(name, sum);
-      list.appendChild(row);
-    });
-    if(ceiling.total_eur){
-      const total = document.createElement('div');
-      total.className = 'ci-total';
-      total.innerHTML = `<span>${tr('Общо')}</span><b>${money(ceiling.total_eur)} €</b>`;
-      list.appendChild(total);
-    }
-  }
-  updateCeilingParts();
-  if(currentStyle){
-    lightTheLamps();
-    showLux();
-  }
-}
-
+const {updateCeilingParts, setCeiling} = setupCeiling({el, lightTheLamps, renderer, tr}, {
+  get ceilingId(){ return ceilingId; }, set ceilingId(x){ ceilingId = x; },
+  get currentStyle(){ return currentStyle; },
+  get furnitureGroup(){ return furnitureGroup; },
+  get meta(){ return meta; },
+  get mode(){ return mode; },
+  get money(){ return money; },
+  get night(){ return night; },
+  get parts(){ return parts; },
+  get showLux(){ return showLux; }
+});
 /* ---------- колко светло е ---------- */
 const luxLabels = new Map();   // room_id → елементът в етикета
 const heatGroup = new THREE.Group();
@@ -1600,218 +1524,40 @@ fetch('./model.json', {cache: 'no-cache'})
     tr('Пусни: <code>python build.py план.json -o папка --furnish --serve</code>');
 });
 
-/* ---------- декор (core/decor.py) ----------
-   Книгите, свещите, възглавниците, растенията — в четири нива: всяко ниво
-   добавя към предишното. По подразбиране „премиум"; ?decor=minimal|
-   standard|premium|luxury. Декорът не е продукт и не влиза в сметката. */
-const DECOR_LEVELS = {minimal: 1, standard: 2, premium: 3, luxury: 4};
-let decorLevel = DECOR_LEVELS[PARAMS.get('decor')] || 3;
-const isDecor = piece => !!piece.userData.entry?.decor;
-const decorShown = piece => !isDecor(piece) || piece.userData.entry.level <= decorLevel;
-function applyDecorLevel(){
-  furnitureGroup.children.forEach(piece => {
-    if(isDecor(piece)) piece.visible = decorShown(piece) && !piece.userData.cutHidden;
-  });
-  // лампите от декора светят само ако ги има
-  // скритият декор гаси лампата си със сила, не с видимост — броят на
-  // светлините в сцената остава постоянен (`assignLamps`)
-  lampGroup.children.forEach(light => {
-    if(light.userData.piece && isDecor(light.userData.piece)) light.userData.off = !light.userData.piece.visible;
-  });
-  setTimeParams(tod);
-  document.querySelectorAll('.decor-row')
-          .forEach(row => { row.hidden = +row.dataset.level > decorLevel; });
-  document.querySelectorAll('#decorLevels button, #pvDecor button')
-          .forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.level === decorLevel)));
-  if(picked && !picked.visible) deselect();
-  renderer.shadowMap.needsUpdate = true;
-  refreshWindowShadows();
-}
-function setDecorLevel(level){
-  if(level === decorLevel) return;
-  const reveal = crossfade(350);
-  decorLevel = level;
-  applyDecorLevel();
-  if(furnitureGroup.children.length) reflectMirrors();
-  scheduleProbes();
-  reveal();
-}
-['decorLevels', 'pvDecor'].forEach(id => el(id).addEventListener('click', event => {
-  const button = event.target.closest('button[data-level]');
-  if(button) setDecorLevel(+button.dataset.level);
-}));
-
-/* ---------- стилове ---------- */
-function buildStyleButtons(){
-  // сканираният дом (core/scan.py): първият стил е обзавеждането, както е в жилището
-  Object.entries(meta.styles || {}).forEach(([name, style]) => { if(style.scanned) STYLE_NAMES[name] = tr('Както е сега'); });
-  const host = el('styles');
-  Object.keys(meta.styles || {}).forEach(name => {
-    const button = document.createElement('button');
-    button.className = 'pop-opt';
-    button.dataset.style = name;
-    button.textContent = STYLE_NAMES[name] || name;
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', () => switchStyle(name));
-    host.appendChild(button);
-  });
-}
-
-/* ---------- бюджет (core/budget.py) ----------
-   Стилът носи вариантите с други суми: общият списък с мебелите
-   (budget_items) и за всеки вариант — кои от тях, декорът, сметката и
-   осветеността (null — като на избрания). При смяна вариантът става
-   съдържанието на стила и стилът се презарежда: сметката, осветлението и
-   кухнята го четат оттам, както досега. ?budget=6000 отваря с този вариант. */
-const budgetIndex = {};
-const budgetVariants = name => meta.styles?.[name]?.budgets || [];
-// хилядите — с интервал на български (6 000 €, както при качването), със запетая на английски
-const euros = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'bg' ? '\u00a0' : ',') + ' €';
-const budgetLabel = v => v.amount ? euros(v.amount) : tr('Без ограничение');
-function useBudget(name, index){
-  const style = meta.styles[name], variant = style?.budgets?.[index];
-  if(!variant) return;
-  Object.assign(style, {
-    items: variant.items.map(i => style.budget_items[i]),
-    decor: variant.decor, total: variant.total, under_cabinet: variant.under_cabinet,
-    backsplash: variant.backsplash, lighting: variant.lighting || style._lighting,
-  });
-  budgetIndex[name] = index;
-}
-function initBudgets(){
-  const asked = Number(PARAMS.get('budget'));
-  Object.keys(meta.styles || {}).forEach(name => {
-    const variants = budgetVariants(name);
-    if(!variants.length) return;
-    meta.styles[name]._lighting = meta.styles[name].lighting;      // осветеността на избрания
-    const chosen = Math.max(0, variants.findIndex(v => v.chosen));
-    const wanted = asked ? variants.findIndex(v => v.amount === asked) : -1;
-    if(wanted >= 0 && wanted !== chosen) useBudget(name, wanted);
-    else budgetIndex[name] = chosen;
-  });
-}
-function buildBudgetButtons(){
-  const variants = budgetVariants(currentStyle), style = meta.styles?.[currentStyle];
-  el('budgetItem').hidden = el('pvBudget').hidden = variants.length < 2;
-  const host = el('budgets'), seg = el('pvBudget');
-  host.querySelectorAll('button, .pop-note').forEach(node => node.remove());
-  seg.textContent = '';
-  variants.forEach((variant, index) => {
-    const pressed = String(index === budgetIndex[currentStyle]);
-    const button = document.createElement('button');
-    button.className = 'pop-opt';
-    button.setAttribute('aria-pressed', pressed);
-    button.innerHTML = '<span class="pop-two"><b></b><small></small></span>';
-    button.querySelector('b').textContent = budgetLabel(variant)
-      + (variant.chosen && style.budget?.amount ? ' · ' + tr('вашият') : '');
-    button.querySelector('small').textContent = tr('{сума} · {брой} предмета',
-      {сума: euros(variant.total?.total_eur || 0), брой: variant.items.length});
-    button.addEventListener('click', () => switchBudget(index));
-    host.appendChild(button);
-    const chip = document.createElement('button');
-    chip.setAttribute('aria-pressed', pressed);
-    chip.textContent = budgetLabel(variant);
-    chip.addEventListener('click', () => switchBudget(index));
-    seg.appendChild(chip);
-  });
-  if(style?.budget?.amount && !style.budget.fits){
-    const note = document.createElement('p');
-    note.className = 'pop-note';
-    note.textContent = tr('Сумата не стига за най-необходимото — най-евтиният вариант е {сума}.',
-                          {сума: euros(style.budget.min_eur)});
-    host.appendChild(note);
-  }
-}
-async function switchBudget(index){
-  const name = currentStyle;
-  if(!name || budgetIndex[name] === index) return;
-  useBudget(name, index);
-  currentStyle = null;                   // switchStyle презарежда само друг стил
-  await switchStyle(name);
-}
-
-async function switchStyle(name){
-  const style = meta.styles?.[name];
-  if(!style || name === currentStyle) return;
-  currentStyle = name;
-
-  document.querySelectorAll('#styles button, #pvStyles button')
-          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
-  deselect();
-
-  /* Първият стил се чака на празен екран. Следващият се зарежда, докато
-     старото обзавеждане още стои, и двете се преливат едно в друго. */
-  const first = !furnitureGroup.children.length;
-  const busy = el('busy');
-  const progress = (done, all, unit) => {
-    const text = unit === 'MB'
-      ? tr('Зареждане на обзавеждането… {готови} от {всички} MB', {готови: done.toFixed(1), всички: all.toFixed(1)})
-      : tr('Зареждане на обзавеждането… {готови} от {всички}', {готови: done, всички: all});
-    if(first) loadingEl.textContent = text; else busy.textContent = text;
-  };
-  if(first){ loadingEl.textContent = tr('Зареждане на обзавеждането…'); loadingEl.style.display = 'grid'; }
-  else busy.hidden = false;
-  const next = await loadStyle([...style.items, ...(style.decor || [])], progress, name);
-  busy.hidden = true;
-  if(currentStyle !== name){ disposeGroup(next); return; }   // междувременно е избран друг
-  const reveal = first ? () => {} : crossfade(650);
-
-  scene.remove(furnitureGroup);
-  disposeGroup(furnitureGroup);
-  furnitureGroup = next;
-  await applyEdits(name);                 // добавеното и махнатото от каталога
-  // стените и подът в тона на стила — докато човек не избере свои
-  if(!wallChosen) paintWalls(STYLE_WALL[name] || WALL_COLOURS[0], false);
-  // подът по стила, докато човекът не е избрал свой: класическият — рибена кост
-  const стилов = STYLE_FLOOR[name];
-  if(!floorChosen && стилов && [...el('floorSelect').options].some(o => o.value === стилов)) el('floorSelect').value = стилов;
-  if(el('floorSelect').value) setFloor(el('floorSelect').value);
-  dressBath();
-  buildBacksplash();
-
-  furnitureGroup.visible = el('t-furniture').checked;
-  splashGroup.visible = furnitureGroup.visible;
-  scene.add(furnitureGroup);
-  collectGlowing();
-  lightTheLamps();
-  applyDecorLevel();
-  applyTime();
-
-  /* ?debug=facing рисува стрелка от всяка мебел по посоката, в която
-     гледа. Проверката трябва да минава по същия път като същинския код —
-     отделна страница вече веднъж ме подведе. */
-  if(new URLSearchParams(location.search).get('debug') === 'facing'){
-    furnitureGroup.children.forEach(piece => {
-      const box = new THREE.Box3().setFromObject(piece);
-      const centre = box.getCenter(new THREE.Vector3());
-      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(piece.quaternion);
-      const arrow = new THREE.ArrowHelper(forward, new THREE.Vector3(centre.x, box.max.y + 0.05, centre.z),
-                                          0.6, 0xcc2222, 0.18, 0.12);
-      furnitureGroup.add(arrow);
-    });
-  }
-  colliders = [parts.walls, parts.glass, ...furnitureGroup.children].filter(Boolean);
-  if(cutPlane) setCut(cutPlane);
-  refreshWindowShadows();
-  // кадрите за сайта и проверката са с пълните модели, огледът — по разстоянието
-  setDetail(furnitureGroup, captureDetail ? 0 : 'auto');
-
-  const total = showTotals(style);
-  buildDecorList(style);
-  applyDecorLevel();
-  updateResetButton();
-  if(presenting && mode === 'walk'){
-    // предметите на новия стил — пълните модели отблизо
-    setDetail(furnitureGroup, 'auto');
-  }
-  await whenTexturesReady();
-  await precompile();
-  loadingEl.style.display = 'none';
-  reveal();
-  buildBudgetButtons();
-  tellParent({type: 'archistudio:style', style: name, total: total.total_eur ?? null});
-}
-
+const {isDecor, setDecorLevel, applyDecorLevel, decorShown} = setupDecor({PARAMS, el, lampGroup, reflectMirrors, refreshWindowShadows, renderer, scheduleProbes, setTimeParams}, {
+  get crossfade(){ return crossfade; },
+  get deselect(){ return deselect; },
+  get furnitureGroup(){ return furnitureGroup; },
+  get picked(){ return picked; },
+  get tod(){ return tod; }
+});
+const {switchStyle, buildStyleButtons, initBudgets, budgetVariants, budgetIndex} = setupStyles({PARAMS, STYLE_NAMES, applyDecorLevel, applyTime, collectGlowing, el, lang, lightTheLamps, loadingEl, parts, precompile, refreshWindowShadows, scene, splashGroup, tr}, {
+  get STYLE_FLOOR(){ return STYLE_FLOOR; },
+  get STYLE_WALL(){ return STYLE_WALL; },
+  get WALL_COLOURS(){ return WALL_COLOURS; },
+  get applyEdits(){ return applyEdits; },
+  get buildBacksplash(){ return buildBacksplash; },
+  get buildDecorList(){ return buildDecorList; },
+  get captureDetail(){ return captureDetail; },
+  get colliders(){ return colliders; }, set colliders(x){ colliders = x; },
+  get crossfade(){ return crossfade; },
+  get currentStyle(){ return currentStyle; }, set currentStyle(x){ currentStyle = x; },
+  get cutPlane(){ return cutPlane; },
+  get deselect(){ return deselect; },
+  get dressBath(){ return dressBath; },
+  get floorChosen(){ return floorChosen; },
+  get furnitureGroup(){ return furnitureGroup; }, set furnitureGroup(x){ furnitureGroup = x; },
+  get meta(){ return meta; },
+  get mode(){ return mode; },
+  get paintWalls(){ return paintWalls; },
+  get presenting(){ return presenting; },
+  get setCut(){ return setCut; },
+  get setFloor(){ return setFloor; },
+  get showTotals(){ return showTotals; },
+  get tellParent(){ return tellParent; },
+  get updateResetButton(){ return updateResetButton; },
+  get wallChosen(){ return wallChosen; }
+});
 /* ---------- каталогът в прозорец: какво има, добави, махни, ресет ----------
    Промените на гледащия — добавени предмети, махнати, преместени — се пазят
    в този браузър, за този оглед и стил (localStorage). „Ресет“ ги трие и
@@ -2098,204 +1844,19 @@ el('cartNote').addEventListener('click', event => {
   note(esc(tr('Върнато.')));
 });
 
-/* ---------- смяна на избрания предмет с друг от същия вид ----------
-   Другите продукти от вида в каталога, подред по цена; „‹ ›“ ги слагат на
-   мястото на избрания (swap.js смята къде застава новият). Който не се
-   побира — влиза в стена или в друга мебел — се прескача. Нещата върху
-   стария (възглавници, ваза) отиват върху новия. „Върни“ слага стария. */
-let swapBusy = false;
-const wallRay = new THREE.Raycaster();
-function wallDistance(x, y, z, dx, dz){
-  if(!parts.walls) return Infinity;
-  wallRay.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize());
-  return wallRay.intersectObject(parts.walls, true)[0]?.distance ?? Infinity;
-}
-/* Рамката на разположението: средата в план, посоката, размерът, дъното —
-   с това, с което гледащият го е преместил или завъртял. */
-function frameOf(piece){
-  const entry = piece.userData.entry, home = piece.userData.home;
-  const [w, d, h] = (entry.size_mm || [500, 500, 500]).map(v => v / 1000);
-  return {x: entry.position[0] + piece.position.x - home.position.x,
-          z: entry.position[2] + piece.position.z - home.position.z,
-          yaw: THREE.MathUtils.degToRad(entry.yaw_deg || 0) + piece.rotation.y - home.rotationY,
-          w, d, h, bottom: entry.position[1] || 0};
-}
-const boxOfPiece = piece => {
-  const box = new THREE.Box3().setFromObject(piece);
-  return {min: box.min.toArray(), max: box.max.toArray()};
-};
-async function updateSwap(entry){
-  const row = el('productSwap');
-  row.hidden = true;
-  if(!entry || entry.decor || !await loadShopProducts()) return;
-  if(picked?.userData.entry !== entry) return;            // междувременно е избран друг
-  const {list, index} = alternatives(shopProducts, entry);
-  if(list.length < 2) return;
-  el('swapInfo').textContent = index >= 0
-    ? tr('{номер} от {брой}', {номер: index + 1, брой: list.length})
-    : tr('{брой} в каталога', {брой: list.length});
-  row.hidden = false;
-}
-async function swapPiece(dir){
-  if(swapBusy || !picked || picked.userData.entry?.decor || !shopProducts) return;
-  const piece = picked, entry = piece.userData.entry;
-  const old = frameOf(piece);
-  const riders = [], obstacles = [];
-  furnitureGroup.children.forEach(other => {
-    if(other === piece) return;
-    const box = boxOfPiece(other);
-    if(restsOn(old, box)) riders.push({piece: other, box});
-    else if(!other.userData.entry?.decor) obstacles.push(box);
-  });
-  const {list, index} = alternatives(shopProducts, entry);
-  swapBusy = true;
-  el('productSwap').classList.add('busy');
-  try{
-    for(const k of around(list.length, index, dir)){
-      const product = list[k];
-      const [w, d, h] = (product.size_mm || []).map(v => v / 1000);
-      if(!w || !d || !h) continue;
-      const spot = placeFor({old, size: {w, d, h}, distance: wallDistance, obstacles, ceiling: meta.ceiling_m || 2.6});
-      if(spot.reason) continue;
-      if(!entryCache.has(product.id)){
-        const reply = await fetch('/api/catalogue/entry/' + encodeURIComponent(product.id));
-        if(!reply.ok) continue;
-        entryCache.set(product.id, await reply.json());
-      }
-      const fresh = entryCache.get(product.id);
-      const next = await makePiece({...fresh, node: `Добавен__${Date.now().toString(36)}${addCounter++}__${fresh.item_id}`,
-                                    room: entry.room, position: [spot.x, spot.bottom, spot.z],
-                                    yaw_deg: THREE.MathUtils.radToDeg(old.yaw)}, currentStyle);
-      next.userData.added = true;
-      const moved = riders.map(({piece: rider}) => [rider, rider.position.clone()]);
-      const placed = {x: spot.x, z: spot.z, yaw: old.yaw, w, d, h, bottom: spot.bottom};
-      riders.forEach(({piece: rider, box}) => {
-        const cx = (box.min[0] + box.max[0]) / 2, cz = (box.min[2] + box.max[2]) / 2;
-        const at = carry(old, placed, {x: cx, y: box.min[1], z: cz});
-        rider.position.x += at.x - cx;
-        rider.position.y += at.y - box.min[1];
-        rider.position.z += at.z - cz;
-      });
-      deselect();
-      furnitureGroup.remove(piece);
-      furnitureGroup.add(next);
-      undoStack.push({swap: true, removed: piece, added: next, riders: moved});
-      furnishingChanged();
-      select(next);
-      note(`${esc(tr('Сменено: {име}', {име: product.name}))} <button type="button" data-undo>${tr('Върни')}</button>`);
-      return;
-    }
-    note(esc(tr('Няма друг вариант, който да се побере тук.')));
-  }catch{
-    note(esc(tr('Вариантът не се зареди — опитайте пак.')));
-  }finally{
-    swapBusy = false;
-    el('productSwap').classList.remove('busy');
-  }
-}
-el('swapPrev').addEventListener('click', () => swapPiece(-1));
-el('swapNext').addEventListener('click', () => swapPiece(1));
-
-/* Нов предмет в стаята: в средата ѝ, малко встрани, ако там вече има
-   добавени; окаченото — на височината си. Мести се после с „Мести“. */
-async function addPiece(entry, room, near){
-  const n = furniturePieces().filter(p => p.userData.added && p.userData.entry.room === room.name).length;
-  const [w, , h] = entry.size_mm || [500, 500, 500];
-  const y = entry.mount === 'ceiling' ? meta.ceiling_m - h / 1000 : (typeof entry.mount === 'number' ? entry.mount : entry.position?.[1] || 0);
-  const base = near ? [near.x + 0.35 + w / 2000, near.z] : [room.label[0] + (n % 3) * 0.45 - 0.45, room.label[2] + Math.floor(n / 3) * 0.45];
-  const placed = {...entry, node: `Добавен__${Date.now().toString(36)}${addCounter++}__${entry.item_id}`, room: room.name,
-                  position: [base[0], y, base[1]]};
-  const piece = await makePiece(placed, currentStyle);
-  piece.userData.added = true;
-  furnitureGroup.add(piece);
-  lastAdded = piece.name;
-  furnishingChanged();
-  return piece;
-}
-
-el('shopList').addEventListener('click', async event => {
-  const add = event.target.closest('[data-add]');
-  if(add){
-    const id = add.dataset.add;
-    const room = (meta.rooms || []).find(r => r.id === el('shopRoom').value) || meta.rooms[0];
-    add.disabled = true;
-    try{
-      if(!entryCache.has(id)){
-        const reply = await fetch('/api/catalogue/entry/' + encodeURIComponent(id));
-        if(!reply.ok) throw new Error(reply.status);
-        entryCache.set(id, await reply.json());
-      }
-      await addPiece(entryCache.get(id), room);
-      add.classList.add('done');
-      add.textContent = '✓ ' + tr('Добавено');
-      note(esc(tr('Добавено в „{стая}“ — затворете и го преместете с „Мести“.', {стая: tr(room.name)})));
-      setTimeout(() => { add.classList.remove('done'); add.textContent = '+ ' + tr('Добави'); }, 1400);
-    }catch{
-      note(esc(tr('Предметът не се зареди — опитайте пак.')));
-    }finally{
-      add.disabled = false;
-    }
-    return;
-  }
-  const row = event.target.closest('.a-row');
-  if(!row) return;
-  const pieces = piecesOf(row.dataset.item);
-  if(!pieces.length) return;
-  if(event.target.closest('[data-more]')){
-    const last = pieces[pieces.length - 1];
-    const room = (meta.rooms || []).find(r => r.name === last.userData.entry.room) || meta.rooms[0];
-    const box = new THREE.Box3().setFromObject(last);
-    await addPiece({...last.userData.entry, mount: last.userData.entry.position[1]}, room,
-                   {x: box.max.x, z: (box.min.z + box.max.z) / 2});
-    return;
-  }
-  // клик по реда — маха един (първо добавените от гледащия)
-  row.classList.add('gone');
-  setTimeout(() => removePiece(pieces.filter(p => p.userData.added).pop() || pieces[pieces.length - 1]), 150);
+const {syncNightButton, swapPiece, updateSwap, setSide, addPiece} = setupSwapPanel({changeTime, editsKey, el, entryCache, esc, furnishingChanged, furniturePieces, loadShopProducts, note, parts, piecesOf, removePiece, renderShop, switchStyle, tr, undoStack}, {
+  get addCounter(){ return addCounter; }, set addCounter(x){ addCounter = x; },
+  get currentStyle(){ return currentStyle; }, set currentStyle(x){ currentStyle = x; },
+  get deselect(){ return deselect; },
+  get furnitureGroup(){ return furnitureGroup; },
+  get lastAdded(){ return lastAdded; }, set lastAdded(x){ lastAdded = x; },
+  get meta(){ return meta; },
+  get night(){ return night; },
+  get picked(){ return picked; },
+  get prefs(){ return prefs; },
+  get select(){ return select; },
+  get shopProducts(){ return shopProducts; }
 });
-el('shopList').addEventListener('keydown', event => {
-  const row = event.target.closest('.a-row');
-  if(row && (event.key === 'Enter' || event.key === 'Delete' || event.key === ' ')){ event.preventDefault(); row.click(); }
-});
-
-/* Махане и от картата на избрания предмет в 3D. */
-el('productRemove').addEventListener('click', () => {
-  if(picked && !picked.userData.entry?.decor) removePiece(picked);
-});
-
-el('cartReset').addEventListener('click', async () => {
-  if(!confirm(tr('Да върна ли обзавеждането, както го е генерирал планът? Добавеното и махнатото се губят.'))) return;
-  prefs.remove(editsKey(currentStyle));
-  undoStack.length = 0;
-  const name = currentStyle;
-  currentStyle = null;
-  await switchStyle(name);
-  renderShop();
-  note(esc(tr('Обзавеждането е върнато.')));
-});
-
-/* „Виж нощем“ в „Светлина“ — същото като „Нощ“ долу */
-function syncNightButton(){
-  const button = el('lightNight');
-  button.querySelector('span').textContent = night ? tr('Виж денем') : tr('Виж нощем');
-}
-el('lightNight').addEventListener('click', () => changeTime(!night));
-syncNightButton();
-
-/* Десният панел се прибира надясно; изборът се помни в този браузър. */
-const SIDE_KEY = 'archistudio-side-closed';
-function setSide(closed){
-  document.body.classList.toggle('side-closed', closed);
-  const handle = el('sideHandle');
-  const word = closed ? tr('Покажи панела') : tr('Скрий панела');
-  handle.setAttribute('aria-expanded', String(!closed));
-  handle.title = word;
-  handle.querySelector('.sr').textContent = word;
-  prefs.set(SIDE_KEY, closed ? '1' : '0');
-}
-el('sideHandle').addEventListener('click', () => setSide(!document.body.classList.contains('side-closed')));
-if(prefs.get(SIDE_KEY) === '1') setSide(true);
-
 /* ---------- лентата: менютата над бутоните ----------
    Едно отворено меню наведнъж; затваря се с клик навън, с Esc и след избор
    (без „Слоеве“ — там се пускат няколко превключвателя подред). */
@@ -2351,288 +1912,18 @@ if(EMBED){
   });
 }
 
-/* ---------- каталог ----------
-   Списък на всичко, което стилът е сложил, групирано по помещения. Всеки
-   ред казва от кой магазин е и колко струва; бутонът за подробности
-   показва размерите и откъде е 3D моделът. Щракването намира предмета в
-   тримерния изглед. */
-el('tabs').addEventListener('click', event => {
-  const button = event.target.closest('button[data-tab]');
-  if(!button) return;
-  const wanted = button.dataset.tab;
-  if(wanted === 'catalogue'){ openShop(); return; }   // каталогът е в прозорец в средата
-  document.querySelectorAll('#tabs button')
-          .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === wanted)));
-  el('tab-materials').hidden = wanted !== 'materials';
-  el('tab-catalogue').hidden = wanted !== 'catalogue';
-  el('tab-light').hidden = wanted !== 'light';
+const {buildDecorList, buildCatalogue, markCatalogueRow} = setupCatalogueList({el, money, openShop, tr}, {
+  get furnitureGroup(){ return furnitureGroup; },
+  get select(){ return select; }
 });
-
-function buildCatalogue(style){
-  const list = el('catList');
-  list.textContent = '';
-
-  const total = style.total || {};
-  const shops = new Set(style.items.filter(e => e.product).map(e => e.product.shop));
-  el('catSummary').innerHTML =
-    '<b>' + (total.total_eur ? money(total.total_eur) + ' €' : tr('без сметка')) + '</b>' +
-    (total.total_eur ? '<span class="inbgn">' + money(total.total_bgn) + ' ' + tr('лв.') + '</span>' : '') +
-    tr('{брой} предмета · {с_цена} с цена от {магазини} магазина',
-      {брой: total.total_items, с_цена: total.total_items - total.unpriced_items, магазини: shops.size});
-
-  const byRoom = new Map();
-  style.items.forEach(entry => {
-    const room = entry.room || tr('Друго');
-    if(!byRoom.has(room)) byRoom.set(room, []);
-    byRoom.get(room).push(entry);
-  });
-
-  byRoom.forEach((entries, room) => {
-    const heading = document.createElement('h4');
-    heading.textContent = tr(room);
-    list.appendChild(heading);
-
-    entries.forEach(entry => {
-      const product = entry.product;
-      const row = document.createElement('button');
-      row.className = 'row';
-      row.dataset.node = entry.node;
-      row.innerHTML =
-        '<span class="n">' + entry.name + '</span>' +
-        '<span class="shop' + (product ? ' has' : '') + '">' +
-          (product ? (product.match === 'similar' ? '~' : '') + product.shop +
-                     ' · ' + product.price_label : '—') + '</span>' +
-        '<span class="info" title="' + tr('подробности') + '">i</span>';
-
-      const details = document.createElement('div');
-      details.className = 'details';
-      details.hidden = true;
-      const [w, d, h] = entry.size_mm.map(v => (v / 10).toFixed(0));
-      details.innerHTML =
-        `${w} × ${d} × ${h} ${tr('см')}<br>${tr('3D модел: {автор}', {автор: tr(entry.credit)})}` +
-        (entry.approximate ? ' · ' + tr('видът е приблизителен') : '') + '<br>' +
-        (product
-          ? `<span class="price">${product.price_label}</span> · ${product.shop}` +
-            (product.match === 'similar' ? ' · ' + tr('подобен продукт, размерите са на модела') : '') +
-            (product.checked_on ? ' · ' + tr('цена към {дата}', {дата: product.checked_on}) : '') +
-            `<br><a href="${product.url}" target="_blank" rel="noopener noreferrer">${tr('Отвори в магазина')}</a>`
-          : tr('няма избран продукт')) +
-        ((entry.search || []).length
-          ? '<br>' + (product ? tr('Сравни в:') + ' ' : tr('Търси в:') + ' ') +
-            entry.search.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.shop}</a>`)
-                        .join(' · ')
-          : '');
-
-      row.addEventListener('click', event => {
-        if(event.target.classList.contains('info')){
-          details.hidden = !details.hidden;
-          return;
-        }
-        const piece = furnitureGroup.children.find(p => p.name === entry.node);
-        if(piece) select(piece);
-      });
-
-      list.appendChild(row);
-      list.appendChild(details);
-    });
-  });
-}
-
-/* Декорът — в края на списъка, отделно и без цени: не е продукт. */
-function buildDecorList(style){
-  const list = el('catList');
-  const decor = style.decor || [];
-  if(!decor.length) return;
-  const heading = document.createElement('h4');
-  heading.textContent = tr('Декор Dometria · без цена');
-  list.appendChild(heading);
-  decor.forEach(entry => {
-    const row = document.createElement('button');
-    row.className = 'row decor-row';
-    row.dataset.node = entry.node;
-    row.dataset.level = entry.level;
-    const n = document.createElement('span');
-    n.className = 'n';
-    n.textContent = tr(entry.name);
-    const s = document.createElement('span');
-    s.className = 'shop';
-    s.textContent = tr(entry.room || '') + ' · ' + ['', tr('мин.'), tr('станд.'), tr('премиум'), tr('лукс')][entry.level];
-    row.append(n, s);
-    row.addEventListener('click', () => {
-      const piece = furnitureGroup.children.find(p => p.name === entry.node);
-      if(piece && piece.visible) select(piece);
-    });
-    list.appendChild(row);
-  });
-}
-
-function markCatalogueRow(node){
-  document.querySelectorAll('.row').forEach(row =>
-    row.classList.toggle('active', row.dataset.node === node));
-}
-
-/* ---------- избор ---------- */
-const picker = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-function pieceAt(clientX, clientY){
-  const rect = canvas.getBoundingClientRect();
-  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-  picker.setFromCamera(pointer, camera);
-  const hit = picker.intersectObjects(furnitureGroup.children, true)[0];
-  return hit ? (hit.object.userData.pieceRoot || hit.object) : null;
-}
-
-function select(piece){
-  if(picked && picked !== piece && !captureDetail) setDetail(picked, 'auto');
-  picked = piece;
-  setDetail(piece, 0);
-  selection.setFromObject(piece);
-  selection.visible = !presenting;
-  showProduct(piece.userData.entry);
-  markCatalogueRow(piece.name);
-  updateSwap(piece.userData.entry);
-  syncRotation();
-}
-
-function deselect(){
-  if(picked && !captureDetail) setDetail(picked, 'auto');
-  picked = null;
-  selection.visible = false;
-  document.body.classList.remove('picked');
-  markCatalogueRow(null);
-}
-
-function showProduct(entry){
-  if(!entry) return;
-  const [w, d, h] = entry.size_mm;
-  const cm = value => (value / 10).toFixed(0);
-  el('productRoom').textContent = tr(entry.room || entry.category);
-  const product = entry.product;
-  /* името от страницата на магазина е по-точно от това на реда — то е на
-     самия продукт, а редът носи общото име на вида */
-  el('productName').textContent = (product && product.name) || tr(entry.name);
-  el('productDims').textContent = `${cm(w)} × ${cm(d)} × ${cm(h)} ${tr('см')} · ` +
-    (entry.decor ? tr('декор') : SIZE_SOURCE[entry.size_source] ||
-     (entry.size_from === 'продукт' ? tr('по магазина') : tr('по 3D модела')));
-
-  /* снимката, която самият магазин обявява за тази страница; зарежда се от
-     чуждия сайт и ако той не позволява, мястото просто остава празно */
-  const shotEl = el('productShot');
-  shotEl.style.backgroundImage = product && product.image
-    ? 'url("' + photo(product.image) + '")' : '';
-  shotEl.className = product && product.image ? 'shot has' : 'shot';
-
-  /* колко силна е връзката между модела и продукта — казва се, не се крие */
-  const matchEl = el('productMatch');
-  const badge = {exact: tr('точен продукт'), similar: tr('подобен продукт'),
-                 dead: tr('връзката не работи')}[product && product.match];
-  matchEl.textContent = badge || '';
-  matchEl.className = 'badge' + (product && product.match === 'exact' ? ' exact' : '');
-  matchEl.hidden = !badge;
-
-  const priceEl = el('productPrice'), shopEl = el('productShop'), linkEl = el('productLink');
-  const googleEl = el('productGoogle');
-  if(product){
-    const known = product.price !== null && product.price !== undefined;
-    priceEl.textContent = product.price_label;
-    priceEl.className = known ? 'price' : 'price unknown';
-    shopEl.textContent = product.shop +
-      (known && product.checked_on ? ' · ' + tr('цена към {дата}', {дата: product.checked_on}) : '');
-    linkEl.href = product.url;
-    linkEl.textContent = tr('Отвори в {магазин}', {магазин: product.shop});
-    linkEl.className = 'buy';
-    googleEl.href = product.google_url || '';
-  }else if(entry.decor){
-    // декорът не е продукт: казва се ясно, не се показва цена, която няма
-    priceEl.textContent = tr('Декор Dometria');
-    priceEl.className = 'price unknown';
-    shopEl.textContent = tr('не е продукт от магазин — само за визуализацията');
-  }else{
-    priceEl.textContent = tr('няма избран продукт');
-    priceEl.className = 'price unknown';
-    shopEl.textContent = tr('размерите са на 3D модела');
-  }
-  linkEl.hidden = !product;
-  el('productRemove').hidden = !!entry.decor;          // декорът не е в каталога
-  googleEl.hidden = !(product && product.google_url);
-  showFound(entry);
-  showShops(entry);
-  if(entry.decor){
-    el('productCredit').textContent = tr('3D модел: {автор}', {автор: tr(entry.credit)}) + '. ' + tr('Не влиза в сметката на обзавеждането.');
-    document.body.classList.add('picked');
-    return;
-  }
-  el('productCredit').innerHTML =
-    tr('3D модел: {автор}', {автор: tr(entry.credit)}) + '. ' +
-    (entry.size_source === 'оценка'
-      ? tr('Магазинът не обявява размери — тези са оценка по вида.')
-      : entry.size_source === 'име'
-        ? tr('Размерите са от името на продукта; липсващото число е оценка.')
-        : entry.size_from === 'продукт'
-          ? tr('Размерите са обявените от магазина — провери ги преди покупка.')
-          : tr('Размерите са на 3D модела: магазинът не обявява свои.')) +
-    (entry.approximate
-      ? '<br>' + tr('<b>Видът е приблизителен:</b> моделът е нагоден към габарита на продукта.')
-      : '');
-  document.body.classList.add('picked');
-}
-
-/* Намерените в магазините варианти, със снимките, които самите магазини
-   обявяват за тези страници. 3D моделът е само подобен на истинската мебел —
-   затова човек трябва да види няколко и сам да прецени кое прилича.
-
-   Снимките се зареждат от чуждите сайтове. Ако някой магазин не позволява,
-   картинката просто не се показва — редът остава четим. */
-function showFound(entry){
-  const host = el('productFound');
-  const options = entry.options || [];
-  if(!options.length){ host.innerHTML = ''; return; }
-
-  host.innerHTML =
-    '<div class="caption">' +
-      (options.length === 1 ? tr('Намерено в магазина') : tr('Намерени в магазините ({брой})', {брой: options.length})) +
-    '</div>' +
-    '<div class="strip">' + options.map(option => {
-      const picture = option.image
-        ? '<span class="thumb" style="background-image:url(&quot;' + photo(option.image) + '&quot;)"></span>'
-        : '<span class="thumb"></span>';
-      return '<a href="' + option.url + '" target="_blank" rel="noopener noreferrer" ' +
-             'referrerpolicy="no-referrer" title="' + option.name.replace(/"/g, '&quot;') + '">' +
-             picture +
-             '<span class="nm">' + option.name + '</span>' +
-             '<span class="pr">' + option.price_label + '</span>' +
-             '<span class="sh">' + option.shop + '</span></a>';
-    }).join('') + '</div>';
-}
-
-/* Предложените магазини се подбират по вида на предмета: мебелите се търсят
-   в мебелни магазини, уредите в магазин за техника, санитарията в строителен.
-   Така "няма избран продукт" все пак води нанякъде. */
-function showShops(entry){
-  const host = el('productShops');
-  const links = entry.search || [];
-  if(!links.length){ host.innerHTML = ''; return; }
-  host.innerHTML =
-    '<div class="caption">' + (entry.product ? tr('Сравни в') : tr('Търси „{какво}“ в', {какво: links[0].query})) + '</div>' +
-    '<div class="links">' +
-    links.map(l => '<a href="' + l.url + '" target="_blank" rel="noopener noreferrer">' +
-                   l.shop + '</a>').join('') +
-    '</div>';
-}
-
-el('productClose').addEventListener('click', deselect);
-
-/* Прихващането на показалеца хвърля, ако идентификаторът вече не е активен
-   (синтетично събитие, изгубен фокус). Не е повод да спре влаченето. */
-function capture(pointerId){
-  try{ canvas.setPointerCapture(pointerId); }catch{ /* без значение */ }
-}
-function release(pointerId){
-  try{ canvas.releasePointerCapture(pointerId); }catch{ /* без значение */ }
-}
-
+const {select, deselect, capture, pieceAt, picker, pointer, release} = setupSelection({SIZE_SOURCE, camera, canvas, el, markCatalogueRow, selection, tr, updateSwap}, {
+  get captureDetail(){ return captureDetail; },
+  get furnitureGroup(){ return furnitureGroup; },
+  get photo(){ return photo; },
+  get picked(){ return picked; }, set picked(x){ picked = x; },
+  get presenting(){ return presenting; },
+  get syncRotation(){ return syncRotation; }
+});
 /* ---------- местене ----------
    Предметът се влачи по водоравна равнина на своята височина. Оригиналното
    му положение стои в userData.home, затова „Върни по местата" е точно и
