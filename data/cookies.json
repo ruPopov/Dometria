@@ -70,6 +70,10 @@
   {"name": "dometria-search-history", "kind": "localStorage", "category": "functional", "provider": "Dometria",
    "match": "^dometria-search-history$",
    "purpose": "Последните до шест търсения в каталога — за бързо връщане към тях.",
+   "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"},
+  {"name": "dometria-theme", "kind": "localStorage", "category": "functional", "provider": "Dometria",
+   "match": "^dometria-theme$",
+   "purpose": "Дали сте избрали светъл или тъмен режим на сайта. Без него сайтът следва настройката на устройството ви.",
    "duration": "докато не оттеглите съгласието или не изчистите данните на браузъра"}
  ]
 }

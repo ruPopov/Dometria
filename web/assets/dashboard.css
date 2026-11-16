@@ -845,3 +845,21 @@ button.rv-st:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){
   .dash-collapse svg{transition:none}
 }
+
+/* ---------- таблото — тъмен режим (theme.js) */
+:root[data-theme="dark"] .dash-page{--d-bg:#141812;--d-side:#181d16;--d-panel:#1c211a;--d-panel-2:#20261d;--d-ink:#ece9e0;--d-ink-2:#d6d3c8;--d-muted:rgba(236,233,224,.6);--d-faint:rgba(236,233,224,.36);--d-line:rgba(120,150,255,.16);--d-line-2:rgba(120,150,255,.3);--d-gold:#5b7dff;--d-gold-2:#6f8cff;--d-good:#4fae7b;--d-bad:#d0776a;--g-glass:rgba(28,33,26,.72);--g-strong:rgba(32,38,29,.94);--g-edge:rgba(255,255,255,.08);--g-hover:rgba(236,233,224,.07);--g-shadow:0 18px 40px -26px rgba(0,0,0,.75);color-scheme:dark}
+:root[data-theme="dark"] .dash-top{background:rgba(20,24,18,.82)}
+:root[data-theme="dark"] .dash-account-menu{background:rgba(32,38,29,.98)}
+:root[data-theme="dark"] .rv-checking, :root[data-theme="dark"] .rv-dock, :root[data-theme="dark"] .rv-hud{background:rgba(28,33,26,.92);color:#ece9e0}
+:root[data-theme="dark"] .rv-dock .rv-tool:hover, :root[data-theme="dark"] .rv-hud .rv-icon:hover, :root[data-theme="dark"] .rv-seg button:hover, :root[data-theme="dark"] .rv-chip:hover{color:#ece9e0;background:rgba(236,233,224,.08)}
+:root[data-theme="dark"] .dash-btn-gold:disabled, :root[data-theme="dark"] .wiz-nav .wiz-next:disabled{background:#252c22;color:rgba(236,233,224,.38)}
+:root[data-theme="dark"] .dash-filters select option, :root[data-theme="dark"] .dash-field select option{background:#20261d;color:#ece9e0}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .dash-page{--d-bg:#141812;--d-side:#181d16;--d-panel:#1c211a;--d-panel-2:#20261d;--d-ink:#ece9e0;--d-ink-2:#d6d3c8;--d-muted:rgba(236,233,224,.6);--d-faint:rgba(236,233,224,.36);--d-line:rgba(120,150,255,.16);--d-line-2:rgba(120,150,255,.3);--d-gold:#5b7dff;--d-gold-2:#6f8cff;--d-good:#4fae7b;--d-bad:#d0776a;--g-glass:rgba(28,33,26,.72);--g-strong:rgba(32,38,29,.94);--g-edge:rgba(255,255,255,.08);--g-hover:rgba(236,233,224,.07);--g-shadow:0 18px 40px -26px rgba(0,0,0,.75);color-scheme:dark}
+  :root:not([data-theme="light"]) .dash-top{background:rgba(20,24,18,.82)}
+  :root:not([data-theme="light"]) .dash-account-menu{background:rgba(32,38,29,.98)}
+  :root:not([data-theme="light"]) .rv-checking, :root:not([data-theme="light"]) .rv-dock, :root:not([data-theme="light"]) .rv-hud{background:rgba(28,33,26,.92);color:#ece9e0}
+  :root:not([data-theme="light"]) .rv-dock .rv-tool:hover, :root:not([data-theme="light"]) .rv-hud .rv-icon:hover, :root:not([data-theme="light"]) .rv-seg button:hover, :root:not([data-theme="light"]) .rv-chip:hover{color:#ece9e0;background:rgba(236,233,224,.08)}
+  :root:not([data-theme="light"]) .dash-btn-gold:disabled, :root:not([data-theme="light"]) .wiz-nav .wiz-next:disabled{background:#252c22;color:rgba(236,233,224,.38)}
+  :root:not([data-theme="light"]) .dash-filters select option, :root:not([data-theme="light"]) .dash-field select option{background:#20261d;color:#ece9e0}
+}

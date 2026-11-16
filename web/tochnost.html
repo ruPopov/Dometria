@@ -6,12 +6,14 @@
 <title>Точност — Dometria</title>
 <meta name="description" content="Колко точно Dometria разчита чертежа: само истински измервания — с дата, брой проверени планове и метод, и как се смята грешката в площта.">
 <style>
-  :root{color-scheme:dark;
+  :root{color-scheme:light;
     --bg:#f2eee5; --paper:#f9f5ed; --ink:#1e211b; --ink-2:#34382f; --muted:#565e4e;
     --line:#c1bcb3; --accent:#3c65ed; --accent-soft:#cbc6bd;
     --radius:16px; --wrap:1120px;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
   }
+  :root[data-theme="dark"]{color-scheme:dark;--bg:#141812;--paper:#1a1f17;--ink:#ece9e0;--ink-2:#c8c7ba;--muted:#9b9f8e;--line:#323a2d;--accent:#7b96ff;--accent-soft:#3a4235}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141812;--paper:#1a1f17;--ink:#ece9e0;--ink-2:#c8c7ba;--muted:#9b9f8e;--line:#323a2d;--accent:#7b96ff;--accent-soft:#3a4235}}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased}

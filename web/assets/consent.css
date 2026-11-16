@@ -3,7 +3,7 @@
    еднакво на всяка страница (сайт, табло, политиките). „Приемане“ и
    „Отказ“ са един и същ бутон — никой не е по-видим от другия. */
 .ck-banner,.ck-dialog{--ck-stone:#eeeae1;--ck-paper:#f9f7f2;--ck-ink:#24301e;--ck-ink-2:#4a5441;--ck-muted:#646d5b;
-  --ck-moss:#3e4a35;--ck-line:rgba(36,48,30,.14);--ck-line-2:rgba(36,48,30,.26);--ck-focus:#2f5bff;
+  --ck-moss:#3e4a35;--ck-on-ink:#fff;--ck-card:#fff;--ck-hover:var(--ck-moss);--ck-line:rgba(36,48,30,.14);--ck-line-2:rgba(36,48,30,.26);--ck-focus:#2f5bff;
   color:var(--ck-ink);font-family:inherit;-webkit-font-smoothing:antialiased}
 .ck-banner *,.ck-dialog *{box-sizing:border-box}
 .ck-banner :focus-visible,.ck-dialog :focus-visible{outline:2px solid var(--ck-focus);outline-offset:2px}
@@ -23,9 +23,9 @@
 .ck-banner .ck-btn-quiet{grid-column:1 / -1}
 
 .ck-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;
-  border:1px solid var(--ck-ink);background:var(--ck-ink);color:#fff;font-weight:600;font-size:.88rem;line-height:1.2;font-family:inherit;
+  border:1px solid var(--ck-ink);background:var(--ck-ink);color:var(--ck-on-ink);font-weight:600;font-size:.88rem;line-height:1.2;font-family:inherit;
   cursor:pointer;text-align:center;transition:background .15s,border-color .15s,color .15s}
-.ck-btn:hover{background:var(--ck-moss);border-color:var(--ck-moss)}
+.ck-btn:hover{background:var(--ck-hover);border-color:var(--ck-hover)}
 .ck-btn:disabled{opacity:.6;cursor:progress}
 .ck-btn-quiet{background:transparent;color:var(--ck-ink);border-color:var(--ck-line-2)}
 .ck-btn-quiet:hover{background:rgba(36,48,30,.06);border-color:var(--ck-ink);color:var(--ck-ink)}
@@ -66,7 +66,7 @@
 .ck-items{margin-top:10px}
 .ck-items summary{cursor:pointer;font-size:.84rem;font-weight:600;color:var(--ck-ink);width:max-content;max-width:100%}
 .ck-items ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.ck-items li{padding:12px 14px;border:1px solid var(--ck-line);border-radius:12px;background:#fff}
+.ck-items li{padding:12px 14px;border:1px solid var(--ck-line);border-radius:12px;background:var(--ck-card)}
 .ck-items li b{font:600 .84rem/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;word-break:break-word}
 .ck-kind{margin-left:8px;font-size:.72rem;color:var(--ck-muted);text-transform:uppercase;letter-spacing:.06em}
 .ck-items li p{margin:4px 0 6px;font-size:.84rem;line-height:1.5;color:var(--ck-ink-2)}
@@ -95,3 +95,7 @@
   .ck-banner,.ck-switch,.ck-switch span{transition:none}
 }
 @media print{ .ck-banner{display:none} }
+
+/* ---------- тъмен режим (theme.js) */
+:root[data-theme="dark"] :is(.ck-banner,.ck-dialog){--ck-stone:#141812;--ck-paper:#1c211a;--ck-ink:#ece9e0;--ck-ink-2:#c8c7ba;--ck-muted:#9b9f8e;--ck-moss:#b9c4a6;--ck-line:rgba(236,233,224,.14);--ck-line-2:rgba(236,233,224,.3);--ck-focus:#6f8cff;--ck-on-ink:#141812;--ck-card:#232a20;--ck-hover:#cfd6bf;color-scheme:dark;box-shadow:0 22px 50px -24px rgba(0,0,0,.7)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.ck-banner,.ck-dialog){--ck-stone:#141812;--ck-paper:#1c211a;--ck-ink:#ece9e0;--ck-ink-2:#c8c7ba;--ck-muted:#9b9f8e;--ck-moss:#b9c4a6;--ck-line:rgba(236,233,224,.14);--ck-line-2:rgba(236,233,224,.3);--ck-focus:#6f8cff;--ck-on-ink:#141812;--ck-card:#232a20;--ck-hover:#cfd6bf;color-scheme:dark;box-shadow:0 22px 50px -24px rgba(0,0,0,.7)}}

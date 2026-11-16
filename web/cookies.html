@@ -6,12 +6,14 @@
 <title>Политика за бисквитките — Dometria</title>
 <meta name="description" content="Кои бисквитки и записи в браузъра използва Dometria, за какво и колко дълго — и как да промените избора си по всяко време.">
 <style>
-  :root{color-scheme:dark;
+  :root{color-scheme:light;
     --bg:#f2eee5; --paper:#f9f5ed; --ink:#1e211b; --ink-2:#34382f; --muted:#565e4e;
     --line:#c1bcb3; --accent:#3c65ed; --accent-soft:#cbc6bd;
     --radius:16px; --wrap:1120px;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
   }
+  :root[data-theme="dark"]{color-scheme:dark;--bg:#141812;--paper:#1a1f17;--ink:#ece9e0;--ink-2:#c8c7ba;--muted:#9b9f8e;--line:#323a2d;--accent:#7b96ff;--accent-soft:#3a4235}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141812;--paper:#1a1f17;--ink:#ece9e0;--ink-2:#c8c7ba;--muted:#9b9f8e;--line:#323a2d;--accent:#7b96ff;--accent-soft:#3a4235}}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased}
@@ -202,6 +204,7 @@
             <tr><td><code>dometria-light-estimate</code></td><td>Локално хранилище</td><td>Часовете на ден и цената на тока, които сте въвели за оценката на консумацията на осветлението в 3D огледа.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
             <tr><td><code>dometria-favourites</code></td><td>Локално хранилище</td><td>Любимите ви продукти в каталога, ако не сте влезли в профила. С профил те се пазят в него.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
             <tr><td><code>dometria-search-history</code></td><td>Локално хранилище</td><td>Последните до шест търсения в каталога — за бързо връщане към тях.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
+            <tr><td><code>dometria-theme</code></td><td>Локално хранилище</td><td>Дали сте избрали светъл или тъмен режим на сайта. Без него сайтът следва настройката на устройството ви.</td><td>Dometria</td><td>докато не оттеглите съгласието или не изчистите данните на браузъра</td></tr>
           </tbody>
         </table>
       </section>

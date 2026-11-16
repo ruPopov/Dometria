@@ -719,5 +719,7 @@
  "Ако има мебел с празна страна, заобиколете я.": "If a piece of furniture has an empty side, walk around it.",
  "Всичко наоколо е заснето": "Everything around is captured",
  "Вижте модела в прозорчето. Ако някоя мебел има празна страна, заобиколете я и я снимайте. После „Готово“.": "Check the model in the small window. If a piece of furniture has an empty side, walk around it and capture it. Then “Done”.",
- "Всички кадри се гледат заедно още веднъж и към модела се добавят останалите — една-две минути.": "All frames are looked at together once more and the rest are added to the model — a minute or two."
+ "Всички кадри се гледат заедно още веднъж и към модела се добавят останалите — една-две минути.": "All frames are looked at together once more and the rest are added to the model — a minute or two.",
+ "Светъл режим": "Light mode",
+ "Тъмен режим": "Dark mode"
 }

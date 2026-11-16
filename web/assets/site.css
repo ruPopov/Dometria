@@ -94,6 +94,35 @@
   color-scheme:light;
 }
 
+/* ---------- 1а. тъмен режим ----------
+   Същата „Мъх и камък“, обърната: камъкът става нощ, мъхът — светлият текст. Следва системата
+   (prefers-color-scheme), освен ако човекът не е избрал друго с бутона в горната лента (theme.js →
+   data-theme на <html>). Страниците ползват само променливите — затова е достатъчно да се сменят тук. */
+:root[data-theme="dark"]{
+  --primary:#5b7dff; --primary-hover:#6f8cff; --primary-active:#4a6ef5; --primary-soft:#1f2747; --on-primary:#ffffff;
+  --bg:#141812; --surface:#1c211a; --surface-2:#252c22; --border:#323a2d; --border-strong:#47513f;
+  --text:#ece9e0; --text-2:#c8c7ba; --text-3:#9b9f8e;
+  --dark:#0e110c; --dark-2:#171b14; --on-dark:#f1eee6; --on-dark-2:#d3d1c4; --on-dark-3:#a5aa98; --dark-border:rgba(255,255,255,.12);
+  --success:#57b980; --success-soft:#1b3125; --warning:#d6a046; --warning-soft:#352a14; --error:#e8705a; --error-soft:#3a1f1a;
+  --focus-ring:0 0 0 3px rgba(91,125,255,.45);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 10px 30px -12px rgba(0,0,0,.65);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  --primary:#5b7dff; --primary-hover:#6f8cff; --primary-active:#4a6ef5; --primary-soft:#1f2747; --on-primary:#ffffff;
+  --bg:#141812; --surface:#1c211a; --surface-2:#252c22; --border:#323a2d; --border-strong:#47513f;
+  --text:#ece9e0; --text-2:#c8c7ba; --text-3:#9b9f8e;
+  --dark:#0e110c; --dark-2:#171b14; --on-dark:#f1eee6; --on-dark-2:#d3d1c4; --on-dark-3:#a5aa98; --dark-border:rgba(255,255,255,.12);
+  --success:#57b980; --success-soft:#1b3125; --warning:#d6a046; --warning-soft:#352a14; --error:#e8705a; --error-soft:#3a1f1a;
+  --focus-ring:0 0 0 3px rgba(91,125,255,.45);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 10px 30px -12px rgba(0,0,0,.65);
+  color-scheme:dark;
+  }
+}
+/* бутонът за режима — в горната лента до менюто; на страници без лента — в ъгъла */
 /* ---------- 2. основа ---------- */
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}

@@ -221,3 +221,17 @@
   .dv-label{font-size:.6rem;padding:2px 7px}
   .dv-tag{display:none}
 }
+
+/* ---------- Discord — тъмен режим (theme.js) */
+:root[data-theme="dark"] .dv{--ink:#ece9e0;--ink-2:#c8c7ba;--ink-3:#9b9f8e;--line:rgba(120,150,255,.2);--line-2:rgba(120,150,255,.34);--paper:rgba(28,33,26,.82);--ok:#4fae7b;--bad:#d0776a;background:#141812}
+:root[data-theme="dark"] .dv-label{background:#20261d}
+:root[data-theme="dark"] .dv-main[data-state="done"] .dv-label{background:#1c2a20}
+:root[data-theme="dark"] .dv-pulse{background:#9b9f8e}
+:root[data-theme="dark"] .dv-ghost:hover{background:rgba(236,233,224,.06);border-color:#9b9f8e}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .dv{--ink:#ece9e0;--ink-2:#c8c7ba;--ink-3:#9b9f8e;--line:rgba(120,150,255,.2);--line-2:rgba(120,150,255,.34);--paper:rgba(28,33,26,.82);--ok:#4fae7b;--bad:#d0776a;background:#141812}
+  :root:not([data-theme="light"]) .dv-label{background:#20261d}
+  :root:not([data-theme="light"]) .dv-main[data-state="done"] .dv-label{background:#1c2a20}
+  :root:not([data-theme="light"]) .dv-pulse{background:#9b9f8e}
+  :root:not([data-theme="light"]) .dv-ghost:hover{background:rgba(236,233,224,.06);border-color:#9b9f8e}
+}

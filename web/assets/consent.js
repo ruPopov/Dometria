@@ -14,6 +14,7 @@
    Записът е POST /api/consent; новият избор важи веднага, без презареждане. */
 import {readConsent, applyConsent} from './consent-store.js';
 import {t} from './i18n.js';
+import './theme.js';                            // светъл/тъмен режим — на всяка страница, както банерът
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 let banner = null, dialog = null, inventory = null, lastFocus = null;
