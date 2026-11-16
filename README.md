@@ -16,9 +16,18 @@
 ## Бърз старт
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+./install.sh                 # Python среда, пакети, Blender, gltfpack, модел за скенера, .env
 .venv/bin/python server.py
+```
+
+`./install.sh --check` само проверява какво липсва, `./install.sh --browser`
+слага и Chromium за тестовете в браузър. Ключовете (Gemini, поща, плащане) се
+пишат в `.env` — образецът е `.env.example`; без тях сайтът и демото работят.
+
+Или с Docker (нищо не се слага на машината):
+
+```bash
+docker compose up --build    # сайтът е на http://127.0.0.1:8000
 ```
 
 Последната команда построява демо апартамента (ако го няма) и отваря

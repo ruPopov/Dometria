@@ -1,0 +1,18 @@
+services:
+  dometria:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - dometria-var:/app/var
+      - dometria-out:/app/out
+      - dometria-products:/app/products
+    restart: unless-stopped
+
+volumes:
+  dometria-var:
+  dometria-out:
+  dometria-products:
