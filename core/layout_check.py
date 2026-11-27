@@ -334,14 +334,13 @@ def проходи(project: Project, catalogue: Catalogue, placements: list[Plac
     тоалетната, мивката, душа, плота, хладилника, гардероба."""
     from shapely.ops import unary_union
 
-    from core.furnish import (ПРОХОД_MM, ПРОХОД_ПО_ПОДРАЗБИРАНЕ_MM, _openings_of, _footprint,
+    from core.furnish import (ПРОХОД_MM, ПРОХОД_ПО_ПОДРАЗБИРАНЕ_MM, _openings_of,
                               room_kind)
 
     стаи = detect_rooms(project)
     пречки = _пречки(catalogue, placements)
     out: list[Проблем] = []
     вход = None
-    проходи_врати = []
     for стая_ in стаи:
         отвори = [о for о in _openings_of(project, стая_) if о.вид != "window"]
         for о in отвори:

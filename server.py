@@ -762,7 +762,7 @@ def направи_обработчик(данни: Данни, опашка: О
 
         def _плащане(self, път: str) -> None:
             """Creem: страница за плащане, потвърждение след нея, страницата за абонамента и известията."""
-            from core import auth, billing
+            from core import billing
 
             if път == "/api/billing/webhook":            # от Creem — без сесия, с подпис
                 тяло = self._тяло(256 * 1024)
@@ -1535,8 +1535,6 @@ def направи_обработчик(данни: Данни, опашка: О
             return len(мои)
 
         def _изход_json(self) -> None:
-            from core import auth
-
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", "2")

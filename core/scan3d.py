@@ -591,8 +591,6 @@ def _контур(рад, бележки: list) -> tuple[list, np.ndarray]:
 
 def очертание(облак: Облак) -> dict:
     """Контурът на стаята (в мм, спрямо човека), таванът и мебелите — от панорамата."""
-    from shapely.geometry import Polygon
-
     h = облак.h
     with облак.ключ:
         пълни = np.flatnonzero(облак.Wt > 0)

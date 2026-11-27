@@ -1703,7 +1703,6 @@ def облечи_с_снимка(part, path: str) -> None:
     тънки и по тях снимката се размазва незабележимо, а лицето — онова,
     което се гледа — излиза точно.
     """
-    ниско, високо = part.bound_box[0], part.bound_box[6]
     xs = [v[0] for v in part.bound_box]
     zs = [v[2] for v in part.bound_box]
     широчина = max(xs) - min(xs) or 1.0
@@ -1923,7 +1922,7 @@ def отворен_стелаж(width: float, depth: float, height: float, shelv
     ``отдолу`` и ``отгоре`` са къде стои първият и последният рафт, в дялове
     от височината — премерени по снимките на магазина.
     """
-    цвят = цвят or ПО_ПОДРАЗБИРАНЕ
+    цвят = цвят or (МЕТАЛ if метал else ДЪРВО)
     рамка_цвят = детайл or tuple(c * 0.85 for c in цвят)
     части = []
 
@@ -4054,8 +4053,6 @@ def одеяло(width: float, depth: float, height: float, parts: int = 0,
     ``вариант`` — думи през запетая: „knit" (плетено), „linen" (лен),
     „boucle", и „exact" — размерът е вече сгънатият (подаден от декора).
     """
-    import bmesh
-
     думи = set((вариант or "").split(","))
     # сгънато на четири по дължина и на три по ширина: дванайсет пласта по
     # 6–7 мм — около 8 см купчинка, не 27, колкото излизаше с „дебелината"
@@ -4376,8 +4373,6 @@ def скулптура(width: float, depth: float, height: float, parts: int = 0
               legs: str = "none", вариант: str | None = None):
     """Малка скулптура за маса: „stones" — наредени речни камъни, „ring" —
     пръстен на стъпало, „orb" — топка на цокъл."""
-    import mathutils
-
     части = []
     цвят = цвят or (0.80, 0.78, 0.74)
     if _има(вариант, "ring"):
@@ -4599,8 +4594,6 @@ def буркани(width: float, depth: float, height: float, parts: int = 0,
             photo: str | None = None, цвят=None, детайл=None,
             legs: str = "none", вариант: str | None = None):
     """Керамични буркани с дървени капаци, в три височини."""
-    import mathutils
-
     брой = parts or 3
     r = min(width / брой / 2.1, depth / 2.1)
     части = []
@@ -4628,8 +4621,6 @@ def кърпи(width: float, depth: float, height: float, parts: int = 0,
           legs: str = "none", вариант: str | None = None):
     """Хавлиени кърпи: „stack" — сгънати една върху друга (прегъвката
     отпред), „rolled" — навити на рула и наредени в пирамида."""
-    import mathutils
-
     цвят = цвят or (0.93, 0.92, 0.88)
     части = []
     if _има(вариант, "rolled"):
@@ -5223,7 +5214,6 @@ def стълба_хавлии(width: float, depth: float, height: float, parts: 
                   legs: str = "none", вариант: str | None = None):
     """Дървена стълба за хавлии, облегната на стената, с две метнати хавлии."""
     цвят = цвят or (0.70, 0.56, 0.38)
-    наклон = math.atan2(depth - 40.0, height)
     части = []
     for знак in (-1, 1):
         x = знак * (width / 2 - 15.0)

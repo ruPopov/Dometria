@@ -28,7 +28,7 @@ def _inline(body: str) -> str:
     правила = {
         "a": f"color:{ACCENT};text-decoration:underline",
         "p": "margin:0 0 14px",
-        "blockquote": f"margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #dcd7cc;color:#535949",
+        "blockquote": "margin:14px 0;padding:2px 0 2px 14px;border-left:3px solid #dcd7cc;color:#535949",
         "ul": "margin:0 0 14px;padding-left:22px", "ol": "margin:0 0 14px;padding-left:22px",
         "li": "margin:0 0 4px", "h1": f"margin:0 0 14px;font-size:24px;line-height:1.25;letter-spacing:-.01em;color:{INK}", "h2": f"margin:0 0 10px;font-size:18px;color:{INK}",
         "img": "max-width:100%;height:auto;border:0",

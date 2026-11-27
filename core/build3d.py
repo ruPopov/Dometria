@@ -391,7 +391,7 @@ def _лице_на_стената(начало, край, навътре, вис
 
 def build_bath_tiles(project: Project) -> dict[str, trimesh.Trimesh]:
     """Плочките по стените на всяка баня: „Плочки__<стая>"."""
-    from core.furnish import _openings_of, room_kind, wall_segments
+    from core.furnish import _openings_of, room_kind
 
     out = {}
     for стая in detect_rooms(project):

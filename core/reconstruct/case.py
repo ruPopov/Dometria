@@ -25,8 +25,6 @@ import subprocess
 import time
 from pathlib import Path
 
-import numpy as np
-
 from core.reconstruct.case_spec import CaseSpec, Judgement
 from core.reconstruct.reconstructor import (REVIEW_BELOW, TOLERANCE_MM, Check, ReconstructionResult,
                                             _json_ready)
@@ -215,8 +213,6 @@ class CaseReconstructor:
 
     # --- 3–4. изгледи и съдия ---------------------------------------------------------
     def renders(self, glb: Path, folder: Path) -> dict[str, Path]:
-        import trimesh
-
         from tools.render_views import render
 
         from tools.render_views import load_mesh

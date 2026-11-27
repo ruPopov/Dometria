@@ -369,8 +369,6 @@ class AssemblyReconstructor(CaseReconstructor):
 
     # --- изгледи на модела от ъглите на снимките --------------------------------------------
     def renders(self, glb: Path, folder: Path, photos: dict | None = None) -> dict[str, Path]:
-        import trimesh
-
         from tools.render_views import render
 
         from tools.render_views import load_mesh

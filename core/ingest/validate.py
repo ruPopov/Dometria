@@ -20,7 +20,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-import trimesh
 from PIL import Image
 
 from core.ingest.normalize import accuracy, geometry_warnings, measure_glb

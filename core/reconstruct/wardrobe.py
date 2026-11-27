@@ -281,7 +281,7 @@ def wardrobe_params(views: list[FrontAnalysis], real_mm, name: str = "", descrip
         elif own and own.confidence >= 0.5:
             съгласни = [o for o in others if abs(o - own.value) < 0.35 * own.value]
             put(key, own.value, 0.8 if съгласни else 0.6,
-                f"основният изглед" + (f"; другите: {others}" if others else ""))
+                "основният изглед" + (f"; другите: {others}" if others else ""))
         else:
             put(key, default, 0.3, "прието по вида")
     # страничната плоскост: под ъгъл изгледът я показва дебела — от

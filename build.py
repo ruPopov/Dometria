@@ -288,7 +288,6 @@ def build_styles(project, out_dir: Path, wanted: list[str] | None,
     from core.materials import backsplash_for_viewer, load as load_materials
     from core.catalogue import load as load_catalogue
     from core.decor import decorate, for_viewer as decor_for_viewer
-    from core.furnish import furnish
     from core.geometry import detect_rooms
 
     catalogue = load_catalogue()

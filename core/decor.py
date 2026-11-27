@@ -625,7 +625,6 @@ class Декоратор:
         обща_ш = sum(s[0] for s in размери) + отстояние * (len(ids) - 1)
         обща_в = max(s[2] for s in размери)
         room = self.rooms[room_id]
-        точки = list(room.polygon.exterior.coords)
         # всичко, което заема стена: отвори, окачено, високо
         from core.build3d import opening_footprint
 
@@ -820,7 +819,6 @@ class Декоратор:
         пречки = [p.footprint for p in self.placements if p.room_id == room_id and p.footprint is not None
                   and (p.elevation_mm + self.catalogue.get(p.item_id).height_mm > долу
                        and self.catalogue.get(p.item_id).category not in FLAT)]
-        точки = list(room.polygon.exterior.coords)
         най = None
         for начало, край in wall_lines(room):              # само истинските стени
             a, b = Point(начало), Point(край)

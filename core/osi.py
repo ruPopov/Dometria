@@ -13,7 +13,6 @@
 from __future__ import annotations
 
 import io
-from itertools import permutations
 
 import numpy as np
 

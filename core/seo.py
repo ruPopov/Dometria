@@ -197,7 +197,7 @@ def с_глава(тяло: bytes, път: str, език: str, основа: str
         f'<meta name="twitter:description" content="{_атрибут(описание)}">',
         f'<meta name="twitter:image" content="{_атрибут(картинка)}">',
         f'<meta name="twitter:image:alt" content="{_атрибут(картинка_опис)}">',
-        f'<link rel="apple-touch-icon" href="/assets/brand/dometria-app-icon-180.png">',
+        '<link rel="apple-touch-icon" href="/assets/brand/dometria-app-icon-180.png">',
     ]
     граф = _граф(път, страница["вид"], език, основа, заглавие, описание, текст)
     # „</“ в JSON-а не бива да затвори <script> — текстът е наш, но правилото е общо
