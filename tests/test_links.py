@@ -28,3 +28,12 @@ def test_страницата_не_пази_нищо_в_браузъра():
     код = (корен / "assets" / "links.js").read_text(encoding="utf-8") + (корен / "links.html").read_text(encoding="utf-8")
     for следа in ("localStorage.", "sessionStorage.", "document.cookie", "consent.js", "consent-store"):
         assert следа not in код, следа
+
+
+def test_връзките_са_на_български_без_избор(сървър):  # noqa: F811
+    """Без ?lang и без бисквитка — български; изборът на човека се пази."""
+    from core import i18n
+
+    assert i18n.pick(None) == "en" and i18n.pick(None, None, "bg") == "bg" and i18n.pick("lang=en", None, "bg") == "en"
+    assert "всички връзки" in заявка(сървър, "GET", "/links?lang=bg")[2].decode("utf-8")
+    assert "all links" in заявка(сървър, "GET", "/links?lang=en")[2].decode("utf-8")

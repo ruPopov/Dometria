@@ -622,11 +622,14 @@ def направи_обработчик(данни: Данни, опашка: О
 
         # --- отговори
         def _език(self) -> str:
-            """en (по подразбиране) или bg — от ?lang=…, после от бисквитката."""
+            """en (по подразбиране) или bg — от ?lang=…, после от бисквитката.
+            Страницата с връзките (/links, links.<домейна>) е на български, ако няма избор."""
             from core import i18n
 
-            заявен = parse_qs(urlparse(self.path).query).get("lang", [None])[0]
-            return i18n.pick(self.headers.get("Cookie"), заявен)
+            адрес = urlparse(self.path)
+            заявен = parse_qs(адрес.query).get("lang", [None])[0]
+            подразбиране = "bg" if адрес.path.rstrip("/") == "/links" else i18n.DEFAULT
+            return i18n.pick(self.headers.get("Cookie"), заявен, подразбиране)
 
         def _json(self, данни_, код: int = 200, сурово: tuple[str, ...] = ()) -> None:
             """„сурово“ — ключовете, които се пращат както са записани (планът в

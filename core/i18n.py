@@ -369,12 +369,12 @@ def missing(source: str) -> set[str]:
     return missed
 
 
-def pick(cookie_header: str | None, query_lang: str | None = None) -> str:
-    """Езикът на заявката: ?lang=…, после бисквитката, после английски."""
+def pick(cookie_header: str | None, query_lang: str | None = None, default: str = DEFAULT) -> str:
+    """Езикът на заявката: ?lang=…, после бисквитката, после `default` (английски)."""
     if query_lang in LANGS:
         return query_lang
     for part in (cookie_header or "").split(";"):
         name, _, value = part.strip().partition("=")
         if name == COOKIE and value in LANGS:
             return value
-    return DEFAULT
+    return default
