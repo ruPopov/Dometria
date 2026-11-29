@@ -78,17 +78,16 @@ html[lang="en"] .lk-lang a[data-lang="en"],html[lang="bg"] .lk-lang a[data-lang=
 .lk-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* корицата */
-.lk-hero{position:relative;margin:0;overflow:hidden;aspect-ratio:4/4.3;isolation:isolate;color:#fdfcf9;box-shadow:var(--shadow)}
+.lk-hero{position:relative;margin:0;overflow:hidden;aspect-ratio:16/11;isolation:isolate;color:#fdfcf9;box-shadow:var(--shadow)}
 .lk-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.06);animation:lk-slow 14s ease-out both}
 @keyframes lk-slow{to{transform:scale(1)}}
 .lk-hero::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(32,40,27,.35) 0%,rgba(32,40,27,0) 28%),linear-gradient(10deg,rgba(24,30,20,.9) 0%,rgba(24,30,20,.5) 38%,rgba(24,30,20,0) 66%)}
-.lk-hero-copy{position:absolute;left:0;right:0;bottom:0;padding:24px 22px 22px}
+.lk-hero-copy{position:absolute;left:0;right:0;bottom:0;padding:18px 20px 40px}
 .lk-hero .lk-label{color:rgba(253,252,249,.85);line-height:1.5;align-items:flex-start}
 .lk-hero .lk-label::before{margin-top:.75em;flex:none}
-.lk-hero h1{margin:14px 0 10px;font:500 clamp(2.3rem,9vw,3.1rem)/.98 var(--serif);letter-spacing:-.015em}
+.lk-hero h1{margin:10px 0 0;font:500 clamp(1.9rem,7.4vw,2.5rem)/.98 var(--serif);letter-spacing:-.015em}
 .lk-hero h1 em{display:block;font-style:italic;color:#e6e9dc}
-.lk-lead{margin:0;max-width:30rem;font-size:.95rem;line-height:1.55;color:rgba(253,252,249,.86)}
 .lk-scale{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px;font:500 .64rem/1 var(--mono);letter-spacing:.14em;color:rgba(253,252,249,.8)}
 .lk-scale i{width:42px;height:6px;border:1px solid currentColor;border-top:0}
 
