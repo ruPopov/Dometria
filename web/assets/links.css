@@ -1,0 +1,177 @@
+/* Страницата с връзките (links.<домейна> и /links) — 29.11.2026.
+   „Мъх и камък“ като на началната: камък отдолу, мъх за текста и тъмните блокове, кобалт само
+   за малките знаци. Тънки линии и миллиметрова мрежа като на архитектурен лист.
+   Идеите (не кодът) — от 21st.dev: ред, който при посочване показва картинка; „магнитна“ лента
+   с иконите; светлина, която следва показалеца. Без бисквитки и без localStorage. */
+
+@font-face{font-family:'Cormorant';src:url('/assets/fonts/cormorant-garamond-latin.woff2') format('woff2');font-weight:300 700;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+00D7}
+@font-face{font-family:'Cormorant';src:url('/assets/fonts/cormorant-garamond-cyrillic.woff2') format('woff2');font-weight:300 700;font-display:swap;
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Cormorant';src:url('/assets/fonts/cormorant-garamond-italic-latin.woff2') format('woff2');font-weight:300 700;font-style:italic;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+00D7}
+@font-face{font-family:'Cormorant';src:url('/assets/fonts/cormorant-garamond-italic-cyrillic.woff2') format('woff2');font-weight:300 700;font-style:italic;font-display:swap;
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';src:url('/assets/fonts/manrope-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+00D7}
+@font-face{font-family:'Manrope';src:url('/assets/fonts/manrope-cyrillic.woff2') format('woff2');font-weight:400 700;font-display:swap;
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2');font-weight:400 600;font-display:swap;
+  unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2192,U+00D7}
+@font-face{font-family:'JetBrains Mono';src:url('/assets/fonts/jetbrains-mono-cyrillic.woff2') format('woff2');font-weight:400 600;font-display:swap;
+  unicode-range:U+0400-045F,U+2116}
+
+@font-face{font-family:'Unbounded';src:url('/assets/fonts/unbounded-latin.woff2') format('woff2');font-weight:400 700;font-display:swap;
+  unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{
+  --stone:#eeeae1; --paper:#f7f5f0; --white:#fdfcf9; --line:rgba(36,48,30,.14); --line-2:rgba(36,48,30,.28);
+  --ink:#24301e; --ink-2:#4a5441; --ink-3:#727a68; --moss:#3e4a35; --moss-3:#2b3424; --on-moss:#f4f1ea; --on-moss-2:#c9cbbb;
+  --cobalt:#2f5bff; --grid:rgba(36,48,30,.055); --shadow:0 30px 60px -36px rgba(36,48,30,.55);
+  --serif:'Cormorant',Georgia,'Times New Roman',serif;
+  --sans:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{--stone:#141812; --paper:#1a1f17; --white:#20261d; --line:rgba(236,233,224,.13); --line-2:rgba(236,233,224,.26);
+    --ink:#ece9e0; --ink-2:#c8c7ba; --ink-3:#9b9f8e; --moss:#2c3626; --moss-3:#1c2318; --cobalt:#6f8cff;
+    --grid:rgba(236,233,224,.04); --shadow:0 30px 60px -30px rgba(0,0,0,.8); color-scheme:dark}
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body.lk{margin:0;min-height:100dvh;background:var(--stone);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.lk a{color:inherit;text-decoration:none}
+.lk :focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
+.lk svg{display:block}
+.lk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* милиметровата мрежа — по-гъста отблизо, по-рядка на всеки 5 */
+.lk-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+                   linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 30%,transparent 80%)}
+
+.lk-wrap{width:min(560px,100%);margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));display:grid;gap:22px}
+
+/* влизането — едно след друго, отдолу */
+.lk-in{animation:lk-up .7s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms + 60ms)}
+@keyframes lk-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.lk-label{margin:0;font:500 .68rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:10px}
+.lk-label::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+.lk-label-light{color:var(--on-moss-2)}
+
+/* горе */
+.lk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px}
+.lk-logo{display:inline-flex;align-items:center;gap:9px;font:600 1.08rem/1 'Unbounded',var(--sans);letter-spacing:-.02em}
+.lk-logo svg{width:28px;height:28px;color:var(--cobalt)}
+.lk-tools{display:flex;align-items:center;gap:8px}
+.lk-lang{display:flex;border:1px solid var(--line-2);height:34px;padding:3px;gap:2px}
+.lk-lang a{display:grid;place-items:center;min-width:32px;font:600 .72rem/1 var(--sans);letter-spacing:.04em;color:var(--ink-3)}
+html[lang="en"] .lk-lang a[data-lang="en"],html[lang="bg"] .lk-lang a[data-lang="bg"]{background:var(--ink);color:var(--stone);pointer-events:none}
+.lk-share{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s}
+.lk-share:hover{background:var(--white)}
+.lk-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* корицата */
+.lk-hero{position:relative;margin:0;overflow:hidden;aspect-ratio:4/4.3;isolation:isolate;color:#fdfcf9;box-shadow:var(--shadow)}
+.lk-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.06);animation:lk-slow 14s ease-out both}
+@keyframes lk-slow{to{transform:scale(1)}}
+.lk-hero::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(32,40,27,.35) 0%,rgba(32,40,27,0) 28%),linear-gradient(10deg,rgba(24,30,20,.9) 0%,rgba(24,30,20,.5) 38%,rgba(24,30,20,0) 66%)}
+.lk-hero-copy{position:absolute;left:0;right:0;bottom:0;padding:24px 22px 22px}
+.lk-hero .lk-label{color:rgba(253,252,249,.85);line-height:1.5;align-items:flex-start}
+.lk-hero .lk-label::before{margin-top:.75em;flex:none}
+.lk-hero h1{margin:14px 0 10px;font:500 clamp(2.3rem,9vw,3.1rem)/.98 var(--serif);letter-spacing:-.015em}
+.lk-hero h1 em{display:block;font-style:italic;color:#e6e9dc}
+.lk-lead{margin:0;max-width:30rem;font-size:.95rem;line-height:1.55;color:rgba(253,252,249,.86)}
+.lk-scale{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px;font:500 .64rem/1 var(--mono);letter-spacing:.14em;color:rgba(253,252,249,.8)}
+.lk-scale i{width:42px;height:6px;border:1px solid currentColor;border-top:0}
+
+/* лентата с иконите — „магнитна“: иконите растат към показалеца (links.js) */
+.lk-dock{display:flex;justify-content:center;gap:10px;padding:10px;margin:-44px auto 0;position:relative;z-index:2;
+  background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--line);box-shadow:var(--shadow);width:max-content;max-width:100%}
+.lk-dock a{position:relative;display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--line);background:var(--white);
+  color:var(--ink);transform:translateY(calc(var(--m,0) * -6px)) scale(calc(1 + var(--m,0) * .22));transform-origin:50% 100%;
+  transition:transform .18s var(--ease),background .2s,color .2s,border-color .2s}
+.lk-dock a:hover,.lk-dock a:focus-visible{background:var(--ink);color:var(--stone);border-color:var(--ink)}
+.lk-dock svg{width:22px;height:22px}
+.lk-dock a::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);padding:5px 8px;
+  background:var(--ink);color:var(--stone);font:500 .66rem/1 var(--mono);letter-spacing:.08em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.lk-dock a:hover::after,.lk-dock a:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+
+/* редовете със сайта — при посочване се появява картинка (links.js) */
+.lk-sec{display:grid;gap:14px}
+.lk-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-2)}
+.lk-row{position:relative;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:14px;padding:18px 4px;border-bottom:1px solid var(--line-2);overflow:hidden;isolation:isolate}
+.lk-row::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--white);transform:scaleY(0);transform-origin:50% 100%;transition:transform .35s var(--ease)}
+.lk-row:hover::before,.lk-row:focus-visible::before{transform:scaleY(1)}
+.lk-num{font:500 .7rem/1 var(--mono);letter-spacing:.12em;color:var(--ink-3)}
+.lk-name{display:grid;gap:4px;font:500 1.42rem/1.1 var(--serif);letter-spacing:-.005em}
+.lk-name small{font:500 .76rem/1.3 var(--sans);letter-spacing:.01em;color:var(--ink-3)}
+.lk-arrow{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.lk-row:hover .lk-arrow,.lk-row:focus-visible .lk-arrow{transform:translate(3px,-3px);color:var(--cobalt)}
+.lk-row-cta .lk-num{color:var(--cobalt)}
+
+/* светлината, която следва показалеца (--x, --y от links.js) */
+.lk-spot{position:relative;isolation:isolate}
+.lk-spot::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),var(--glow,rgba(47,91,255,.14)),transparent 70%)}
+.lk-spot:hover::after{opacity:1}
+
+/* Discord — тъмният мъхов блок */
+.lk a.lk-discord{color:var(--on-moss)}
+.lk-discord{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:22px 20px;background:var(--moss-3);color:var(--on-moss);
+  box-shadow:var(--shadow);overflow:hidden;--glow:rgba(120,140,255,.28);transition:transform .3s var(--ease)}
+.lk-discord:hover{transform:translateY(-2px)}
+.lk-discord-icon{display:grid;place-items:center;width:54px;height:54px;background:#5865f2;color:#fff;box-shadow:0 12px 30px -10px rgba(88,101,242,.7)}
+.lk-discord-icon svg{width:28px;height:28px}
+.lk-discord-copy{display:grid;gap:6px}
+.lk-discord strong{font:500 1.6rem/1 var(--serif)}
+.lk-discord-copy > span:last-child{font-size:.84rem;line-height:1.45;color:var(--on-moss-2)}
+.lk-discord-go{font-size:1.4rem;transition:transform .3s var(--ease)}
+.lk-discord:hover .lk-discord-go{transform:translateX(4px)}
+
+/* мрежите — три плочки */
+.lk-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lk-tile{display:grid;gap:3px;align-content:start;height:100%;padding:16px 14px 18px;border:1px solid var(--line-2);background:var(--paper);transition:border-color .25s,transform .3s var(--ease)}
+.lk-tile:hover{border-color:var(--ink);transform:translateY(-2px)}
+.lk-tile svg{width:24px;height:24px;margin-bottom:14px;color:var(--ink)}
+.lk-tile strong{font:600 .92rem/1.2 var(--sans)}
+.lk-tile small{font:500 .66rem/1.3 var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
+.lk-tile span{margin-top:8px;font-size:.76rem;line-height:1.4;color:var(--ink-2)}
+
+.lk-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding-top:6px;font:500 .66rem/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.lk-foot a:hover{color:var(--ink)}
+
+/* картинката до показалеца над редовете */
+.lk-preview{position:fixed;left:0;top:0;z-index:30;margin:0;width:220px;aspect-ratio:16/10;pointer-events:none;overflow:hidden;
+  opacity:0;transform:translate3d(var(--px,0),var(--py,0),0) scale(.9) rotate(-2deg);transition:opacity .25s,transform .25s var(--ease);
+  box-shadow:0 24px 50px -20px rgba(20,26,16,.55);border:4px solid var(--white)}
+.lk-preview.on{opacity:1;transform:translate3d(var(--px,0),var(--py,0),0) scale(1) rotate(-2deg)}
+.lk-preview img{width:100%;height:100%;object-fit:cover;display:block}
+
+.lk-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:40;margin:0;padding:11px 16px;background:var(--ink);color:var(--stone);
+  font:600 .82rem/1 var(--sans);transform:translate(-50%,20px);opacity:0;transition:opacity .25s,transform .25s var(--ease);pointer-events:none}
+.lk-toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:420px){
+  .lk-tiles{grid-template-columns:1fr}
+  .lk-tile{grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:14px}
+  .lk-tile svg{grid-row:span 2;margin:0}
+  .lk-tile span{grid-column:1 / -1;margin-top:6px}
+  .lk-dock a{width:48px;height:48px}
+  .lk-discord{grid-template-columns:auto 1fr;padding:20px 16px}
+  .lk-discord-go{display:none}
+}
+@media (hover:none){.lk-preview{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .lk-in,.lk-hero img{animation:none}
+  .lk-dock a{transform:none}
+  *{transition-duration:.01ms !important}
+}

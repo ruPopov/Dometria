@@ -48,6 +48,7 @@
     admin.<домейна>     админ панелът (core/admin_web.py, web/admin)
     mail.<домейна>      пощата support@ (core/mail_web.py, core/webmail.py, web/mail)
     studio.<домейна>    Dometria Studio — вносът на продукти по адрес (core/studio_web.py, web/studio)
+    links.<домейна>     всички връзки — сайтът, Discord, мрежите (web/links.html; същото е и на /links)
 """
 from __future__ import annotations
 
@@ -96,7 +97,9 @@ mimetypes.add_type("image/webp", ".webp")
             "/3d-ot-chertezh": "3d-ot-chertezh.html", "/obzavezhdane": "obzavezhdane.html",
             "/za-brokeri": "za-brokeri.html",
             # скенерът за дома през камерата на телефона (core/scan.py)
-            "/scan": "scan.html"}
+            "/scan": "scan.html",
+            # всички връзки (сайтът, Discord, мрежите) — и на links.<домейна>
+            "/links": "links.html"}
 САМО_С_ПРОФИЛ = {"/upload", "/checkout", "/discord", "/scan"}
 ПРЕНАСОЧВАНИЯ = {
     "/viewer": "/demo/viewer.html",
@@ -110,7 +113,10 @@ mimetypes.add_type("image/webp", ".webp")
 # ARCHISTUDIO_PUBLIC_URL. По друг адрес (домашната мрежа) всичко е на едно място.
 ТАБЛОТО = ("/upload", "/login", "/reset", "/checkout", "/plans", "/auth", "/discord", "/scan")
 САЙТЪТ = {"/catalog", "/privacy", "/terms", "/tochnost", "/cookies", "/3d-ot-chertezh", "/obzavezhdane",
-          "/za-brokeri", *ПРЕНАСОЧВАНИЯ}
+          "/za-brokeri", "/links", *ПРЕНАСОЧВАНИЯ}
+# Страницата с връзките на свой поддомейн (за профилите в мрежите): links.<домейна>/ е /links,
+# а другите страници оттам водят към сайта. Записът в DNS и Apache е като за studio.
+ВРЪЗКИ_ПОДДОМЕЙН = "links"
 
 
 # --- обработката на чертеж -----------------------------------------------------
@@ -1135,6 +1141,13 @@ def направи_обработчик(данни: Данни, опашка: О
         def _хост(self) -> str:
             return self.headers.get("Host", "").split(":")[0].lower()
 
+        def _на_връзките(self) -> bool:
+            """Заявката е за links.<домейна> (ВРЪЗКИ_ПОДДОМЕЙН)."""
+            from core import auth
+
+            сайт = urlparse(auth.site_url()).hostname
+            return bool(сайт) and self._хост() == f"{ВРЪЗКИ_ПОДДОМЕЙН}.{сайт}"
+
         def _домейн(self) -> str | None:
             """Домейнът на бисквитката, ако таблото е на поддомейн на сайта."""
             from core import auth
@@ -1698,6 +1711,14 @@ def направи_обработчик(данни: Данни, опашка: О
                 return mail_web.handle(self)
             if studio_web.is_studio_host(self):            # studio.<домейна> — вносът на продукти
                 return studio_web.handle(self)
+            if self._на_връзките():                        # links.<домейна> — само страницата с връзките
+                адрес = urlparse(self.path)
+                if адрес.path in ("", "/"):
+                    self.path = "/links" + ("?" + адрес.query if адрес.query else "")
+                elif (адрес.path.rstrip("/") or "/") in СТРАНИЦИ:
+                    from core import auth
+
+                    return self._пренасочи(auth.site_url() + адрес.path + ("?" + адрес.query if адрес.query else ""))
             адрес = urlparse(self.path)
             път = адрес.path.rstrip("/") or "/"
 

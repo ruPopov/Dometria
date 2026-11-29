@@ -13,7 +13,7 @@ from tests.viewer_code import МОДУЛИ
 
 ROOT = Path(__file__).resolve().parent.parent
 СТРАНИЦИ = ["web/index.html", "web/catalog.html", "web/login.html", "web/upload.html", "web/privacy.html", "web/terms.html", "web/tochnost.html", "web/3d-ot-chertezh.html", "web/obzavezhdane.html", "web/za-brokeri.html", "web/report.html",
-            "web/404.html", "web/scan.html", "web/cookies.html", "web/checkout.html", "web/discord.html", "web/reset.html", "viewer/viewer.html", "viewer/sheet.html"]
+            "web/404.html", "web/links.html", "web/scan.html", "web/cookies.html", "web/checkout.html", "web/discord.html", "web/reset.html", "viewer/viewer.html", "viewer/sheet.html"]
 
 
 @pytest.mark.parametrize("страница", СТРАНИЦИ)
